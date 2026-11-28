@@ -54,6 +54,7 @@ enum AppUpdateChecker {
                 let lookup = try await fetchLatestRelease()
                 AppVars.shared.latestStoreVersion = lookup.version
                 AppVars.shared.latestStoreURL = lookup.storeURL.absoluteString
+                AppVars.shared.latestStoreMinimumOS = lookup.minimumOS
             }
             catch {
                 logger.error("Could not look up the App Store version: \(error.localizedDescription)")
@@ -61,8 +62,12 @@ enum AppUpdateChecker {
         }
 
         // Compare the version known to be on the App Store with the one of the app
+        /// The compatibility with the installed iOS is judged here, not when the request is sent,
+        /// so that updating iOS makes the invitation possible without waiting for the next request.
+        /// An unknown or unreadable minimum iOS version is taken as incompatible.
         let storeVersion = AppVars.shared.latestStoreVersion
         guard storeVersion.isEmpty == false,
+              isOperatingSystemAtLeast(AppVars.shared.latestStoreMinimumOS),
               let currentVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
               isVersion(storeVersion, newerThan: currentVersion),
               isVersion(storeVersion, newerThan: AppVars.shared.lastInvitedStoreVersion),
@@ -95,10 +100,16 @@ enum AppUpdateChecker {
         case badResponse
         case noResult
         case invalidURL
-        case osTooOld
     }
 
-    private static func fetchLatestRelease() async throws -> AvailableUpdate {
+    /// Latest release available on the App Store
+    private struct Release: Sendable {
+        let version: String
+        let storeURL: URL
+        let minimumOS: String       // Empty if unknown
+    }
+
+    private static func fetchLatestRelease() async throws -> Release {
         // Build the request
         var components = URLComponents(string: "https://itunes.apple.com/lookup")
         var queryItems = [URLQueryItem(name: "id", value: appStoreId)]
@@ -124,13 +135,8 @@ enum AppUpdateChecker {
         guard let result = lookup.results.first else { throw LookupError.noResult }
         guard let storeURL = URL(string: result.trackViewUrl) else { throw LookupError.invalidURL }
 
-        // Do not invite users who cannot install the new version
-        if let minimumOS = result.minimumOsVersion,
-           isOperatingSystemAtLeast(minimumOS) == false {
-            throw LookupError.osTooOld
-        }
-
-        return AvailableUpdate(version: result.version, storeURL: storeURL)
+        return Release(version: result.version, storeURL: storeURL,
+                       minimumOS: result.minimumOsVersion ?? "")
     }
 
 
@@ -140,9 +146,14 @@ enum AppUpdateChecker {
         return version.compare(reference, options: .numeric) == .orderedDescending
     }
 
+    /// Tells whether the installed iOS is at least the given version, e.g. "17.0" or "16.4.1"
+    /// - Returns false if the version is empty or is not made of 1 to 3 numbers
     private static func isOperatingSystemAtLeast(_ version: String) -> Bool {
-        let numbers = version.split(separator: ".").map { Int($0) ?? 0 }
-        let osVersion = OperatingSystemVersion(majorVersion: numbers.count > 0 ? numbers[0] : 0,
+        let components = version.split(separator: ".", omittingEmptySubsequences: false)
+        let numbers = components.compactMap { Int($0) }
+        guard (1...3).contains(components.count), numbers.count == components.count
+        else { return false }
+        let osVersion = OperatingSystemVersion(majorVersion: numbers[0],
                                                minorVersion: numbers.count > 1 ? numbers[1] : 0,
                                                patchVersion: numbers.count > 2 ? numbers[2] : 0)
         return ProcessInfo.processInfo.isOperatingSystemAtLeast(osVersion)

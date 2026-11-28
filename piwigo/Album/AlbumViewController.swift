@@ -1275,6 +1275,7 @@ final class AlbumViewController: UIViewController
 //AppVars.shared.dateOfLastUpdateCheck = Date.timeIntervalSinceReferenceDate
 //AppVars.shared.latestStoreVersion = "99.0"
 //AppVars.shared.latestStoreURL = "https://apps.apple.com/app/piwigo/id472225196"
+//AppVars.shared.latestStoreMinimumOS = "16.0"    // Use "99.0" to check that no alert is shown
 //AppVars.shared.lastInvitedStoreVersion = ""
 #endif
         Task {
