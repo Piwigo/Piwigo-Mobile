@@ -19,8 +19,8 @@ extension UploadSessionsDelegate: URLSessionDataDelegate {
               let chunksStr = dataTask.originalRequest?.value(forHTTPHeaderField: pwgHTTPchunks), let chunks = Int(chunksStr),
               let taskDescription = dataTask.taskDescription
         else {
-            UploadSessionsDelegate.logger.notice("Could not extract HTTP header fields.")
-            preconditionFailure("Could not extract HTTP header fields.")
+            UploadSessionsDelegate.logger.error("Task \(dataTask.taskIdentifier) did receive data without upload HTTP header fields: ignored.")
+            return
         }
 
         // Log data task
@@ -40,7 +40,7 @@ extension UploadSessionsDelegate: URLSessionDataDelegate {
                 await UploadManager.shared.didCompleteBckgUploadTask(dataTask, withData: data)
             }
         default:
-            preconditionFailure("Unexpected session identifier.")
+            UploadSessionsDelegate.logger.error("\(objectIDstr) • Task \(dataTask.taskIdentifier) did receive data in unexpected session \(sessionIdentifier ?? "nil"): ignored.")
         }
     }
 }

@@ -16,8 +16,8 @@ extension UploadSessionsDelegate: URLSessionTaskDelegate {
     public func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge, completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
         
         // Get upload info from the task
-        guard let objectURIstr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID)
-        else { preconditionFailure("Could not extract HTTP header field.") }
+        /// The challenge is answered whatever the headers: only the log needs the upload ID.
+        let objectURIstr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID) ?? "?"
         let objectIDstr = URL(string: objectURIstr)?.lastPathComponent ?? objectURIstr
         UploadSessionsDelegate.logger.notice("\(objectIDstr) • Task-level authentication requested by server.")
         
@@ -47,7 +47,10 @@ extension UploadSessionsDelegate: URLSessionTaskDelegate {
         // Get upload info from the task
         guard let objectURIstr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID),
               let identifier = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPimageID)
-        else { preconditionFailure("Could not extract HTTP header field.") }
+        else {
+            UploadSessionsDelegate.logger.error("Task \(task.taskIdentifier) did send \(bytesSent) bytes without upload HTTP header fields: ignored.")
+            return
+        }
         let objectIDstr = URL(string: objectURIstr)?.lastPathComponent ?? objectURIstr
 
         // Update counter
@@ -76,7 +79,12 @@ extension UploadSessionsDelegate: URLSessionTaskDelegate {
               let chunkStr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPchunk), let chunk = Int(chunkStr),
               let chunksStr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPchunks), let chunks = Int(chunksStr),
               let taskDescription = task.taskDescription
-        else { preconditionFailure("Could not extract HTTP header fields.") }
+        else {
+            /// Not an upload task of ours (or its request is gone): nothing to update, and
+            /// trapping here would kill the app while it runs in the background.
+            UploadSessionsDelegate.logger.error("Task \(task.taskIdentifier) completed without upload HTTP header fields: ignored.")
+            return
+        }
         let objectIDstr = URL(string: objectURIstr)?.lastPathComponent ?? objectURIstr
 
         // The below code updates the stored cookie with the pwg_id returned by the server.
@@ -134,7 +142,7 @@ extension UploadSessionsDelegate: URLSessionTaskDelegate {
                 await UploadManager.shared.didCompleteBckgUploadTask(task, withError: pwgError)
             }
         default:
-            preconditionFailure("Unexpected session identifier.")
+            UploadSessionsDelegate.logger.error("\(objectIDstr) • Task \(task.taskIdentifier) completed in unexpected session \(sessionIdentifier ?? "nil"): ignored.")
         }
     }
 }
