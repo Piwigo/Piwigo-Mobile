@@ -111,6 +111,8 @@ final class LocationPanelViewController: UIViewController
 
     private var saveButton: UIBarButtonItem!
     private var needsFramingPhotos = false
+    /// Centre of the area of the time zone, where the map starts when no location is known
+    private var timeZoneCentre: CLLocationCoordinate2D?
     /// Centres of the groups of photos shown in turn when they cannot be seen together, and the last of them
     private var tourStops = [CLLocationCoordinate2D]()
     private var tourDestination: CLLocationCoordinate2D?
@@ -542,14 +544,24 @@ final class LocationPanelViewController: UIViewController
                           animated: animated)
     }
 
+    /// A wide view over the area of the time zone (15° of longitude per hour of offset) rather than over (0, 0)
     private func centreOnWholeWorld() {
-        mapView.setRegion(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 0, longitude: 0),
+        let centre = CLLocationCoordinate2D(latitude: 0, longitude: Double(TimeZone.current.secondsFromGMT()) / 240)
+        timeZoneCentre = centre
+        mapView.setRegion(MKCoordinateRegion(center: centre,
                                              span: MKCoordinateSpan(latitudeDelta: 120, longitudeDelta: 120)),
                           animated: false)
     }
 
     private func isZero(_ coordinate: CLLocationCoordinate2D) -> Bool {
         return abs(coordinate.latitude) < 1e-6 && abs(coordinate.longitude) < 1e-6
+    }
+
+    /// (0, 0), or the centre of the area of the time zone where the map starts when no location is known: no choice yet
+    private func isNoChoice(_ coordinate: CLLocationCoordinate2D) -> Bool {
+        if isZero(coordinate) { return true }
+        guard let centre = timeZoneCentre else { return false }
+        return abs(coordinate.latitude - centre.latitude) < 1e-5 && abs(coordinate.longitude - centre.longitude) < 1e-5
     }
 
     /// Coordinates shown below the map, Save available once the choice differs from the location of the photo
@@ -585,7 +597,7 @@ final class LocationPanelViewController: UIViewController
 
     /// (0, 0) means "no location" for the server. A location already known is worth a change of more than a metre.
     private func isValidChoice(_ coordinate: CLLocationCoordinate2D) -> Bool {
-        guard CLLocationCoordinate2DIsValid(coordinate), isZero(coordinate) == false else { return false }
+        guard CLLocationCoordinate2DIsValid(coordinate), isNoChoice(coordinate) == false else { return false }
         if requiresMove {
             guard let start = startCoordinate else { return false }
             return abs(coordinate.latitude - start.latitude) > 1e-5 || abs(coordinate.longitude - start.longitude) > 1e-5
@@ -628,7 +640,7 @@ final class LocationPanelViewController: UIViewController
 
     private func updateAddress() async {
         let coordinate = mapView.centerCoordinate
-        guard isZero(coordinate) == false, searchBar.isFirstResponder == false else { return }
+        guard isNoChoice(coordinate) == false, searchBar.isFirstResponder == false else { return }
         geocoder.cancelGeocode()
         let location = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
         let placemark = try? await geocoder.reverseGeocodeLocation(location).first
@@ -760,7 +772,7 @@ extension LocationPanelViewController: @MainActor CLLocationManagerDelegate
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         // The user may have started to move the map: do not take it away
-        guard let location = locations.last, isZero(mapView.centerCoordinate) else { return }
+        guard let location = locations.last, isNoChoice(mapView.centerCoordinate) else { return }
         centre(on: location.coordinate, meters: 2000, animated: true)
     }
 
