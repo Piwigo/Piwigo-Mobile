@@ -348,7 +348,7 @@ final class MetadataViewController: UITableViewController
             return locationCell(at: indexPath)
         case .empty:
             let cell = labelCell("LabelTableViewCell", at: indexPath)
-            cell.configure(with: String(localized: "imageExifNone_message", bundle: .pwgMetadataKit, comment: "No metadata"), detail: "")
+            cell.configure(with: Localized.noMetadata, detail: "")
             return cell
         case .loading:
             let cell = labelCell("LabelTableViewCell", at: indexPath)
@@ -642,13 +642,11 @@ final class MetadataViewController: UITableViewController
                                       : [placeName, streetName].filter({ $0.isEmpty == false }).joined(separator: "\n"),
                                       preferredStyle: .alert)
         let coordinates = coordinateString
-        alert.addAction(UIAlertAction(title: String(localized: "imageLocation_copy", bundle: .pwgMetadataKit,
-                                                    comment: "Copy GPS Coordinates"), style: .default) { _ in
+        alert.addAction(UIAlertAction(title: Localized.copyGPScoordinates, style: .default) { _ in
             UIPasteboard.general.string = coordinates
         })
         let name = placeName
-        alert.addAction(UIAlertAction(title: String(localized: "imageLocation_openMaps", bundle: .pwgMetadataKit,
-                                                    comment: "Open in Maps"), style: .default) { _ in
+        alert.addAction(UIAlertAction(title: Localized.openInMaps, style: .default) { _ in
             let mapItem = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
             mapItem.name = name.isEmpty ? nil : name
             mapItem.openInMaps(launchOptions: nil)
@@ -666,7 +664,7 @@ extension MetadataViewController: @MainActor UIEditMenuInteractionDelegate
     func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration,
                              suggestedActions: [UIMenuElement]) -> UIMenu? {
         guard let text = pendingCopyText else { return nil }
-        let copy = UIAction(title: String(localized: "imageMetadata_copy", bundle: .pwgMetadataKit, comment: "Copy"),
+        let copy = UIAction(title: Localized.copyMetadata,
                             image: UIImage(systemName: "doc.on.doc")) { _ in
             UIPasteboard.general.string = text
         }

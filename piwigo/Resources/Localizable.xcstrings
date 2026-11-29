@@ -26126,9 +26126,6 @@
         }
       }
     },
-    "imageExifNone_message" : {
-      "comment" : "No metadata"
-    },
     "imageFavorites_title" : {
       "comment" : "Favorites",
       "localizations" : {
@@ -26628,18 +26625,6 @@
           }
         }
       }
-    },
-    "imageLocation_copy" : {
-      "comment" : "Copy GPS Coordinates"
-    },
-    "imageLocation_map" : {
-      "comment" : "Map"
-    },
-    "imageLocation_openMaps" : {
-      "comment" : "Open in Maps"
-    },
-    "imageMetadata_copy" : {
-      "comment" : "Copy"
     },
     "imageMetadata_sizeNote" : {
       "comment" : "Note that metadata are not available below a certain preview size…",

@@ -1,21 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "imageExifNone_message" : {
-      "comment" : "No metadata"
-    },
-    "imageLocation_copy" : {
-      "comment" : "Copy GPS Coordinates"
-    },
-    "imageLocation_map" : {
-      "comment" : "Map"
-    },
-    "imageLocation_openMaps" : {
-      "comment" : "Open in Maps"
-    },
-    "imageMetadata_copy" : {
-      "comment" : "Copy"
-    },
     "metadataExtension_copyJSON" : {
       "comment" : "Copy as JSON Object",
       "localizations" : {

@@ -43,7 +43,7 @@ final class MapTableViewCell: UITableViewCell
 
     func configure(with coordinate: CLLocationCoordinate2D) {
         self.coordinate = coordinate
-        accessibilityLabel = String(localized: "imageLocation_map", bundle: .pwgMetadataKit, comment: "Map")
+        accessibilityLabel = Localized.map
         takeSnapshotIfNeeded()
     }
 

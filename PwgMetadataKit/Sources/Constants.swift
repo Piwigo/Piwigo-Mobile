@@ -18,3 +18,17 @@ public enum PwgMetadataKit {
 public extension Bundle {
     static let pwgMetadataKit: Bundle = .module
 }
+
+// Shared localized strings
+public enum Localized {
+    public static let noMetadata = String(localized: "imageExifNone_message", bundle: .pwgMetadataKit,
+                                          comment: "No metadata")
+    public static let copyGPScoordinates = String(localized: "imageLocation_copy", bundle: .pwgMetadataKit,
+                                                  comment: "Copy GPS Coordinates")
+    public static let map = String(localized: "imageLocation_map", bundle: .pwgMetadataKit,
+                                   comment: "Map")
+    public static let openInMaps = String(localized: "imageLocation_openMaps", bundle: .pwgMetadataKit,
+                                          comment: "Open in Maps")
+    public static let copyMetadata = String(localized: "imageMetadata_copy", bundle: .pwgMetadataKit,
+                                            comment: "Copy")
+}
