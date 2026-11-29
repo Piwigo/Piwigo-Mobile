@@ -17,7 +17,7 @@ import PwgUIKit
 import PwgUploadKit
 
 enum pwgImageAction {
-    case edit, syncMetadata, delete, share
+    case edit, editLocation, syncMetadata, delete, share
     case copyImages, moveImages
     case favorite, unfavorite
     case rotateImagesLeft, rotateImagesRight

@@ -1349,6 +1349,18 @@ enum SyncMetadataFiles
     @concurrent
     static func replaceFile(of source: SyncMetadataSource, with changes: ImageFilePropertyChanges, albumID: Int32,
                             progress: @escaping @Sendable (Float) -> Void) async throws -> ImageGetInfo {
+        return try await replaceFile(of: source, albumID: albumID, progress: progress) { sourceURL, modifiedURL in
+            try ImagePropertiesWriter.write(changes, from: sourceURL, to: modifiedURL)
+        }
+    }
+
+    /// Writes a copy of the original with `write(source, destination)` and replaces the file of the image on the server.
+    /// Used for syncing the properties and for adding or adjusting the location of photos.
+    /// - Returns: the data of the image after the replacement
+    @concurrent
+    static func replaceFile(of source: SyncMetadataSource, albumID: Int32,
+                            progress: @escaping @Sendable (Float) -> Void,
+                            writing write: @escaping @Sendable (URL, URL) throws -> Void) async throws -> ImageGetInfo {
         // Properties set by the user, and an album containing the image (the Community plugin needs it)
         let info = try await JSONManager.shared.getInfos(forID: source.imageID)
         let albumIDs = (info.categories ?? []).compactMap(\.id)
@@ -1368,7 +1380,7 @@ enum SyncMetadataFiles
         let sourceURL = sourceDirectory.appendingPathComponent(fileName)
         let modifiedURL = modifiedDirectory.appendingPathComponent(fileName)
         try FileManager.default.copyItem(at: cachedURL, to: sourceURL)
-        try ImagePropertiesWriter.write(changes, from: sourceURL, to: modifiedURL)
+        try write(sourceURL, modifiedURL)
         let modifiedMD5 = try Data(contentsOf: modifiedURL, options: .alwaysMapped).MD5checksum
         progress(0.45)
 

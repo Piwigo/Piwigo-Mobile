@@ -14,6 +14,7 @@ import MapKit
 import CoreLocation
 import Contacts
 import PwgKit
+import PwgAPIKit
 import PwgUIKit
 import PwgMetadataKit
 
@@ -93,8 +94,15 @@ final class LocationPanelViewController: UIViewController
 {
     weak var delegate: (any LocationPanelDelegate)?
 
-    /// Location known for the photo, nil if it has none: the map then starts at the last location chosen
+    /// Location known for the photo, or shared by the photos of a selection having one,
+    /// nil if there is none: the map then starts showing the photos, or else at the last location chosen
     var originalCoordinate: CLLocationCoordinate2D?
+    /// Photos of a selection having a location: they are shown on the map, which starts showing all of them
+    var photos = [LocationPanelPhoto]()
+    /// Photos whose location is chosen, for a delegate handling several photos
+    var imageIDs = Set<Int64>()
+    /// Number of photos of a selection which have no location, shown below the title "Add Location"
+    var unknownLocationCount = 0
 
     @IBOutlet weak var searchBar: UISearchBar!
     @IBOutlet weak var mapView: MKMapView!
@@ -102,6 +110,13 @@ final class LocationPanelViewController: UIViewController
     @IBOutlet weak var coordinatesLabel: UILabel!
 
     private var saveButton: UIBarButtonItem!
+    private var needsFramingPhotos = false
+    /// Centres of the groups of photos shown in turn when they cannot be seen together, and the last of them
+    private var tourStops = [CLLocationCoordinate2D]()
+    private var tourDestination: CLLocationCoordinate2D?
+    private var isMovingToTourStop = false
+    private var tourTask: Task<Void, Never>?
+    private var framedMapSize: CGSize?
     private var mapModeButton: UIButton!
     /// Centre of the map once it is laid out, which the choice must differ from when the photo has a location
     private var startCoordinate: CLLocationCoordinate2D?
@@ -116,9 +131,11 @@ final class LocationPanelViewController: UIViewController
         super.viewDidLoad()
 
         // Title is the command which opened the panel
-        title = originalCoordinate == nil
+        /// "Add Location" also when some photos of a selection have no location
+        title = unknownLocationCount > 0 || (originalCoordinate == nil && photos.isEmpty)
             ? String(localized: "imageOptions_addLocation", comment: "Add Location")
             : String(localized: "imageOptions_adjustLocation", comment: "Adjust Location")
+        setSubtitle()
         isModalInPresentation = true
 
         // Buttons: Cancel on the left, Save on the right once the choice differs from the current location
@@ -151,13 +168,36 @@ final class LocationPanelViewController: UIViewController
 
         applyColorPalette()
         locationManager.delegate = self
+        showPhotos()
         centreMapAtStart()
         updateCoordinates()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // The photos at different locations are framed again whenever the size of the map changes before it appears
+        if needsFramingPhotos, mapView.bounds.isEmpty == false, mapView.bounds.size != framedMapSize {
+            framePhotos()
+        }
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         // The layout of the map is final: its centre is the one to compare with
+        if needsFramingPhotos {
+            needsFramingPhotos = false
+            if mapView.bounds.size != framedMapSize { framePhotos() }
+        }
+        // Groups of photos too far apart to be seen together are shown in turn: Save waits for the end of the tour
+        if tourDestination != nil {
+            tourTask?.cancel()
+            tourTask = Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                guard Task.isCancelled == false else { return }
+                self?.showNextTourStop()
+            }
+            return
+        }
         if startCoordinate == nil {
             startCoordinate = mapView.centerCoordinate
             updateCoordinates()
@@ -176,6 +216,7 @@ final class LocationPanelViewController: UIViewController
         NotificationCenter.default.removeObserver(self, name: Notification.Name.pwgPaletteChanged, object: nil)
         searchTask?.cancel()
         addressTask?.cancel()
+        tourTask?.cancel()
         geocoder.cancelGeocode()
     }
 
@@ -186,6 +227,211 @@ final class LocationPanelViewController: UIViewController
         searchBar.tintColor = PwgColor.tintColor
         coordinatesLabel.textColor = PwgColor.leftLabel
         mapView.tintColor = PwgColor.tintColor
+        for annotation in mapView.annotations {
+            (mapView.view(for: annotation) as? LocationPhotoAnnotationView)?.applyColorPalette()
+        }
+    }
+
+
+    // MARK: - Subtitle
+    /// Several photos, some without a location: e.g. "3 of 10 locations unknown"
+    private func setSubtitle() {
+        let count = imageIDs.count
+        guard unknownLocationCount > 0, count > 1 else { return }
+        let subtitle = String.localizedStringWithFormat(
+            String(localized: "locationPanel_unknownCount", comment: "%1$lld of %2$lld locations unknown"),
+            unknownLocationCount, count)
+        if #available(iOS 26.0, *) {
+            navigationItem.subtitle = subtitle
+        } else {
+            navigationItem.titleView = titleView(withTitle: title ?? "", subtitle: subtitle)
+        }
+    }
+
+    /// The title and the subtitle on two lines, as in the album view before iOS 26
+    private func titleView(withTitle title: String, subtitle: String) -> UIView {
+        let titleLabel = UILabel()
+        titleLabel.text = title
+        titleLabel.font = .preferredFont(forTextStyle: .headline)
+        titleLabel.textColor = PwgColor.whiteCream
+        let subtitleLabel = UILabel()
+        subtitleLabel.text = subtitle
+        subtitleLabel.font = .preferredFont(forTextStyle: .footnote)
+        subtitleLabel.textColor = PwgColor.rightLabel
+        for label in [titleLabel, subtitleLabel] {
+            label.textAlignment = .center
+            label.lineBreakMode = .byTruncatingTail
+            label.adjustsFontForContentSizeCategory = true
+            // Narrow bars (long button titles, small screens) truncate the labels rather than overflow
+            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        }
+        let stack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.isAccessibilityElement = true
+        stack.accessibilityLabel = title + ", " + subtitle
+        stack.accessibilityTraits = .header
+        return stack
+    }
+
+
+    // MARK: - Photos
+    /// One thumbnail per photo, grouped by MapKit when photos are close to each other at the current scale
+    private func showPhotos() {
+        guard photos.isEmpty == false else { return }
+        mapView.register(LocationPhotoAnnotationView.self,
+                         forAnnotationViewWithReuseIdentifier: MKMapViewDefaultAnnotationViewReuseIdentifier)
+        mapView.register(LocationPhotoAnnotationView.self,
+                         forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
+        let annotations = photos.map(LocationPhotoAnnotation.init)
+        mapView.addAnnotations(annotations)
+
+        // Thumbnails from the cache, or downloaded as in the album
+        let scale = max(traitCollection.displayScale, 1)
+        let pixelSize = CGSize(width: LocationPhotoAnnotationView.side * scale, height: LocationPhotoAnnotationView.side * scale)
+        for photo in photos {
+            let imageID = photo.imageID
+            Task { [weak self] in
+                await ImageDownloader.shared.getImage(withID: imageID, ofSize: photo.thumbnailSize, type: .image,
+                                                      atURL: photo.thumbnailURL, fromServer: photo.serverID,
+                                                      fileSize: photo.fileSize) { fileURL in
+                    let thumbnail = ImageUtilities.downsample(imageAt: fileURL, to: pixelSize, for: .image)
+                    Task { @MainActor in self?.setThumbnail(thumbnail, ofImageWithID: imageID) }
+                } failure: { _ in }
+            }
+        }
+    }
+
+    private func setThumbnail(_ thumbnail: UIImage, ofImageWithID imageID: Int64) {
+        for annotation in mapView.annotations {
+            if let photo = annotation as? LocationPhotoAnnotation, photo.imageID == imageID {
+                photo.thumbnail = thumbnail
+            }
+        }
+        // Views of the photo and of the group which contains it
+        for annotation in mapView.annotations {
+            (mapView.view(for: annotation) as? LocationPhotoAnnotationView)?.updateThumbnail()
+        }
+    }
+
+    /// The scale shows where all photos were taken, the thumbnails staying inside the map
+    private func framePhotos() {
+        tourStops.removeAll()
+        tourDestination = nil
+        var rect = MKMapRect.null
+        for photo in photos {
+            let point = MKMapPoint(photo.coordinate)
+            rect = rect.union(MKMapRect(x: point.x, y: point.y, width: 0, height: 0))
+        }
+        guard rect.isNull == false else { return }
+        framedMapSize = mapView.bounds.size
+        // Photos taken a few metres apart: a scale where streets can be seen
+        let minSide = 500 * MKMapPointsPerMeterAtLatitude(rect.origin.coordinate.latitude)
+        rect = rect.insetBy(dx: -max(0, minSide - rect.size.width) / 2, dy: -max(0, minSide - rect.size.height) / 2)
+        let insets = LocationPhotoAnnotationView.framingInsets
+        mapView.setVisibleMapRect(rect, edgePadding: insets, animated: false)
+
+        // MapKit adopts the nearest scale it supports, which may hide the photos at the edges: zoom out until all are seen
+        let photosRect = rect
+        for _ in 0..<4 where mapView.visibleMapRect.contains(photosRect) == false {
+            rect = rect.insetBy(dx: -rect.size.width * 0.25, dy: -rect.size.height * 0.25)
+            mapView.setVisibleMapRect(rect, edgePadding: insets, animated: false)
+        }
+        guard mapView.visibleMapRect.contains(photosRect) == false else { return }
+
+        // The photos are too far apart for the widest scale MapKit supports (e.g. Europe and Australia):
+        // the map stays at that scale, starts at the smallest group of photos it can contain,
+        // then moves to the other groups once presented, and ends at the largest one
+        let visible = mapView.visibleMapRect, bounds = mapView.bounds.size
+        let innerWidth = bounds.width - insets.left - insets.right, innerHeight = bounds.height - insets.top - insets.bottom
+        guard innerWidth > 0, innerHeight > 0 else { return }
+        let window = MKMapSize(width: visible.size.width * innerWidth / bounds.width,
+                               height: visible.size.height * innerHeight / bounds.height)
+        let groups = Self.groups(of: photos.map { MKMapPoint($0.coordinate) }, fittingIn: window)
+        // A long tour would be tedious: the largest groups only
+        let stops = groups.prefix(Self.maxTourStops).reversed().map(\.centre)
+        guard let firstStop = stops.first else { return }
+        mapView.setCenter(firstStop, animated: false)
+        tourStops = Array(stops.dropFirst())
+        tourDestination = stops.last
+    }
+
+    private static let maxTourStops = 6
+
+    /// Groups of photos which can be seen together at the current scale, from the largest to the smallest:
+    /// the largest group that a screen can contain, then the largest among the remaining photos, and so on
+    private static func groups(of points: [MKMapPoint], fittingIn window: MKMapSize)
+        -> [(count: Int, centre: CLLocationCoordinate2D)] {
+        var remaining = points
+        var groups = [(count: Int, centre: CLLocationCoordinate2D)]()
+        while remaining.isEmpty == false {
+            var best = [Int]()
+            for point in remaining {
+                let area = MKMapRect(x: point.x - window.width / 2, y: point.y - window.height / 2,
+                                     width: window.width, height: window.height)
+                let members = remaining.indices.filter { area.contains(remaining[$0]) }
+                if members.count > best.count { best = members }
+            }
+            let rect = best.reduce(MKMapRect.null) { $0.union(MKMapRect(origin: remaining[$1], size: MKMapSize())) }
+            groups.append((best.count, MKMapPoint(x: rect.midX, y: rect.midY).coordinate))
+            let taken = Set(best)
+            remaining = remaining.indices.filter { taken.contains($0) == false }.map { remaining[$0] }
+        }
+        return groups
+    }
+
+
+    // MARK: - Tour of the Groups
+    /// Moves to the next group, or ends the tour at the largest group, where the choice of a new location begins
+    private func showNextTourStop() {
+        guard tourStops.isEmpty == false else {
+            endTour()
+            return
+        }
+        let stop = tourStops.removeFirst()
+        let current = MKMapPoint(mapView.centerCoordinate), next = MKMapPoint(stop)
+        guard current.distance(to: next) > 1 else {
+            showNextTourStop()
+            return
+        }
+        // The animation of MapKit is too fast to follow: the move takes a second
+        isMovingToTourStop = true
+        UIView.animate(withDuration: 1.0, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
+            self.mapView.setCenter(stop, animated: false)
+        } completion: { [weak self] _ in
+            guard let self, isMovingToTourStop else { return }
+            didReachTourStop()
+        }
+    }
+
+    /// The map paused at a group: the next one after a moment
+    private func didReachTourStop() {
+        isMovingToTourStop = false
+        tourTask?.cancel()
+        tourTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            guard Task.isCancelled == false else { return }
+            self?.showNextTourStop()
+        }
+    }
+
+    /// The map stays where it is (the user moved it) or at the largest group, which a choice must differ from
+    private func endTour() {
+        tourTask?.cancel()
+        tourTask = nil
+        tourStops.removeAll()
+        isMovingToTourStop = false
+        guard let destination = tourDestination else { return }
+        tourDestination = nil
+        startCoordinate = destination
+        updateCoordinates()
+        scheduleAddressUpdate(after: 0)
+    }
+
+    /// A pan, pinch or rotation of the user, or a tap on a thumbnail, stops the tour
+    private var isUserMovingMap: Bool {
+        let recognizers = mapView.subviews.first?.gestureRecognizers ?? []
+        return recognizers.contains { $0.state == .began || $0.state == .changed }
     }
 
 
@@ -254,11 +500,16 @@ final class LocationPanelViewController: UIViewController
 
     // MARK: - Position of the Map
     /// The map starts
-    /// - at the location of the photo, if it has one,
+    /// - showing the photos of a selection taken at different locations,
+    /// - at the location of the photo, or the one shared by the photos of a selection, if there is one,
     /// - otherwise at the last location chosen,
     /// - otherwise at the current location of the device: the user is asked for the authorisation only once,
     ///   the map starts at (0, 0) when it is refused.
     private func centreMapAtStart() {
+        if originalCoordinate == nil, photos.isEmpty == false {
+            needsFramingPhotos = true
+            return
+        }
         if let coordinate = originalCoordinate {
             centre(on: coordinate, meters: 1000)
             return
@@ -301,12 +552,35 @@ final class LocationPanelViewController: UIViewController
         coordinatesLabel.text = GeographicCoordinates.string(latitude: coordinate.latitude, longitude: coordinate.longitude)
         saveButton?.isEnabled = isValidChoice(coordinate)
         if mapMode == .satellite { refreshMapModeIcon() }
+        updatePinTransparency()
+    }
+
+    /// The pin stands above the location like the thumbnails: it lets the thumbnail it covers show through
+    private func updatePinTransparency() {
+        guard photos.isEmpty == false, let pinImageView else { return }
+        let pinFrame = pinImageView.frame
+        let coversThumbnail = mapView.annotations(in: mapView.visibleMapRect).contains { item in
+            guard let annotation = item as? any MKAnnotation,
+                  let annotationView = mapView.view(for: annotation) as? LocationPhotoAnnotationView
+            else { return false }
+            return annotationView.convert(annotationView.bounds, to: view).intersects(pinFrame)
+        }
+        let alpha: CGFloat = coversThumbnail ? 0.35 : 1
+        guard pinImageView.alpha != alpha else { return }
+        UIView.animate(withDuration: 0.2) { pinImageView.alpha = alpha }
+    }
+
+    /// The map must move before saving when its centre is a location all photos already have, or only the middle
+    /// of photos taken at different places. It need not when it is the location which some photos lack.
+    private var requiresMove: Bool {
+        if originalCoordinate != nil { return unknownLocationCount == 0 }
+        return photos.isEmpty == false
     }
 
     /// (0, 0) means "no location" for the server. A location already known is worth a change of more than a metre.
     private func isValidChoice(_ coordinate: CLLocationCoordinate2D) -> Bool {
         guard CLLocationCoordinate2DIsValid(coordinate), isZero(coordinate) == false else { return false }
-        if originalCoordinate != nil {
+        if requiresMove {
             guard let start = startCoordinate else { return false }
             return abs(coordinate.latitude - start.latitude) > 1e-5 || abs(coordinate.longitude - start.longitude) > 1e-5
         }
@@ -432,6 +706,30 @@ extension LocationPanelViewController: MKMapViewDelegate
         updateCoordinates()
     }
 
+    /// Thumbnails appear, and groups form or split, once the map stops
+    func mapView(_ mapView: MKMapView, didAdd views: [MKAnnotationView]) {
+        updatePinTransparency()
+    }
+
+    /// A thumbnail moves the pin to the location of its photo, a group shows its photos
+    func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
+        defer { mapView.deselectAnnotation(view.annotation, animated: false) }
+        if tourDestination != nil { endTour() }
+        if let cluster = view.annotation as? MKClusterAnnotation {
+            let rect = cluster.memberAnnotations.reduce(MKMapRect.null) {
+                $0.union(MKMapRect(origin: MKMapPoint($1.coordinate), size: MKMapSize()))
+            }
+            mapView.setVisibleMapRect(rect, edgePadding: LocationPhotoAnnotationView.framingInsets,
+                                      animated: true)
+        } else if let photo = view.annotation as? LocationPhotoAnnotation {
+            mapView.setCenter(photo.coordinate, animated: true)
+        }
+    }
+
+    func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+        if tourDestination != nil, isUserMovingMap { endTour() }
+    }
+
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
         updateCoordinates()
         // Once the map stops, after the first layout, the address of the new place
@@ -462,5 +760,155 @@ extension LocationPanelViewController: @MainActor CLLocationManagerDelegate
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
         // The map stays where it is
+    }
+}
+
+
+// MARK: - Photos on the Map
+/// A photo of a selection which has a location, prepared from its managed object
+struct LocationPanelPhoto {
+    let imageID: Int64
+    let coordinate: CLLocationCoordinate2D
+    let thumbnailURL: URL?
+    let thumbnailSize: pwgImageSize
+    let serverID: String?
+    let fileSize: Int64
+}
+
+final class LocationPhotoAnnotation: NSObject, MKAnnotation {
+    let imageID: Int64
+    let coordinate: CLLocationCoordinate2D
+    var thumbnail: UIImage?
+
+    init(_ photo: LocationPanelPhoto) {
+        imageID = photo.imageID
+        coordinate = photo.coordinate
+    }
+}
+
+/// The thumbnail of a photo, or of the first photo of a group, with a border in the colour of the background,
+/// above an arrow of the same colour pointing to the location. A badge gives the number of photos of a group.
+final class LocationPhotoAnnotationView: MKAnnotationView {
+    static let side: CGFloat = 48
+    private static let arrowSize = CGSize(width: 16, height: 9)
+    private static let badgeOverhang: CGFloat = 8
+    private static let clusteringID = "org.piwigo.location.photos"
+    private let imageView = UIImageView()
+    private let arrowLayer = CAShapeLayer()
+    private let badgeLabel = UILabel()
+
+    /// Margins keeping the thumbnails, which stand above their location, inside the map
+    static var framingInsets: UIEdgeInsets {
+        let margin: CGFloat = 16
+        return UIEdgeInsets(top: side + arrowSize.height + badgeOverhang + margin, left: side / 2 + badgeOverhang + margin,
+                            bottom: margin, right: side / 2 + badgeOverhang + margin)
+    }
+
+    override init(annotation: (any MKAnnotation)?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        let height = Self.side + Self.arrowSize.height
+        frame = CGRect(x: 0, y: 0, width: Self.side, height: height)
+        // The tip of the arrow is at the location
+        centerOffset = CGPoint(x: 0, y: -height / 2)
+        collisionMode = .rectangle
+        canShowCallout = false
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOpacity = 0.3
+        layer.shadowRadius = 3
+        layer.shadowOffset = CGSize(width: 0, height: 1)
+
+        // Arrow below the thumbnail, overlapping its border so that both form one shape
+        let arrow = UIBezierPath()
+        arrow.move(to: CGPoint(x: (Self.side - Self.arrowSize.width) / 2, y: Self.side - 1))
+        arrow.addLine(to: CGPoint(x: (Self.side + Self.arrowSize.width) / 2, y: Self.side - 1))
+        arrow.addLine(to: CGPoint(x: Self.side / 2, y: height))
+        arrow.close()
+        arrowLayer.path = arrow.cgPath
+        layer.addSublayer(arrowLayer)
+
+        imageView.frame = CGRect(x: 0, y: 0, width: Self.side, height: Self.side)
+        imageView.contentMode = .scaleAspectFill
+        imageView.clipsToBounds = true
+        imageView.layer.cornerRadius = 8
+        imageView.layer.borderWidth = 3
+        addSubview(imageView)
+
+        // Badge at the top right corner, overhanging the thumbnail
+        badgeLabel.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
+        badgeLabel.textAlignment = .center
+        badgeLabel.textColor = .white
+        badgeLabel.clipsToBounds = true
+        badgeLabel.layer.borderWidth = 2
+        badgeLabel.isHidden = true
+        addSubview(badgeLabel)
+        applyColorPalette()
+    }
+
+    required init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var annotation: (any MKAnnotation)? {
+        willSet {
+            // Groups are not grouped again
+            clusteringIdentifier = newValue is MKClusterAnnotation ? nil : Self.clusteringID
+        }
+        didSet {
+            updateThumbnail()
+        }
+    }
+
+    override func prepareForDisplay() {
+        super.prepareForDisplay()
+        updateThumbnail()
+    }
+
+    func updateThumbnail() {
+        let photos: [LocationPhotoAnnotation]
+        if let cluster = annotation as? MKClusterAnnotation {
+            photos = cluster.memberAnnotations.compactMap { $0 as? LocationPhotoAnnotation }
+        } else {
+            photos = [annotation as? LocationPhotoAnnotation].compactMap { $0 }
+        }
+        if let thumbnail = photos.lazy.compactMap(\.thumbnail).first {
+            imageView.image = thumbnail
+            imageView.contentMode = .scaleAspectFill
+        } else {
+            imageView.image = UIImage(systemName: "photo")
+            imageView.contentMode = .center
+        }
+
+        // Number of photos of a group
+        badgeLabel.isHidden = photos.count < 2
+        if photos.count > 1 {
+            badgeLabel.text = photos.count.formatted()
+            let height: CGFloat = 22
+            let width = max(height, badgeLabel.intrinsicContentSize.width + 12)
+            badgeLabel.frame = CGRect(x: Self.side + Self.badgeOverhang - width, y: -Self.badgeOverhang,
+                                      width: width, height: height)
+            badgeLabel.layer.cornerRadius = height / 2
+        }
+
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        let noun = photos.count == 1
+            ? String(localized: "singleImage", comment: "Photo")
+            : String(localized: "severalImages", comment: "Photos")
+        accessibilityLabel = photos.count.formatted() + " " + noun
+    }
+
+    /// The border, the arrow and the outline of the badge are drawn by layers: their colour does not follow the palette by itself
+    func applyColorPalette() {
+        imageView.layer.borderColor = PwgColor.background.cgColor
+        imageView.backgroundColor = PwgColor.background
+        imageView.tintColor = PwgColor.rightLabel
+        arrowLayer.fillColor = PwgColor.background.cgColor
+        badgeLabel.backgroundColor = PwgColor.tintColor
+        badgeLabel.layer.borderColor = PwgColor.background.cgColor
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        applyColorPalette()
     }
 }
