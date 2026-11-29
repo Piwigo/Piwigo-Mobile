@@ -1,0 +1,622 @@
+//
+//  AlbumViewController+Map.swift
+//  piwigo
+//
+//  Created by Eddy Lelièvre-Berna on 29/11/2026.
+//  Copyright © 2026 Piwigo.org. All rights reserved.
+//
+//  Presents the photos of the cache whose location is known on a map, grouped as in the location panel.
+//  The Piwigo API returns the location of a photo only with its details (pwg.images.getInfo):
+//  the map shows the photos already loaded, and new ones as they are loaded.
+//
+
+import Foundation
+import UIKit
+import MapKit
+import CoreLocation
+import CoreData
+import PwgKit
+import PwgAPIKit
+import PwgCacheKit
+import PwgUIKit
+
+// MARK: - Map Action
+extension AlbumViewController
+{
+    /// The icon is the globe showing the area where the device is, computed when the menu opens
+    func mapAction() -> UIMenuElement {
+        return UIDeferredMenuElement.uncached { [weak self] completion in
+            let symbolName = LocationMapMode.globeSymbolName(near: AlbumMapViewController.approximateDeviceCoordinate)
+            let action = UIAction(title: String(localized: "categoryDiscoverMap_title", comment: "Map"),
+                                  image: UIImage(systemName: symbolName),
+                                  identifier: UIAction.Identifier("Map")) { [weak self] _ in
+                self?.showMap()
+            }
+            action.accessibilityIdentifier = "Map"
+            completion([action])
+        }
+    }
+
+    @MainActor
+    func showMap() {
+        let mapVC = AlbumMapViewController()
+        navigationController?.pushViewController(mapVC, animated: true)
+    }
+}
+
+
+// MARK: - Map of the Photos
+final class AlbumMapViewController: UIViewController
+{
+    private let mapView = MKMapView()
+    private let emptyLabel = UILabel()
+    private var mapModeButton: UIButton?
+    private var mapModeBarButton: UIBarButtonItem?
+    private lazy var mainContext: NSManagedObjectContext = DataController.shared.mainContext
+    private var images: NSFetchedResultsController<Image>!
+    private let thumbnailSize = pwgImageSize(rawValue: AlbumVars.shared.defaultThumbnailSize) ?? .thumb
+
+    /// Annotations and data of the photos on the map
+    private var annotationsByID = [Int64: LocationPhotoAnnotation]()
+    private var photosByID = [Int64: LocationPanelPhoto]()
+    /// Thumbnails are loaded when their annotation views appear
+    private var requestedThumbnailIDs = Set<Int64>()
+    private let annotationViews = NSHashTable<LocationPhotoAnnotationView>.weakObjects()
+
+    /// The photos are framed once the size of the map is known
+    private var needsFramingPhotos = true
+    private var framedMapSize: CGSize?
+
+    /// Location of the device if known, otherwise a longitude deduced from the time zone, for choosing the globe icon
+    static var approximateDeviceCoordinate: CLLocationCoordinate2D? {
+        let manager = CLLocationManager()
+        if [.authorizedWhenInUse, .authorizedAlways].contains(manager.authorizationStatus),
+           let coordinate = manager.location?.coordinate {
+            return coordinate
+        }
+        // 15° of longitude per hour of offset
+        let longitude = Double(TimeZone.current.secondsFromGMT()) / 240
+        return CLLocationCoordinate2D(latitude: 1, longitude: longitude)
+    }
+
+
+    // MARK: - View Lifecycle
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = String(localized: "categoryDiscoverMap_title", comment: "Map")
+
+        // Map on the whole screen
+        mapView.translatesAutoresizingMaskIntoConstraints = false
+        mapView.delegate = self
+        mapView.isPitchEnabled = false
+        mapView.showsCompass = false
+        mapView.register(LocationPhotoAnnotationView.self,
+                         forAnnotationViewWithReuseIdentifier: MKMapViewDefaultAnnotationViewReuseIdentifier)
+        mapView.register(LocationPhotoAnnotationView.self,
+                         forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
+        view.addSubview(mapView)
+        NSLayoutConstraint.activate([
+            mapView.topAnchor.constraint(equalTo: view.topAnchor),
+            mapView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            mapView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            mapView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
+        configureMapModeButton()
+        configureEmptyLabel()
+
+        // Photos of the cache whose location is known
+        let fetchRequest = Image.fetchRequest()
+        fetchRequest.sortDescriptors = [NSSortDescriptor(key: #keyPath(Image.pwgID), ascending: true)]
+        fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            NSPredicate(format: "server.path == %@", ServerVars.shared.serverPath),
+            NSPredicate(format: "ANY users.username == %@", ServerVars.shared.username),
+            NSPredicate(format: "latitude != 0 AND longitude != 0")
+        ])
+        images = NSFetchedResultsController(fetchRequest: fetchRequest, managedObjectContext: mainContext,
+                                            sectionNameKeyPath: nil, cacheName: nil)
+        images.delegate = self
+        try? images.performFetch()
+        updateAnnotations()
+
+        applyColorPalette()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
+                                               name: Notification.Name.pwgPaletteChanged, object: nil)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        NotificationCenter.default.removeObserver(self, name: Notification.Name.pwgPaletteChanged, object: nil)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // The photos are framed again whenever the size of the map changes before it appears
+        if needsFramingPhotos, mapView.bounds.isEmpty == false, mapView.bounds.size != framedMapSize {
+            framePhotos()
+        }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if needsFramingPhotos, mapView.bounds.size != framedMapSize {
+            framePhotos()
+        }
+        needsFramingPhotos = photosByID.isEmpty
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        // The album views under this one are not in the window and miss the change of appearance
+        UITools.shared.applyColorPalette(for: traitCollection.userInterfaceStyle)
+    }
+
+    @MainActor
+    @objc func applyColorPalette() {
+        view.backgroundColor = PwgColor.background
+        navigationController?.navigationBar.configAppearance(withLargeTitles: false)
+        mapView.tintColor = PwgColor.tintColor
+        emptyLabel.textColor = PwgColor.leftLabel
+        emptyLabel.backgroundColor = PwgColor.background.withAlphaComponent(0.9)
+        for annotationView in annotationViews.allObjects {
+            annotationView.applyColorPalette()
+        }
+    }
+
+
+    // MARK: - Map Mode
+    private var mapMode: LocationMapMode {
+        return LocationMapMode(rawValue: ImageVars.shared.locationMapMode) ?? .explore
+    }
+
+    /// Since iOS 26, a button of the navigation bar at the right of the title, the compass below it at the top right
+    /// of the map. Before, a button over the map as in the location panel, with the compass below it.
+    private func configureMapModeButton() {
+        let compass = MKCompassButton(mapView: mapView)
+        compass.compassVisibility = .adaptive
+        compass.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(compass)
+
+        if #available(iOS 26.0, *) {
+            let barButton = UIBarButtonItem(image: nil, menu: nil)
+            barButton.accessibilityLabel = String(localized: "locationMapMode_title", comment: "Map Mode")
+            barButton.accessibilityIdentifier = "mapModeButton"
+            navigationItem.rightBarButtonItem = barButton
+            mapModeBarButton = barButton
+            NSLayoutConstraint.activate([
+                compass.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+                compass.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16)
+            ])
+        } else {
+            let button = UIButton(type: .system)
+            var configuration = UIButton.Configuration.plain()
+            configuration.background.backgroundColor = .secondarySystemBackground
+            configuration.background.cornerRadius = 10
+            button.configuration = configuration
+            button.showsMenuAsPrimaryAction = true
+            button.accessibilityLabel = String(localized: "locationMapMode_title", comment: "Map Mode")
+            button.accessibilityIdentifier = "mapModeButton"
+            button.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(button)
+            mapModeButton = button
+            NSLayoutConstraint.activate([
+                button.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+                button.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12),
+                button.widthAnchor.constraint(greaterThanOrEqualToConstant: 44),
+                button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
+                compass.topAnchor.constraint(equalTo: button.bottomAnchor, constant: 12),
+                compass.centerXAnchor.constraint(equalTo: button.centerXAnchor)
+            ])
+        }
+        mapMode.apply(to: mapView)
+        updateMapModeMenu()
+    }
+
+    /// The icon of the current mode; the satellite icon follows the area at the centre of the map
+    private func updateMapModeIcon() {
+        let image = UIImage(systemName: mapMode.symbolName(near: mapView.centerCoordinate))
+        mapModeBarButton?.image = image
+        mapModeButton?.configuration?.image = image
+    }
+
+    private func updateMapModeMenu() {
+        updateMapModeIcon()
+        let actions = LocationMapMode.allCases.map { mode in
+            UIAction(title: mode.title, image: UIImage(systemName: mode.symbolName(near: mapView.centerCoordinate)),
+                     state: mode == mapMode ? .on : .off) { [weak self] _ in
+                guard let self else { return }
+                ImageVars.shared.locationMapMode = mode.rawValue
+                mode.apply(to: mapView)
+                updateMapModeMenu()
+            }
+        }
+        let menu = UIMenu(title: String(localized: "locationMapMode_title", comment: "Map Mode"),
+                          options: .singleSelection, children: actions)
+        mapModeBarButton?.menu = menu
+        mapModeButton?.menu = menu
+    }
+
+    /// Shown while no photo of the cache has a known location
+    private func configureEmptyLabel() {
+        emptyLabel.text = String(localized: "categoryDiscoverMap_none",
+                                 comment: "No photo with a known location has been loaded yet.")
+        emptyLabel.font = .preferredFont(forTextStyle: .callout)
+        emptyLabel.adjustsFontForContentSizeCategory = true
+        emptyLabel.numberOfLines = 0
+        emptyLabel.textAlignment = .center
+        emptyLabel.layer.cornerRadius = 12
+        emptyLabel.clipsToBounds = true
+        emptyLabel.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(emptyLabel)
+        NSLayoutConstraint.activate([
+            emptyLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            emptyLabel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -24),
+            emptyLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 24),
+            emptyLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -24),
+            emptyLabel.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
+        ])
+    }
+
+
+    // MARK: - Photos
+    /// The annotations follow the photos of the cache: photos loaded while the map is shown appear on it
+    private func updateAnnotations() {
+        var newPhotos = [Int64: LocationPanelPhoto]()
+        for image in images.fetchedObjects ?? [] {
+            let coordinate = CLLocationCoordinate2D(latitude: image.latitude, longitude: image.longitude)
+            guard CLLocationCoordinate2DIsValid(coordinate) else { continue }
+            newPhotos[image.pwgID] = LocationPanelPhoto(imageID: image.pwgID, coordinate: coordinate,
+                                                        thumbnailURL: image.url(forMaxSize: thumbnailSize),
+                                                        thumbnailSize: thumbnailSize,
+                                                        serverID: image.server?.uuid, fileSize: image.fileSize)
+        }
+
+        // Photos removed or moved
+        var removed = [LocationPhotoAnnotation]()
+        for (imageID, annotation) in annotationsByID {
+            if let photo = newPhotos[imageID],
+               photo.coordinate.latitude == annotation.coordinate.latitude,
+               photo.coordinate.longitude == annotation.coordinate.longitude {
+                continue
+            }
+            removed.append(annotation)
+            annotationsByID[imageID] = nil
+            requestedThumbnailIDs.remove(imageID)
+        }
+
+        // Photos added or moved
+        var added = [LocationPhotoAnnotation]()
+        for (imageID, photo) in newPhotos where annotationsByID[imageID] == nil {
+            let annotation = LocationPhotoAnnotation(photo)
+            annotationsByID[imageID] = annotation
+            added.append(annotation)
+        }
+
+        photosByID = newPhotos
+        mapView.removeAnnotations(removed)
+        mapView.addAnnotations(added)
+        emptyLabel.isHidden = photosByID.isEmpty == false
+        updateSubtitle()
+    }
+
+    /// Number of photos of the cache shown on the map, e.g. "28 geotagged photos in cache"
+    private func updateSubtitle() {
+        let subtitle = photosByID.isEmpty ? "" : String.localizedStringWithFormat(
+            String(localized: "categoryDiscoverMap_cached", comment: "%lld geotagged photos in cache"),
+            Int64(photosByID.count))
+        if #available(iOS 26.0, *) {
+            navigationItem.titleView = glassTitleView(withTitle: title ?? "", subtitle: subtitle)
+        } else {
+            navigationItem.titleView = titleView(withTitle: title ?? "", subtitle: subtitle)
+        }
+    }
+
+    /// Since iOS 26, the bar is transparent and does not blur the map: the title and the subtitle float on glass,
+    /// like the button of the map modes. Tapping the capsule shows all the photos again.
+    @available(iOS 26.0, *)
+    private func glassTitleView(withTitle title: String, subtitle: String) -> UIView {
+        let stack = titleView(withTitle: title, subtitle: subtitle)
+        (stack as? UIStackView)?.arrangedSubviews.first.flatMap { $0 as? UILabel }?.textColor = .label
+        (stack as? UIStackView)?.arrangedSubviews.last.flatMap { $0 as? UILabel }?.textColor = .secondaryLabel
+        (stack as? UIStackView)?.arrangedSubviews.last?.isHidden = subtitle.isEmpty
+        stack.isAccessibilityElement = false
+        stack.translatesAutoresizingMaskIntoConstraints = false
+
+        let glass = UIGlassEffect(style: .regular)
+        glass.isInteractive = true
+        let capsule = UIVisualEffectView(effect: glass)
+        capsule.cornerConfiguration = .capsule()
+        capsule.contentView.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: capsule.contentView.topAnchor, constant: 4),
+            stack.bottomAnchor.constraint(equalTo: capsule.contentView.bottomAnchor, constant: -4),
+            stack.leadingAnchor.constraint(equalTo: capsule.contentView.leadingAnchor, constant: 18),
+            stack.trailingAnchor.constraint(equalTo: capsule.contentView.trailingAnchor, constant: -18)
+        ])
+        capsule.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(showAllPhotos)))
+        capsule.isAccessibilityElement = true
+        capsule.accessibilityLabel = subtitle.isEmpty ? title : title + ", " + subtitle
+        capsule.accessibilityTraits = [.header, .button]
+        return capsule
+    }
+
+    /// The map shows all the photos again
+    @objc private func showAllPhotos() {
+        guard photosByID.isEmpty == false else { return }
+        UIView.animate(withDuration: 0.6, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
+            self.framePhotos()
+        }
+    }
+
+    /// The title and the subtitle on two lines, as in the album view before iOS 26
+    private func titleView(withTitle title: String, subtitle: String) -> UIView {
+        let titleLabel = UILabel()
+        titleLabel.text = title
+        titleLabel.font = .preferredFont(forTextStyle: .headline)
+        titleLabel.textColor = PwgColor.whiteCream
+        let subtitleLabel = UILabel()
+        subtitleLabel.text = subtitle
+        subtitleLabel.font = .preferredFont(forTextStyle: .footnote)
+        subtitleLabel.textColor = PwgColor.rightLabel
+        // Long translations on small screens: slightly smaller rather than truncated
+        subtitleLabel.adjustsFontSizeToFitWidth = true
+        subtitleLabel.minimumScaleFactor = 0.8
+        for label in [titleLabel, subtitleLabel] {
+            label.textAlignment = .center
+            label.lineBreakMode = .byTruncatingTail
+            label.adjustsFontForContentSizeCategory = true
+            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        }
+        let stack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.isAccessibilityElement = true
+        stack.accessibilityLabel = title + ", " + subtitle
+        stack.accessibilityTraits = .header
+        return stack
+    }
+
+    /// Thumbnails from the cache, or downloaded as in the album, when a view without thumbnail appears
+    private func loadThumbnail(ofImageWithID imageID: Int64) {
+        guard requestedThumbnailIDs.contains(imageID) == false, let photo = photosByID[imageID] else { return }
+        requestedThumbnailIDs.insert(imageID)
+        let scale = max(traitCollection.displayScale, 1)
+        let pixelSize = CGSize(width: LocationPhotoAnnotationView.side * scale, height: LocationPhotoAnnotationView.side * scale)
+        Task { [weak self] in
+            await ImageDownloader.shared.getImage(withID: imageID, ofSize: photo.thumbnailSize, type: .image,
+                                                  atURL: photo.thumbnailURL, fromServer: photo.serverID,
+                                                  fileSize: photo.fileSize) { fileURL in
+                let thumbnail = ImageUtilities.downsample(imageAt: fileURL, to: pixelSize, for: .image)
+                Task { @MainActor in self?.setThumbnail(thumbnail, ofImageWithID: imageID) }
+            } failure: { _ in }
+        }
+    }
+
+    private func setThumbnail(_ thumbnail: UIImage, ofImageWithID imageID: Int64) {
+        guard let annotation = annotationsByID[imageID] else { return }
+        annotation.thumbnail = thumbnail
+        // Views of the photo and of the groups which contain it
+        for annotationView in annotationViews.allObjects {
+            annotationView.updateThumbnail()
+        }
+    }
+
+    /// The scale shows where all photos were taken; if they are too far apart, the largest group is centred
+    private func framePhotos() {
+        let points = photosByID.values.map { MKMapPoint($0.coordinate) }
+        guard let first = points.first else { return }
+        framedMapSize = mapView.bounds.size
+        var rect = points.reduce(MKMapRect(origin: first, size: MKMapSize())) {
+            $0.union(MKMapRect(origin: $1, size: MKMapSize()))
+        }
+        // Photos taken a few metres apart: a scale where streets can be seen
+        let minSide = 500 * MKMapPointsPerMeterAtLatitude(rect.origin.coordinate.latitude)
+        rect = rect.insetBy(dx: -max(0, minSide - rect.size.width) / 2, dy: -max(0, minSide - rect.size.height) / 2)
+        let insets = framingInsets
+        let photosRect = rect
+        mapView.setVisibleMapRect(rect, edgePadding: insets, animated: false)
+
+        // MapKit adopts the nearest scale it supports, which may hide the photos at the edges: zoom out until all are seen
+        for _ in 0..<4 where mapView.visibleMapRect.contains(photosRect) == false {
+            rect = rect.insetBy(dx: -rect.size.width * 0.25, dy: -rect.size.height * 0.25)
+            mapView.setVisibleMapRect(rect, edgePadding: insets, animated: false)
+        }
+        guard mapView.visibleMapRect.contains(photosRect) == false else { return }
+
+        // Too far apart for the widest scale MapKit supports: the largest group of photos is centred
+        let visible = mapView.visibleMapRect, bounds = mapView.bounds.size
+        let innerWidth = bounds.width - insets.left - insets.right, innerHeight = bounds.height - insets.top - insets.bottom
+        guard innerWidth > 0, innerHeight > 0 else { return }
+        let window = MKMapSize(width: visible.size.width * innerWidth / bounds.width,
+                               height: visible.size.height * innerHeight / bounds.height)
+        if let largest = LocationPanelViewController.groups(of: points, fittingIn: window).first {
+            mapView.setCenter(largest.centre, animated: false)
+        }
+    }
+
+    /// Margins keeping the thumbnails inside the part of the map which is not under the bars
+    private var framingInsets: UIEdgeInsets {
+        let insets = LocationPhotoAnnotationView.framingInsets, safeArea = view.safeAreaInsets
+        return UIEdgeInsets(top: insets.top + safeArea.top, left: insets.left + safeArea.left,
+                            bottom: insets.bottom + safeArea.bottom, right: insets.right + safeArea.right)
+    }
+
+
+    // MARK: - Groups of Photos
+    /// A group whose photos share an album presents it. Otherwise, the map zooms in on the group until
+    /// its photos share an album; photos which no zoom separates let the user choose among their albums.
+    private func didSelect(_ photos: [LocationPhotoAnnotation], from sourceView: UIView) {
+        let imageIDs = Set(photos.map(\.imageID))
+        let groupImages = (images.fetchedObjects ?? []).filter { imageIDs.contains($0.pwgID) }
+        guard groupImages.isEmpty == false else { return }
+
+        // Albums of each photo, smart albums excluded. The cache keeps a copy of each album per user account
+        /// and a photo is linked to the copies of all accounts: only those of the current user are kept.
+        let albumsOfImages = groupImages.map { image in
+            Set((image.albums ?? []).filter { album in
+                album.pwgID > Int32.zero && album.user?.username == ServerVars.shared.username
+                    && album.user?.server?.path == ServerVars.shared.serverPath
+            })
+        }
+        let orphans = zip(groupImages, albumsOfImages).filter { $0.1.isEmpty }.map(\.0)
+
+        // Photos belonging to no album
+        if orphans.count == groupImages.count {
+            showOrphans(orphans)
+            return
+        }
+
+        // Photos sharing at least one album
+        if orphans.isEmpty, let first = albumsOfImages.first {
+            let commonAlbums = albumsOfImages.dropFirst().reduce(first) { $0.intersection($1) }
+            if commonAlbums.count == 1, let album = commonAlbums.first {
+                goToAlbum(album)
+                return
+            }
+            if commonAlbums.isEmpty == false {
+                chooseAlbum(among: commonAlbums, orphans: [], from: sourceView)
+                return
+            }
+        }
+
+        // Photos of different albums: zoom in while it separates them
+        if zoomIn(on: photos) { return }
+
+        // Photos taken at the same place
+        let allAlbums = albumsOfImages.reduce(Set<Album>()) { $0.union($1) }
+        chooseAlbum(among: allAlbums, orphans: orphans, from: sourceView)
+    }
+
+    /// - Returns: false when the map already shows the group at the scale where streets can be seen
+    private func zoomIn(on photos: [LocationPhotoAnnotation]) -> Bool {
+        guard let first = photos.first else { return false }
+        var rect = photos.reduce(MKMapRect(origin: MKMapPoint(first.coordinate), size: MKMapSize())) {
+            $0.union(MKMapRect(origin: MKMapPoint($1.coordinate), size: MKMapSize()))
+        }
+        let minSide = 200 * MKMapPointsPerMeterAtLatitude(rect.origin.coordinate.latitude)
+        rect = rect.insetBy(dx: -max(0, minSide - rect.size.width) / 2, dy: -max(0, minSide - rect.size.height) / 2)
+        let insets = framingInsets
+        let target = mapView.mapRectThatFits(rect, edgePadding: insets)
+        guard target.size.width < mapView.visibleMapRect.size.width * 0.8 else { return false }
+        mapView.setVisibleMapRect(rect, edgePadding: insets, animated: true)
+        return true
+    }
+
+    /// The albums of the photos, and the album of orphans if some belong to no album
+    private func chooseAlbum(among albums: Set<Album>, orphans: [Image], from sourceView: UIView) {
+        let alert = UIAlertController(title: String(localized: "imageOptions_goToAlbum", comment: "Go To Album…"),
+                                      message: nil, preferredStyle: .actionSheet)
+        for album in albums.sorted(by: { $0.name.localizedStandardCompare($1.name) == .orderedAscending }) {
+            alert.addAction(UIAlertAction(title: album.name, style: .default) { [weak self] _ in
+                self?.goToAlbum(album)
+            })
+        }
+        if orphans.isEmpty == false {
+            alert.addAction(UIAlertAction(title: pwgSmartAlbum.orphans.name, style: .default) { [weak self] _ in
+                self?.showOrphans(orphans)
+            })
+        }
+        alert.addAction(UIAlertAction(title: Localized.cancel, style: .cancel))
+        alert.view.tintColor = PwgColor.tintColor
+        alert.popoverPresentationController?.sourceView = sourceView
+        alert.popoverPresentationController?.sourceRect = sourceView.bounds
+        present(alert, animated: true) {
+            alert.view.tintColor = PwgColor.tintColor
+        }
+    }
+
+    /// Presents the album above its parent albums, as the command Go To Album… does
+    private func goToAlbum(_ album: Album) {
+        guard let navController = navigationController,
+              let rootAlbumVC = navController.viewControllers.first as? AlbumViewController
+        else { return }
+        let path = album.upperIds.components(separatedBy: ",").compactMap({ Int32($0) }).filter({ $0 > Int32.zero })
+        let albumVCs = path.map { albumID -> AlbumViewController in
+            let albumSB = UIStoryboard(name: "AlbumViewController", bundle: nil)
+            guard let albumVC = albumSB.instantiateViewController(withIdentifier: "AlbumViewController") as? AlbumViewController
+            else { preconditionFailure("Could not load AlbumViewController") }
+            albumVC.categoryId = albumID
+            return albumVC
+        }
+        navController.setViewControllers([rootAlbumVC] + albumVCs, animated: true)
+    }
+
+    /// The album of orphans contains the photos of the group which belong to no album
+    private func showOrphans(_ orphans: [Image]) {
+        guard let navController = navigationController,
+              let rootAlbumVC = navController.viewControllers.first as? AlbumViewController,
+              let orphansAlbum = try? AlbumProvider().getOrCreateAlbum(withID: pwgSmartAlbum.orphans.rawValue,
+                                                                       inContext: mainContext)
+        else { return }
+        orphansAlbum.removeFromImages(orphansAlbum.images ?? [])
+        orphansAlbum.addToImages(Set(orphans))
+        orphansAlbum.nbImages = Int64(orphans.count)
+        orphansAlbum.totalNbImages = Int64(orphans.count)
+        mainContext.saveIfNeeded()
+
+        let albumSB = UIStoryboard(name: "AlbumViewController", bundle: nil)
+        guard let orphansVC = albumSB.instantiateViewController(withIdentifier: "AlbumViewController") as? AlbumViewController
+        else { preconditionFailure("Could not load AlbumViewController") }
+        orphansVC.categoryId = pwgSmartAlbum.orphans.rawValue
+        navController.setViewControllers([rootAlbumVC, orphansVC], animated: true)
+    }
+}
+
+
+// MARK: - MKMapViewDelegate
+extension AlbumMapViewController: MKMapViewDelegate
+{
+    func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
+        let reuseID: String
+        switch annotation {
+        case is MKClusterAnnotation:
+            reuseID = MKMapViewDefaultClusterAnnotationViewReuseIdentifier
+        case is LocationPhotoAnnotation:
+            reuseID = MKMapViewDefaultAnnotationViewReuseIdentifier
+        default:
+            return nil
+        }
+        let annotationView = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID, for: annotation)
+        if let photoView = annotationView as? LocationPhotoAnnotationView {
+            annotationViews.add(photoView)
+            photoView.onNeedsThumbnail = { [weak self] photo in
+                self?.loadThumbnail(ofImageWithID: photo.imageID)
+            }
+            photoView.updateThumbnail()
+        }
+        return annotationView
+    }
+
+    func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
+        defer { mapView.deselectAnnotation(view.annotation, animated: false) }
+        if let cluster = view.annotation as? MKClusterAnnotation {
+            didSelect(cluster.memberAnnotations.compactMap { $0 as? LocationPhotoAnnotation }, from: view)
+        } else if let photo = view.annotation as? LocationPhotoAnnotation {
+            didSelect([photo], from: view)
+        }
+    }
+
+    func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+        // The satellite icon follows the area at the centre of the map
+        if mapMode == .satellite {
+            updateMapModeIcon()
+        }
+    }
+}
+
+
+// MARK: - NSFetchedResultsControllerDelegate
+extension AlbumMapViewController: NSFetchedResultsControllerDelegate
+{
+    func controllerDidChangeContent(_ controller: NSFetchedResultsController<any NSFetchRequestResult>) {
+        updateAnnotations()
+        // The first photos loaded while the map is empty are framed
+        if needsFramingPhotos, photosByID.isEmpty == false, view.window != nil {
+            needsFramingPhotos = false
+            framePhotos()
+        }
+    }
+}

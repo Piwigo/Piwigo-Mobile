@@ -69,13 +69,14 @@ extension AlbumViewController
 
     
     // MARK: - Album Menu
-    /// - for copying images to another album
+    /// - for copying images to another album (not orphans, which can only be moved to an album)
     /// - for moving images to another album
     func albumMenu() -> UIMenu {
         let menuId = UIMenu.Identifier("org.piwigo.images.albumMenu")
+        let copyAction = categoryId == pwgSmartAlbum.orphans.rawValue ? nil : imagesCopyAction()
         let menu = UIMenu(title: "", image: nil, identifier: menuId,
                           options: UIMenu.Options.displayInline,
-                          children: [imagesCopyAction(),
+                          children: [copyAction,
                                      imagesMoveAction()].compactMap({$0}))
         return menu
     }

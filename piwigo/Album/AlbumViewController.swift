@@ -844,6 +844,12 @@ final class AlbumViewController: UIViewController
     }
 
     func startFetchingAlbumAndImages(withHUD: Bool) {
+        // The orphans are photos of the map found in the cache: the server cannot list them
+        if categoryId == pwgSmartAlbum.orphans.rawValue {
+            collectionView?.refreshControl?.endRefreshing()
+            return
+        }
+
         // Remember that the app is uploading this album data
         AlbumVars.shared.isFetchingAlbumData.insert(categoryId)
         

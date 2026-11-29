@@ -115,6 +115,7 @@
 		AD2611270000000000000004 /* SyncMetadataViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD2611270000000000000003 /* SyncMetadataViewController.storyboard */; };
 		AD2611290000000000000002 /* AlbumViewController+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611290000000000000001 /* AlbumViewController+Location.swift */; };
 		AD2611290000000000000004 /* AlbumViewController+Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611290000000000000003 /* AlbumViewController+Metadata.swift */; };
+		AD2611290000000000000006 /* AlbumViewController+Map.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611290000000000000005 /* AlbumViewController+Map.swift */; };
 		AD26F0FF2FB8D3B600C86BAC /* CoreData.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD26F0FE2FB8D3B600C86BAC /* CoreData.framework */; };
 		AD26F1012FB8D3BD00C86BAC /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD26F1002FB8D3BD00C86BAC /* UIKit.framework */; };
 		AD26F1032FB8D3F500C86BAC /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD26F1022FB8D3F500C86BAC /* UniformTypeIdentifiers.framework */; };
@@ -666,6 +667,7 @@
 		AD2611270000000000000003 /* SyncMetadataViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = SyncMetadataViewController.storyboard; sourceTree = "<group>"; };
 		AD2611290000000000000001 /* AlbumViewController+Location.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Location.swift"; sourceTree = "<group>"; };
 		AD2611290000000000000003 /* AlbumViewController+Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Metadata.swift"; sourceTree = "<group>"; };
+		AD2611290000000000000005 /* AlbumViewController+Map.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Map.swift"; sourceTree = "<group>"; };
 		AD26F0FE2FB8D3B600C86BAC /* CoreData.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreData.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CoreData.framework; sourceTree = DEVELOPER_DIR; };
 		AD26F1002FB8D3BD00C86BAC /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/iOSSupport/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
 		AD26F1022FB8D3F500C86BAC /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = DEVELOPER_DIR; };
@@ -1860,6 +1862,7 @@
 				ADBE0C222BE961E300F16A50 /* AlbumViewController+Edit.swift */,
 				AD2611290000000000000001 /* AlbumViewController+Location.swift */,
 				AD2611290000000000000003 /* AlbumViewController+Metadata.swift */,
+				AD2611290000000000000005 /* AlbumViewController+Map.swift */,
 				ADBE0C242BE9624C00F16A50 /* AlbumViewController+CopyMove.swift */,
 				ADBE0C282BE9631900F16A50 /* AlbumViewController+Rotate.swift */,
 				ADBE0C2A2BE9635800F16A50 /* AlbumViewController+Share.swift */,
@@ -2634,6 +2637,7 @@
 				ADBE0C232BE961E300F16A50 /* AlbumViewController+Edit.swift in Sources */,
 				AD2611290000000000000002 /* AlbumViewController+Location.swift in Sources */,
 				AD2611290000000000000004 /* AlbumViewController+Metadata.swift in Sources */,
+				AD2611290000000000000006 /* AlbumViewController+Map.swift in Sources */,
 				ADBDD9372441AB3800F19DFC /* LabelTableViewCell.swift in Sources */,
 				AD36C0832DEA258400D30C8D /* CounterPrefixSelectorTableViewCell.swift in Sources */,
 				ADEC6B032455A3520011527C /* LocalAlbumsProvider.swift in Sources */,

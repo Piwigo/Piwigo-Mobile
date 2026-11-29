@@ -221,6 +221,14 @@ extension SelectCategoryViewController
     func dissociateImages(fromAlbum albumData: Album) {
         let albumID = albumData.pwgID
         let imageIDs = self.inputImages.map({ $0.pwgID })
+        // Orphans belong to no album on the server: they only leave the album of orphans in cache
+        if albumID == pwgSmartAlbum.orphans.rawValue {
+            albumData.removeFromImages(self.inputImages)
+            try? AlbumProvider().updateAlbums(removingImages: Int64(self.inputImages.count), fromAlbum: albumData,
+                                              inContext: mainContext)
+            self.didMoveImagesWithSuccess()
+            return
+        }
         // Send requests to Piwigo server
         Task {
             do throws(PwgKitError) {

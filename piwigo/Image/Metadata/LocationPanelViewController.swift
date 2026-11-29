@@ -220,6 +220,12 @@ final class LocationPanelViewController: UIViewController
         geocoder.cancelGeocode()
     }
 
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        // The album views under this one are not in the window and miss the change of appearance
+        UITools.shared.applyColorPalette(for: traitCollection.userInterfaceStyle)
+    }
+
     @MainActor
     @objc func applyColorPalette() {
         view.backgroundColor = PwgColor.background
@@ -360,7 +366,7 @@ final class LocationPanelViewController: UIViewController
 
     /// Groups of photos which can be seen together at the current scale, from the largest to the smallest:
     /// the largest group that a screen can contain, then the largest among the remaining photos, and so on
-    private static func groups(of points: [MKMapPoint], fittingIn window: MKMapSize)
+    static func groups(of points: [MKMapPoint], fittingIn window: MKMapSize)
         -> [(count: Int, centre: CLLocationCoordinate2D)] {
         var remaining = points
         var groups = [(count: Int, centre: CLLocationCoordinate2D)]()
@@ -796,6 +802,8 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
     private let imageView = UIImageView()
     private let arrowLayer = CAShapeLayer()
     private let badgeLabel = UILabel()
+    /// Called when no photo of the view has its thumbnail yet, for loading the thumbnails on demand (map of all photos)
+    var onNeedsThumbnail: ((LocationPhotoAnnotation) -> Void)?
 
     /// Margins keeping the thumbnails, which stand above their location, inside the map
     static var framingInsets: UIEdgeInsets {
@@ -876,6 +884,7 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
         } else {
             imageView.image = UIImage(systemName: "photo")
             imageView.contentMode = .center
+            if let first = photos.first { onNeedsThumbnail?(first) }
         }
 
         // Number of photos of a group
@@ -903,7 +912,8 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
         imageView.backgroundColor = PwgColor.background
         imageView.tintColor = PwgColor.rightLabel
         arrowLayer.fillColor = PwgColor.background.cgColor
-        badgeLabel.backgroundColor = PwgColor.tintColor
+        // Not the tint colour, which is the label colour since iOS 26: white on white in dark mode
+        badgeLabel.backgroundColor = PwgColor.orange
         badgeLabel.layer.borderColor = PwgColor.background.cgColor
     }
 
