@@ -354,6 +354,7 @@
 		ADBDD9392441AFCF00F19DFC /* ButtonTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADBDD9382441AFCF00F19DFC /* ButtonTableViewCell.swift */; };
 		ADBE0C232BE961E300F16A50 /* AlbumViewController+Edit.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADBE0C222BE961E300F16A50 /* AlbumViewController+Edit.swift */; };
 		AD2611290000000000000002 /* AlbumViewController+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611290000000000000001 /* AlbumViewController+Location.swift */; };
+		AD2611290000000000000004 /* AlbumViewController+Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611290000000000000003 /* AlbumViewController+Metadata.swift */; };
 		ADBE0C252BE9624C00F16A50 /* AlbumViewController+CopyMove.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADBE0C242BE9624C00F16A50 /* AlbumViewController+CopyMove.swift */; };
 		ADBE0C272BE962D200F16A50 /* AlbumViewController+Favorite.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADBE0C262BE962D200F16A50 /* AlbumViewController+Favorite.swift */; };
 		ADBE0C292BE9631900F16A50 /* AlbumViewController+Rotate.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADBE0C282BE9631900F16A50 /* AlbumViewController+Rotate.swift */; };
@@ -947,6 +948,7 @@
 		ADBDD9382441AFCF00F19DFC /* ButtonTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ButtonTableViewCell.swift; sourceTree = "<group>"; };
 		ADBE0C222BE961E300F16A50 /* AlbumViewController+Edit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Edit.swift"; sourceTree = "<group>"; };
 		AD2611290000000000000001 /* AlbumViewController+Location.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Location.swift"; sourceTree = "<group>"; };
+		AD2611290000000000000003 /* AlbumViewController+Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Metadata.swift"; sourceTree = "<group>"; };
 		ADBE0C242BE9624C00F16A50 /* AlbumViewController+CopyMove.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+CopyMove.swift"; sourceTree = "<group>"; };
 		ADBE0C262BE962D200F16A50 /* AlbumViewController+Favorite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Favorite.swift"; sourceTree = "<group>"; };
 		ADBE0C282BE9631900F16A50 /* AlbumViewController+Rotate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Rotate.swift"; sourceTree = "<group>"; };
@@ -1857,6 +1859,7 @@
 				ADBE0C262BE962D200F16A50 /* AlbumViewController+Favorite.swift */,
 				ADBE0C222BE961E300F16A50 /* AlbumViewController+Edit.swift */,
 				AD2611290000000000000001 /* AlbumViewController+Location.swift */,
+				AD2611290000000000000003 /* AlbumViewController+Metadata.swift */,
 				ADBE0C242BE9624C00F16A50 /* AlbumViewController+CopyMove.swift */,
 				ADBE0C282BE9631900F16A50 /* AlbumViewController+Rotate.swift */,
 				ADBE0C2A2BE9635800F16A50 /* AlbumViewController+Share.swift */,
@@ -2630,6 +2633,7 @@
 				AD6BA1002BA5D2FA00755257 /* PasteboardImagesViewController+HeaderDelegate.swift in Sources */,
 				ADBE0C232BE961E300F16A50 /* AlbumViewController+Edit.swift in Sources */,
 				AD2611290000000000000002 /* AlbumViewController+Location.swift in Sources */,
+				AD2611290000000000000004 /* AlbumViewController+Metadata.swift in Sources */,
 				ADBDD9372441AB3800F19DFC /* LabelTableViewCell.swift in Sources */,
 				AD36C0832DEA258400D30C8D /* CounterPrefixSelectorTableViewCell.swift in Sources */,
 				ADEC6B032455A3520011527C /* LocalAlbumsProvider.swift in Sources */,
