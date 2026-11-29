@@ -1,6 +1,6 @@
-• Přizpůsobuje rozvržení oknům s měnitelnou velikostí a skládacím iPhonům
-• Přizpůsobuje tabulky a záhlaví obrazovkám se zaoblenými rohy
-• Opravuje šířku alb a velikost náhledů fotek
-• Zobrazuje logo Piwigo při sdílení odkazu na album
-• Opravuje štítky fotek a zrychluje jejich import
+• Zobrazuje metadata fotografií, videí a souborů PDF, nově i z jiných aplikací pomocí akce Metadata
+• Přidává nebo upravuje polohu fotografií, jednotlivě nebo hromadně
+• Synchronizuje název, autora, datum, popis a štítky fotografií s metadaty jejich souborů
+• Zobrazuje fotografie na mapě, seskupené podle místa
+• Vyžaduje Piwigo 13 nebo novější
 • Opravuje chyby a vylepšuje rozhraní

@@ -1,6 +1,6 @@
-• Adapta o layout às janelas redimensionáveis e aos iPhones dobráveis
-• Ajusta as tabelas e os cabeçalhos às telas com cantos arredondados
-• Corrige a largura dos álbuns e o tamanho das miniaturas das fotos
-• Apresenta o logotipo do Piwigo ao compartilhar um link para um álbum
-• Corrige as etiquetas das fotos e acelera sua importação
+• Mostra os metadados de fotos, vídeos e arquivos PDF, também a partir de outros apps com a nova ação Metadados
+• Adiciona ou ajusta a localização das fotos, uma a uma ou várias de uma vez
+• Sincroniza o título, o autor, a data, a descrição e as tags das fotos com os metadados de seus arquivos
+• Mostra as fotos em um mapa, agrupadas por lugar
+• Requer Piwigo 13 ou posterior
 • Corrige erros e melhora a interface

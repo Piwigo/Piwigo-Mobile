@@ -1,6 +1,6 @@
-• Menyesuaikan tata letak dengan jendela yang dapat diubah ukurannya dan iPhone lipat
-• Menyesuaikan tabel dan tajuk dengan layar bersudut membulat
-• Memperbaiki lebar album dan ukuran miniatur foto
-• Menampilkan logo Piwigo saat membagikan tautan ke album
-• Memperbaiki tag foto dan mempercepat impornya
+• Menampilkan metadata foto, video, dan file PDF, juga dari app lain dengan tindakan Metadata yang baru
+• Menambahkan atau menyesuaikan lokasi foto, satu per satu atau beberapa sekaligus
+• Menyinkronkan judul, penulis, tanggal, deskripsi, dan tag foto dengan metadata filenya
+• Menampilkan foto di peta, dikelompokkan menurut tempat
+• Memerlukan Piwigo 13 atau lebih baru
 • Perbaikan bug dan peningkatan antarmuka

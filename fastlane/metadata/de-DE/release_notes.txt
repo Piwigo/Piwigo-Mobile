@@ -1,6 +1,6 @@
-• Passt das Layout an Fenster mit veränderbarer Größe und faltbare iPhones an
-• Passt Tabellen und Überschriften an Bildschirme mit abgerundeten Ecken an
-• Korrigiert die Breite der Alben und die Größe der Fotominiaturen
-• Zeigt das Piwigo-Logo beim Teilen eines Links zu einem Album
-• Korrigiert die Schlagwörter der Fotos und beschleunigt deren Import
+• Zeigt die Metadaten von Fotos, Videos und PDF-Dateien, auch aus anderen Apps mit der neuen Aktion „Metadaten“
+• Fügt den Ort von Fotos hinzu oder passt ihn an, einzeln oder für mehrere auf einmal
+• Gleicht Titel, Autor, Datum, Beschreibung und Schlagwörter der Fotos mit den Metadaten ihrer Dateien ab
+• Zeigt die Fotos auf einer Karte, nach Ort gruppiert
+• Erfordert Piwigo 13 oder neuer
 • Fehlerbehebungen und Verbesserungen der Benutzeroberfläche

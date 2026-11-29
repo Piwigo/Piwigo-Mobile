@@ -113,6 +113,9 @@ final class ReleaseNotesViewController: UIViewController {
         // Release notes attributed string
         let notesAttributedString = NSMutableAttributedString(string: "")
         
+        // Release 4.5.x - Bundle string
+        notesAttributedString.append(releaseNotes("v4.5.0_text", comment: "v4.5.0 Release Notes text"))
+        
         // Release 4.4.x - Bundle string
         notesAttributedString.append(releaseNotes("v4.4.3_text", comment: "v4.4.3 Release Notes text"))
         notesAttributedString.append(releaseNotes("v4.4.2_text", comment: "v4.4.2 Release Notes text"))

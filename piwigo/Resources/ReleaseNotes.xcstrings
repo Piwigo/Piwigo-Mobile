@@ -13876,6 +13876,131 @@
           }
         }
       }
+    },
+    "v4.5.0_text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإصدار 4.5\n\n• عرض البيانات الوصفية للصور ومقاطع الفيديو وملفات PDF، ومن التطبيقات الأخرى أيضًا عبر الإجراء الجديد «البيانات الوصفية»\n• إضافة موقع الصور أو تعديله، صورةً صورة أو لعدة صور دفعة واحدة\n• مزامنة عنوان الصور ومؤلفها وتاريخها ووصفها ووسومها مع البيانات الوصفية لملفاتها\n• عرض الصور على خريطة، مجمّعة حسب المكان\n• يتطلب Piwigo 13 أو أحدث\n• إصلاح العلل وتحسين الواجهة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verze 4.5\n\n• Zobrazuje metadata fotografií, videí a souborů PDF, nově i z jiných aplikací pomocí akce Metadata\n• Přidává nebo upravuje polohu fotografií, jednotlivě nebo hromadně\n• Synchronizuje název, autora, datum, popis a štítky fotografií s metadaty jejich souborů\n• Zobrazuje fotografie na mapě, seskupené podle místa\n• Vyžaduje Piwigo 13 nebo novější\n• Opravuje chyby a vylepšuje rozhraní"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.5\n\n• Viser metadata for fotos, videoer og PDF-filer, også fra andre apps med den nye handling Metadata\n• Tilføjer eller justerer placeringen af fotos, ét ad gangen eller flere på én gang\n• Synkroniserer titel, forfatter, dato, beskrivelse og tags for fotos med metadataene i deres filer\n• Viser fotos på et kort, grupperet efter sted\n• Kræver Piwigo 13 eller nyere\n• Retter fejl og forbedrer brugerfladen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.5\n\n• Zeigt die Metadaten von Fotos, Videos und PDF-Dateien, auch aus anderen Apps mit der neuen Aktion „Metadaten“\n• Fügt den Ort von Fotos hinzu oder passt ihn an, einzeln oder für mehrere auf einmal\n• Gleicht Titel, Autor, Datum, Beschreibung und Schlagwörter der Fotos mit den Metadaten ihrer Dateien ab\n• Zeigt die Fotos auf einer Karte, nach Ort gruppiert\n• Erfordert Piwigo 13 oder neuer\n• Behebt Fehler und verbessert die Benutzeroberfläche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.5\n\n• Presents the metadata of photos, videos and PDF files, also from other apps with the new Metadata action\n• Adds or adjusts the location of photos, one by one or several at once\n• Syncs the title, author, date, description and tags of photos with the metadata of their files\n• Presents the photos on a map, grouped by place\n• Requires Piwigo 13 or later\n• Fixes bugs and improves the interface"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión 4.5\n\n• Muestra los metadatos de fotos, vídeos y archivos PDF, también desde otras apps con la nueva acción Metadatos\n• Añade o ajusta la ubicación de las fotos, una a una o varias a la vez\n• Sincroniza el título, el autor, la fecha, la descripción y las etiquetas de las fotos con los metadatos de sus archivos\n• Muestra las fotos en un mapa, agrupadas por lugar\n• Requiere Piwigo 13 o posterior\n• Corrige errores y mejora la interfaz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.5\n\n• Présente les métadonnées des photos, vidéos et fichiers PDF, également depuis d'autres apps avec la nouvelle action Métadonnées\n• Ajoute ou ajuste la position des photos, une par une ou plusieurs à la fois\n• Synchronise le titre, l'auteur, la date, la description et les tags des photos avec les métadonnées de leurs fichiers\n• Présente les photos sur une carte, regroupées par lieu\n• Nécessite Piwigo 13 ou ultérieur\n• Corrige des bogues et améliore l'interface"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4.5-ös verzió\n\n• Megjeleníti a fényképek, videók és PDF-fájlok metaadatait, más alkalmazásokból is az új Metaadatok művelettel\n• Hozzáadja vagy módosítja a fényképek helyét, egyenként vagy többet egyszerre\n• Szinkronizálja a fényképek címét, szerzőjét, dátumát, leírását és címkéit a fájljaik metaadataival\n• Térképen jeleníti meg a fényképeket, hely szerint csoportosítva\n• Piwigo 13 vagy újabb szükséges\n• Hibajavítások és a felület fejlesztése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versi 4.5\n\n• Menampilkan metadata foto, video, dan file PDF, juga dari app lain dengan tindakan Metadata yang baru\n• Menambahkan atau menyesuaikan lokasi foto, satu per satu atau beberapa sekaligus\n• Menyinkronkan judul, penulis, tanggal, deskripsi, dan tag foto dengan metadata filenya\n• Menampilkan foto di peta, dikelompokkan menurut tempat\n• Memerlukan Piwigo 13 atau lebih baru\n• Memperbaiki bug dan menyempurnakan antarmuka"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versione 4.5\n\n• Mostra i metadati di foto, video e file PDF, anche da altre app con la nuova azione Metadati\n• Aggiunge o regola la posizione delle foto, una alla volta o più insieme\n• Sincronizza titolo, autore, data, descrizione e tag delle foto con i metadati dei loro file\n• Mostra le foto su una mappa, raggruppate per luogo\n• Richiede Piwigo 13 o successivo\n• Corregge errori e migliora l'interfaccia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン 4.5\n\n• 写真、ビデオ、PDF ファイルのメタデータを表示。新しい「メタデータ」アクションでほかの App からも表示可能\n• 写真の位置情報を 1 枚ずつ、または複数まとめて追加・調整\n• 写真のタイトル、作成者、日付、説明、タグをファイルのメタデータと同期\n• 写真を場所ごとにまとめて地図に表示\n• Piwigo 13 以降が必要\n• 不具合の修正とインターフェイスの改善"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versie 4.5\n\n• Toont de metadata van foto's, video's en pdf-bestanden, ook vanuit andere apps met de nieuwe actie Metadata\n• Voegt de locatie van foto's toe of past die aan, één voor één of meerdere tegelijk\n• Synchroniseert de titel, auteur, datum, beschrijving en tags van foto's met de metadata van hun bestanden\n• Toont de foto's op een kaart, gegroepeerd per plaats\n• Vereist Piwigo 13 of nieuwer\n• Verhelpt fouten en verbetert de interface"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wersja 4.5\n\n• Wyświetla metadane zdjęć, filmów i plików PDF, także z innych aplikacji za pomocą nowej czynności Metadane\n• Dodaje lub dostosowuje lokalizację zdjęć, pojedynczo lub kilku naraz\n• Synchronizuje tytuł, autora, datę, opis i tagi zdjęć z metadanymi ich plików\n• Wyświetla zdjęcia na mapie, pogrupowane według miejsca\n• Wymaga Piwigo 13 lub nowszego\n• Poprawia błędy i ulepsza interfejs"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão 4.5\n\n• Mostra os metadados de fotos, vídeos e arquivos PDF, também a partir de outros apps com a nova ação Metadados\n• Adiciona ou ajusta a localização das fotos, uma a uma ou várias de uma vez\n• Sincroniza o título, o autor, a data, a descrição e as tags das fotos com os metadados de seus arquivos\n• Mostra as fotos em um mapa, agrupadas por lugar\n• Requer Piwigo 13 ou posterior\n• Corrige erros e melhora a interface"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão 4.5\n\n• Apresenta os metadados de fotografias, vídeos e ficheiros PDF, também a partir de outras apps com a nova ação Metadados\n• Adiciona ou ajusta a localização das fotografias, uma a uma ou várias de uma vez\n• Sincroniza o título, o autor, a data, a descrição e as etiquetas das fotografias com os metadados dos seus ficheiros\n• Apresenta as fotografias num mapa, agrupadas por local\n• Requer Piwigo 13 ou posterior\n• Corrige erros e melhora a interface"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия 4.5\n\n• Показывает метаданные фото, видео и PDF-файлов, в том числе из других приложений с помощью нового действия «Метаданные»\n• Добавляет или уточняет местоположение фото, по одному или сразу для нескольких\n• Синхронизирует название, автора, дату, описание и теги фото с метаданными их файлов\n• Показывает фото на карте, сгруппированные по местам\n• Требуется Piwigo 13 или новее\n• Исправляет ошибки и улучшает интерфейс"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.5\n\n• Visar metadata för bilder, videor och PDF-filer, även från andra appar med den nya åtgärden Metadata\n• Lägger till eller justerar platsen för bilder, en i taget eller flera samtidigt\n• Synkroniserar titel, upphovsperson, datum, beskrivning och taggar för bilder med metadata i deras filer\n• Visar bilderna på en karta, grupperade efter plats\n• Kräver Piwigo 13 eller senare\n• Åtgärdar fel och förbättrar gränssnittet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версія 4.5\n\n• Показує метадані фото, відео та PDF-файлів, зокрема з інших програм за допомогою нової дії «Метадані»\n• Додає або уточнює місцезнаходження фото, по одному чи одразу для кількох\n• Синхронізує назву, автора, дату, опис і теги фото з метаданими їхніх файлів\n• Показує фото на мапі, згруповані за місцями\n• Потрібен Piwigo 13 або новіший\n• Виправляє помилки та покращує інтерфейс"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 4.5\n\n• 显示照片、视频和 PDF 文件的元数据，也可通过新的“元数据”操作在其他 App 中查看\n• 逐张或批量添加或调整照片的位置\n• 将照片的标题、作者、日期、描述和标签与其文件的元数据同步\n• 在地图上按地点分组显示照片\n• 需要 Piwigo 13 或更高版本\n• 修复错误并改进界面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 4.5\n\n• 顯示照片、影片與 PDF 檔案的中繼資料，也可透過新的「中繼資料」動作在其他 App 中檢視\n• 逐張或批次加入或調整照片的位置\n• 將照片的標題、作者、日期、描述與標籤和其檔案的中繼資料同步\n• 在地圖上依地點分組顯示照片\n• 需要 Piwigo 13 或以上版本\n• 修正錯誤並改善介面"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
