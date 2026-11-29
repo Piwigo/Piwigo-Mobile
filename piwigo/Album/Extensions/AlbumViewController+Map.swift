@@ -49,7 +49,6 @@ extension AlbumViewController
 final class AlbumMapViewController: UIViewController
 {
     private let mapView = MKMapView()
-    private let emptyLabel = UILabel()
     private var mapModeButton: UIButton?
     private var mapModeBarButton: UIBarButtonItem?
     private lazy var mainContext: NSManagedObjectContext = DataController.shared.mainContext
@@ -102,7 +101,6 @@ final class AlbumMapViewController: UIViewController
             mapView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
         configureMapModeButton()
-        configureEmptyLabel()
 
         // Photos of the cache whose location is known
         let fetchRequest = Image.fetchRequest()
@@ -159,8 +157,6 @@ final class AlbumMapViewController: UIViewController
         view.backgroundColor = PwgColor.background
         navigationController?.navigationBar.configAppearance(withLargeTitles: false)
         mapView.tintColor = PwgColor.tintColor
-        emptyLabel.textColor = PwgColor.leftLabel
-        emptyLabel.backgroundColor = PwgColor.background.withAlphaComponent(0.9)
         for annotationView in annotationViews.allObjects {
             annotationView.applyColorPalette()
         }
@@ -239,28 +235,6 @@ final class AlbumMapViewController: UIViewController
         mapModeButton?.menu = menu
     }
 
-    /// Shown while no photo of the cache has a known location
-    private func configureEmptyLabel() {
-        emptyLabel.text = String(localized: "categoryDiscoverMap_none",
-                                 comment: "No photo with a known location has been loaded yet.")
-        emptyLabel.font = .preferredFont(forTextStyle: .callout)
-        emptyLabel.adjustsFontForContentSizeCategory = true
-        emptyLabel.numberOfLines = 0
-        emptyLabel.textAlignment = .center
-        emptyLabel.layer.cornerRadius = 12
-        emptyLabel.clipsToBounds = true
-        emptyLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(emptyLabel)
-        NSLayoutConstraint.activate([
-            emptyLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            emptyLabel.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -24),
-            emptyLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 24),
-            emptyLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -24),
-            emptyLabel.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
-        ])
-    }
-
-
     // MARK: - Photos
     /// The annotations follow the photos of the cache: photos loaded while the map is shown appear on it
     private func updateAnnotations() {
@@ -298,13 +272,12 @@ final class AlbumMapViewController: UIViewController
         photosByID = newPhotos
         mapView.removeAnnotations(removed)
         mapView.addAnnotations(added)
-        emptyLabel.isHidden = photosByID.isEmpty == false
         updateSubtitle()
     }
 
-    /// Number of photos of the cache shown on the map, e.g. "28 geotagged photos in cache"
+    /// Number of photos of the cache shown on the map, e.g. "28 geotagged photos in cache", also when there is none
     private func updateSubtitle() {
-        let subtitle = photosByID.isEmpty ? "" : String.localizedStringWithFormat(
+        let subtitle = String.localizedStringWithFormat(
             String(localized: "categoryDiscoverMap_cached", comment: "%lld geotagged photos in cache"),
             Int64(photosByID.count))
         if #available(iOS 26.0, *) {
