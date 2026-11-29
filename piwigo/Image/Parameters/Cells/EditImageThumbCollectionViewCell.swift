@@ -97,7 +97,7 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         removeButtonView.isHidden = !hasRemove
 
         // Image size in pixels, file size
-        self.imageSize?.text = imageData.fullRes?.pixels ?? "?x?"
+        self.imageSize?.text = imageData.fullRes?.pixels ?? "? × ?"
         self.imageFileSize?.text = ByteCountFormatter.string(fromByteCount: imageData.fileSize, countStyle: .file)
         
         // Image date and time
