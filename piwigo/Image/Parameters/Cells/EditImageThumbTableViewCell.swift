@@ -25,6 +25,8 @@ final class EditImageThumbTableViewCell: UITableViewCell, UICollectionViewDelega
     @IBOutlet private var editImageThumbCollectionView: UICollectionView!
 
     private var images: [Image]?
+    private var hasRenameOption = true
+    private var hasClearBackground = false
     private var startingScrollingOffset = CGPoint.zero
 
     override func awakeFromNib() {
@@ -35,12 +37,17 @@ final class EditImageThumbTableViewCell: UITableViewCell, UICollectionViewDelega
             bundle: nil), forCellWithReuseIdentifier: "EditImageThumbCollectionViewCell")
     }
 
-    func config(withImages imageSelection: [Image]?) {
+    /// - Parameter hasRename: false hides the buttons renaming the files, e.g. in Sync Metadata
+    /// - Parameter clearBackground: true shows the photos on the table background, e.g. in Sync Metadata
+    func config(withImages imageSelection: [Image]?, renameOption hasRename: Bool = true,
+                clearBackground: Bool = false) {
         // Data
         images = imageSelection
+        hasRenameOption = hasRename
+        hasClearBackground = clearBackground
 
         // Collection of images
-        backgroundColor = PwgColor.cellBackground
+        backgroundColor = clearBackground ? .clear : PwgColor.cellBackground
         if editImageThumbCollectionView == nil {
             editImageThumbCollectionView = UICollectionView(frame: CGRect.zero,
                                                             collectionViewLayout: UICollectionViewFlowLayout())
@@ -71,7 +78,8 @@ extension EditImageThumbTableViewCell: UICollectionViewDataSource
             #endif
             return EditImageThumbCollectionViewCell()
         }
-        cell.config(withImage: images?[indexPath.row], removeOption: ((images?.count ?? 0) > 1))
+        cell.config(withImage: images?[indexPath.row], removeOption: ((images?.count ?? 0) > 1),
+                    renameOption: hasRenameOption, clearBackground: hasClearBackground)
         cell.delegate = self
         return cell
     }

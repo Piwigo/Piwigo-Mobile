@@ -54,11 +54,13 @@ extension AlbumViewController
     
     // MARK: - Images Menu
     /// - for editing image parameters
+    /// - for syncing the properties held by Piwigo with the metadata of the files
     func imagesMenu() -> UIMenu {
         let menuId = UIMenu.Identifier("org.piwigo.images.imageMenu")
         let menu = UIMenu(title: "", image: nil, identifier: menuId,
                           options: UIMenu.Options.displayInline,
                           children: [editParamsAction(),
+                                     syncMetadataAction(),
                                      rotateMenu()].compactMap({$0}))
         return menu
     }
@@ -245,6 +247,7 @@ extension AlbumViewController
         // Prepare variable for HUD and attribute action
         switch action {
         case .edit              /* Edit images parameters */,
+             .syncMetadata      /* Compare properties with metadata */,
              .delete            /* Distinguish orphanes and ask for confirmation */,
              .share             /* Check Photo Library access rights */:
             
@@ -298,6 +301,8 @@ extension AlbumViewController
         switch action {
         case .edit          /* Edit images parameters */:
             editImages(withIDs: imageIDs)
+        case .syncMetadata  /* Compare properties with metadata */:
+            syncMetadata(ofImagesWithIDs: imageIDs)
         case .delete        /* Distinguish orphanes and ask for confirmation */:
             askDeleteConfirmation(forImagesWithID: imageIDs, contextually: contextually)
         case .share         /* Check Photo Library access rights */:

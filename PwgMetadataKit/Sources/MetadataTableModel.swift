@@ -238,7 +238,7 @@ public struct MetadataTableModel: Sendable {
             newLists[.group(group)] = MetadataList(entries: entries)
         }
         // The versions of the Exif and GPS tags are metadata like the others: the Exif version opens the description
-        // of the file, the GPS version closes the location
+        // of the file, the GPS version opens the location
         if let version = metadata.exif?.version {
             let name = String(localized: "imageExif_ExifVersion", bundle: .module, comment: "Exif Version")
             newLists[.group(.image), default: MetadataList()].entries.insert(
@@ -246,8 +246,8 @@ public struct MetadataTableModel: Sendable {
         }
         if let version = metadata.gps?.version {
             let name = String(localized: "imageGps_GPSVersion", bundle: .module, comment: "GPS Version")
-            newLists[.group(.location), default: MetadataList()].entries.append(
-                ImageMetadataEntry(key: "GPSVersion", name: name, value: version))
+            newLists[.group(.location), default: MetadataList()].entries.insert(
+                ImageMetadataEntry(key: "GPSVersion", name: name, value: version), at: 0)
         }
         newLists[.maker(.nikon)] = MetadataList(entries: metadata.nikon?.entries ?? [])
         newLists[.maker(.canon)] = MetadataList(entries: metadata.canon?.entries ?? [])

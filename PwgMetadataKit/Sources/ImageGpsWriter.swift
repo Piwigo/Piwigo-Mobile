@@ -25,7 +25,7 @@ public enum ImageGpsWriter
     /// Formats whose GPS tags can be rewritten by ImageIO without re-encoding the image and which the Piwigo server
     /// reads: JPEG, TIFF and HEIF. PNG is not read by the PHP of the server, WebP cannot be written by ImageIO.
     public static func canWriteLocation(inFileWithExtension fileExtension: String) -> Bool {
-        return ["jpg", "jpeg", "jpe", "tif", "tiff", "heic", "heif"].contains(fileExtension.lowercased())
+        return ImageMetadataCopier.canWrite(inFileWithExtension: fileExtension)
     }
 
     /// GPS tags which no longer describe the photo once it is moved: altitude, speed, track, positioning error.
@@ -45,7 +45,7 @@ public enum ImageGpsWriter
 
         let options = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let imageSource = CGImageSourceCreateWithURL(source as CFURL, options),
-              let type = CGImageSourceGetType(imageSource), CGImageSourceGetCount(imageSource) > 0
+              CGImageSourceGetType(imageSource) != nil, CGImageSourceGetCount(imageSource) > 0
         else { throw .unreadableFile }
 
         // Tags to merge with the existing metadata: the new position, and kCFNull for the tags to remove
@@ -58,32 +58,8 @@ public enum ImageGpsWriter
         set("GPSLongitude", xmpCoordinate(abs(longitude), positive: "E", negative: "W", isNegative: longitude < 0) as CFString)
         for key in obsoleteKeys { set(key, kCFNull) }
 
-        // Copy of the image data with the merged metadata
-        let temporary = destination.deletingLastPathComponent()
-            .appendingPathComponent(".gps-" + UUID().uuidString + "." + destination.pathExtension)
-        guard let imageDestination = CGImageDestinationCreateWithURL(temporary as CFURL, type,
-                                                                     CGImageSourceGetCount(imageSource), nil)
-        else { throw .writeFailed }
-        let copyOptions: [CFString: Any] = [kCGImageDestinationMetadata: metadata,
-                                            kCGImageDestinationMergeMetadata: true]
-        var error: Unmanaged<CFError>?
-        guard CGImageDestinationCopyImageSource(imageDestination, imageSource, copyOptions as CFDictionary, &error)
-        else {
-            try? FileManager.default.removeItem(at: temporary)
-            throw .writeFailed
-        }
-
-        // The copy replaces the destination
-        do {
-            if FileManager.default.fileExists(atPath: destination.path) {
-                _ = try FileManager.default.replaceItemAt(destination, withItemAt: temporary)
-            } else {
-                try FileManager.default.moveItem(at: temporary, to: destination)
-            }
-        } catch {
-            try? FileManager.default.removeItem(at: temporary)
-            throw .writeFailed
-        }
+        // Copy of the image data with the merged metadata, which replaces the destination
+        guard ImageMetadataCopier.copy(imageSource, merging: metadata, to: destination) else { throw .writeFailed }
     }
 
     /// Coordinate written the way XMP does: "48,51.3960N" i.e. degrees, decimal minutes and hemisphere

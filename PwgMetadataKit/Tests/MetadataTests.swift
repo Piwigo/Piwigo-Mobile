@@ -13,6 +13,14 @@ import UniformTypeIdentifiers
 
 final class MetadataTests: XCTestCase
 {
+    /// The text with the decimal separator of the locale, numbers being formatted as the user wants
+    private func localized(_ text: String) -> String {
+        return text.replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ".")
+    }
+
+    /// The title of the location section as written in the lists
+    private var locationTitle: String { "[\(MetadataGroup.location.title)]" }
+
     /// A small JPEG file with the metadata given
     private func makeJPEG(properties: [String: Any], named name: String = "IMG_0042.jpg") throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -86,7 +94,7 @@ final class MetadataTests: XCTestCase
         XCTAssertEqual(summary.format, "JPEG")
         XCTAssertEqual(summary.camera, "Apple iPhone 16 Pro")
         XCTAssertEqual(summary.lens, "Back camera 6.86 mm f/1.78")
-        XCTAssertEqual(summary.shooting, ["ISO 80", "24 mm", "0 EV", "ƒ1.78", "1/727 s"])
+        XCTAssertEqual(summary.shooting, ["ISO 80", "24 mm", "0 EV", localized("ƒ1.78"), "1/727 s"])
         XCTAssertTrue(summary.flashFired)
         XCTAssertEqual(summary.source.width, 8)
         XCTAssertEqual(summary.source.height, 6)
@@ -122,8 +130,8 @@ final class MetadataTests: XCTestCase
 
     func testLensSpecification() {
         typealias Formatter = ImageMetadataFormatter
-        XCTAssertEqual(Formatter.formattedLensSpecification([24, 70, 2.8, 4] as [Any]), "24–70 mm f/2.8–4.0")
-        XCTAssertEqual(Formatter.formattedLensSpecification([50, 50, 1.8, 1.8] as [Any]), "50 mm f/1.8")
+        XCTAssertEqual(Formatter.formattedLensSpecification([24, 70, 2.8, 4] as [Any]), localized("24–70 mm f/2.8–4.0"))
+        XCTAssertEqual(Formatter.formattedLensSpecification([50, 50, 1.8, 1.8] as [Any]), localized("50 mm f/1.8"))
         XCTAssertNil(Formatter.formattedLensSpecification([0, 70, 2.8, 4] as [Any]))
     }
 
@@ -197,7 +205,7 @@ final class MetadataTests: XCTestCase
         model.update(with: metadata, isKnown: true)
         XCTAssertEqual(model.sections, [.summary, .group(.description), .group(.dateTime), .group(.location),
                                         .group(.rights)])
-        XCTAssertEqual(model.list(of: .group(.location)).entries.map(\.key), ["Latitude", "City", "GPSVersion"])
+        XCTAssertEqual(model.list(of: .group(.location)).entries.map(\.key), ["GPSVersion", "Latitude", "City"])
         XCTAssertEqual(model.list(of: .group(.dateTime)).entries.map(\.key), ["DateStamp", "DateCreated"])
     }
 
@@ -208,12 +216,12 @@ final class MetadataTests: XCTestCase
         let location = MetadataLocation(latitude: 52.0116, longitude: -4.3571, place: "Delft", address: "Markt 57")
         let text = model.asciiList(location: location)
         let blocks = text.components(separatedBy: "\n\n")
-        XCTAssertEqual(blocks.first?.components(separatedBy: "\n").first, "[Location]")
+        XCTAssertEqual(blocks.first?.components(separatedBy: "\n").first, locationTitle)
         XCTAssertTrue(text.contains("52.011600, -4.357100"))
         XCTAssertTrue(text.contains("Delft, Markt 57"))
         // The sections come in the order of the table, and their rows are sorted by name
         let titles = blocks.compactMap { $0.components(separatedBy: "\n").first }
-        XCTAssertEqual(titles.firstIndex(of: "[Location]"), 0)
+        XCTAssertEqual(titles.firstIndex(of: locationTitle), 0)
         XCTAssertEqual(titles.contains("[\(MetadataGroup.cameraLens.title)]"), true)
         for block in blocks {
             let names = block.components(separatedBy: "\n").dropFirst().map { $0.components(separatedBy: ": ")[0] }
@@ -262,7 +270,8 @@ final class MetadataTests: XCTestCase
         let dates = model.list(of: .group(.dateTime)).entries
         XCTAssertTrue(try XCTUnwrap(dates.first(where: { $0.key == "DateDigitized" })).value.hasSuffix("+01:00"))
         let rights = model.list(of: .group(.rights)).entries
-        XCTAssertEqual(rights.first(where: { $0.key == "Marked" })?.value, "Yes")
+        XCTAssertEqual(rights.first(where: { $0.key == "Marked" })?.value,
+                       String(localized: "imageAppleStable_1", bundle: .module))
         XCTAssertEqual(rights.first(where: { $0.key == "WebStatement" })?.value, "https://example.org/rights")
         XCTAssertEqual(model.list(of: .group(.image)).entries.first(where: { $0.key == "CreatorTool" })?.value, "Probe 1.0")
     }
@@ -271,13 +280,13 @@ final class MetadataTests: XCTestCase
         typealias Moment = ImageDatesReader.Moment
         XCTAssertTrue(try XCTUnwrap(Moment(iso: "2024-01-05T12:34:56+01:00")).text.hasSuffix("+01:00"))
         XCTAssertTrue(try XCTUnwrap(Moment(iso: "2024-01-05T12:34Z")).text.hasSuffix(" UTC"))
-        XCTAssertTrue(try XCTUnwrap(Moment(iso: "2024-01-05T12:34:56.789")).text.contains(":34:56.789"))
+        XCTAssertTrue(try XCTUnwrap(Moment(iso: "2024-01-05T12:34:56.789")).text.contains(localized(":34:56.789")))
         XCTAssertFalse(try XCTUnwrap(Moment(iso: "2024-01-05")).text.contains(":"))
         XCTAssertNil(Moment(iso: "last Tuesday"))
         XCTAssertNil(Moment(iso: "2024-13-05"))
         // Exif, with sub-seconds and offset which have keys of their own
         let exif = try XCTUnwrap(Moment(exif: "2015:10:11 14:23:17", subsec: "538", offset: "+09:00"))
-        XCTAssertTrue(exif.text.contains(":23:17.538") && exif.text.hasSuffix("+09:00"))
+        XCTAssertTrue(exif.text.contains(localized(":23:17.538")) && exif.text.hasSuffix("+09:00"))
         // IPTC writes the offset without a colon
         let iptc = try XCTUnwrap(Moment(iptcDate: "20151011", time: "142317+0900"))
         XCTAssertEqual(iptc.offset, "+09:00")
@@ -304,7 +313,7 @@ final class MetadataTests: XCTestCase
         let dates = model.list(of: .group(.dateTime)).entries
         // One row for each moment, the date, time, sub-seconds and offset together
         XCTAssertEqual(dates.map(\.key), ["DateTaken", "DateDigitized", "DateModified", "GPSDateTime"])
-        XCTAssertTrue(dates[0].value.contains(":23:17.538") && dates[0].value.hasSuffix("+09:00"))
+        XCTAssertTrue(dates[0].value.contains(localized(":23:17.538")) && dates[0].value.hasSuffix("+09:00"))
         XCTAssertTrue(dates[3].value.hasSuffix("UTC"))
         // The rows of the directories are not shown again
         XCTAssertNil(model.list(of: .group(.dateTime)).entries.first(where: { $0.key == "TimeCreated" }))

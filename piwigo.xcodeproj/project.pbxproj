@@ -51,9 +51,6 @@
 		AD12D6F62AA657080038BBFF /* VideoControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD12D6F52AA657080038BBFF /* VideoControlsView.swift */; };
 		AD13BF5529E9A77B0099DCF5 /* Device+Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF3EC0B2516515500379E53 /* Device+Model.swift */; };
 		AD13CD712B8E5A79001ACBE8 /* ImageViewController+Rotate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD13CD702B8E5A79001ACBE8 /* ImageViewController+Rotate.swift */; };
-		AD2611260000000000000002 /* LocationPanelViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611260000000000000001 /* LocationPanelViewController.swift */; };
-		AD2611260000000000000004 /* LocationPanelViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD2611260000000000000003 /* LocationPanelViewController.storyboard */; };
-		AD2611260000000000000006 /* ImageViewController+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611260000000000000005 /* ImageViewController+Location.swift */; };
 		AD1477CD2A3BA3020010BD78 /* WhatsNewViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD1477CC2A3BA3020010BD78 /* WhatsNewViewController.storyboard */; };
 		AD1477D32A3BB23B0010BD78 /* WhatsNewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1477D22A3BB23B0010BD78 /* WhatsNewViewController.swift */; };
 		AD1644032E8942C5002B555F /* RenameFileTableHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1644022E8942C5002B555F /* RenameFileTableHeaderView.swift */; };
@@ -111,6 +108,11 @@
 		AD26102600000000000000CE /* PwgMetadataKit in Frameworks */ = {isa = PBXBuildFile; productRef = AD26102600000000000000D1 /* PwgMetadataKit */; };
 		AD26102600000000000000CF /* PwgKit in Frameworks */ = {isa = PBXBuildFile; productRef = AD26102600000000000000D2 /* PwgKit */; };
 		AD26102600000000000000DC /* metadataExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000BE /* metadataExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AD2611260000000000000002 /* LocationPanelViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611260000000000000001 /* LocationPanelViewController.swift */; };
+		AD2611260000000000000004 /* LocationPanelViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD2611260000000000000003 /* LocationPanelViewController.storyboard */; };
+		AD2611260000000000000006 /* ImageViewController+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611260000000000000005 /* ImageViewController+Location.swift */; };
+		AD2611270000000000000002 /* SyncMetadataViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611270000000000000001 /* SyncMetadataViewController.swift */; };
+		AD2611270000000000000004 /* SyncMetadataViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD2611270000000000000003 /* SyncMetadataViewController.storyboard */; };
 		AD26F0FF2FB8D3B600C86BAC /* CoreData.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD26F0FE2FB8D3B600C86BAC /* CoreData.framework */; };
 		AD26F1012FB8D3BD00C86BAC /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD26F1002FB8D3BD00C86BAC /* UIKit.framework */; };
 		AD26F1032FB8D3F500C86BAC /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD26F1022FB8D3F500C86BAC /* UniformTypeIdentifiers.framework */; };
@@ -581,9 +583,6 @@
 		AD0FF9B721316ECE0094B907 /* SnapshotHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = SnapshotHelper.swift; path = fastlane/SnapshotHelper.swift; sourceTree = SOURCE_ROOT; };
 		AD12D6F52AA657080038BBFF /* VideoControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoControlsView.swift; sourceTree = "<group>"; };
 		AD13CD702B8E5A79001ACBE8 /* ImageViewController+Rotate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "ImageViewController+Rotate.swift"; sourceTree = "<group>"; };
-		AD2611260000000000000001 /* LocationPanelViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocationPanelViewController.swift; sourceTree = "<group>"; };
-		AD2611260000000000000003 /* LocationPanelViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = LocationPanelViewController.storyboard; sourceTree = "<group>"; };
-		AD2611260000000000000005 /* ImageViewController+Location.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "ImageViewController+Location.swift"; sourceTree = "<group>"; };
 		AD1477CC2A3BA3020010BD78 /* WhatsNewViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = WhatsNewViewController.storyboard; sourceTree = "<group>"; };
 		AD1477D22A3BB23B0010BD78 /* WhatsNewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewViewController.swift; sourceTree = "<group>"; };
 		AD1644022E8942C5002B555F /* RenameFileTableHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenameFileTableHeaderView.swift; sourceTree = "<group>"; };
@@ -658,6 +657,11 @@
 		AD26102600000000000000BC /* debug.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = debug.entitlements; sourceTree = "<group>"; };
 		AD26102600000000000000BD /* release.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = release.entitlements; sourceTree = "<group>"; };
 		AD26102600000000000000BE /* metadataExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = metadataExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD2611260000000000000001 /* LocationPanelViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocationPanelViewController.swift; sourceTree = "<group>"; };
+		AD2611260000000000000003 /* LocationPanelViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = LocationPanelViewController.storyboard; sourceTree = "<group>"; };
+		AD2611260000000000000005 /* ImageViewController+Location.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "ImageViewController+Location.swift"; sourceTree = "<group>"; };
+		AD2611270000000000000001 /* SyncMetadataViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SyncMetadataViewController.swift; sourceTree = "<group>"; };
+		AD2611270000000000000003 /* SyncMetadataViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = SyncMetadataViewController.storyboard; sourceTree = "<group>"; };
 		AD26F0FE2FB8D3B600C86BAC /* CoreData.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreData.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CoreData.framework; sourceTree = DEVELOPER_DIR; };
 		AD26F1002FB8D3BD00C86BAC /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/iOSSupport/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
 		AD26F1022FB8D3F500C86BAC /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = DEVELOPER_DIR; };
@@ -1655,6 +1659,8 @@
 				AD2610260000000000000019 /* MetadataCardView.swift */,
 				AD2611260000000000000001 /* LocationPanelViewController.swift */,
 				AD2611260000000000000003 /* LocationPanelViewController.storyboard */,
+				AD2611270000000000000001 /* SyncMetadataViewController.swift */,
+				AD2611270000000000000003 /* SyncMetadataViewController.storyboard */,
 			);
 			path = Metadata;
 			sourceTree = "<group>";
@@ -2370,6 +2376,7 @@
 				AD9697DA2BE2536300520614 /* LocalImageCollectionViewCell.xib in Resources */,
 				AD770FD623B4BDB5007DAD50 /* EditImageParamsViewController.storyboard in Resources */,
 				AD2611260000000000000004 /* LocationPanelViewController.storyboard in Resources */,
+				AD2611270000000000000004 /* SyncMetadataViewController.storyboard in Resources */,
 				AD311FFA27CB7B730044AC5A /* LoginViewController.storyboard in Resources */,
 				AD09B7A1303B40DC00E2BC15 /* help09-iOS18.png in Resources */,
 				ADC80E4823BDCBAA003A6960 /* EditImageThumbCollectionViewCell.xib in Resources */,
@@ -2545,6 +2552,7 @@
 				AD13CD712B8E5A79001ACBE8 /* ImageViewController+Rotate.swift in Sources */,
 				AD2611260000000000000006 /* ImageViewController+Location.swift in Sources */,
 				AD2611260000000000000002 /* LocationPanelViewController.swift in Sources */,
+				AD2611270000000000000002 /* SyncMetadataViewController.swift in Sources */,
 				AD6A813C2DE3846100F03151 /* TimeFormatSelectorViewController+UITableViewDataSource.swift in Sources */,
 				AD9F9C332B4B230600943A96 /* LoginViewController+Keyboard.swift in Sources */,
 				ADD511A4285F79C700AD3FEC /* TagsViewController+Add.swift in Sources */,

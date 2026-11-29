@@ -35,6 +35,9 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
     @IBOutlet private weak var editButtonView: UIView!
     @IBOutlet private weak var editImageButton: UIButton!
     @IBOutlet private weak var removeButtonView: UIView!
+
+    /// true when the table cell is transparent, e.g. in Sync Metadata
+    private var hasClearCellBackground = false
     @IBOutlet private weak var removeImageButton: UIButton!
 
     private var imageID = Int64.zero
@@ -63,10 +66,12 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
     @MainActor
     @objc func applyColorPalette() {
         // Background
-        imageThumbnailView.backgroundColor = PwgColor.background
-        imageDetails.backgroundColor = PwgColor.background
-        editButtonView.backgroundColor = PwgColor.background
-        removeButtonView.backgroundColor = PwgColor.cellBackground
+        // The colours are swapped when the table cell is transparent
+        let tileColor = hasClearCellBackground ? PwgColor.cellBackground : PwgColor.background
+        imageThumbnailView.backgroundColor = tileColor
+        imageDetails.backgroundColor = tileColor
+        editButtonView.backgroundColor = tileColor
+        removeButtonView.backgroundColor = hasClearCellBackground ? PwgColor.background : PwgColor.cellBackground
 
         // Image size, file name, date and time
         imageSize.textColor = PwgColor.leftLabel
@@ -76,8 +81,12 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         imageTime.textColor = PwgColor.leftLabel
     }
 
-    func config(withImage imageData: Image?, removeOption hasRemove: Bool) {
+    /// - Parameter hasRename: false hides the button renaming the file, e.g. in Sync Metadata
+    /// - Parameter clearBackground: true when the table cell is transparent, e.g. in Sync Metadata
+    func config(withImage imageData: Image?, removeOption hasRemove: Bool, renameOption hasRename: Bool = true,
+                clearBackground: Bool = false) {
         // Colors
+        hasClearCellBackground = clearBackground
         applyColorPalette()
         
         // Check provided image data
@@ -90,8 +99,8 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         // Image file name
         if imageData.fileName.isEmpty == false {
             imageFile.text = imageData.fileName
-            editButtonView.isHidden = false     // Show button for renaming file
         }
+        editButtonView.isHidden = hasRename == false || imageData.fileName.isEmpty  // Button for renaming file
 
         // Show button for removing image from selection if needed
         removeButtonView.isHidden = !hasRemove

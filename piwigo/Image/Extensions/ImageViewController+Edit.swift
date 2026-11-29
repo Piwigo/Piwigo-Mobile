@@ -44,6 +44,67 @@ extension ImageViewController
 }
 
 
+// MARK: - Sync Metadata
+extension ImageViewController
+{
+    /// Photos only: the properties of a video or a PDF file are not compared with its metadata
+    @MainActor
+    func syncMetadataAction() -> UIAction? {
+        guard let imageData, imageData.isVideo == false, imageData.isPDF == false else { return nil }
+        let action = UIAction(title: String(localized: "imageOptions_syncMetadata", comment: "Sync Metadata…"),
+                              image: UIImage(systemName: "arrow.triangle.2.circlepath"),
+                              handler: { [weak self] _ in
+            self?.syncMetadata()
+        })
+        action.accessibilityIdentifier = "Sync Metadata"
+        return action
+    }
+
+    @MainActor
+    @objc func syncMetadata() {
+        guard let imageData else { return }
+        // Disable buttons during action
+        setEnableStateOfButtons(false)
+
+        // Present the comparison of the properties held by Piwigo with those of the file
+        let syncSB = UIStoryboard(name: "SyncMetadataViewController", bundle: nil)
+        guard let syncVC = syncSB.instantiateViewController(withIdentifier: "SyncMetadataViewController") as? SyncMetadataViewController
+        else { preconditionFailure("Could not instantiate SyncMetadataViewController") }
+        syncVC.userData = userData
+        syncVC.images = [imageData]
+        syncVC.albumID = categoryId
+        syncVC.delegate = self
+        pushView(syncVC, forButton: actionBarButton)
+    }
+}
+
+
+// MARK: - SyncMetadataDelegate Methods
+/// didDeselectImage(withID:) is shared with EditImageParamsDelegate
+extension ImageViewController: SyncMetadataDelegate
+{
+    func didSyncMetadata(ofImageWithID imageID: Int64) {
+        guard imageID == imageData?.pwgID else { return }
+        // Title, description and metadata of the page
+        setTitleViewFromImageData()
+        if let imagePVC = pageViewController?.viewControllers?.first {
+            (imagePVC as? ImageDetailViewController)?.updateImageMetadata(with: imageData)
+            (imagePVC as? GifDetailViewController)?.updateImageMetadata(with: imageData)
+        }
+        if let metadataVC = metadataPanel.cardViewController ?? metadataPanel.viewController {
+            configureMetadata(of: metadataVC)
+        }
+        // A replaced file was deleted from the cache
+        (pageViewController?.viewControllers?.first as? ImageDetailViewController)?.downloadHighResImageIfMissing()
+    }
+
+    func didFinishSyncingMetadata() {
+        setEnableStateOfButtons(true)
+        updateNavBar()
+    }
+}
+
+
 // MARK: - EditImageParamsDelegate Methods
 extension ImageViewController: EditImageParamsDelegate
 {

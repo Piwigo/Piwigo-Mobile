@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="Sm1-vc-aA1">
+    <device id="retina6_1" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Sync Metadata View Controller-->
+        <scene sceneID="Sm1-sc-aA1">
+            <objects>
+                <viewController storyboardIdentifier="SyncMetadataViewController" useStoryboardIdentifierAsRestorationIdentifier="YES" id="Sm1-vc-aA1" customClass="SyncMetadataViewController" customModule="piwigo" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Sm1-vw-aA1">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" dataMode="prototypes" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" sectionFooterHeight="18" translatesAutoresizingMaskIntoConstraints="NO" id="Sm1-tv-aA1">
+                                <rect key="frame" x="0.0" y="0.0" width="414" height="896"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                            </tableView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Sm1-sa-aA1"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="Sm1-tv-aA1" firstAttribute="top" secondItem="Sm1-vw-aA1" secondAttribute="top" id="Sm1-c1-aA1"/>
+                            <constraint firstItem="Sm1-tv-aA1" firstAttribute="leading" secondItem="Sm1-vw-aA1" secondAttribute="leading" id="Sm1-c2-aA1"/>
+                            <constraint firstAttribute="trailing" secondItem="Sm1-tv-aA1" secondAttribute="trailing" id="Sm1-c3-aA1"/>
+                            <constraint firstAttribute="bottom" secondItem="Sm1-tv-aA1" secondAttribute="bottom" id="Sm1-c4-aA1"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="syncMetadataTableView" destination="Sm1-tv-aA1" id="Sm1-ot-aA1"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Sm1-fr-aA1" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="140" y="120"/>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>
