@@ -49,12 +49,13 @@
 # https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications
 devices([
 #"iPhone Duo",
-#"iPhone Air",								# iPhone with Dynamic Island (large display)
-#"iPhone 14 Plus",							# iPhone with Face ID (large display)
-#"iPhone 17 Pro",							# iPhone with Dynamic Island (medium display)
-#"iPhone 17e",								# iPhone with Face ID (medium display)
+"iPhone Air",								# iPhone with Dynamic Island (large display)
+##"iPhone 14 Plus",							# iPhone with Face ID (large display)
+##"iPhone 18 Pro",							# iPhone with Dynamic Island (medium display)
+##"iPhone 17e",								# iPhone with Face ID (medium display)
 #"iPhone 8 Plus",							# iPhone with Home Button (large display)
-"iPhone SE (3rd generation)",				# iPhone with Home Button (medium display)
+##"iPhone SE (3rd generation)",				# iPhone with Home Button (medium display)
+#"iPhone SE (1st generation)",				# iPhone with Home Button (4" display)
 #"iPad Pro 13-inch (M5)"						# 13" display
 #"iPad Pro (12.9-inch) (2nd generation)",	# 12.9" display
 #"iPad Pro 11-inch (M5)",					# 11" display
@@ -64,7 +65,7 @@ devices([
 
 # List of languages
 languages([
-#"en-US",
+"en-US",
 "zh-Hans",
 "zh-Hant",
 "cs",
@@ -97,6 +98,12 @@ localize_simulator(true)      # sets the simulator system language (e.g. localiz
 skip_open_summary(true)
 number_of_retries(0)
 clear_previous_screenshots(false)
+
+# Add photos to the Photos app in the simulator
+#   xcrun simctl addmedia booted './Assets/Images - Delft/Delft - 00.jpg' './Assets/Images - Delft/Delft - 01.jpg' './Assets/Images - Delft/Delft - 02.jpg' './Assets/Images - Delft/Delft - 03.jpg' './Assets/Images - Delft/Delft - 04.jpg'
+#   xcrun simctl addmedia booted './Assets/Images - Delft/Delft - 06.jpg' './Assets/Images - Delft/Delft - 07.jpg' './Assets/Images - Delft/Delft - 08.jpg' './Assets/Images - Delft/Delft - 09.jpg' './Assets/Images - Delft/Delft - 10.jpg'
+#   xcrun simctl addmedia booted './Assets/Images - Delft/Delft - 11.jpg' './Assets/Images - Delft/Delft - 12.jpg' './Assets/Images - Delft/Delft - 13.jpg' './Assets/Images - Delft/Delft - 14.jpg' './Assets/Images - Delft/Delft - 15.jpg'
+#   xcrun simctl addmedia booted './Assets/Images - Delft/Delft - 16.jpg' './Assets/Images - Delft/Delft - 17.jpg' './Assets/Images - Delft/Delft - 19.jpg'
 
 # Command below fails with iOS +16.1, 17.x, 18.x, 26.0.1:
 # See https://github.com/fastlane/fastlane/issues/22026

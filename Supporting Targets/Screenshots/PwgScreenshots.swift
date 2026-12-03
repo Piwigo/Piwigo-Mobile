@@ -49,12 +49,12 @@ final class PwgScreenshots: XCTestCase {
         let albumCollection = app.collectionViews["org.piwigo.albumCollectionView"]
         _ = albumCollection.waitForExistence(timeout: 10)
         albumCollection.pullToRefresh()
-        sleep(2)
+        sleep(3)
         
         // MARK: Screenshot #1 -> 01
         // Open Discover menu on mediuam/large display
         if deviceType != "iPhone SE (3rd generation)" {
-            app.buttons["discover"]/*@START_MENU_TOKEN@*/.buttons["discover"]/*[[".navigationBars",".buttons",".buttons[\"Discover\"]",".buttons[\"discover\"]"],[[[-1,3],[-1,2],[-1,0,1]],[[-1,3],[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
+            app.buttons["discover"].firstMatch.tap()
             sleep(2);
             snapshot("01")
         } else {
@@ -68,7 +68,7 @@ final class PwgScreenshots: XCTestCase {
             app.buttons["discover"].firstMatch.tap()
         }
         app.buttons["Map"].tap()
-        sleep(2);
+        sleep(3);
         snapshot("02")
         
         // Return to root album
@@ -97,7 +97,7 @@ final class PwgScreenshots: XCTestCase {
                 swipeCount = 2
             case "iPhone 17e":                                          // 6.1-inch
                 swipeCount = 2
-            case "iPhone 17 Pro":                                       // 6.3-inch
+            case "iPhone 18 Pro":                                       // 6.3-inch
                 swipeCount = 2
             case "iPhone 14 Plus":                                      // 6.5-inch
                 swipeCount = 2
@@ -152,7 +152,7 @@ final class PwgScreenshots: XCTestCase {
             image.pinch(withScale: 1.69, velocity: 2.0)
             sleep(1)
             image.tap()
-        case "iPhone 17 Pro":                                       // 6.3-inch
+        case "iPhone 18 Pro":                                       // 6.3-inch
             image.pinch(withScale: 1.75, velocity: 2.0)
             sleep(1)
             image.tap()
@@ -194,7 +194,7 @@ final class PwgScreenshots: XCTestCase {
         
         // Dismiss "Action" menu
         if deviceType != "iPhone SE (3rd generation)" {
-            app.collectionViews["org.piwigo.albumCollectionView"].buttons["Edit Parameters"].tap()
+            app.buttons["Edit Parameters"].firstMatch.tap()
             sleep(1)                        // Leave time for animation
             app.buttons["cancelEdit"].tap()
             sleep(1)                        // Leave time for animation
@@ -287,7 +287,7 @@ final class PwgScreenshots: XCTestCase {
              "iPhone SE (3rd generation)",                          // 4.7-inch
              "iPhone 8 Plus",                                       // 5.5-inch
              "iPhone 17e",                                          // 6.1-inch
-             "iPhone 17 Pro",                                       // 6.3-inch
+             "iPhone 18 Pro",                                       // 6.3-inch
              "iPhone 14 Plus",                                      // 6.5-inch
              "iPhone Air",                                          // 6.9-inch
              "iPhone Duo":
@@ -392,7 +392,7 @@ final class PwgScreenshots: XCTestCase {
             cellID = "switchAutoPlayOnDevice"
         case "iPhone 8 Plus",                                       // 5.5-inch
              "iPhone 17e",                                          // 6.1-inch
-             "iPhone 17 Pro",                                       // 6.3-inch
+             "iPhone 18 Pro",                                       // 6.3-inch
              "iPhone Duo":
             cellID = "switchLoopVideosOnDevice"
         case "iPhone 14 Plus",                                      // 6.5-inch
