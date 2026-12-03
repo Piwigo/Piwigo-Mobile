@@ -403,6 +403,8 @@ final class AlbumMapViewController: UIViewController
         // MapKit adopts the nearest scale it supports, which may hide the photos at the edges: zoom out until all are seen
         for _ in 0..<4 where mapView.visibleMapRect.contains(photosRect) == false {
             rect = rect.insetBy(dx: -rect.size.width * 0.25, dy: -rect.size.height * 0.25)
+            // A rect larger than the world leaves MapKit beyond its widest scale: no tiles are drawn, no zoom possible
+            rect = rect.intersection(MKMapRect.world)
             mapView.setVisibleMapRect(rect, edgePadding: insets, animated: false)
         }
         guard mapView.visibleMapRect.contains(photosRect) == false else { return }

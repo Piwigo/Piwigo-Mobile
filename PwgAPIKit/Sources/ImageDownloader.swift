@@ -467,11 +467,19 @@ public actor ImageDownloader {
     /// They are dispatched on a GCD queue and not with Task.detached, which would run them
     /// on the cooperative pool feeding this actor's executor: enough concurrent decodes
     /// would then leave no thread for the actor, stalling every getImage() call.
-    private static let decodingQueue = DispatchQueue(label: "org.piwigo.apiKit.imageDecoding",
-                                                     qos: .userInitiated, attributes: .concurrent)
+    /// The number of simultaneous decodes is bounded: the map requests all its thumbnails at once,
+    /// and dozens of decodes exhausted the system's decompression sessions which MapKit also needs
+    /// to decode its tiles, freezing the main thread when MapKit waited for them.
+    private static let decodingQueue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.name = "org.piwigo.apiKit.imageDecoding"
+        queue.qualityOfService = .userInitiated
+        queue.maxConcurrentOperationCount = max(2, min(ProcessInfo.processInfo.activeProcessorCount, 4))
+        return queue
+    }()
     private nonisolated func complete(with completionHandler: ((URL) -> Void)?, fileURL: URL) {
         guard let completionHandler else { return }
-        ImageDownloader.decodingQueue.async {
+        ImageDownloader.decodingQueue.addOperation {
             completionHandler(fileURL)
         }
     }
