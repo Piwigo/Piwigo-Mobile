@@ -48,14 +48,13 @@
 # A list of devices you want to take the screenshots from
 # https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications
 devices([
-"iPhone Duo",
+#"iPhone Duo",
 #"iPhone Air",								# iPhone with Dynamic Island (large display)
 #"iPhone 14 Plus",							# iPhone with Face ID (large display)
 #"iPhone 17 Pro",							# iPhone with Dynamic Island (medium display)
 #"iPhone 17e",								# iPhone with Face ID (medium display)
 #"iPhone 8 Plus",							# iPhone with Home Button (large display)
-#"iPhone SE (3rd generation)",				# iPhone with Home Button (medium display)
-#"iPhone SE (1st generation)",				# iPhone with Home Button (4" display)
+"iPhone SE (3rd generation)",				# iPhone with Home Button (medium display)
 #"iPad Pro 13-inch (M5)"						# 13" display
 #"iPad Pro (12.9-inch) (2nd generation)",	# 12.9" display
 #"iPad Pro 11-inch (M5)",					# 11" display
@@ -65,7 +64,7 @@ devices([
 
 # List of languages
 languages([
-"en-US",
+#"en-US",
 "zh-Hans",
 "zh-Hant",
 "cs",
@@ -91,12 +90,12 @@ languages([
 project("piwigo.xcodeproj")
 scheme("Screenshots")
 derived_data_path("DerivedData/piwigo")
-test_without_building(true)   # must be false once before launching all languages
+test_without_building(false)   # must be false once before launching all languages
 output_directory("fastlane/screenshots")
 concurrent_simulators(true)
 localize_simulator(true)      # sets the simulator system language (e.g. localized date in iPad status bar)
 skip_open_summary(true)
-number_of_retries(1)
+number_of_retries(0)
 clear_previous_screenshots(false)
 
 # Command below fails with iOS +16.1, 17.x, 18.x, 26.0.1:

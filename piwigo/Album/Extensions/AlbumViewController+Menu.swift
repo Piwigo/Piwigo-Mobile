@@ -64,11 +64,9 @@ extension AlbumViewController {
             // Fallback on previous version
             options = .displayInline
         }
+        let menuId = UIMenu.Identifier("org.piwigo.view.options")
         return UIMenu(title: String(localized: "categoryView_options", comment: "View Options"),
-                      image: nil,
-                      identifier: UIMenu.Identifier("org.piwigo.view.options"),
-                      options: options,
-                      children: [deferred])
+                      image: nil, identifier: menuId, options: options, children: [deferred])
     }
     
     
@@ -81,8 +79,7 @@ extension AlbumViewController {
         let options: UIMenu.Options = [.singleSelection]
         let menuId = UIMenu.Identifier("org.piwigo.images.sort")
         return UIMenu(title: String(localized: "categorySort_sort", comment: "Sort Images By…"),
-                      image: nil, identifier: menuId,
-                      options: options,
+                      image: nil, identifier: menuId, options: options,
                       children: [defaultSortAction(), titleSortAction(),
                                  createdSortAction(), postedSortAction(),
                                  ratingSortAction(), visitsSortAction(),

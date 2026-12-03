@@ -41,49 +41,43 @@ final class PwgScreenshots: XCTestCase {
     func testScreenshots() {
         // Use recording to get started writing UI tests.
         // Use XCTAssert and related functions to verify your tests produce the correct results.
-        
         let app = XCUIApplication()
         let deviceType = UIDevice().modelName
-        sleep(3);
+        sleep(3)
+        
+        // Force an album fetch
+        let albumCollection = app.collectionViews["org.piwigo.albumCollectionView"]
+        _ = albumCollection.waitForExistence(timeout: 10)
+        albumCollection.pullToRefresh()
+        sleep(2)
         
         // MARK: Screenshot #1 -> 01
-        // Swipe left to reveal album actions when displaying albums with description
-        //        var index = 1
-        //        if deviceType.hasPrefix("iPad") {
-        //            index = 7
-        //        }
-        //        let collectionCell = app.collectionViews.children(matching: .cell).element(boundBy: index)
-        //        let tableQuery = collectionCell.children(matching: .other).element.tables.element(boundBy: 0)
-        //        sleep(4);
-        //        tableQuery.swipeLeft()
-        //        snapshot("Image01")
-        
-        // Open Discover menu when not displaying albums with description
-        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
-//            if deviceType == "iPhone Duo" {
-//                app.toolbars["Toolbar"].buttons["discover"].tap()
-//            } else {
-                app.navigationBars["AlbumImagesNav"].buttons["discover"].tap()
-//            }
+        // Open Discover menu on mediuam/large display
+        if deviceType != "iPhone SE (3rd generation)" {
+            app.buttons["discover"]/*@START_MENU_TOKEN@*/.buttons["discover"]/*[[".navigationBars",".buttons",".buttons[\"Discover\"]",".buttons[\"discover\"]"],[[[-1,3],[-1,2],[-1,0,1]],[[-1,3],[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
             sleep(2);
             snapshot("01")
-            app.collectionViews.buttons["Tagged"].tap()
-            sleep(2)
-            if deviceType.contains("iPhone") {
-                app.buttons["cancelTagSelectionButton"].tap()
-            } else if ["iPad Pro 9.7-inch (Wi-Fi + Cellular)", "iPad Pro 10.5 inch (Wi-Fi)"].contains(deviceType) {
-                app.collectionViews.children(matching: .cell).element(boundBy: 0).tap()
-                sleep(1)                        // Leave time for animation
-            } else {
-                app.otherElements["PopoverDismissRegion"].firstMatch.tap()
-            }
         } else {
             snapshot("01")
         }
         
+        
         // MARK: Screenshot #2 -> 02
+        // Map of image groups
+        if deviceType == "iPhone SE (3rd generation)" {
+            app.buttons["discover"].firstMatch.tap()
+        }
+        app.buttons["Map"].tap()
+        sleep(2);
+        snapshot("02")
+        
+        // Return to root album
+        app.buttons["BackButton"].firstMatch.tap()
+        
+        
+        // MARK: Screenshot #3 -> 03
         // Image collection with albums at top
-        app.collectionViews.children(matching: .cell).element(boundBy: 2).tap()
+        app.collectionViews["org.piwigo.albumCollectionView"].children(matching: .cell).element(boundBy: 2).tap()
         sleep(2);
         var swipeCount = 0
         if deviceType.hasPrefix("iPhone") {
@@ -116,15 +110,20 @@ final class PwgScreenshots: XCTestCase {
             }
         }
         for _ in 0..<swipeCount {
-            app.collectionViews.firstMatch.swipeUp(velocity: 200)
+            app.collectionViews["org.piwigo.albumCollectionView"].firstMatch.swipeUp(velocity: 200)
             sleep(1)
         }
-        snapshot("02")
+        snapshot("03")
         
-        // MARK: Screenshot #3 -> 03
+        
+        // MARK: Screenshot #4 -> 04
         // Fullscreen Image with Action menu
         // https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications
-        app.collectionViews.cells["Clos de Vougeot"].tap()
+        if deviceType == "iPhone Duo" {
+            app.collectionViews["org.piwigo.albumCollectionView"].cells["Clos de Vougeot - Cour"].tap()
+        } else {
+            app.collectionViews["org.piwigo.albumCollectionView"].cells["Clos de Vougeot"].tap()
+        }
         sleep(1)
         var image = app.scrollViews.scrollViews.images.firstMatch
         if #available(iOS 18.0, *) {
@@ -188,24 +187,31 @@ final class PwgScreenshots: XCTestCase {
             preconditionFailure("Unmanaged model")
         }
         sleep(2)                        // Leave time for animation
-        app.buttons["actions"].tap()
-        snapshot("03")
+        if deviceType != "iPhone SE (3rd generation)" {
+            app.buttons["actions"].firstMatch.tap()
+        }
+        snapshot("04")
         
         // Dismiss "Action" menu
-        app.collectionViews.buttons["Edit Parameters"].tap()
-        sleep(1)                        // Leave time for animation
-        app.buttons["cancelEdit"].tap()
-        sleep(1)                        // Leave time for animation
-//        if deviceType == "iPhone Duo" {
-//            app.toolbars["Toolbar"].buttons["BackButton"].tap()
-//        } else {
+        if deviceType != "iPhone SE (3rd generation)" {
+            app.collectionViews["org.piwigo.albumCollectionView"].buttons["Edit Parameters"].tap()
+            sleep(1)                        // Leave time for animation
+            app.buttons["cancelEdit"].tap()
+            sleep(1)                        // Leave time for animation
+        }
+        
+        // Return to album
+        if deviceType == "iPhone Duo" {
+            app.toolbars["Toolbar"].buttons["BackButton"].tap()
+        } else {
             app.navigationBars["ImageViewNav"].buttons["back"].tap()
-//        }
+        }
         sleep(2)                        // Leave time for animation
-
-        // MARK: Screenshot #4 -> 05
+        
+        
+        // MARK: Screenshot #5 -> 05
         // Modify Parameters view with Action menu
-        app.collectionViews.cells["Hotel de Coimbra"].tap()
+        app.collectionViews["org.piwigo.albumCollectionView"].cells["Hotel de Coimbra"].tap()
         sleep(2)
         if #available(iOS 18.0, *) {
             image = app.scrollViews.scrollViews.images.firstMatch
@@ -213,6 +219,10 @@ final class PwgScreenshots: XCTestCase {
             image = app.scrollViews.images.firstMatch
         }
         switch deviceType {
+        case "iPhone Duo":
+            image.pinch(withScale: 1.18, velocity: 2.0)
+            sleep(1)
+            image.tap()
         case let str where str.contains("iPhone"):
             break
         case "iPad Pro 9.7-inch (Wi-Fi + Cellular)":                // 9.7-inch
@@ -234,130 +244,42 @@ final class PwgScreenshots: XCTestCase {
             preconditionFailure("Unmanaged model")
         }
         sleep(1)                        // Leave time for animation
-        app.buttons["actions"].tap()
-        app.collectionViews.buttons["Edit Parameters"].tap()
+        app.buttons["actions"].firstMatch.tap()
+        app.buttons["Edit Parameters"].firstMatch.tap()
         sleep(2)                        // Leave time for animation
         snapshot("05")
         
         // Dismiss "Properties" view
         app.buttons["cancelEdit"].tap()
         sleep(2)                        // Leave time for animation
-//        if deviceType == "iPhone Duo" {
-//            app.toolbars["Toolbar"].buttons["BackButton"].tap()
-//        } else {
+        if deviceType == "iPhone Duo" {
+            app.toolbars["Toolbar"].buttons["BackButton"].tap()
+        } else {
             app.navigationBars["ImageViewNav"].buttons["back"].tap()
-//        }
+        }
         sleep(2)                        // Leave time for animation
 
         // Scroll until image "Charles Chaplin" is hittable
         let collection = app.collectionViews["org.piwigo.albumCollectionView"]
-        var target = collection.cells["Charles Chaplin"]
-        var attempts = 0
-        while !target.isHittable && attempts < 50 {
-            collection.scrollUpAvoidingControls()
-            attempts += 1
-        }
+        collection.scrollUp(toReveal: collection.cells["Charles Chaplin"])
 
-        // MARK: Screenshot #5 -> 04
-        // Select images with the aim to modify properties
-//        if deviceType == "iPhone Duo" {
-//            app.toolbars["Toolbar"].buttons["select"].tap()
-//        } else {
-            app.navigationBars.buttons["select"].tap()
-//        }
-        sleep(1)
-        app.buttons["selectPhotos"].tap()
-        sleep(1)
-        switch deviceType {
-        case "iPhone SE (1st generation)":                          // 4-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 8).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 9).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-        case "iPhone SE (3rd generation)":                          // 4.7-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 8).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 9).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-        case "iPhone 8 Plus":                                       // 5.5-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 8).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 9).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-        case "iPhone 17e":                                          // 6.1-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 8).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 9).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-        case "iPhone 17 Pro":                                       // 6.3-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 8).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 9).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-        case "iPhone 14 Plus":                                      // 6.5-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 8).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 9).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-        case "iPhone Air":                                          // 6.9-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 8).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 9).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-        case "iPhone Duo":
-            app.collectionViews.children(matching: .cell).element(boundBy: 8).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 9).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-        case "iPad Pro 9.7-inch (Wi-Fi + Cellular)":                // 9.7-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 10).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 11).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 14).tap()
-        case "iPad Pro 10.5 inch (Wi-Fi)":                          // 10.5-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 10).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 11).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 14).tap()
-        case "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)":            // 11-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 10).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 11).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 14).tap()
-        case "iPad Pro 12.9-inch (2nd generation) (Wi-Fi)":         // 12.9-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 10).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 11).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 14).tap()
-        case "iPad Pro 13-inch (M5) (Wi-Fi + Cellular)":            // 13-inch
-            app.collectionViews.children(matching: .cell).element(boundBy: 10).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 11).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 12).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 13).tap()
-            app.collectionViews.children(matching: .cell).element(boundBy: 14).tap()
-        default:
-            preconditionFailure("Unmanaged model")
-        }
-//        if deviceType == "iPhone Duo" {
-//            app.toolbars["Toolbar"].buttons["actions"].tap()
-//        } else {
-            app.navigationBars.buttons["actions"].tap()
-//        }
-        snapshot("04")
         
-        // Deselect images
-        app.collectionViews.buttons["editProperties"].tap()
-        sleep(1)                        // Leave time for animation
-//        if deviceType == "iPhone Duo" {
-//            app.toolbars["Toolbar"].buttons["cancelEdit"].tap()
-//        } else {
-            app.navigationBars["editParams"].buttons["cancelEdit"].tap()
-//        }
-        sleep(1)                        // Leave time for animation
+        // MARK: Screenshot #6 -> 06
+        // Show metadata of image
+        collection.cells["Erice - 012"].tap()
+        sleep(2)
+        collection.firstMatch.swipeUp()
+        sleep(3)
+        snapshot("06")
+        
+        // Return to album view
+        app.buttons["info"].firstMatch.tap()
+        if deviceType == "iPhone Duo" {
+            app.toolbars["Toolbar"].buttons["BackButton"].tap()
+        } else {
+            app.navigationBars["ImageViewNav"].buttons["back"].tap()
+        }
+        sleep(2)                        // Leave time for animation
         
         // Scroll quickly to the bottom
         switch deviceType {
@@ -384,21 +306,25 @@ final class PwgScreenshots: XCTestCase {
             preconditionFailure("Unmanaged model")
         }
         for _ in 0..<swipeCount {
-            app.collectionViews.firstMatch.swipeUp(velocity: .fast)
+            app.collectionViews["org.piwigo.albumCollectionView"].firstMatch.swipeUp(velocity: .fast)
             sleep(1)
         }
         sleep(1)
         
-        // MARK: Screenshot #6 -> 06
-        // Show Add buttons before iOS 26
-        if #unavailable(iOS 26) {
-            app.buttons["add"].tap()
-        }
-        sleep(2)                        // Leave time for animation
-        snapshot("06")
         
         // MARK: Screenshot #7 -> 07
-        // Show recent images to upload
+        // Show album view options
+        app.navigationBars.buttons["select"].tap()
+        sleep(1)                        // Leave time for animation
+        snapshot("07")
+        
+        // Close select menu
+        app.buttons["selectPhotos"].tap()
+        app.buttons["Cancel"].tap()
+
+        
+        // MARK: Screenshot #8 -> 08
+        // Show recent images with upload parameters
         app.buttons["org.piwigo.addImages"].tap()
         sleep(1)                        // Leave time for animation
         app.tables.children(matching: .cell).matching(identifier: "Recent").element.tap()
@@ -412,34 +338,10 @@ final class PwgScreenshots: XCTestCase {
         images.element(boundBy: 5).children(matching: .other).element.tap()
         images.element(boundBy: 6).children(matching: .other).element.tap()
         images.element(boundBy: 8).children(matching: .other).element.tap()
-        var moreButton: XCUIElement
-//        if deviceType == "iPhone Duo" {
-//            moreButton = app.toolbars["Toolbar"].buttons["Action"]
-//        } else {
-            moreButton = app.navigationBars["org.piwigo.upload.images.navigation"].buttons["Action"]
-//        }
-        moreButton.tap()
-        app.collectionViews.buttons["groupByWeek"].tap()
-        sleep(1)                        // Leave time for animation
-        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
-            moreButton.tap()
-            sleep(1)                        // Leave time for animation
-        }
-        snapshot("07")
-        
-        // MARK: Screenshot #8 -> 08
-        // Show upload parameters
-        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
-            app.collectionViews.buttons["groupByWeek"].tap()
-            sleep(1)                        // Leave time for animation
-        }
-//        if deviceType == "iPhone Duo" {
-//            app.toolbars["Toolbar"].buttons["Upload"].tap()
-//        } else {
-            app.navigationBars["org.piwigo.upload.images.navigation"].buttons["Upload"].tap()
-//        }
+        app.buttons["Upload"].firstMatch.tap()
         sleep(1)
         snapshot("08")
+        
         
         // MARK: Screenshot #9 -> 09
         // Show upload settings
@@ -459,19 +361,19 @@ final class PwgScreenshots: XCTestCase {
         snapshot("09")
         
         // Dismiss upload views
-//        if deviceType == "iPhone Duo" {
-//            app.toolbars["Toolbar"].buttons["cancelUpload"].tap()
-//            sleep(1)                        // Leave time for animation
-//            app.toolbars["Toolbar"].buttons.element(boundBy: 0).tap()
-//            sleep(1)                        // Leave time for animation
-//            app.toolbars["Toolbar"].buttons["cancelLocalAlbums"].tap()
-//        } else {
+        if deviceType == "iPhone Duo" {
+            app.toolbars["Toolbar"].buttons["cancelUpload"].tap()
+            sleep(1)                        // Leave time for animation
+            app.toolbars["Toolbar"].buttons.element(boundBy: 0).tap()
+            sleep(1)                        // Leave time for animation
+            app.toolbars["Toolbar"].buttons["cancelLocalAlbums"].tap()
+        } else {
             app.navigationBars["org.piwigo.upload.switchView"].buttons["cancelUpload"].tap()
             sleep(1)                        // Leave time for animation
             app.navigationBars["org.piwigo.upload.images.navigation"].buttons.element(boundBy: 0).tap()
             sleep(1)                        // Leave time for animation
             app.navigationBars["org.piwigo.upload.album.navigation"].buttons["cancelLocalAlbums"].tap()
-//        }
+        }
         if #available(iOS 26.0, *) {
             app/*@START_MENU_TOKEN@*/.buttons["BackButton"].firstMatch.press(forDuration: 1.7)/*[[".navigationBars",".buttons[\"Album\"].firstMatch",".tap()",".press(forDuration: 1.7)",".buttons[\"BackButton\"].firstMatch"],[[[-1,4,2],[-1,1,2],[-1,0,1]],[[-1,4,2],[-1,1,2]],[[-1,3],[-1,2]]],[0,0]]@END_MENU_TOKEN@*/
             app/*@START_MENU_TOKEN@*/.buttons["discover"]/*[[".navigationBars",".buttons",".buttons[\"Mere\"]",".buttons[\"discover\"]"],[[[-1,3],[-1,2],[-1,0,1]],[[-1,3],[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
@@ -480,6 +382,7 @@ final class PwgScreenshots: XCTestCase {
         }
         sleep(1)                        // Leave time for animation
 
+        
         // MARK: Screenshot #10
         // Show app settings
         var cellID: String
@@ -511,23 +414,65 @@ final class PwgScreenshots: XCTestCase {
         app/*@START_MENU_TOKEN@*/.buttons["settings"]/*[[".buttons.containing(.image, identifier: \"gear\")",".cells",".buttons[\"Indstillinger\"]",".buttons[\"settings\"]"],[[[-1,3],[-1,2],[-1,1,1],[-1,0]],[[-1,3],[-1,2]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
         sleep(1)                        // Leave time for animation
         let table = app.tables["org.piwigo.settings"]
-        target = table.cells[cellID]
-        attempts = 0
-        while !target.isHittable && attempts < 30 {
-            table.scrollUpAvoidingControls()
-            attempts += 1
-        }
+        table.scrollUp(toReveal: table.cells[cellID])
         snapshot("10")
     }
 }
 
 
 extension XCUIElement {
-    /// Drags without the gesture being captured by a UISlider cell.
-    func scrollUpAvoidingControls(velocity: XCUIGestureVelocity = 200) {
-        let start = coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.80))
-        let end   = coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.70))
+    /// Pulls a scroll view down far enough to fire its UIRefreshControl.
+    func pullToRefresh() {
+        // The collection view extends under the navigation bar, so a touch near its
+        // top lands on the bar. Start the drag on the first visible cell instead.
+        let firstCell = cells.firstMatch
+        let start = firstCell.exists
+            ? firstCell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            : coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+        let end = start.withOffset(CGVector(dx: 0, dy: 400))
+        start.press(forDuration: 0.05, thenDragTo: end,
+                    withVelocity: .slow, thenHoldForDuration: 0.5)
+    }
+
+    /// Scrolls the content up by half the height of the scroll view until `target` appears
+    /// on screen, then scrolls back so that the bottom edge of `target` sits at the bottom
+    /// of the scroll view (minus `bottomMargin`).
+    func scrollUp(toReveal target: XCUIElement, bottomMargin: CGFloat = 0, maxSteps: Int = 30) {
+        // Scroll by half a screen until the cell is displayed
+        var steps = 0
+        while !(target.exists && frame.intersects(target.frame)) && steps < maxSteps {
+            dragAvoidingControls(by: -frame.height * 0.5)
+            steps += 1
+        }
+        guard target.exists else { return }
+
+        // Scroll back slowly, in small steps, so that the cell is located at the bottom
+        // of the scroll view. The cell must stay on screen: an off-screen cell is recycled
+        // and no longer exists in the accessibility hierarchy.
+        let maxDrag = frame.height * 0.25
+        for step in 0..<8 {
+            guard target.exists else {
+                print("scrollUp(toReveal:) lost \(target) after \(step) scroll-back drag(s)")
+                return
+            }
+            let offset = (frame.maxY - bottomMargin) - target.frame.maxY    // > 0: drag down
+            print("scrollUp(toReveal:) step \(step): view \(frame), cell \(target.frame), offset \(offset)")
+            if abs(offset) < 3 { break }
+            dragAvoidingControls(by: min(max(offset, -maxDrag), maxDrag), velocity: 200)
+        }
+    }
+
+    /// Drags vertically by `distance` (negative: upwards) near the leading edge so that the
+    /// gesture is not captured by a UISlider cell. Downward drags start below the navigation
+    /// bar, which covers the top of the scroll view. The final hold cancels any momentum.
+    /// The pan gesture of the scroll view only begins after the touch has moved about 13 pt,
+    /// and that distance is not applied to the content, so it is added to the drag.
+    private func dragAvoidingControls(by distance: CGFloat, velocity: XCUIGestureVelocity = 500) {
+        let panSlop: CGFloat = 13.5
+        let startY: CGFloat = distance < 0 ? 0.80 : 0.35
+        let start = coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: startY))
+        let end   = start.withOffset(CGVector(dx: 0, dy: distance + (distance < 0 ? -panSlop : panSlop)))
         start.press(forDuration: 0.01, thenDragTo: end,
-                    withVelocity: velocity, thenHoldForDuration: 0.0)
+                    withVelocity: velocity, thenHoldForDuration: 0.1)
     }
 }
