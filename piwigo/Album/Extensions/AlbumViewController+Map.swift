@@ -85,6 +85,8 @@ final class AlbumMapViewController: UIViewController
         title = String(localized: "categoryDiscoverMap_title", comment: "Map")
 
         // Map on the whole screen
+        // The map starts with the size of the view: created with a zero size, MapKit may not draw its tiles
+        mapView.frame = view.bounds
         mapView.translatesAutoresizingMaskIntoConstraints = false
         mapView.delegate = self
         mapView.isPitchEnabled = false
@@ -310,6 +312,9 @@ final class AlbumMapViewController: UIViewController
             stack.trailingAnchor.constraint(equalTo: capsule.contentView.trailingAnchor, constant: -18)
         ])
         capsule.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(showAllPhotos)))
+        // The navigation bar sizes its title view with its frame: a zero frame conflicts with the margins of the labels
+        capsule.frame = CGRect(origin: .zero,
+                               size: capsule.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize))
         capsule.isAccessibilityElement = true
         capsule.accessibilityLabel = subtitle.isEmpty ? title : title + ", " + subtitle
         capsule.accessibilityTraits = [.header, .button]
@@ -364,7 +369,10 @@ final class AlbumMapViewController: UIViewController
                                                   fileSize: photo.fileSize) { fileURL in
                 let thumbnail = ImageUtilities.downsample(imageAt: fileURL, to: pixelSize, for: .image)
                 Task { @MainActor in self?.setThumbnail(thumbnail, ofImageWithID: imageID) }
-            } failure: { _ in }
+            } failure: { _ in
+                // A later appearance of its view tries again
+                Task { @MainActor in self?.requestedThumbnailIDs.remove(imageID) }
+            }
         }
     }
 
