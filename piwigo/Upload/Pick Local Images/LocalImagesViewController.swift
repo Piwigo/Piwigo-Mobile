@@ -201,7 +201,7 @@ final class LocalImagesViewController: UIViewController
                                               style: .plain, target: self, action: #selector(didTapUploadButton))
         }
         uploadBarButton?.isEnabled = false
-        uploadBarButton?.accessibilityIdentifier = "Upload"
+        uploadBarButton?.accessibilityIdentifier = "org.piwigo.upload.images.upload"
         uploadBarButton?.accessibilityLabel = String(localized: "tabBar_upload", comment: "Upload")
         
         // The action button proposes:

@@ -167,12 +167,16 @@ open class Snapshot: NSObject {
                 return
             }
 
-            let screenshot = XCUIScreen.main.screenshot()
+            // Piwigo patch — begin
+            // An iPhone Duo has two displays and XCUIScreen.main may not be the lit one:
+            // capture the display whose size matches the app window.
+            let screenshotImage = imageOfAppDisplay(app!)
             #if os(iOS) && !targetEnvironment(macCatalyst)
-            let image = XCUIDevice.shared.orientation.isLandscape ?  fixLandscapeOrientation(image: screenshot.image) : screenshot.image
+            let image = XCUIDevice.shared.orientation.isLandscape ? fixLandscapeOrientation(image: screenshotImage) : screenshotImage
             #else
-            let image = screenshot.image
+            let image = screenshotImage
             #endif
+            // Piwigo patch — end
 
             guard var simulator = ProcessInfo().environment["SIMULATOR_DEVICE_NAME"], let screenshotsDir = screenshotsDirectory else { return }
 
@@ -211,6 +215,33 @@ open class Snapshot: NSObject {
             }
         #endif
     }
+
+    // Piwigo patch — begin
+    /// Returns an upright image of the display showing the app. A device with a single display
+    /// (every device but the iPhone Duo) keeps using XCUIScreen.main.
+    class func imageOfAppDisplay(_ app: XCUIApplication) -> UIImage {
+        let screens = XCUIScreen.screens
+        guard screens.count > 1 else { return XCUIScreen.main.screenshot().image }
+
+        // The image size is in points and already accounts for the display orientation
+        let window = app.windows.firstMatch.frame.size
+        let image = screens.lazy
+            .map { $0.screenshot().image }
+            .first { image in
+                let size = image.size
+                return (abs(size.width - window.width) < 1 && abs(size.height - window.height) < 1) ||
+                       (abs(size.width - window.height) < 1 && abs(size.height - window.width) < 1)
+            }
+        guard let image else {
+            NSLog("Snapshot: no display matches the app window \(window); using XCUIScreen.main")
+            return XCUIScreen.main.screenshot().image
+        }
+
+        // The pixels of a landscape display are stored in portrait and only flagged as rotated,
+        // a flag which pngData() ignores: draw the image upright.
+        return image.imageOrientation == .up ? image : fixLandscapeOrientation(image: image)
+    }
+    // Piwigo patch — end
 
     class func waitForLoadingIndicatorToDisappear(within timeout: TimeInterval) {
         #if os(tvOS)
