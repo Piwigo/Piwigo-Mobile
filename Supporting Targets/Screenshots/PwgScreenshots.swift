@@ -55,7 +55,7 @@ final class PwgScreenshots: XCTestCase {
         
         // MARK: Screenshot #1
         // Open Discover menu on mediuam/large display
-        if deviceType != "iPhone SE (3rd generation)" {
+        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
             app.buttons["discover"].firstMatch.tap()
             sleep(2);
             if duoFoldedOrOtherDevice {
@@ -70,7 +70,7 @@ final class PwgScreenshots: XCTestCase {
         
         // MARK: Screenshot #2
         // Map of image groups
-        if deviceType == "iPhone SE (3rd generation)" {
+        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) {
             app.buttons["discover"].firstMatch.tap()
         }
         app.buttons["Map"].tap()
@@ -198,7 +198,7 @@ final class PwgScreenshots: XCTestCase {
             preconditionFailure("Unmanaged model")
         }
         sleep(2)                        // Leave time for animation
-        if deviceType != "iPhone SE (3rd generation)" {
+        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
             app.buttons["actions"].firstMatch.tap()
         }
         if duoUnfoldedOrOtherDevice {
@@ -206,7 +206,7 @@ final class PwgScreenshots: XCTestCase {
         }
         
         // Dismiss "Action" menu
-        if deviceType != "iPhone SE (3rd generation)" {
+        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
             app.buttons["Edit Parameters"].firstMatch.tap()
             sleep(1)                        // Leave time for animation
             app.buttons["cancelEdit"].tap()
@@ -356,6 +356,10 @@ final class PwgScreenshots: XCTestCase {
         
         // MARK: Screenshot #8 -> 08
         // Show recent images with upload parameters
+        if #unavailable(iOS 26) {
+            app.buttons["add"].tap()
+        }
+        sleep(1)                        // Leave time for animation
         app.buttons["org.piwigo.addImages"].tap()
         sleep(1)                        // Leave time for animation
         app.tables.children(matching: .cell).matching(identifier: "Recent").element.tap()
