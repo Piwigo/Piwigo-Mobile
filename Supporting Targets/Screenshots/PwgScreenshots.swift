@@ -11,24 +11,21 @@ import UIKit
 
 final class PwgScreenshots: XCTestCase {
     
-    override func setUp() {
-        super.setUp()
-        
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-        
+    // Runs on the main actor so that the app is launched before the test method starts
+    @MainActor
+    override func setUp() async throws {
+        try await super.setUp()
+
         // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-        
-        // Must be called in the main thread
-        DispatchQueue.main.async {
-            // UI tests must launch the application that they test. Doing this in setup will make sure it happens for each test method.
-            let app = XCUIApplication()
-            setupSnapshot(app, waitForAnimations: false)
-            app.launch()
-            
-            // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-            XCUIDevice.shared.orientation = UIDeviceOrientation.portrait
-        }
+
+        // UI tests must launch the application that they test. Doing this in setup will make sure it happens for each test method.
+        let app = XCUIApplication()
+        setupSnapshot(app, waitForAnimations: false)
+        app.launch()
+
+        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
+        XCUIDevice.shared.orientation = UIDeviceOrientation.portrait
     }
     
     override func tearDown() {
