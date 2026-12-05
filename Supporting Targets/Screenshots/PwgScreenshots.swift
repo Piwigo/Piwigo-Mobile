@@ -72,6 +72,9 @@ final class PwgScreenshots: XCTestCase {
         }
         app.buttons["Map"].tap()
         sleep(3);
+        if #unavailable(iOS 26) {
+            sleep(2)
+        }
         if duoFoldedOrOtherDevice {
             snapshot("02")
         }
@@ -368,7 +371,9 @@ final class PwgScreenshots: XCTestCase {
         
         // Close select menu
         app.buttons["selectPhotos"].tap()
+        sleep(1)
         app.buttons["Cancel"].tap()
+        sleep(1)
 
         
         // MARK: Screenshot #8
@@ -465,7 +470,7 @@ final class PwgScreenshots: XCTestCase {
              "iPhone Air":                                          // 6.9-inch
             cellID = "defaultAuthorName"
         case "iPad Pro 9.7-inch (Wi-Fi + Cellular)":                // 9.7-inch
-            cellID = "switchLoopVideosOnDevice"
+            cellID = "defaultPrivacyLevel"
         case "iPad Pro 10.5 inch (Wi-Fi)":                          // 10.5-inch
             cellID = "uploadLivePhotoAs"
         case "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)":            // 11-inch
