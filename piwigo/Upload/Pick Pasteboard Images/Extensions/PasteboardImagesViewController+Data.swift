@@ -83,7 +83,7 @@ extension PasteboardImagesViewController {
                 else {
                     identifier += kImageSuffix + String(idx + 1)
                 }
-                let fileName = pbDateTime.dropLast(4) + "-" + String(idx + 1)
+                let fileName = String(pbDateTime.dropLast(4) + "-" + String(idx + 1))
                 let newObject = PasteboardObject(identifier: identifier, fileName: fileName,
                                                  types: types[offset], itemIndex: idx)
                 pbObjects.append(newObject)
