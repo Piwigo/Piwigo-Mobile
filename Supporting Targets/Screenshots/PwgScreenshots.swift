@@ -78,7 +78,11 @@ final class PwgScreenshots: XCTestCase {
         
         // Return to root album
         if deviceType.hasPrefix("iPhone") {
-            app.buttons["BackButton"].firstMatch.tap()
+            if #unavailable(iOS 26) {
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+            } else {
+                app.buttons["BackButton"].firstMatch.tap()
+            }
         } else {
             app.navigationBars.buttons.element(boundBy: 0).tap()
         }
@@ -306,7 +310,15 @@ final class PwgScreenshots: XCTestCase {
             }
             app.toolbars["Toolbar"].buttons["BackButton"].tap()
         } else {
-            app.navigationBars["ImageViewNav"].buttons["info"].firstMatch.tap()
+            if #unavailable(iOS 26) {
+                if deviceType.hasPrefix("iPhone") {
+                    app.toolbars.buttons["info"].firstMatch.tap()
+                } else {
+                    app.navigationBars["ImageViewNav"].buttons["back"].tap()
+                }
+            } else {
+                app.navigationBars["ImageViewNav"].buttons["info"].firstMatch.tap()
+            }
             app.navigationBars["ImageViewNav"].buttons["back"].tap()
         }
         sleep(2)                        // Leave time for animation
@@ -364,7 +376,7 @@ final class PwgScreenshots: XCTestCase {
         if #unavailable(iOS 26) {
             app.buttons["add"].tap()
         }
-        sleep(1)                        // Leave time for animation
+        sleep(3)                        // Leave time for animation
         app.buttons["org.piwigo.addImages"].tap()
         sleep(1)                        // Leave time for animation
         app.tables.children(matching: .cell).matching(identifier: "Recent").element.tap()
@@ -440,8 +452,9 @@ final class PwgScreenshots: XCTestCase {
         // Show app settings
         var cellID: String
         switch deviceType {
-        case "iPhone SE (1st generation)",                          // 4-inch
-             "iPhone SE (3rd generation)",                          // 4.7-inch
+        case "iPhone SE (1st generation)":                          // 4-inch
+            cellID = "defaultImagePreviewSize"
+        case "iPhone SE (3rd generation)",                          // 4.7-inch
              "iPhone Duo":
             cellID = "switchAutoPlayOnDevice"
         case "iPhone 8 Plus",                                       // 5.5-inch
