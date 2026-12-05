@@ -9,12 +9,13 @@
 //  on the location where it was taken with its address, then the EXIF, GPS, IPTC… metadata of its file.
 //
 
-import UIKit
-import MapKit
+import Foundation
 import Contacts
 import CoreLocation
-import UniformTypeIdentifiers
 import ImageIO
+import MapKit
+import UniformTypeIdentifiers
+import UIKit
 import PwgUIKit
 import PwgMetadataKit
 
