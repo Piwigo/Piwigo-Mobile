@@ -362,7 +362,7 @@ final class PwgScreenshots: XCTestCase {
         app.buttons["Cancel"].tap()
 
         
-        // MARK: Screenshot #8 -> 08
+        // MARK: Screenshot #8
         // Show recent images with upload parameters
         if #unavailable(iOS 26) {
             app.buttons["add"].tap()
@@ -391,7 +391,7 @@ final class PwgScreenshots: XCTestCase {
         }
         
         
-        // MARK: Screenshot #9 -> 09
+        // MARK: Screenshot #9
         // Show upload settings
         // The segmented control is mirrored in right-to-left languages: the settings
         // tab sits on the left in Arabic, so the swipe has to go the other way to
