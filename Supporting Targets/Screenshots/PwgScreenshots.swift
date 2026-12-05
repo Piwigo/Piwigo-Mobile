@@ -314,7 +314,7 @@ final class PwgScreenshots: XCTestCase {
                 if deviceType.hasPrefix("iPhone") {
                     app.toolbars.buttons["info"].firstMatch.tap()
                 } else {
-                    app.navigationBars["ImageViewNav"].buttons["back"].tap()
+                    app.navigationBars["ImageViewNav"].buttons["info"].tap()
                 }
             } else {
                 app.navigationBars["ImageViewNav"].buttons["info"].firstMatch.tap()
@@ -467,7 +467,7 @@ final class PwgScreenshots: XCTestCase {
         case "iPad Pro 9.7-inch (Wi-Fi + Cellular)":                // 9.7-inch
             cellID = "switchLoopVideosOnDevice"
         case "iPad Pro 10.5 inch (Wi-Fi)":                          // 10.5-inch
-            cellID = "defaultAuthorName"
+            cellID = "uploadLivePhotoAs"
         case "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)":            // 11-inch
             cellID = "defaultPrivacyLevel"
         case "iPad Pro 12.9-inch (2nd generation) (Wi-Fi)":         // 12.9-inch
