@@ -80,7 +80,11 @@ final class PwgScreenshots: XCTestCase {
         }
         
         // Return to root album
-        app.buttons["BackButton"].firstMatch.tap()
+        if deviceType.hasPrefix("iPhone") {
+            app.buttons["BackButton"].firstMatch.tap()
+        } else {
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
         
         
         // MARK: Screenshot #3
@@ -283,8 +287,12 @@ final class PwgScreenshots: XCTestCase {
         // Show metadata of image
         collection.cells["Erice - 012"].tap()
         sleep(2)
-        collection.firstMatch.swipeUp()
-        sleep(3)
+        if deviceType.hasPrefix("iPhone") {
+            collection.firstMatch.swipeUp()
+        } else {
+            app.navigationBars["ImageViewNav"].buttons["info"].firstMatch.tap()
+        }
+        sleep(3)                        // Leave time for loading map
         if duoUnfoldedOrOtherDevice {
             snapshot("06")
         }
@@ -365,7 +373,9 @@ final class PwgScreenshots: XCTestCase {
         app.tables.children(matching: .cell).matching(identifier: "Recent").element.tap()
         sleep(1)                        // Leave time for animation
         let images = app.collectionViews.matching(identifier: "CameraRoll").children(matching: .cell)
-        images.element(boundBy: 0).children(matching: .other).element.swipeDown()
+        if deviceType.hasPrefix("iPhone") {
+            images.element(boundBy: 0).children(matching: .other).element.swipeDown()
+        }
         images.element(boundBy: 0).children(matching: .other).element.tap()
         images.element(boundBy: 1).children(matching: .other).element.tap()
         images.element(boundBy: 2).children(matching: .other).element.tap()
@@ -449,11 +459,11 @@ final class PwgScreenshots: XCTestCase {
         case "iPad Pro 10.5 inch (Wi-Fi)":                          // 10.5-inch
             cellID = "defaultAuthorName"
         case "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)":            // 11-inch
-            cellID = "defaultAuthorName"
+            cellID = "defaultPrivacyLevel"
         case "iPad Pro 12.9-inch (2nd generation) (Wi-Fi)":         // 12.9-inch
-            cellID = "defaultAuthorName"
+            cellID = "compressBeforeUpload"
         case "iPad Pro 13-inch (M5) (Wi-Fi + Cellular)":            // 13-inch
-            cellID = "defaultAuthorName"
+            cellID = "uploadLivePhotoAs"
         default:
             preconditionFailure("Unmanaged model")
         }
