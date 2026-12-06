@@ -54,6 +54,14 @@ extension AppDelegate
                 task.setTaskCompleted(success: false)
                 return
             }
+            
+            // Leave the network and the server to the uploads
+            if UploadVars.shared.isUploadTaskActive {
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' halted because images are being uploaded.")
+                self.scheduleImageListing()
+                task.setTaskCompleted(success: false)
+                return
+            }
 
             // List the images of the albums missing images
             self.handleImageListing(task: task)
@@ -142,6 +150,11 @@ extension AppDelegate
                     var page = 0
                     while true {
                         if Task.isCancelled { return }
+                        // Pause while images are being uploaded, the next run resumes the listing
+                        if UploadVars.shared.isUploadTaskActive {
+                            AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' paused because images are being uploaded (\(nberOfImages) images of \(nberOfAlbums) albums listed).")
+                            return
+                        }
                         let (paging, images) = try await JSONManager.shared.getImages(ofAlbumsWithIDs: albumIDs,
                                                                                       fromPage: page, perPage: perPage)
                         if Task.isCancelled { return }

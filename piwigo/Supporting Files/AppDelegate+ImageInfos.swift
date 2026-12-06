@@ -67,6 +67,14 @@ extension AppDelegate
                 task.setTaskCompleted(success: false)
                 return
             }
+            
+            // Leave the network and the server to the uploads
+            if UploadVars.shared.isUploadTaskActive {
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' halted because images are being uploaded.")
+                self.scheduleImageInfos()
+                task.setTaskCompleted(success: false)
+                return
+            }
 
             // Fetch the details of the images
             self.handleImageInfos(task: task)
@@ -109,6 +117,7 @@ extension AppDelegate
             // Remember when the task started to log its duration
             let startTime = Date.timeIntervalSinceReferenceDate
             var nberOfImages = 0, nberOfSkippedImages = 0, nberOfPendingImages = 0
+            var isPausedForUploads = false
 
             // Defer finishing code to manage unhandled errors or crashes
             var success = false
@@ -152,6 +161,11 @@ extension AppDelegate
                         try? await Task.sleep(nanoseconds: pwgImageInfosDelay)
                     }
                     if Task.isCancelled { break }
+                    // Pause while images are being uploaded, the next run resumes with the remaining images
+                    if UploadVars.shared.isUploadTaskActive {
+                        isPausedForUploads = true
+                        break
+                    }
                     do throws(PwgKitError) {
                         let imageData = try await JSONManager.shared.getInfos(forID: imageID, allowsCostlyNetworkAccess: false)
                         if Task.isCancelled { break }
@@ -169,9 +183,10 @@ extension AppDelegate
                 }
 
                 // Inform that the task is completed with success
-                success = Task.isCancelled == false
+                success = Task.isCancelled == false && isPausedForUploads == false
                 let duration = Date.timeIntervalSinceReferenceDate - startTime
-                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' \(success ? "completed with success" : "interrupted") (\(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s).")
+                let outcome = success ? "completed with success" : isPausedForUploads ? "paused because images are being uploaded" : "interrupted"
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' \(outcome) (\(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s).")
             }
             catch {
                 let duration = Date.timeIntervalSinceReferenceDate - startTime
