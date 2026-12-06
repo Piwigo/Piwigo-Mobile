@@ -120,6 +120,9 @@ final class LocationPanelViewController: UIViewController
     private var tourTask: Task<Void, Never>?
     private var framedMapSize: CGSize?
     private var mapModeButton: UIButton!
+    /// The photos are shown in groups; their thumbnails are loaded when a group needs one
+    private lazy var grouper = LocationPhotoGrouper(mapView: mapView)
+    private var requestedThumbnailIDs = Set<Int64>()
     /// Centre of the map once it is laid out, which the choice must differ from when the photo has a location
     private var startCoordinate: CLLocationCoordinate2D?
     private lazy var locationManager = CLLocationManager()
@@ -173,6 +176,11 @@ final class LocationPanelViewController: UIViewController
         showPhotos()
         centreMapAtStart()
         updateCoordinates()
+        // Photos taken at different places are grouped once framed, the others around the start location
+        if needsFramingPhotos == false {
+            grouper.isEnabled = true
+            grouper.update()
+        }
     }
 
     override func viewDidLayoutSubviews() {
@@ -190,6 +198,8 @@ final class LocationPanelViewController: UIViewController
             needsFramingPhotos = false
             if mapView.bounds.size != framedMapSize { framePhotos() }
         }
+        grouper.isEnabled = true
+        grouper.update()
         // Groups of photos too far apart to be seen together are shown in turn: Save waits for the end of the tour
         if tourDestination != nil {
             tourTask?.cancel()
@@ -284,39 +294,38 @@ final class LocationPanelViewController: UIViewController
 
 
     // MARK: - Photos
-    /// One thumbnail per photo, grouped by MapKit when photos are close to each other at the current scale
+    /// Thumbnails of the photos, in groups of photos close to each other at the current scale
     private func showPhotos() {
         guard photos.isEmpty == false else { return }
         mapView.register(LocationPhotoAnnotationView.self,
                          forAnnotationViewWithReuseIdentifier: MKMapViewDefaultAnnotationViewReuseIdentifier)
-        mapView.register(LocationPhotoAnnotationView.self,
-                         forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
-        let annotations = photos.map(LocationPhotoAnnotation.init)
-        mapView.addAnnotations(annotations)
+        grouper.setPhotos(photos.map(LocationPhotoAnnotation.init))
+    }
 
-        // Thumbnails from the cache, or downloaded as in the album
+    /// Thumbnail of the photo shown by a group, from the cache or downloaded as in the album
+    private func loadThumbnail(ofImageWithID imageID: Int64) {
+        guard requestedThumbnailIDs.contains(imageID) == false,
+              let photo = photos.first(where: { $0.imageID == imageID })
+        else { return }
+        requestedThumbnailIDs.insert(imageID)
         let scale = max(traitCollection.displayScale, 1)
         let pixelSize = CGSize(width: LocationPhotoAnnotationView.side * scale, height: LocationPhotoAnnotationView.side * scale)
-        for photo in photos {
-            let imageID = photo.imageID
-            Task { [weak self] in
-                await ImageDownloader.shared.getImage(withID: imageID, ofSize: photo.thumbnailSize, type: .image,
-                                                      atURL: photo.thumbnailURL, fromServer: photo.serverID,
-                                                      fileSize: photo.fileSize) { fileURL in
-                    let thumbnail = ImageUtilities.downsample(imageAt: fileURL, to: pixelSize, for: .image)
-                    Task { @MainActor in self?.setThumbnail(thumbnail, ofImageWithID: imageID) }
-                } failure: { _ in }
+        Task { [weak self] in
+            await ImageDownloader.shared.getImage(withID: imageID, ofSize: photo.thumbnailSize, type: .image,
+                                                  atURL: photo.thumbnailURL, fromServer: photo.serverID,
+                                                  fileSize: photo.fileSize) { fileURL in
+                let thumbnail = ImageUtilities.downsample(imageAt: fileURL, to: pixelSize, for: .image)
+                Task { @MainActor in self?.setThumbnail(thumbnail, ofImageWithID: imageID) }
+            } failure: { _ in
+                // A later appearance of its group tries again
+                Task { @MainActor in self?.requestedThumbnailIDs.remove(imageID) }
             }
         }
     }
 
     private func setThumbnail(_ thumbnail: UIImage, ofImageWithID imageID: Int64) {
-        for annotation in mapView.annotations {
-            if let photo = annotation as? LocationPhotoAnnotation, photo.imageID == imageID {
-                photo.thumbnail = thumbnail
-            }
-        }
-        // Views of the photo and of the group which contains it
+        grouper.photos.first(where: { $0.imageID == imageID })?.thumbnail = thumbnail
+        // View of the group which contains the photo
         for annotation in mapView.annotations {
             (mapView.view(for: annotation) as? LocationPhotoAnnotationView)?.updateThumbnail()
         }
@@ -333,6 +342,11 @@ final class LocationPanelViewController: UIViewController
         }
         guard rect.isNull == false else { return }
         framedMapSize = mapView.bounds.size
+        // The groups are computed for the area finally shown, not for the default one of MapKit
+        defer {
+            grouper.isEnabled = true
+            grouper.update()
+        }
         // Photos taken a few metres apart: a scale where streets can be seen
         let minSide = 500 * MKMapPointsPerMeterAtLatitude(rect.origin.coordinate.latitude)
         rect = rect.insetBy(dx: -max(0, minSide - rect.size.width) / 2, dy: -max(0, minSide - rect.size.height) / 2)
@@ -726,8 +740,22 @@ extension LocationPanelViewController: MKMapViewDelegate
         updateCoordinates()
     }
 
+    func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
+        guard annotation is LocationPhotoGroup else { return nil }
+        let annotationView = mapView.dequeueReusableAnnotationView(
+            withIdentifier: MKMapViewDefaultAnnotationViewReuseIdentifier, for: annotation)
+        if let photoView = annotationView as? LocationPhotoAnnotationView {
+            photoView.onNeedsThumbnail = { [weak self] photo in
+                self?.loadThumbnail(ofImageWithID: photo.imageID)
+            }
+            photoView.updateThumbnail()
+        }
+        return annotationView
+    }
+
     /// Thumbnails appear, and groups form or split, once the map stops
     func mapView(_ mapView: MKMapView, didAdd views: [MKAnnotationView]) {
+        LocationPhotoGrouper.fadeIn(views)
         updatePinTransparency()
     }
 
@@ -735,13 +763,14 @@ extension LocationPanelViewController: MKMapViewDelegate
     func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
         defer { mapView.deselectAnnotation(view.annotation, animated: false) }
         if tourDestination != nil { endTour() }
-        if let cluster = view.annotation as? MKClusterAnnotation {
-            let rect = cluster.memberAnnotations.reduce(MKMapRect.null) {
-                $0.union(MKMapRect(origin: MKMapPoint($1.coordinate), size: MKMapSize()))
+        guard let group = view.annotation as? LocationPhotoGroup else { return }
+        if group.photos.count > 1 {
+            let rect = group.photos.reduce(MKMapRect.null) {
+                $0.union(MKMapRect(origin: $1.mapPoint, size: MKMapSize()))
             }
             mapView.setVisibleMapRect(rect, edgePadding: LocationPhotoAnnotationView.framingInsets,
                                       animated: true)
-        } else if let photo = view.annotation as? LocationPhotoAnnotation {
+        } else if let photo = group.photos.first {
             mapView.setCenter(photo.coordinate, animated: true)
         }
     }
@@ -751,6 +780,8 @@ extension LocationPanelViewController: MKMapViewDelegate
     }
 
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+        // Groups for the new scale and area
+        grouper.update()
         updateCoordinates()
         // Once the map stops, after the first layout, the address of the new place
         if startCoordinate != nil {
@@ -795,14 +826,144 @@ struct LocationPanelPhoto {
     let fileSize: Int64
 }
 
-final class LocationPhotoAnnotation: NSObject, MKAnnotation {
+/// A photo placed on the map, and its thumbnail once loaded. The map shows groups of photos, see LocationPhotoGroup.
+final class LocationPhotoAnnotation: NSObject {
     let imageID: Int64
     let coordinate: CLLocationCoordinate2D
+    let mapPoint: MKMapPoint
     var thumbnail: UIImage?
 
     init(_ photo: LocationPanelPhoto) {
         imageID = photo.imageID
         coordinate = photo.coordinate
+        mapPoint = MKMapPoint(photo.coordinate)
+    }
+}
+
+/// The photos whose thumbnails would overlap at the current scale, shown as one thumbnail with a badge.
+/// A group of one photo shows that photo at its location.
+final class LocationPhotoGroup: NSObject, MKAnnotation {
+    let photos: [LocationPhotoAnnotation]
+    let coordinate: CLLocationCoordinate2D
+    /// Identifiers of the photos: a group made of the same photos after a move of the map keeps its view
+    let key: [Int64]
+
+    init(photos: [LocationPhotoAnnotation]) {
+        let sorted = photos.sorted { $0.imageID < $1.imageID }
+        self.photos = sorted
+        key = sorted.map(\.imageID)
+        if sorted.count == 1, let photo = sorted.first {
+            coordinate = photo.coordinate
+        } else {
+            let count = Double(sorted.count)
+            let x = sorted.reduce(0) { $0 + $1.mapPoint.x } / count
+            let y = sorted.reduce(0) { $0 + $1.mapPoint.y } / count
+            coordinate = MKMapPoint(x: x, y: y).coordinate
+        }
+    }
+}
+
+/// Groups the photos itself rather than letting MapKit do it: MapKit groups the views which collide on the screen,
+/// so it first creates and shows a view for every photo, each loading its thumbnail, before merging them.
+/// Here, only the groups are added to the map, computed for the scale and the area it shows.
+@MainActor
+final class LocationPhotoGrouper {
+    private weak var mapView: MKMapView?
+    private(set) var photos = [LocationPhotoAnnotation]()
+    private var groupsByKey = [[Int64]: LocationPhotoGroup]()
+    /// The groups are computed once the map shows its first area, not the default one of MapKit
+    var isEnabled = false
+
+    /// Distance under which two thumbnails standing above their locations would overlap, in points
+    private static let separation = CGSize(width: LocationPhotoAnnotationView.side + 8,
+                                           height: LocationPhotoAnnotationView.side + 12)
+
+    init(mapView: MKMapView) {
+        self.mapView = mapView
+    }
+
+    func setPhotos(_ photos: [LocationPhotoAnnotation]) {
+        self.photos = photos
+        update()
+    }
+
+    /// Groups of the photos in and around the area shown. The grid of the first grouping is fixed to the world,
+    /// not to the screen: scrolling the map keeps the groups, only a change of scale changes them.
+    func update() {
+        guard isEnabled, let mapView, mapView.bounds.width > 0, mapView.bounds.height > 0 else { return }
+        let visible = mapView.visibleMapRect
+        guard visible.size.width > 0, visible.size.height > 0 else { return }
+        let mapPointsPerPoint = visible.size.width / Double(mapView.bounds.width)
+        let width = Double(Self.separation.width) * mapPointsPerPoint
+        let height = Double(Self.separation.height) * mapPointsPerPoint
+
+        // Photos of the area shown and of half a screen around it, ready to appear when the map is scrolled
+        let area = visible.insetBy(dx: -visible.size.width / 2, dy: -visible.size.height / 2)
+        let showsWorld = area.size.width >= MKMapRect.world.size.width
+        let shown = showsWorld ? photos : photos.filter { area.contains($0.mapPoint) }
+
+        // First grouping: the photos of each cell of a grid whose cells have the size of a thumbnail
+        struct Cell: Hashable { let column: Int, row: Int }
+        var cells = [Cell: [LocationPhotoAnnotation]]()
+        for photo in shown {
+            let cell = Cell(column: Int((photo.mapPoint.x / width).rounded(.down)),
+                            row: Int((photo.mapPoint.y / height).rounded(.down)))
+            cells[cell, default: []].append(photo)
+        }
+
+        // Groups of neighbouring cells whose thumbnails would still overlap are merged, the largest absorbing
+        // the smaller ones, until no thumbnails overlap. There are at most a few hundred groups on a screen.
+        struct Cluster { var photos: [LocationPhotoAnnotation]; var x: Double; var y: Double }
+        var clusters = cells.values.map { members -> Cluster in
+            let count = Double(members.count)
+            return Cluster(photos: members, x: members.reduce(0) { $0 + $1.mapPoint.x } / count,
+                           y: members.reduce(0) { $0 + $1.mapPoint.y } / count)
+        }
+        clusters.sort { $0.photos.count != $1.photos.count ? $0.photos.count > $1.photos.count
+                                                           : ($0.photos.first?.imageID ?? 0) < ($1.photos.first?.imageID ?? 0) }
+        var merged = true
+        while merged {
+            merged = false
+            var index = 0
+            while index < clusters.count {
+                var other = index + 1
+                while other < clusters.count {
+                    if abs(clusters[index].x - clusters[other].x) < width, abs(clusters[index].y - clusters[other].y) < height {
+                        let absorbed = clusters.remove(at: other)
+                        let total = Double(clusters[index].photos.count + absorbed.photos.count)
+                        clusters[index].x = (clusters[index].x * Double(clusters[index].photos.count)
+                                             + absorbed.x * Double(absorbed.photos.count)) / total
+                        clusters[index].y = (clusters[index].y * Double(clusters[index].photos.count)
+                                             + absorbed.y * Double(absorbed.photos.count)) / total
+                        clusters[index].photos += absorbed.photos
+                        merged = true
+                    } else {
+                        other += 1
+                    }
+                }
+                index += 1
+            }
+        }
+
+        // Only the groups which changed are removed and added: the others keep their views and thumbnails
+        var newGroups = [[Int64]: LocationPhotoGroup]()
+        for cluster in clusters {
+            let key = cluster.photos.map(\.imageID).sorted()
+            newGroups[key] = groupsByKey[key] ?? LocationPhotoGroup(photos: cluster.photos)
+        }
+        let removed = groupsByKey.filter { newGroups[$0.key] == nil }.map(\.value)
+        let added = newGroups.filter { groupsByKey[$0.key] == nil }.map(\.value)
+        groupsByKey = newGroups
+        mapView.removeAnnotations(removed)
+        mapView.addAnnotations(added)
+    }
+
+    /// Views of new groups fade in rather than pop up
+    static func fadeIn(_ views: [MKAnnotationView]) {
+        for view in views where view is LocationPhotoAnnotationView {
+            view.alpha = 0
+            UIView.animate(withDuration: 0.25) { view.alpha = 1 }
+        }
     }
 }
 
@@ -812,7 +973,6 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
     static let side: CGFloat = 48
     private static let arrowSize = CGSize(width: 16, height: 9)
     private static let badgeOverhang: CGFloat = 8
-    private static let clusteringID = "org.piwigo.location.photos"
     private let imageView = UIImageView()
     private let arrowLayer = CAShapeLayer()
     private let badgeLabel = UILabel()
@@ -832,7 +992,8 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
         frame = CGRect(x: 0, y: 0, width: Self.side, height: height)
         // The tip of the arrow is at the location
         centerOffset = CGPoint(x: 0, y: -height / 2)
-        collisionMode = .rectangle
+        // The groups never overlap: MapKit must not hide any of them
+        displayPriority = .required
         canShowCallout = false
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOpacity = 0.3
@@ -871,10 +1032,6 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
     }
 
     override var annotation: (any MKAnnotation)? {
-        willSet {
-            // Groups are not grouped again
-            clusteringIdentifier = newValue is MKClusterAnnotation ? nil : Self.clusteringID
-        }
         didSet {
             updateThumbnail()
         }
@@ -886,12 +1043,7 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
     }
 
     func updateThumbnail() {
-        let photos: [LocationPhotoAnnotation]
-        if let cluster = annotation as? MKClusterAnnotation {
-            photos = cluster.memberAnnotations.compactMap { $0 as? LocationPhotoAnnotation }
-        } else {
-            photos = [annotation as? LocationPhotoAnnotation].compactMap { $0 }
-        }
+        let photos = (annotation as? LocationPhotoGroup)?.photos ?? []
         if let thumbnail = photos.lazy.compactMap(\.thumbnail).first {
             imageView.image = thumbnail
             imageView.contentMode = .scaleAspectFill

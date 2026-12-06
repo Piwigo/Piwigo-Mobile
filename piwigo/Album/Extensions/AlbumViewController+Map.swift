@@ -55,8 +55,9 @@ final class AlbumMapViewController: UIViewController
     private var images: NSFetchedResultsController<Image>!
     private let thumbnailSize = pwgImageSize(rawValue: AlbumVars.shared.defaultThumbnailSize) ?? .thumb
 
-    /// Annotations and data of the photos on the map
+    /// Photos on the map, shown in groups, and their data
     private var annotationsByID = [Int64: LocationPhotoAnnotation]()
+    private lazy var grouper = LocationPhotoGrouper(mapView: mapView)
     private var photosByID = [Int64: LocationPanelPhoto]()
     /// Thumbnails are loaded when their annotation views appear
     private var requestedThumbnailIDs = Set<Int64>()
@@ -93,8 +94,6 @@ final class AlbumMapViewController: UIViewController
         mapView.showsCompass = false
         mapView.register(LocationPhotoAnnotationView.self,
                          forAnnotationViewWithReuseIdentifier: MKMapViewDefaultAnnotationViewReuseIdentifier)
-        mapView.register(LocationPhotoAnnotationView.self,
-                         forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
         view.addSubview(mapView)
         NSLayoutConstraint.activate([
             mapView.topAnchor.constraint(equalTo: view.topAnchor),
@@ -251,29 +250,24 @@ final class AlbumMapViewController: UIViewController
         }
 
         // Photos removed or moved
-        var removed = [LocationPhotoAnnotation]()
         for (imageID, annotation) in annotationsByID {
             if let photo = newPhotos[imageID],
                photo.coordinate.latitude == annotation.coordinate.latitude,
                photo.coordinate.longitude == annotation.coordinate.longitude {
                 continue
             }
-            removed.append(annotation)
             annotationsByID[imageID] = nil
             requestedThumbnailIDs.remove(imageID)
         }
 
         // Photos added or moved
-        var added = [LocationPhotoAnnotation]()
         for (imageID, photo) in newPhotos where annotationsByID[imageID] == nil {
-            let annotation = LocationPhotoAnnotation(photo)
-            annotationsByID[imageID] = annotation
-            added.append(annotation)
+            annotationsByID[imageID] = LocationPhotoAnnotation(photo)
         }
 
+        // The groups follow, once the map shows the photos
         photosByID = newPhotos
-        mapView.removeAnnotations(removed)
-        mapView.addAnnotations(added)
+        grouper.setPhotos(Array(annotationsByID.values))
         updateSubtitle()
     }
 
@@ -390,6 +384,11 @@ final class AlbumMapViewController: UIViewController
         let points = photosByID.values.map { MKMapPoint($0.coordinate) }
         guard let first = points.first else { return }
         framedMapSize = mapView.bounds.size
+        // The groups are computed for the area finally shown, not for the default one of MapKit
+        defer {
+            grouper.isEnabled = true
+            grouper.update()
+        }
         var rect = points.reduce(MKMapRect(origin: first, size: MKMapSize())) {
             $0.union(MKMapRect(origin: $1, size: MKMapSize()))
         }
@@ -553,16 +552,9 @@ final class AlbumMapViewController: UIViewController
 extension AlbumMapViewController: MKMapViewDelegate
 {
     func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
-        let reuseID: String
-        switch annotation {
-        case is MKClusterAnnotation:
-            reuseID = MKMapViewDefaultClusterAnnotationViewReuseIdentifier
-        case is LocationPhotoAnnotation:
-            reuseID = MKMapViewDefaultAnnotationViewReuseIdentifier
-        default:
-            return nil
-        }
-        let annotationView = mapView.dequeueReusableAnnotationView(withIdentifier: reuseID, for: annotation)
+        guard annotation is LocationPhotoGroup else { return nil }
+        let annotationView = mapView.dequeueReusableAnnotationView(
+            withIdentifier: MKMapViewDefaultAnnotationViewReuseIdentifier, for: annotation)
         if let photoView = annotationView as? LocationPhotoAnnotationView {
             annotationViews.add(photoView)
             photoView.onNeedsThumbnail = { [weak self] photo in
@@ -575,14 +567,18 @@ extension AlbumMapViewController: MKMapViewDelegate
 
     func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
         defer { mapView.deselectAnnotation(view.annotation, animated: false) }
-        if let cluster = view.annotation as? MKClusterAnnotation {
-            didSelect(cluster.memberAnnotations.compactMap { $0 as? LocationPhotoAnnotation }, from: view)
-        } else if let photo = view.annotation as? LocationPhotoAnnotation {
-            didSelect([photo], from: view)
+        if let group = view.annotation as? LocationPhotoGroup {
+            didSelect(group.photos, from: view)
         }
     }
 
+    func mapView(_ mapView: MKMapView, didAdd views: [MKAnnotationView]) {
+        LocationPhotoGrouper.fadeIn(views)
+    }
+
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+        // Groups for the new scale and area
+        grouper.update()
         // The satellite icon follows the area at the centre of the map
         if mapMode == .satellite {
             updateMapModeIcon()
