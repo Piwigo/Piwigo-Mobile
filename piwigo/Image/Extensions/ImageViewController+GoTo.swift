@@ -106,7 +106,11 @@ extension ImageViewController
         // Get source and destination albums
         guard let sourceAlbum = AlbumProvider().getAlbum(withID: categoryId, inContext: mainContext),
               let destinationAlbum = AlbumProvider().getAlbum(withID: albumId, inContext: mainContext)
-        else { return }
+        else {
+            // Re-enable buttons
+            setEnableStateOfButtons(true)
+            return
+        }
         
         // Get common path (don't use Set() which does not retain the order)
         let sourcePath = sourceAlbum.upperIds.components(separatedBy: ",").compactMap({ Int32($0) })
@@ -120,10 +124,15 @@ extension ImageViewController
         // Keep the view controllers from which to push the remaining albums
         /// Note: firstAlbumVCs should at least contain the root album vew controller.
         /// The map may be in the stack, below the albums opened from it.
+        /// The Search album is presented by the root album view controller whose categoryId
+        /// is then the one of the Search album until the search is dismissed.
         var firstAlbumVCs: [UIViewController] = []
+        let isSearching = categoryId == pwgSmartAlbum.search.rawValue
         guard let navController = self.view.window?.rootViewController as? UINavigationController,
-              let indexOfCommonAlbumVC = navController.viewControllers.firstIndex(where: {
-                  ($0 as? AlbumViewController)?.categoryId == lastCommonAlbumId })
+              let indexOfCommonAlbumVC = isSearching
+                ? navController.viewControllers.indices.first
+                : navController.viewControllers.firstIndex(where: {
+                    ($0 as? AlbumViewController)?.categoryId == lastCommonAlbumId })
         else {
             // Re-enable buttons
             setEnableStateOfButtons(true)
@@ -141,7 +150,7 @@ extension ImageViewController
         // Dismiss the image view and reset the search if necessary
         dismiss(animated: false) {
             // Reset search if necessary
-            guard self.categoryId == pwgSmartAlbum.search.rawValue,
+            guard isSearching,
                   let searchVC = (firstAlbumVCs.first as? AlbumViewController)?.searchController
             else { return }
             searchVC.isActive = false
