@@ -843,22 +843,33 @@ final class LocationPhotoAnnotation: NSObject {
 /// The photos whose thumbnails would overlap at the current scale, shown as one thumbnail with a badge.
 /// A group of one photo shows that photo at its location.
 final class LocationPhotoGroup: NSObject, MKAnnotation {
-    let photos: [LocationPhotoAnnotation]
-    let coordinate: CLLocationCoordinate2D
+    private(set) var photos = [LocationPhotoAnnotation]()
+    /// Observed by MapKit, which moves the view when the group gains or loses photos
+    @objc dynamic private(set) var coordinate = CLLocationCoordinate2D()
     /// Identifiers of the photos: a group made of the same photos after a move of the map keeps its view
-    let key: [Int64]
+    private(set) var key = [Int64]()
 
     init(photos: [LocationPhotoAnnotation]) {
+        super.init()
+        setPhotos(photos)
+    }
+
+    /// Replaces the photos of a group whose view is kept, e.g. when photos are located while the map is shown
+    func setPhotos(_ photos: [LocationPhotoAnnotation]) {
         let sorted = photos.sorted { $0.imageID < $1.imageID }
         self.photos = sorted
         key = sorted.map(\.imageID)
+        let newCoordinate: CLLocationCoordinate2D
         if sorted.count == 1, let photo = sorted.first {
-            coordinate = photo.coordinate
+            newCoordinate = photo.coordinate
         } else {
             let count = Double(sorted.count)
             let x = sorted.reduce(0) { $0 + $1.mapPoint.x } / count
             let y = sorted.reduce(0) { $0 + $1.mapPoint.y } / count
-            coordinate = MKMapPoint(x: x, y: y).coordinate
+            newCoordinate = MKMapPoint(x: x, y: y).coordinate
+        }
+        if coordinate.latitude != newCoordinate.latitude || coordinate.longitude != newCoordinate.longitude {
+            coordinate = newCoordinate
         }
     }
 }
@@ -871,6 +882,8 @@ final class LocationPhotoGrouper {
     private weak var mapView: MKMapView?
     private(set) var photos = [LocationPhotoAnnotation]()
     private var groupsByKey = [[Int64]: LocationPhotoGroup]()
+    /// Scale of the last grouping: groups are only updated in place when the scale did not change
+    private var lastMapPointsPerPoint = Double.zero
     /// The groups are computed once the map shows its first area, not the default one of MapKit
     var isEnabled = false
 
@@ -947,15 +960,55 @@ final class LocationPhotoGrouper {
 
         // Only the groups which changed are removed and added: the others keep their views and thumbnails
         var newGroups = [[Int64]: LocationPhotoGroup]()
+        var changedClusters = [Cluster]()
         for cluster in clusters {
             let key = cluster.photos.map(\.imageID).sorted()
-            newGroups[key] = groupsByKey[key] ?? LocationPhotoGroup(photos: cluster.photos)
+            if let group = groupsByKey[key] {
+                newGroups[key] = group
+            } else {
+                changedClusters.append(cluster)
+            }
         }
-        let removed = groupsByKey.filter { newGroups[$0.key] == nil }.map(\.value)
-        let added = newGroups.filter { groupsByKey[$0.key] == nil }.map(\.value)
+        var removedGroups = groupsByKey.filter { newGroups[$0.key] == nil }.map(\.value)
+
+        // At the same scale, a group which gained or lost photos (e.g. photos located while the map is shown)
+        // keeps its view: only its badge and position change, instead of a new view fading in
+        var updated = [LocationPhotoGroup]()
+        if mapPointsPerPoint == lastMapPointsPerPoint {
+            var groupOfPhoto = [Int64: Int]()
+            for (index, group) in removedGroups.enumerated() {
+                for photo in group.photos { groupOfPhoto[photo.imageID] = index }
+            }
+            var reusedIndexes = Set<Int>()
+            changedClusters = changedClusters.filter { cluster in
+                // The removed group sharing the most photos with the cluster
+                var shared = [Int: Int]()
+                for photo in cluster.photos {
+                    if let index = groupOfPhoto[photo.imageID], reusedIndexes.contains(index) == false {
+                        shared[index, default: 0] += 1
+                    }
+                }
+                guard let index = shared.max(by: { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key })?.key
+                else { return true }
+                reusedIndexes.insert(index)
+                let group = removedGroups[index]
+                UIView.animate(withDuration: 0.25) { group.setPhotos(cluster.photos) }
+                newGroups[group.key] = group
+                updated.append(group)
+                return false
+            }
+            removedGroups = removedGroups.enumerated().filter({ reusedIndexes.contains($0.offset) == false }).map(\.element)
+        }
+        lastMapPointsPerPoint = mapPointsPerPoint
+
+        let added = changedClusters.map { LocationPhotoGroup(photos: $0.photos) }
+        for group in added { newGroups[group.key] = group }
         groupsByKey = newGroups
-        mapView.removeAnnotations(removed)
+        mapView.removeAnnotations(removedGroups)
         mapView.addAnnotations(added)
+        for group in updated {
+            (mapView.view(for: group) as? LocationPhotoAnnotationView)?.updateThumbnail()
+        }
     }
 
     /// Views of new groups fade in rather than pop up

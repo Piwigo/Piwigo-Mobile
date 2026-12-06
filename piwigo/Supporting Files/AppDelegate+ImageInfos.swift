@@ -1,0 +1,182 @@
+//
+//  AppDelegate+ImageInfos.swift
+//  piwigo
+//
+//  Created by Eddy Lelièvre-Berna on 06/12/2026.
+//  Copyright © 2026 Piwigo.org. All rights reserved.
+//
+
+import BackgroundTasks
+import Foundation
+import UIKit
+
+import PwgKit
+import PwgAPIKit
+import PwgCacheKit
+import PwgUploadKit
+
+/// Identifier of the background task fetching the details of the images in cache
+let pwgBackgroundImageInfosTask = "\(Bundle.main.bundleIdentifier!).imageInfos"
+
+/// Age of the image details refreshed by the background task (about 6 months)
+let pwgImageInfosMaxAge: TimeInterval = 183 * 24 * 3600
+
+/// Pause between two pwg.images.getInfo requests so that the server is not overloaded
+let pwgImageInfosDelay: UInt64 = 250_000_000     // 0.25 s in nanoseconds
+
+/// Maximum number of images processed by a run: those which can be fetched in 10 minutes,
+/// longer than iOS grants to a background task, so that the list remains small
+let pwgImageInfosMaxPerRun = Int(10 * 60 * 1e9 / Double(pwgImageInfosDelay))
+
+extension AppDelegate
+{
+    // MARK: - Background Task | Image Details
+    /* Fetches the details of the images in cache with pwg.images.getInfo, one image after
+       the other, so that the map and the image details are complete without the user
+       displaying each image. The images of the recently visited albums come first, then
+       those of their parent albums, then the other images, and finally the images whose
+       details are older than about 6 months.
+       Runs when the device is charging and not on networks marked as expensive by iOS
+       or in Low Data Mode. Will adopt a method returning the details of several images
+       when the Piwigo server provides one (see https://github.com/Piwigo/Piwigo/issues/981).
+
+       For testing the background task:
+       - Build and run the app on a device, then background it to schedule the task.
+       - Bring the app to the foreground again. Then in Xcode, hit the pause button in the debugger, type one of the commands:
+         e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"net.lelievre-berna.piwigo.imageInfos"]
+         e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateExpirationForTaskWithIdentifier:@"net.lelievre-berna.piwigo.imageInfos"]
+       - and continue the execution.
+     */
+    func registerImageInfosTask() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: pwgBackgroundImageInfosTask, using: nil) { bgTask in
+            // Check task creation
+            guard let task = bgTask as? BGProcessingTask else { return }
+
+            // Don't fetch image details now if a migration is planned
+            if CacheVars.shared.isMigrationRunning {
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' rescheduled because a migration is ongoing.")
+                task.setTaskCompleted(success: false)
+                return
+            }
+
+            // iOS may launch the task when the app is active (since iOS 18)
+            // Image details are then fetched while the user browses images
+            /// Comment below lines to debug BGProcessingTask
+            if UploadVars.shared.isApplicationActive {
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' halted because the app is active.")
+                task.setTaskCompleted(success: false)
+                return
+            }
+
+            // Fetch the details of the images
+            self.handleImageInfos(task: task)
+        }
+    }
+
+    func scheduleImageInfos() {
+        // NOP until the user establishes a connection to a Piwigo server
+        guard ServerVars.shared.serverPath.isEmpty == false,
+              ServerVars.shared.login.isEmpty == false
+        else { return }
+
+        // Fetching requires network connectivity and external power
+        let request = BGProcessingTaskRequest(identifier: pwgBackgroundImageInfosTask)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+        request.requiresNetworkConnectivity = true
+        request.requiresExternalPower = true
+
+        // Submit image details request
+        do {
+            try BGTaskScheduler.shared.submit(request)
+            AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' submitted with success.")
+        } catch {
+            AppDelegate.logger.notice("Failed to submit background task '\(pwgBackgroundImageInfosTask)': \(error.localizedDescription)")
+        }
+    }
+
+    private func handleImageInfos(task: BGProcessingTask) {
+        // Task expiration management
+        var infosTask: Task<Void, Never>?
+        task.expirationHandler = {
+            // Flags the task as cancelled.
+            infosTask?.cancel()
+            AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' expiration handler fired.")
+        }
+
+        // Launch image details task
+        infosTask = Task(priority: .utility) {
+
+            // Remember when the task started to log its duration
+            let startTime = Date.timeIntervalSinceReferenceDate
+            var nberOfImages = 0, nberOfSkippedImages = 0, nberOfPendingImages = 0
+
+            // Defer finishing code to manage unhandled errors or crashes
+            var success = false
+            defer {
+                // Schedule the next run (images might remain)
+                self.scheduleImageInfos()
+
+                // Inform the background task scheduler that the task is complete.
+                task.setTaskCompleted(success: success)
+            }
+
+            do {
+                // Retrieve the current user account data
+                let bckgContext = DataController.shared.newTaskContext()
+                guard var userData = try? UserProvider().getPropertiesOfCurrentUser(inContext: bckgContext)
+                else {
+                    AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' stopped: no user account.")
+                    return
+                }
+
+                // Images whose details are unknown or old, in order of priority
+                let imageIDs = ImageProvider().getIDsOfImagesMissingDetails(refreshingDetailsOlderThan: pwgImageInfosMaxAge,
+                                                                            limit: pwgImageInfosMaxPerRun,
+                                                                            inContext: bckgContext)
+                nberOfPendingImages = imageIDs.count
+                if imageIDs.isEmpty {
+                    success = true
+                    AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' completed: no image missing details.")
+                    return
+                }
+
+                // Re-login if the session was closed
+                try await UploadManager.shared.checkSession(ofUser: &userData)
+                if Task.isCancelled { return }
+
+                // Fetch the details of one image after the other
+                let imageProvider = ImageProvider()
+                for (index, imageID) in imageIDs.enumerated() {
+                    // Pause between two requests
+                    if index > 0 {
+                        try? await Task.sleep(nanoseconds: pwgImageInfosDelay)
+                    }
+                    if Task.isCancelled { break }
+                    do throws(PwgKitError) {
+                        let imageData = try await JSONManager.shared.getInfos(forID: imageID, allowsCostlyNetworkAccess: false)
+                        if Task.isCancelled { break }
+                        try await imageProvider.importImagesOfSeveralAlbums([imageData])
+                        nberOfImages += 1
+                    }
+                    catch {
+                        // Skip images refused by the server (e.g. deleted since), stop on other errors
+                        if case .pwgError = error, error.requiresLogout == false {
+                            nberOfSkippedImages += 1
+                            continue
+                        }
+                        throw error
+                    }
+                }
+
+                // Inform that the task is completed with success
+                success = Task.isCancelled == false
+                let duration = Date.timeIntervalSinceReferenceDate - startTime
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' \(success ? "completed with success" : "interrupted") (\(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s).")
+            }
+            catch {
+                let duration = Date.timeIntervalSinceReferenceDate - startTime
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' failed after \(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s: \(error.localizedDescription)")
+            }
+        }
+    }
+}

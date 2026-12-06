@@ -341,6 +341,98 @@ public final class ImageProvider {
     }
     
     
+    // MARK: - Images Missing Details
+    /**
+     Returns the IDs of the images of the current user whose details should be fetched
+     with pwg.images.getInfo, in the order in which they should be fetched:
+     — the images whose details are unknown (file size unknown) belonging to the recently
+       visited albums, the most recent album first, then to their parent albums,
+     — the other images whose details are unknown,
+     — the images whose details were fetched before the given age, the oldest first.
+     At most limit IDs are returned: the queries stop as soon as enough images are collected.
+     */
+    public func getIDsOfImagesMissingDetails(refreshingDetailsOlderThan maxAge: TimeInterval, limit: Int,
+                                             inContext taskContext: NSManagedObjectContext) -> [Int64] {
+        return taskContext.performAndWait { () -> [Int64] in
+            let serverPath = ServerVars.shared.serverPath
+            let username = ServerVars.shared.username
+
+            // Albums of the current user
+            let albumRequest = Album.fetchRequest()
+            albumRequest.predicate = NSPredicate(format: "user.server.path == %@ AND user.username == %@ AND pwgID > 0",
+                                                 serverPath, username)
+            let albums = (try? taskContext.fetch(albumRequest)) ?? []
+            let upperIdsByID = Dictionary(albums.map({ ($0.pwgID, $0.upperIds) }), uniquingKeysWith: { first, _ in first })
+            let objectIDByID = Dictionary(albums.map({ ($0.pwgID, $0.objectID) }), uniquingKeysWith: { first, _ in first })
+
+            // Recently visited albums and their parents
+            let recentIDs = CacheVars.shared.recentCategories.components(separatedBy: ",").compactMap({ Int32($0) })
+            let priorityAlbumIDs = Self.priorityAlbums(recentIDs: recentIDs, upperIdsByID: upperIdsByID)
+
+            // Collect the IDs once, in order of priority
+            var orderedIDs = [Int64]()
+            var collectedIDs = Set<Int64>()
+            func append(_ ids: [Int64]) {
+                for id in ids where orderedIDs.count < limit && collectedIDs.insert(id).inserted {
+                    orderedIDs.append(id)
+                }
+            }
+
+            // IDs of the images of the user matching a predicate
+            func imageIDs(matching predicate: NSPredicate, sortedBy key: String) -> [Int64] {
+                guard orderedIDs.count < limit else { return [] }
+                let request = NSFetchRequest<NSDictionary>(entityName: "Image")
+                request.resultType = .dictionaryResultType
+                request.propertiesToFetch = [#keyPath(Image.pwgID)]
+                request.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                    NSPredicate(format: "server.path == %@", serverPath),
+                    NSPredicate(format: "ANY users.username == %@", username),
+                    predicate
+                ])
+                request.sortDescriptors = [NSSortDescriptor(key: key, ascending: true)]
+                // The images still needed (limit - collected) plus the images already collected,
+                // which may be returned again and must not use up the limit
+                request.fetchLimit = limit
+                let results = (try? taskContext.fetch(request)) ?? []
+                return results.compactMap({ ($0[#keyPath(Image.pwgID)] as? NSNumber)?.int64Value })
+            }
+
+            let unknown = NSPredicate(format: "fileSize == 0")
+            for albumID in priorityAlbumIDs {
+                guard let objectID = objectIDByID[albumID] else { continue }
+                let inAlbum = NSPredicate(format: "ANY albums == %@", objectID)
+                append(imageIDs(matching: NSCompoundPredicate(andPredicateWithSubpredicates: [unknown, inAlbum]),
+                                sortedBy: #keyPath(Image.pwgID)))
+            }
+            append(imageIDs(matching: unknown, sortedBy: #keyPath(Image.pwgID)))
+
+            let oldestDate = Date(timeIntervalSinceNow: -maxAge) as NSDate
+            append(imageIDs(matching: NSPredicate(format: "fileSize != 0 AND dateGetInfos < %@", oldestDate),
+                            sortedBy: #keyPath(Image.dateGetInfos)))
+            return orderedIDs
+        }
+    }
+
+    /// The recently visited albums, the most recent first, followed by their parent albums,
+    /// the closest parents first. Albums which are not in cache are ignored.
+    static func priorityAlbums(recentIDs: [Int32], upperIdsByID: [Int32: String]) -> [Int32] {
+        var albumIDs = [Int32]()
+        var collectedIDs = Set<Int32>()
+        for albumID in recentIDs where upperIdsByID[albumID] != nil && collectedIDs.insert(albumID).inserted {
+            albumIDs.append(albumID)
+        }
+        for albumID in recentIDs {
+            guard let upperIds = upperIdsByID[albumID] else { continue }
+            let parentIDs = upperIds.components(separatedBy: ",").compactMap({ Int32($0) }).reversed()
+            for parentID in parentIDs where parentID != albumID && upperIdsByID[parentID] != nil
+                && collectedIDs.insert(parentID).inserted {
+                albumIDs.append(parentID)
+            }
+        }
+        return albumIDs
+    }
+
+
     // MARK: - Clear Images
     // Purge cache from orphaned images
     public func purgeOrphans() {

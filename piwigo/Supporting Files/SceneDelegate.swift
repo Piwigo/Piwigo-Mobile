@@ -459,6 +459,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #if !targetEnvironment(simulator)
         appDelegate?.scheduleImageListing()
         #endif
+
+        // Schedule the fetch of the details of the images in cache
+        #if !targetEnvironment(simulator)
+        appDelegate?.scheduleImageInfos()
+        #endif
         
         // Clean up /tmp directory
         appDelegate?.cleanUpTemporaryDirectory(immediately: false)

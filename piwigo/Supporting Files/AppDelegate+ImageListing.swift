@@ -49,11 +49,11 @@ extension AppDelegate
             // iOS may launch the task when the app is active (since iOS 18)
             // Images are then fetched while the user browses albums
             /// Comment below lines to debug BGProcessingTask
-//            if UploadVars.shared.isApplicationActive {
-//                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' halted because the app is active.")
-//                task.setTaskCompleted(success: false)
-//                return
-//            }
+            if UploadVars.shared.isApplicationActive {
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' halted because the app is active.")
+                task.setTaskCompleted(success: false)
+                return
+            }
 
             // List the images of the albums missing images
             self.handleImageListing(task: task)

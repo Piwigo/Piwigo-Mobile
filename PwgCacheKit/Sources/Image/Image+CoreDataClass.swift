@@ -324,12 +324,16 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         }
         
         // Location
+        /// Only pwg.images.getInfo returns the file size and the location: data returned by
+        /// other methods keeps the cached location, data returned by pwg.images.getInfo
+        /// without location means that the location was removed on the server.
+        let isDetailed = (imageData.fileSize ?? 0) != 0
         let latitude = imageData.latitude?.doubleValue ?? 0.0
-        if latitude != 0, self.latitude != latitude {
+        if latitude != 0 || isDetailed, self.latitude != latitude {
             self.latitude = latitude
         }
         let longitude = imageData.longitude?.doubleValue ?? 0.0
-        if longitude != 0, self.longitude != longitude {
+        if longitude != 0 || isDetailed, self.longitude != longitude {
             self.longitude = longitude
         }
         

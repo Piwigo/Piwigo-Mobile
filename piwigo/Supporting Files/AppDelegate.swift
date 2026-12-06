@@ -306,6 +306,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Register background image listing task
         registerImageListingTask()
 
+        // Register background image details task
+        registerImageInfosTask()
+
         // Register continued background upload task
         #if os(iOS) && !targetEnvironment(macCatalyst)
         if #available(iOS 26.0, *) {

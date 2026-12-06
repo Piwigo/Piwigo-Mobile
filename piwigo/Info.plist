@@ -105,6 +105,8 @@
 		<string>net.lelievre-berna.piwigo.albumRefresh</string>
 		<string>org.piwigo.imageListing</string>
 		<string>net.lelievre-berna.piwigo.imageListing</string>
+		<string>org.piwigo.imageInfos</string>
+		<string>net.lelievre-berna.piwigo.imageInfos</string>
 	</array>
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
 	<true/>
