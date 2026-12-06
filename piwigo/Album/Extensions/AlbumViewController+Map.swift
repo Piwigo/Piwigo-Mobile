@@ -122,6 +122,8 @@ final class AlbumMapViewController: UIViewController
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        // The map stays below the albums opened from it: restore its navigation bar when returning to it
+        applyColorPalette()
         NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
                                                name: Notification.Name.pwgPaletteChanged, object: nil)
     }
@@ -510,14 +512,15 @@ final class AlbumMapViewController: UIViewController
         }
     }
 
-    /// Presents the album above its parent albums, as the command Go To Album… does
+    /// Presents the album above its parent albums, as the command Go To Album… does,
+    /// and keeps the map below them so that the user can return to it
     private func goToAlbum(_ album: Album) {
         guard let navController = navigationController,
               let rootAlbumVC = navController.viewControllers.first as? AlbumViewController
         else { return }
         let path = album.upperIds.components(separatedBy: ",").compactMap({ Int32($0) }).filter({ $0 > Int32.zero })
         let albumVCs = path.map { AlbumViewController.instantiate(forAlbumWithID: $0) }
-        navController.setViewControllers([rootAlbumVC] + albumVCs, animated: true)
+        navController.setViewControllers([rootAlbumVC, self] + albumVCs, animated: true)
     }
 
     /// The album of orphans contains the photos of the group which belong to no album
@@ -534,7 +537,7 @@ final class AlbumMapViewController: UIViewController
         mainContext.saveIfNeeded()
 
         let orphansVC = AlbumViewController.instantiate(forAlbumWithID: pwgSmartAlbum.orphans.rawValue)
-        navController.setViewControllers([rootAlbumVC, orphansVC], animated: true)
+        navController.setViewControllers([rootAlbumVC, self, orphansVC], animated: true)
     }
 }
 
