@@ -70,8 +70,27 @@ public final class DataMigrator: NSObject {
             return true
         }
         
+        // Derive the uuid of the images if needed
+        if requiresImageIdentityMigration(at: storeURL) {
+            return true
+        }
+        
         // No migration required
         return false
+    }
+    
+    /// The images of a store created before v4.5 have a random uuid
+    private func requiresImageIdentityMigration(at storeURL: URL) -> Bool {
+        guard CacheVars.shared.didDeriveImageUUIDs == false
+        else { return false }
+
+        // A store created by this version gives images their derived uuid from the start
+        guard FileManager.default.fileExists(atPath: storeURL.path)
+        else {
+            CacheVars.shared.didDeriveImageUUIDs = true
+            return false
+        }
+        return true
     }
     
     private func requiresMigration(at storeURL: URL, toVersion version: DataMigrationVersion) -> Bool {
@@ -91,6 +110,42 @@ public final class DataMigrator: NSObject {
     
     // MARK: - Perform Migration
     public func migrateStore() throws {
+        // Migrate the store to the current data model if needed
+        try migrateModelIfNeeded()
+
+        // Derive the uuid of the images if needed
+        try migrateImageIdentitiesIfNeeded()
+    }
+    
+    private func migrateImageIdentitiesIfNeeded() throws {
+        guard CacheVars.shared.didDeriveImageUUIDs == false
+        else { return }
+        
+        let startTime = CFAbsoluteTimeGetCurrent()
+        DataMigrator.logger.notice("Migration of image identities started…")
+        updateProgressBar(0)
+        do {
+            let migration = ImageIdentityMigration {
+                DataController.shared.newTaskContext(autoMergingChanges: false)
+            }
+            try migration.run { progress in
+                self.updateProgressBar(progress)
+            }
+            
+            // Never run it again
+            CacheVars.shared.didDeriveImageUUIDs = true
+            updateProgressBar(1)
+            let duration = String(format: "%.3f", CFAbsoluteTimeGetCurrent() - startTime)
+            DataMigrator.logger.notice("Migration of image identities completed in \(duration) s")
+        }
+        catch {
+            let duration = String(format: "%.3f", CFAbsoluteTimeGetCurrent() - startTime)
+            DataMigrator.logger.notice("Migration of image identities failed after \(duration) s: \(error.localizedDescription)")
+            throw error
+        }
+    }
+    
+    private func migrateModelIfNeeded() throws {
         // Initialise time counter
         timeCounter = CFAbsoluteTimeGetCurrent()
         let formatter = NumberFormatter()

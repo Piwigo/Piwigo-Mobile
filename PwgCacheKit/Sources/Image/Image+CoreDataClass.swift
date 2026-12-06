@@ -37,7 +37,17 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         guard let newPwgID = imageData.id else {
             throw PwgKitError.missingImageData
         }
-        if uuid.isEmpty {
+        // Identity derived from the server and the image ID
+        /// Two contexts importing the same new image at the same time then collide on the
+        /// uniqueness constraint of uuid, and the merge policy keeps a single image instead
+        /// of creating a duplicate. See ImageConstraintConflictTests and ImageIdentityMigration.
+        if let serverUUID = (server ?? user.server)?.uuid, serverUUID.isEmpty == false {
+            let newUUID = Image.uuid(forImageWithID: newPwgID, ofServerWithUUID: serverUUID)
+            if uuid != newUUID {
+                uuid = newUUID
+            }
+        }
+        else if uuid.isEmpty {
             uuid = UUID().uuidString
         }
         if pwgID != newPwgID {
@@ -553,6 +563,11 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
 
     // MARK: - Cached Files
     // Delete image files in cache before deleting object
+    /// The uuid of an image, derived from the UUID of its server and its Piwigo ID
+    public static func uuid(forImageWithID pwgID: Int64, ofServerWithUUID serverUUID: String) -> String {
+        return "\(serverUUID)-\(pwgID)"
+    }
+
     public override func prepareForDeletion() {
         super.prepareForDeletion()
         

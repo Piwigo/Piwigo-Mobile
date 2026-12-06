@@ -48,7 +48,12 @@ public class CacheVars: @unchecked Sendable {
     ///   (exploited to keep album data available to the share extension by refreshing them once a day)
     @UserDefault("dateOfLastAlbumRefresh", defaultValue: TimeInterval.zero, userDefaults: UserDefaults.dataSuite)
     public var dateOfLastAlbumRefresh: TimeInterval
-    
+
+    /// - Whether the images in cache have the uuid derived from their server and Piwigo ID
+    ///   (set once by ImageIdentityMigration, introduced in v4.5)
+    @UserDefault("didDeriveImageUUIDs", defaultValue: false, userDefaults: UserDefaults.dataSuite)
+    public var didDeriveImageUUIDs: Bool
+
     
     // MARK: - Vars in Memory
     // Variables kept in memory
