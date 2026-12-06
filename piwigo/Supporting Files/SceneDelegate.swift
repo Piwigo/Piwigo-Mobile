@@ -654,14 +654,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 }
                 let lastCommonAlbumId = Array(commonPath).last ?? Int32.zero
                 
-                // Keep album view controllers from which to push the remaining albums
+                // Keep the view controllers from which to push the remaining albums
                 /// Note: firstAlbumVCs should at least contain the root album vew controller.
-                var firstAlbumVCs: [AlbumViewController] = []
+                /// The map may be in the stack, below the albums opened from it.
+                var firstAlbumVCs: [UIViewController] = []
                 guard let navController = self.window?.rootViewController as? AlbumNavigationController,
-                      let albumVCs = navController.viewControllers as? [AlbumViewController],
-                      let indexOfCommonAlbumVC = albumVCs.firstIndex(where: { $0.categoryId == lastCommonAlbumId })
+                      let indexOfCommonAlbumVC = navController.viewControllers.firstIndex(where: {
+                          ($0 as? AlbumViewController)?.categoryId == lastCommonAlbumId })
                 else { return }
-                firstAlbumVCs = Array(albumVCs[...indexOfCommonAlbumVC])
+                firstAlbumVCs = Array(navController.viewControllers[...indexOfCommonAlbumVC])
                 
                 // Create missing album view controllers
                 let remainingPath = destinationPath.filter({ sourcePath.contains($0) == false })
@@ -670,7 +671,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 // Update the stack of album view controllers
                 let allViewControllers = firstAlbumVCs + newAlbumVCs
                 navController.setViewControllers(allViewControllers, animated: false)
-                guard let albumVC = allViewControllers.last else { return }
+                guard let albumVC = allViewControllers.last as? AlbumViewController else { return }
                 
                 // Get files in the Uploads directory related with the current share
                 var files = [URL]()

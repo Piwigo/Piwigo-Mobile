@@ -66,6 +66,10 @@ final class AlbumMapViewController: UIViewController
     /// The photos are framed once the size of the map is known
     private var needsFramingPhotos = true
     private var framedMapSize: CGSize?
+    /// Location of the photo to show instead of all photos, e.g. when the map is opened from an image
+    private var focusedCoordinate: CLLocationCoordinate2D?
+    /// A map already shown below other views zooms to the photo once it appears, instead of jumping to it
+    private var animatesFocus = false
 
     /// Location of the device if known, otherwise a longitude deduced from the time zone, for choosing the globe icon
     static var approximateDeviceCoordinate: CLLocationCoordinate2D? {
@@ -77,6 +81,19 @@ final class AlbumMapViewController: UIViewController
         // 15° of longitude per hour of offset
         let longitude = Double(TimeZone.current.secondsFromGMT()) / 240
         return CLLocationCoordinate2D(latitude: 1, longitude: longitude)
+    }
+
+
+    /// Shows the photo taken at the given location at a scale where streets can be seen.
+    /// Applied when the map appears, also when it already exists below other views.
+    func focus(on coordinate: CLLocationCoordinate2D) {
+        focusedCoordinate = coordinate
+        if isViewLoaded, needsFramingPhotos == false {
+            animatesFocus = true
+        } else {
+            needsFramingPhotos = true
+            framedMapSize = nil
+        }
     }
 
 
@@ -147,6 +164,10 @@ final class AlbumMapViewController: UIViewController
             framePhotos()
         }
         needsFramingPhotos = photosByID.isEmpty
+        if animatesFocus, let focusedCoordinate {
+            animatesFocus = false
+            zoom(to: focusedCoordinate)
+        }
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -383,7 +404,7 @@ final class AlbumMapViewController: UIViewController
 
     /// The scale shows where all photos were taken; if they are too far apart, the largest group is centred
     private func framePhotos() {
-        let points = photosByID.values.map { MKMapPoint($0.coordinate) }
+        let points = focusedCoordinate.map { [MKMapPoint($0)] } ?? photosByID.values.map { MKMapPoint($0.coordinate) }
         guard let first = points.first else { return }
         framedMapSize = mapView.bounds.size
         // The groups are computed for the area finally shown, not for the default one of MapKit
@@ -419,6 +440,14 @@ final class AlbumMapViewController: UIViewController
         if let largest = LocationPanelViewController.groups(of: points, fittingIn: window).first {
             mapView.setCenter(largest.centre, animated: false)
         }
+    }
+
+    /// Zooms to a scale where streets can be seen around the photo, as framePhotos() does for a single photo
+    private func zoom(to coordinate: CLLocationCoordinate2D) {
+        let side = 500 * MKMapPointsPerMeterAtLatitude(coordinate.latitude)
+        let point = MKMapPoint(coordinate)
+        let rect = MKMapRect(x: point.x - side / 2, y: point.y - side / 2, width: side, height: side)
+        mapView.setVisibleMapRect(rect, edgePadding: framingInsets, animated: true)
     }
 
     /// Margins keeping the thumbnails inside the part of the map which is not under the bars
