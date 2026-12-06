@@ -155,7 +155,84 @@ public final class AlbumProvider {
         }
     }
 
-    
+
+    // MARK: - Albums Missing Images
+    /// Returns the IDs of the albums of the current user whose images were never listed,
+    /// i.e. albums containing images but having less than half of them in cache
+    /// (the criterion used by the album view to fetch images before presenting them).
+    /// Images linked to an album when listing another album are counted.
+    /// The albums sharing a parent album with recently visited albums come first,
+    /// then the others in the order of the album tree.
+    public func getAlbumsMissingImages(inContext taskContext: NSManagedObjectContext) -> [(pwgID: Int32, nbImages: Int64)] {
+        return taskContext.performAndWait { () -> [(pwgID: Int32, nbImages: Int64)] in
+            let fetchRequest = Album.fetchRequest()
+            var andPredicates = [NSPredicate]()
+            andPredicates.append(NSPredicate(format: "user.server.path == %@", ServerVars.shared.serverPath))
+            andPredicates.append(NSPredicate(format: "user.username == %@", ServerVars.shared.username))
+            andPredicates.append(NSPredicate(format: "pwgID > 0 AND nbImages > 0"))
+            fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: andPredicates)
+            fetchRequest.relationshipKeyPathsForPrefetching = [#keyPath(Album.images)]
+            let albums = (try? taskContext.fetch(fetchRequest)) ?? []
+
+            // Parent albums of the recently visited albums
+            let recentIDs = Set(CacheVars.shared.recentCategories.components(separatedBy: ",").compactMap({ Int32($0) }))
+            let recentBranches = Set(albums.filter({ recentIDs.contains($0.pwgID) })
+                .flatMap({ $0.upperIds.components(separatedBy: ",").compactMap({ Int32($0) }) }))
+
+            return Self.albumsMissingImages(albums.map { album in
+                (pwgID: album.pwgID, nbImages: album.nbImages, nbCachedImages: album.images?.count ?? 0,
+                 upperIds: album.upperIds, globalRank: album.globalRank)
+            }, recentBranches: recentBranches)
+        }
+    }
+
+    /// Selects and sorts the albums missing images, see getAlbumsMissingImages(inContext:)
+    static func albumsMissingImages(_ albums: [(pwgID: Int32, nbImages: Int64, nbCachedImages: Int, upperIds: String, globalRank: String)],
+                                    recentBranches: Set<Int32>) -> [(pwgID: Int32, nbImages: Int64)] {
+        return albums
+            .filter({ Int64($0.nbCachedImages) < $0.nbImages / 2 || $0.nbCachedImages == 0 })
+            .map { album -> (album: (pwgID: Int32, nbImages: Int64), isRecent: Bool, rank: String) in
+                let upperIds = Set(album.upperIds.components(separatedBy: ",").compactMap({ Int32($0) }))
+                return ((album.pwgID, album.nbImages), upperIds.isDisjoint(with: recentBranches) == false, album.globalRank)
+            }
+            .sorted { lhs, rhs in
+                if lhs.isRecent != rhs.isRecent { return lhs.isRecent }
+                return lhs.rank.compare(rhs.rank, options: .numeric) == .orderedAscending
+            }
+            .map(\.album)
+    }
+
+    /// Groups albums so that the images of each group can be listed in pages of maxImages images:
+    /// an album holding more than maxImages images forms a group of its own, listed over several pages,
+    /// the other albums are grouped in their order as long as they hold no more than maxImages images
+    /// in total, whatever the large albums placed between them.
+    public static func batches(of albums: [(pwgID: Int32, nbImages: Int64)], maxImages: Int64) -> [[Int32]] {
+        var batches = [[Int32]]()
+        var batch = [Int32]()
+        var count = Int64.zero
+        for album in albums {
+            // Large album ► group of its own
+            if album.nbImages > maxImages {
+                batches.append([album.pwgID])
+                continue
+            }
+
+            // Small album ► added to the current group if it fits
+            if batch.isEmpty == false, count + album.nbImages > maxImages {
+                batches.append(batch)
+                batch = []
+                count = 0
+            }
+            batch.append(album.pwgID)
+            count += album.nbImages
+        }
+        if batch.isEmpty == false {
+            batches.append(batch)
+        }
+        return batches
+    }
+
+
     // MARK: - Get Album of Other User
     /// Returns the requested album of the current user if it exists in the persistent store.
     public func getAlbum(withID pwgID: Int32, ofUserWithURI userURIstr: String,

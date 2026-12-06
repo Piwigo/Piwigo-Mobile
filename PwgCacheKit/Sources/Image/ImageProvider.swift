@@ -125,6 +125,24 @@ public final class ImageProvider {
     private let batchSize = 25
     public func importImages(_ imageArray: [ImageGetInfo], inAlbum albumId: Int32,
                              sort: pwgImageSort, fromRank rank: Int64 = Int64.min) async throws(PwgKitError) {
+        try await importImages(imageArray, inAlbumWithID: albumId, sort: sort, fromRank: rank)
+    }
+
+    /**
+     Imports images returned for several albums, e.g. by the background task listing the images
+     of the albums not displayed yet. Each image is linked to the cached albums it belongs to.
+
+     This import only adds images and album links: the images of an album which are not returned
+     are not removed from it, because the images of an album may be returned on another page.
+     The ranks are not modified because the images are not sorted in album order.
+     */
+    public func importImagesOfSeveralAlbums(_ imageArray: [ImageGetInfo]) async throws(PwgKitError) {
+        guard imageArray.isEmpty == false else { return }
+        try await importImages(imageArray, inAlbumWithID: nil, sort: .idAscending, fromRank: Int64.min)
+    }
+
+    private func importImages(_ imageArray: [ImageGetInfo], inAlbumWithID albumId: Int32?,
+                              sort: pwgImageSort, fromRank rank: Int64) async throws(PwgKitError) {
         // We shall perform at least one import in case where
         // the user did delete all images
         guard imageArray.isEmpty == false
@@ -168,7 +186,7 @@ public final class ImageProvider {
      This function catches throws within the closure and uses a return value
      to indicate whether the import is successful.
      */
-    private func importOneBatch(_ imagesBatch: [ImageGetInfo], inAlbum albumId: Int32,
+    private func importOneBatch(_ imagesBatch: [ImageGetInfo], inAlbum albumId: Int32?,
                                 sort: pwgImageSort, fromRank startRank: Int64 = Int64.min) async throws(PwgKitError) {
         
         // Get background context
@@ -189,10 +207,20 @@ public final class ImageProvider {
                 // Get current user object (should exist at this stage)
                 let user = try UserProvider().getCurrentUser(inContext: bckgContext)
                 
+                // Albums of the user by ID
+                let albumsByID = Dictionary((user.albums ?? []).map({ ($0.pwgID, $0) }),
+                                            uniquingKeysWith: { first, _ in first })
+
                 // Get album of selected ID (should exist at this stage)
-                guard let album = user.albums?.first(where: {$0.pwgID == albumId})
-                else { throw PwgKitError.albumCreationError }
-                
+                /// No album is selected when importing the images of several albums,
+                /// each image is then linked to the albums it belongs to.
+                var selectedAlbums = Set<Album>()
+                if let albumId {
+                    guard let album = albumsByID[albumId]
+                    else { throw PwgKitError.albumCreationError }
+                    selectedAlbums.insert(album)
+                }
+
                 // Import tags which are not yet in cache
                 /// The tags are imported by this context so that update(with:sort:rank:user:albums:)
                 /// below sees the ones created here — a separate context would only have published
@@ -229,12 +257,17 @@ public final class ImageProvider {
                     }
                     
                     // Check that this image belongs at least to the current album
-                    var albums: Set<Album> = [album]
-                    if let albumIds = imageData.categories?.compactMap({$0.id}),
-                       let allAlbums = user.albums?.filter({albumIds.contains($0.pwgID)}) {
-                        albums.formUnion(allAlbums)
+                    var albums = selectedAlbums
+                    if let albumIds = imageData.categories?.compactMap({$0.id}) {
+                        albums.formUnion(albumIds.compactMap({ albumsByID[$0] }))
                     }
-                    
+
+                    // Skip images belonging to no cached album of the user
+                    /// Only possible when importing the images of several albums.
+                    if albums.isEmpty {
+                        continue
+                    }
+
                     // Check whether this image is a favorite
                     /// (available since version 13.0.0 of the Piwigo server)
                     if let isFavorite = imageData.isFavorite, isFavorite {

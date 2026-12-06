@@ -212,4 +212,31 @@ public extension JSONManager {
         }
         throw .unexpectedError
     }
+
+    /// Returns a page of the images belonging directly to the given albums, sorted by ID.
+    /// Each image is returned once with all the albums it belongs to which are accessible to the user.
+    /// The server caps the number of images per page (500 by default), see the returned paging data.
+    /// Expensive and constrained networks are not used, so that it can be called by background tasks.
+    @concurrent
+    func getImages(ofAlbumsWithIDs albumIDs: [Int32], fromPage page: Int,
+                   perPage: Int) async throws(PwgKitError) -> (PageData,[ImageGetInfo]) {
+        // Prepare parameters
+        /// cat_id is sent as an array (cat_id[]=…), the server refuses a comma separated list.
+        let paramsDict: [String : Any] = [
+            "cat_id"    : albumIDs.map({ NSNumber(value: $0) }),
+            "recursive" : false,
+            "per_page"  : perPage,
+            "page"      : page,
+            "order"     : pwgImageSort.idAscending.param
+        ]
+
+        let pwgData = try await self.postRequest(withMethod: pwgCategoriesGetImages, paramDict: paramsDict,
+                                                 jsonObjectClientExpectsToReceive: CategoriesGetImagesJSON.self,
+                                                 countOfBytesClientExpectsToReceive: NSURLSessionTransferSizeUnknown,
+                                                 allowsCostlyNetworkAccess: false)
+        if let paging = pwgData.paging {
+            return (paging, pwgData.data)
+        }
+        throw .unexpectedError
+    }
 }

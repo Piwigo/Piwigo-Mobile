@@ -303,6 +303,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Register background album data refresh task
         registerAlbumRefreshTask()
 
+        // Register background image listing task
+        registerImageListingTask()
+
         // Register continued background upload task
         #if os(iOS) && !targetEnvironment(macCatalyst)
         if #available(iOS 26.0, *) {

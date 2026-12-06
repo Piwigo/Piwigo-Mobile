@@ -454,6 +454,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #if !targetEnvironment(simulator)
         appDelegate?.scheduleAlbumRefresh()
         #endif
+
+        // Schedule the listing of the images of the albums not displayed yet
+        #if !targetEnvironment(simulator)
+        appDelegate?.scheduleImageListing()
+        #endif
         
         // Clean up /tmp directory
         appDelegate?.cleanUpTemporaryDirectory(immediately: false)

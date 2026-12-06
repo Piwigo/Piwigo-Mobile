@@ -1,0 +1,169 @@
+//
+//  AppDelegate+ImageListing.swift
+//  piwigo
+//
+//  Created by Eddy Lelièvre-Berna on 06/12/2026.
+//  Copyright © 2026 Piwigo.org. All rights reserved.
+//
+
+import BackgroundTasks
+import Foundation
+import UIKit
+
+import PwgKit
+import PwgAPIKit
+import PwgCacheKit
+import PwgUploadKit
+
+/// Identifier of the background task listing the images of the albums not displayed yet
+let pwgBackgroundImageListingTask = "\(Bundle.main.bundleIdentifier!).imageListing"
+
+extension AppDelegate
+{
+    // MARK: - Background Task | Image Listing
+    /* Lists the images of the albums whose images were never fetched, so that the map
+       and the image details can be completed without the user opening each album.
+       Runs when the device is charging and not on networks marked as expensive by iOS
+       or in Low Data Mode. Images and album links are only added, never removed:
+       the album view keeps removing the images deleted from the server.
+
+       For testing the background task:
+       - Build and run the app on a device, then background it to schedule the task.
+       - Bring the app to the foreground again. Then in Xcode, hit the pause button in the debugger, type one of the commands:
+         e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"net.lelievre-berna.piwigo.imageListing"]
+         e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateExpirationForTaskWithIdentifier:@"net.lelievre-berna.piwigo.imageListing"]
+       - and continue the execution.
+     */
+    func registerImageListingTask() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: pwgBackgroundImageListingTask, using: nil) { bgTask in
+            // Check task creation
+            guard let task = bgTask as? BGProcessingTask else { return }
+
+            // Don't list images now if a migration is planned
+            if CacheVars.shared.isMigrationRunning {
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' rescheduled because a migration is ongoing.")
+                task.setTaskCompleted(success: false)
+                return
+            }
+
+            // iOS may launch the task when the app is active (since iOS 18)
+            // Images are then fetched while the user browses albums
+            /// Comment below lines to debug BGProcessingTask
+//            if UploadVars.shared.isApplicationActive {
+//                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' halted because the app is active.")
+//                task.setTaskCompleted(success: false)
+//                return
+//            }
+
+            // List the images of the albums missing images
+            self.handleImageListing(task: task)
+        }
+    }
+
+    func scheduleImageListing() {
+        // NOP until the user establishes a connection to a Piwigo server
+        guard ServerVars.shared.serverPath.isEmpty == false,
+              ServerVars.shared.login.isEmpty == false
+        else { return }
+
+        // Listing requires network connectivity and external power
+        let request = BGProcessingTaskRequest(identifier: pwgBackgroundImageListingTask)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+        request.requiresNetworkConnectivity = true
+        request.requiresExternalPower = true
+
+        // Submit image listing request
+        do {
+            try BGTaskScheduler.shared.submit(request)
+            AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' submitted with success.")
+        } catch {
+            AppDelegate.logger.notice("Failed to submit background task '\(pwgBackgroundImageListingTask)': \(error.localizedDescription)")
+        }
+    }
+
+    private func handleImageListing(task: BGProcessingTask) {
+        // Task expiration management
+        var listingTask: Task<Void, Never>?
+        task.expirationHandler = {
+            // Flags the task as cancelled.
+            listingTask?.cancel()
+            AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' expiration handler fired.")
+        }
+
+        // Launch image listing task
+        listingTask = Task(priority: .utility) {
+
+            // Remember when the task started to log its duration
+            let startTime = Date.timeIntervalSinceReferenceDate
+            var nberOfAlbums = 0, nberOfImages = 0
+
+            // Defer finishing code to manage unhandled errors or crashes
+            var success = false
+            defer {
+                // Schedule the next listing (albums might remain)
+                self.scheduleImageListing()
+
+                // Inform the background task scheduler that the task is complete.
+                task.setTaskCompleted(success: success)
+            }
+
+            do {
+                // Retrieve the current user account data
+                let bckgContext = DataController.shared.newTaskContext()
+                guard var userData = try? UserProvider().getPropertiesOfCurrentUser(inContext: bckgContext)
+                else {
+                    AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' stopped: no user account.")
+                    return
+                }
+
+                // Albums whose images were never listed, grouped so that each group fills a page
+                /// The server caps the number of images per page (500 by default).
+                let perPage = 500
+                let albums = AlbumProvider().getAlbumsMissingImages(inContext: bckgContext)
+                let batches = AlbumProvider.batches(of: albums, maxImages: Int64(perPage))
+                if batches.isEmpty {
+                    success = true
+                    AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' completed: no album missing images.")
+                    return
+                }
+
+                // Re-login if the session was closed
+                try await UploadManager.shared.checkSession(ofUser: &userData)
+                if Task.isCancelled { return }
+
+                // List the images of each group of albums
+                let imageProvider = ImageProvider()
+                for batch in batches {
+                    // Leave the albums being fetched by an album view
+                    let albumIDs = batch.filter({ AlbumVars.shared.isFetchingAlbumData.contains($0) == false })
+                    if albumIDs.isEmpty { continue }
+
+                    // Fetch and import all pages of images
+                    var page = 0
+                    while true {
+                        if Task.isCancelled { return }
+                        let (paging, images) = try await JSONManager.shared.getImages(ofAlbumsWithIDs: albumIDs,
+                                                                                      fromPage: page, perPage: perPage)
+                        if Task.isCancelled { return }
+                        try await imageProvider.importImagesOfSeveralAlbums(images)
+                        nberOfImages += images.count
+
+                        // Last page? The server returns the number of images per page it applied.
+                        if images.isEmpty || images.count < Int(paging.perPage) { break }
+                        page += 1
+                    }
+                    nberOfAlbums += albumIDs.count
+                }
+
+                // Inform that the task is completed with success
+                success = true
+                let duration = Date.timeIntervalSinceReferenceDate - startTime
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' completed with success (\(nberOfImages) images of \(nberOfAlbums) albums in \(String(format: "%.1f", duration)) s).")
+            }
+            catch {
+                let duration = Date.timeIntervalSinceReferenceDate - startTime
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' failed after listing \(nberOfImages) images of \(nberOfAlbums) albums in \(String(format: "%.1f", duration)) s: \(error.localizedDescription)")
+            }
+        }
+    }
+}
