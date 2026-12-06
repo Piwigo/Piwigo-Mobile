@@ -32,6 +32,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     enum ActionType: String {
         case showFavoritesAction = "ShowFavoritesAction"
         case showRecentPhotosAction = "ShowRecentPhotosAction"
+        case showMapAction = "ShowMapAction"
     }
     var savedShortCutItem: UIApplicationShortcutItem!
     var savedUrlContexts: Set<UIOpenURLContext> = []
@@ -373,12 +374,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Prepare Home screen quick actions
         var quickActions: [UIApplicationShortcutItem] = []
         var albumIDs: Set<Int32> = []
+        var isShowingMap = false
         if #available(iOS 26, *) {
             UIApplication.shared.connectedScenes.forEach { scene in
                 if let window = (scene.delegate as? SceneDelegate)?.window,
                    let rootVC = window.windowScene?.rootViewController() {
                     let children = (rootVC as? UINavigationController)?.viewControllers ?? []
                     albumIDs.formUnion(children.compactMap({ $0 as? AlbumViewController}).map({ $0.categoryId }))
+                    isShowingMap = isShowingMap || children.contains(where: { $0 is AlbumMapViewController })
                 }
             }
         }
@@ -397,6 +400,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                                           localizedSubtitle: nil,
                                           icon: UIApplicationShortcutIcon(systemImageName: "sparkles"))
             ])
+        }
+        if isShowingMap == false {
+            // The globe showing the area where the device is, as in the menu of the root album
+            let globe = LocationMapMode.globeSymbolName(near: AlbumMapViewController.approximateDeviceCoordinate)
+            quickActions.append(
+                UIApplicationShortcutItem(type: ActionType.showMapAction.rawValue,
+                                          localizedTitle: String(localized: "categoryDiscoverMap_title", comment: "Map"),
+                                          localizedSubtitle: nil,
+                                          icon: UIApplicationShortcutIcon(systemImageName: globe))
+            )
         }
         UIApplication.shared.shortcutItems = quickActions
     }
@@ -543,6 +556,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                     guard let albumVC = navController.viewControllers.first as? AlbumViewController
                     else { return false }
                     albumVC.discoverImages(inCategoryId: pwgSmartAlbum.recent.rawValue)
+                }
+            case .showMapAction:
+                // The root view controller should be the AlbumNavigationController
+                if let navController = window?.rootViewController as? AlbumNavigationController {
+                    // Return to root view controller
+                    navController.popToRootViewController(animated: false)
+
+                    // Present the map of the photos in cache
+                    navController.pushViewController(AlbumMapViewController(), animated: false)
                 }
             }
         }
