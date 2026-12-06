@@ -266,6 +266,22 @@ final class AlbumViewController: UIViewController
     }()
     
     
+    // MARK: - Instantiation
+    /// Returns an album view controller titled before its view is loaded, so that the menu of
+    /// the back button lists it when it is placed below the top of the navigation stack.
+    @MainActor
+    static func instantiate(forAlbumWithID albumID: Int32) -> AlbumViewController {
+        let albumSB = UIStoryboard(name: "AlbumViewController", bundle: nil)
+        guard let albumVC = albumSB.instantiateViewController(withIdentifier: "AlbumViewController") as? AlbumViewController
+        else { preconditionFailure("Could not load AlbumViewController") }
+        albumVC.categoryId = albumID
+        albumVC.navigationItem.title = albumID == pwgSmartAlbum.root.rawValue
+            ? Localized.tabBar_albums
+            : AlbumProvider().getProperties(ofAlbumWithID: albumID, inContext: DataController.shared.mainContext)?.name
+        return albumVC
+    }
+
+
     // MARK: - View Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()

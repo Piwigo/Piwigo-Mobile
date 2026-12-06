@@ -665,14 +665,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 
                 // Create missing album view controllers
                 let remainingPath = destinationPath.filter({ sourcePath.contains($0) == false })
-                let newAlbumVCs = remainingPath.map({
-                    // Create album view controller
-                    let albumSB = UIStoryboard(name: "AlbumViewController", bundle: nil)
-                    guard let subAlbumVC = albumSB.instantiateViewController(withIdentifier: "AlbumViewController") as? AlbumViewController
-                    else { preconditionFailure("Could not load AlbumViewController") }
-                    subAlbumVC.categoryId = $0
-                    return subAlbumVC
-                })
+                let newAlbumVCs = remainingPath.map({ AlbumViewController.instantiate(forAlbumWithID: $0) })
                 
                 // Update the stack of album view controllers
                 let allViewControllers = firstAlbumVCs + newAlbumVCs

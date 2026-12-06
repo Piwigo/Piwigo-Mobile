@@ -516,13 +516,7 @@ final class AlbumMapViewController: UIViewController
               let rootAlbumVC = navController.viewControllers.first as? AlbumViewController
         else { return }
         let path = album.upperIds.components(separatedBy: ",").compactMap({ Int32($0) }).filter({ $0 > Int32.zero })
-        let albumVCs = path.map { albumID -> AlbumViewController in
-            let albumSB = UIStoryboard(name: "AlbumViewController", bundle: nil)
-            guard let albumVC = albumSB.instantiateViewController(withIdentifier: "AlbumViewController") as? AlbumViewController
-            else { preconditionFailure("Could not load AlbumViewController") }
-            albumVC.categoryId = albumID
-            return albumVC
-        }
+        let albumVCs = path.map { AlbumViewController.instantiate(forAlbumWithID: $0) }
         navController.setViewControllers([rootAlbumVC] + albumVCs, animated: true)
     }
 
@@ -539,10 +533,7 @@ final class AlbumMapViewController: UIViewController
         orphansAlbum.totalNbImages = Int64(orphans.count)
         mainContext.saveIfNeeded()
 
-        let albumSB = UIStoryboard(name: "AlbumViewController", bundle: nil)
-        guard let orphansVC = albumSB.instantiateViewController(withIdentifier: "AlbumViewController") as? AlbumViewController
-        else { preconditionFailure("Could not load AlbumViewController") }
-        orphansVC.categoryId = pwgSmartAlbum.orphans.rawValue
+        let orphansVC = AlbumViewController.instantiate(forAlbumWithID: pwgSmartAlbum.orphans.rawValue)
         navController.setViewControllers([rootAlbumVC, orphansVC], animated: true)
     }
 }
