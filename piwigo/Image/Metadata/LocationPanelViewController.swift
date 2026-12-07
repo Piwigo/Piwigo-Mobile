@@ -895,8 +895,12 @@ final class LocationPhotoGrouper {
     private var lastMapPointsPerPoint = Double.zero
     /// The groups are computed once the map shows its first area, not the default one of MapKit
     var isEnabled = false
-    /// Photos to highlight, e.g. those of an album, grouped apart from the others which are dimmed
+    /// Photos to highlight, e.g. those of an album or the photo being viewed: the groups containing them are
+    /// highlighted, the others are dimmed
     var highlightedImageIDs: Set<Int64>?
+    /// Highlighted photos are grouped apart from the others, so that no group mixes photos of an album with others.
+    /// A single photo is not: its group, the one it belongs to among its neighbours, is highlighted.
+    var groupsHighlightedPhotosApart = true
 
     /// Distance under which two thumbnails standing above their locations would overlap, in points
     private static let separation = CGSize(width: LocationPhotoAnnotationView.side + 8,
@@ -927,13 +931,14 @@ final class LocationPhotoGrouper {
         let shown = showsWorld ? photos : photos.filter { area.contains($0.mapPoint) }
 
         // First grouping: the photos of each cell of a grid whose cells have the size of a thumbnail.
-        /// Highlighted photos are grouped apart from the others, so that each group is either highlighted or dimmed.
+        // Highlighted photos may be grouped apart from the others, so that each group is either highlighted or dimmed.
+        let groupsApart = groupsHighlightedPhotosApart && highlightedImageIDs != nil
         struct Cell: Hashable { let column: Int, row: Int, isHighlighted: Bool }
         var cells = [Cell: [LocationPhotoAnnotation]]()
         for photo in shown {
             let cell = Cell(column: Int((photo.mapPoint.x / width).rounded(.down)),
                             row: Int((photo.mapPoint.y / height).rounded(.down)),
-                            isHighlighted: highlightedImageIDs?.contains(photo.imageID) ?? false)
+                            isHighlighted: groupsApart && highlightedImageIDs?.contains(photo.imageID) == true)
             cells[cell, default: []].append(photo)
         }
 
@@ -1039,8 +1044,8 @@ final class LocationPhotoGrouper {
     }
 
     private func emphasis(of group: LocationPhotoGroup) -> LocationPhotoEmphasis {
-        guard let highlightedImageIDs, let first = group.photos.first else { return .normal }
-        return highlightedImageIDs.contains(first.imageID) ? .highlighted : .dimmed
+        guard let highlightedImageIDs else { return .normal }
+        return group.photos.contains(where: { highlightedImageIDs.contains($0.imageID) }) ? .highlighted : .dimmed
     }
 
     /// Views of new groups fade in rather than pop up

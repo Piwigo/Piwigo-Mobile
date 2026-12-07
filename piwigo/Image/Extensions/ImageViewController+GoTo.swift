@@ -169,7 +169,8 @@ extension ImageViewController
         let action = UIAction(title: String(localized: "imageOptions_showOnMap", comment: "Show on Map"),
                               image: UIImage(systemName: LocationMapMode.globeSymbolName(near: coordinate)),
                               handler: { [weak self] _ in
-            self?.showOnMap(coordinate)
+            guard let self else { return }
+            self.showOnMap(coordinate, highlighting: self.imageData.pwgID)
         })
         action.accessibilityIdentifier = "org.piwigo.image.showOnMap"
         return action
@@ -177,15 +178,15 @@ extension ImageViewController
 
     /// Presents the map above the album being browsed, or returns to the map if it is already in the stack
     @MainActor
-    func showOnMap(_ coordinate: CLLocationCoordinate2D) {
+    func showOnMap(_ coordinate: CLLocationCoordinate2D, highlighting imageID: Int64) {
         guard let navController = view.window?.rootViewController as? UINavigationController
         else { return }
         if let mapVC = navController.viewControllers.last(where: { $0 is AlbumMapViewController }) as? AlbumMapViewController {
-            mapVC.focus(on: coordinate)
+            mapVC.focus(on: coordinate, highlighting: imageID)
             navController.popToViewController(mapVC, animated: true)
         } else {
             let mapVC = AlbumMapViewController()
-            mapVC.focus(on: coordinate)
+            mapVC.focus(on: coordinate, highlighting: imageID)
             navController.pushViewController(mapVC, animated: true)
         }
 

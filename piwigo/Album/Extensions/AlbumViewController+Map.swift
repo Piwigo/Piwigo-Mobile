@@ -153,9 +153,10 @@ final class AlbumMapViewController: UIViewController
     private var framedMapSize: CGSize?
     /// Locations of the photos to show instead of all photos, e.g. when the map is opened from an image or an album
     private var focusedPoints: [MKMapPoint]?
-    /// Photos of the album shown with the command Show on Map: their groups are highlighted,
-    /// and the subtitle counts them instead of the photos of the cache
+    /// Photos of the album or the photo shown with the command Show on Map: their groups are highlighted
     private var highlightedImageIDs: Set<Int64>?
+    /// The subtitle counts the photos of the album shown with the command Show on Map instead of those of the cache
+    private var showsAlbum = false
     /// A map already shown below other views zooms to the photos once it appears, instead of jumping to them
     private var animatesFocus = false
     /// Called once, when the photos are framed for the first time, i.e. when the map is prepared,
@@ -197,19 +198,22 @@ final class AlbumMapViewController: UIViewController
     }
 
 
-    /// Shows the photo taken at the given location at a scale where streets can be seen.
+    /// Shows the photo taken at the given location at a scale where streets can be seen, highlighting its group.
     /// Applied when the map appears, also when it already exists below other views.
-    func focus(on coordinate: CLLocationCoordinate2D) {
-        focus(on: [coordinate])
+    func focus(on coordinate: CLLocationCoordinate2D, highlighting imageID: Int64) {
+        focus(on: [coordinate], highlighting: [imageID], isAlbum: false)
     }
 
-    /// Shows the photos taken at the given locations, or their largest group if they are too far apart.
+    /// Shows the photos taken at the given locations, or their largest group if they are too far apart,
+    /// highlighting the groups of the photos of the album.
     /// Applied when the map appears, also when it already exists below other views.
-    func focus(on coordinates: [CLLocationCoordinate2D], highlighting imageIDs: Set<Int64>? = nil) {
+    func focus(on coordinates: [CLLocationCoordinate2D], highlighting imageIDs: Set<Int64>, isAlbum: Bool = true) {
         guard coordinates.isEmpty == false else { return }
         focusedPoints = coordinates.map { MKMapPoint($0) }
         highlightedImageIDs = imageIDs
+        showsAlbum = isAlbum
         grouper.highlightedImageIDs = imageIDs
+        grouper.groupsHighlightedPhotosApart = isAlbum
         if isViewLoaded { updateSubtitle() }
         if isViewLoaded, needsFramingPhotos == false {
             animatesFocus = true
@@ -422,7 +426,7 @@ final class AlbumMapViewController: UIViewController
     /// or of the album shown with the command Show on Map, e.g. "3 geotagged photos in album"
     private func updateSubtitle() {
         let subtitle: String
-        if let highlightedImageIDs {
+        if showsAlbum, let highlightedImageIDs {
             subtitle = String.localizedStringWithFormat(
                 String(localized: "categoryDiscoverMap_inAlbum", comment: "%lld geotagged photos in album"),
                 Int64(highlightedImageIDs.count))
@@ -475,6 +479,7 @@ final class AlbumMapViewController: UIViewController
         guard photosByID.isEmpty == false else { return }
         focusedPoints = nil
         highlightedImageIDs = nil
+        showsAlbum = false
         grouper.highlightedImageIDs = nil
         updateSubtitle()
         framePhotosSmoothly()
