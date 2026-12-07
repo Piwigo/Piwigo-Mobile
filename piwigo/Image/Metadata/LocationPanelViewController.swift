@@ -1177,7 +1177,7 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
 
     /// Dimmed groups remain visible, giving the context of the highlighted ones
     var emphasisAlpha: CGFloat {
-        emphasis == .dimmed ? 0.4 : 1
+        emphasis == .dimmed ? 0.6 : 1
     }
 
     /// Highlighted groups are framed in orange, as the badges, and stand above the others
