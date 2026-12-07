@@ -233,12 +233,7 @@ final class AlbumMapViewController: UIViewController
         needsFramingPhotos = photosByID.isEmpty
         if animatesFocus {
             animatesFocus = false
-            // The area is found as when the map is first shown, then reached smoothly from the current one
-            let currentRect = mapView.visibleMapRect
-            framePhotos()
-            let targetRect = mapView.visibleMapRect
-            mapView.setVisibleMapRect(currentRect, animated: false)
-            mapView.setVisibleMapRect(targetRect, animated: true)
+            framePhotosSmoothly()
         }
     }
 
@@ -425,9 +420,17 @@ final class AlbumMapViewController: UIViewController
         highlightedImageIDs = nil
         grouper.highlightedImageIDs = nil
         updateSubtitle()
-        UIView.animate(withDuration: 0.6, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
-            self.framePhotos()
-        }
+        framePhotosSmoothly()
+    }
+
+    /// The area is found as when the map is first shown, then reached smoothly from the current one.
+    /// framePhotos() tries several areas before finding one MapKit can show: animating them would show each of them.
+    private func framePhotosSmoothly() {
+        let currentRect = mapView.visibleMapRect
+        framePhotos()
+        let targetRect = mapView.visibleMapRect
+        mapView.setVisibleMapRect(currentRect, animated: false)
+        mapView.setVisibleMapRect(targetRect, animated: true)
     }
 
     /// The title and the subtitle on two lines, as in the album view before iOS 26
