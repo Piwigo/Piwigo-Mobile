@@ -39935,6 +39935,131 @@
         }
       }
     },
+    "metadataExtension_title" : {
+      "comment" : "Metadata",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البيانات الوصفية"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadata"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadata"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadaten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadata"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadatos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Métadonnées"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metaadatok"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadata"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メタデータ"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadata"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadane"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Метаданные"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metadata"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Метадані"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中繼資料"
+          }
+        }
+      }
+    },
     "Minute" : {
       "comment" : "Minute",
       "localizations" : {
@@ -82523,377 +82648,252 @@
         }
       }
     },
-    "whatsNew_livePhotosImport" : {
-      "comment" : "Imports Live Photos as photo, video or both.",
+    "whatsNew_metadata" : {
+      "comment" : "Presents the metadata of photos, videos and PDF files, also from other apps with the new Metadata action.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يستورد الصور الحية كصورة أو فيديو أو كليهما."
+            "value" : "يعرض البيانات الوصفية للصور ومقاطع الفيديو وملفات PDF، ومن التطبيقات الأخرى أيضاً عبر الإجراء الجديد «البيانات الوصفية»."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importuje Live Photos jako fotku, video nebo obojí."
+            "value" : "Zobrazuje metadata fotografií, videí a souborů PDF, a to i z jiných aplikací díky nové akci Metadata."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importerer Live Photos som foto, video eller begge."
+            "value" : "Viser metadata for fotos, videoer og PDF-filer, også fra andre apps med den nye handling Metadata."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importiert Live Photos als Foto, Video oder beides."
+            "value" : "Zeigt die Metadaten von Fotos, Videos und PDF-Dateien an, dank der neuen Aktion „Metadaten“ auch aus anderen Apps."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imports Live Photos as photo, video or both."
+            "value" : "Presents the metadata of photos, videos and PDF files, also from other apps with the new Metadata action."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importa Live Photos como foto, vídeo o ambos."
+            "value" : "Muestra los metadatos de fotos, vídeos y archivos PDF, también desde otras apps con la nueva acción Metadatos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importe les Live Photos sous forme de photo, de vidéo ou des deux."
+            "value" : "Présente les métadonnées des photos, vidéos et fichiers PDF, y compris depuis d’autres apps grâce à la nouvelle action Métadonnées."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Live Photókat fotóként, videóként vagy mindkettőként importálja."
+            "value" : "Megjeleníti a fotók, videók és PDF-fájlok metaadatait, más alkalmazásokból is az új Metaadatok művelettel."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengimpor Live Photos sebagai foto, video, atau keduanya."
+            "value" : "Menampilkan metadata foto, video, dan file PDF, juga dari aplikasi lain dengan tindakan Metadata yang baru."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importa le Live Photo come foto, video o entrambi."
+            "value" : "Mostra i metadati di foto, video e file PDF, anche da altre app con la nuova azione Metadati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Photosを写真、動画、またはその両方としてインポートします。"
+            "value" : "写真、ビデオ、PDFファイルのメタデータを表示します。新しい「メタデータ」アクションで、ほかのAppからも表示できます。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importeert Live Photos als foto, video of beide."
+            "value" : "Toont de metadata van foto's, video's en pdf-bestanden, ook vanuit andere apps met de nieuwe actie Metadata."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importuje zdjęcia Live Photo jako zdjęcie, film lub oba."
+            "value" : "Wyświetla metadane zdjęć, filmów i plików PDF, również z innych aplikacji dzięki nowej czynności Metadane."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importa as Live Photos como foto, vídeo ou ambos."
+            "value" : "Apresenta os metadados de fotos, vídeos e arquivos PDF, também a partir de outros apps com a nova ação Metadados."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importa as Live Photos como fotografia, vídeo ou ambos."
+            "value" : "Apresenta os metadados de fotografias, vídeos e ficheiros PDF, também a partir de outras apps com a nova ação Metadados."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Импортирует Фото Live Photo как фотографию, видео или и то, и другое."
+            "value" : "Показывает метаданные фото, видео и PDF-файлов, в том числе из других приложений с помощью нового действия «Метаданные»."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importerar Live Photo-bilder som foto, video eller båda."
+            "value" : "Visar metadata för bilder, videor och PDF-filer, även från andra appar med den nya åtgärden Metadata."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Імпортує Live Photos як фото, відео або обидва."
+            "value" : "Показує метадані фото, відео та PDF-файлів, зокрема з інших програм за допомогою нової дії «Метадані»."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将实况照片导入为照片、视频或两者。"
+            "value" : "显示照片、视频和 PDF 文件的元数据，也可通过新的“元数据”操作从其他应用中查看。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將原況照片匯入為照片、影片或兩者。"
+            "value" : "顯示照片、影片和 PDF 檔案的中繼資料，也可透過新的「中繼資料」動作從其他 App 中檢視。"
           }
         }
       }
     },
-    "whatsNew_shareAlbums" : {
-      "comment" : "Share Private Albums",
+    "whatsNew_showOnMap" : {
+      "comment" : "Presents the photos on a map, grouped by place.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مشاركة الألبومات الخاصة"
+            "value" : "يعرض الصور على خريطة، مجمّعة حسب المكان."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sdílení soukromých alb"
+            "value" : "Zobrazuje fotografie na mapě, seskupené podle místa."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Del private album"
+            "value" : "Viser fotoene på et kort, grupperet efter sted."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private Alben teilen"
+            "value" : "Zeigt die Fotos auf einer Karte an, nach Ort gruppiert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Share Private Albums"
+            "value" : "Presents the photos on a map, grouped by place."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compartir álbumes privados"
+            "value" : "Muestra las fotos en un mapa, agrupadas por lugar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partager des albums privés"
+            "value" : "Présente les photos sur une carte, regroupées par lieu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privát albumok megosztása"
+            "value" : "Megjeleníti a fotókat egy térképen, helyszín szerint csoportosítva."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bagikan album pribadi"
+            "value" : "Menampilkan foto di peta, dikelompokkan berdasarkan tempat."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Condividere album privati"
+            "value" : "Mostra le foto su una mappa, raggruppate per luogo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "非公開アルバムの共有"
+            "value" : "写真を場所ごとにまとめてマップに表示します。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Privéalbums delen"
+            "value" : "Toont de foto's op een kaart, gegroepeerd per plaats."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udostępnij prywatne albumy"
+            "value" : "Wyświetla zdjęcia na mapie, pogrupowane według miejsca."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compartilhar álbuns privados"
+            "value" : "Apresenta as fotos em um mapa, agrupadas por local."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partilhar álbuns privados"
+            "value" : "Apresenta as fotografias num mapa, agrupadas por local."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Общий доступ к приватным альбомам"
+            "value" : "Показывает фото на карте, сгруппированные по месту."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dela privata album"
+            "value" : "Visar bilderna på en karta, grupperade efter plats."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спільний доступ до приватних альбомів"
+            "value" : "Показує фото на мапі, згруповані за місцем."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "共享私密相册"
+            "value" : "在地图上显示照片，并按地点分组。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "分享私人相簿"
-          }
-        }
-      }
-    },
-    "whatsNew_shareAlbumsDescription" : {
-      "comment" : "Allows to share private albums with people who do not have an account (requires the Share Album plugin).",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يتيح مشاركة الألبومات الخاصة مع أشخاص ليس لديهم حساب (يتطلب الملحق Share Album)."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Umožňuje sdílet soukromá alba s lidmi, kteří nemají účet (vyžaduje zásuvný modul Share Album)."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giver mulighed for at dele private album med personer, der ikke har en konto (kræver Share Album plugin)."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ermöglicht es, private Alben mit Personen ohne Konto zu teilen (erfordert das Share Album Plugin)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allows to share private albums with people who do not have an account (requires the Share Album plugin)."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permite compartir álbumes privados con personas que no tengan una cuenta (requiere el plugin Share Album)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permet de partager des albums privés avec des personnes qui n'ont pas de compte (nécessite le plugin Share Album)."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lehetővé teszi privát albumok megosztását olyanokkal, akiknek nincs fiókjuk (a Share Album beépülő modul szükséges)."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memungkinkan membagikan album pribadi kepada orang yang tidak memiliki akun (memerlukan plugin Share Album)."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permette di condividere album privati con chi non ha un account (richiede il plugin Share Album)."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アカウントを持たない人と非公開アルバムを共有できます（Share Albumプラグインが必要です）。"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maakt het mogelijk privéalbums te delen met personen die geen account hebben (vereist de Share Album plugin)."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Umożliwia udostępnianie albumów prywatnych osobom, które nie mają konta (wymaga wtyczki Share Album)."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permite compartilhar álbuns privados com pessoas que não têm conta (requer o plugin Share Album)."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permite partilhar álbuns privados com pessoas que não têm conta (requer o plugin Share Album)."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Позволяет делиться приватными альбомами с теми, у кого нет учётной записи (требуется плагин Share Album)."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gör det möjligt att dela privata album med personer som inte har ett konto (kräver Share Album plugin)."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дозволяє ділитися приватними альбомами з людьми, які не мають облікового запису (потрібне розширення Share Album)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可与没有账户的人共享私密相册（需要 Share Album 插件）。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "可與沒有帳號的人分享私人相簿（需要「Share Album」外掛程式）。"
+            "value" : "在地圖上顯示照片，並依地點分組。"
           }
         }
       }
