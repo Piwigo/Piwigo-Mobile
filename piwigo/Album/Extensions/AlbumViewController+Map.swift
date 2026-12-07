@@ -61,15 +61,18 @@ extension AlbumViewController
                       options: .displayInline, children: [deferred])
     }
 
-    /// Locations of the photos of this album in cache by photo ID, or nil if none is known
+    /// Locations of the photos of this album and of its sub-albums in cache by photo ID, or nil if none is known
     private func geotaggedPhotos() -> [Int64: CLLocationCoordinate2D]? {
-        guard let album = albumProvider.getAlbum(withID: categoryId, inContext: mainContext)
-        else { return nil }
+        let albumIDs = albumProvider.getIDsOfAlbumAndSubAlbums(withID: categoryId, inContext: mainContext)
         let fetchRequest = NSFetchRequest<NSDictionary>(entityName: "Image")
         fetchRequest.resultType = .dictionaryResultType
         // The identifier keeps photos taken at the same place apart: identical rows are merged by the join with the albums
         fetchRequest.propertiesToFetch = [#keyPath(Image.pwgID), #keyPath(Image.latitude), #keyPath(Image.longitude)]
-        fetchRequest.predicate = NSPredicate(format: "ANY albums == %@ AND latitude != 0 AND longitude != 0", album)
+        // The cache keeps a copy of each album per user account: only those of the current user are considered
+        fetchRequest.predicate = NSPredicate(format: """
+            SUBQUERY(albums, $album, $album.pwgID IN %@ AND $album.user.username == %@ \
+            AND $album.user.server.path == %@).@count > 0 AND latitude != 0 AND longitude != 0
+            """, albumIDs, ServerVars.shared.username, ServerVars.shared.serverPath)
         var photos = [Int64: CLLocationCoordinate2D]()
         for values in (try? mainContext.fetch(fetchRequest)) ?? [] {
             guard let imageID = values[#keyPath(Image.pwgID)] as? Int64,
