@@ -37,9 +37,9 @@ extension AlbumViewController {
         var children = [UIMenuElement?]()
         if userData.canDownloadImages() || userData.canManageFavorites() || userData.hasUploadRights(forCatID: categoryId) {
             children = [selectMenu(enabled: albumData.nbImages != 0),
-                        shareAlbumMenu(forAlbumWithID: categoryId), viewOptionsMenu()]
+                        shareAlbumMenu(forAlbumWithID: categoryId), showOnMapMenu(), viewOptionsMenu()]
         } else {
-            children = [shareAlbumMenu(forAlbumWithID: categoryId), viewOptionsMenu()]
+            children = [shareAlbumMenu(forAlbumWithID: categoryId), showOnMapMenu(), viewOptionsMenu()]
         }
         let updatedMenu = selectBarButton?.menu?.replacingChildren(children.compactMap({$0}))
         selectBarButton?.menu = updatedMenu

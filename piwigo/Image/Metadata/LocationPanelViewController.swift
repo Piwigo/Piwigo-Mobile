@@ -840,10 +840,19 @@ final class LocationPhotoAnnotation: NSObject {
     }
 }
 
+/// How a group stands out when the map highlights some photos, e.g. those of an album
+enum LocationPhotoEmphasis {
+    case normal         // No photo is highlighted
+    case highlighted    // All photos of the group are highlighted
+    case dimmed         // No photo of the group is highlighted
+}
+
 /// The photos whose thumbnails would overlap at the current scale, shown as one thumbnail with a badge.
 /// A group of one photo shows that photo at its location.
 final class LocationPhotoGroup: NSObject, MKAnnotation {
     private(set) var photos = [LocationPhotoAnnotation]()
+    /// Set by the grouper, which never mixes highlighted photos with others in a group
+    var emphasis = LocationPhotoEmphasis.normal
     /// Observed by MapKit, which moves the view when the group gains or loses photos
     @objc dynamic private(set) var coordinate = CLLocationCoordinate2D()
     /// Identifiers of the photos: a group made of the same photos after a move of the map keeps its view
@@ -886,6 +895,8 @@ final class LocationPhotoGrouper {
     private var lastMapPointsPerPoint = Double.zero
     /// The groups are computed once the map shows its first area, not the default one of MapKit
     var isEnabled = false
+    /// Photos to highlight, e.g. those of an album, grouped apart from the others which are dimmed
+    var highlightedImageIDs: Set<Int64>?
 
     /// Distance under which two thumbnails standing above their locations would overlap, in points
     private static let separation = CGSize(width: LocationPhotoAnnotationView.side + 8,
@@ -915,22 +926,24 @@ final class LocationPhotoGrouper {
         let showsWorld = area.size.width >= MKMapRect.world.size.width
         let shown = showsWorld ? photos : photos.filter { area.contains($0.mapPoint) }
 
-        // First grouping: the photos of each cell of a grid whose cells have the size of a thumbnail
-        struct Cell: Hashable { let column: Int, row: Int }
+        // First grouping: the photos of each cell of a grid whose cells have the size of a thumbnail.
+        /// Highlighted photos are grouped apart from the others, so that each group is either highlighted or dimmed.
+        struct Cell: Hashable { let column: Int, row: Int, isHighlighted: Bool }
         var cells = [Cell: [LocationPhotoAnnotation]]()
         for photo in shown {
             let cell = Cell(column: Int((photo.mapPoint.x / width).rounded(.down)),
-                            row: Int((photo.mapPoint.y / height).rounded(.down)))
+                            row: Int((photo.mapPoint.y / height).rounded(.down)),
+                            isHighlighted: highlightedImageIDs?.contains(photo.imageID) ?? false)
             cells[cell, default: []].append(photo)
         }
 
         // Groups of neighbouring cells whose thumbnails would still overlap are merged, the largest absorbing
         // the smaller ones, until no thumbnails overlap. There are at most a few hundred groups on a screen.
-        struct Cluster { var photos: [LocationPhotoAnnotation]; var x: Double; var y: Double }
-        var clusters = cells.values.map { members -> Cluster in
+        struct Cluster { var photos: [LocationPhotoAnnotation]; var x: Double; var y: Double; let isHighlighted: Bool }
+        var clusters = cells.map { cell, members -> Cluster in
             let count = Double(members.count)
             return Cluster(photos: members, x: members.reduce(0) { $0 + $1.mapPoint.x } / count,
-                           y: members.reduce(0) { $0 + $1.mapPoint.y } / count)
+                           y: members.reduce(0) { $0 + $1.mapPoint.y } / count, isHighlighted: cell.isHighlighted)
         }
         clusters.sort { $0.photos.count != $1.photos.count ? $0.photos.count > $1.photos.count
                                                            : ($0.photos.first?.imageID ?? 0) < ($1.photos.first?.imageID ?? 0) }
@@ -941,7 +954,8 @@ final class LocationPhotoGrouper {
             while index < clusters.count {
                 var other = index + 1
                 while other < clusters.count {
-                    if abs(clusters[index].x - clusters[other].x) < width, abs(clusters[index].y - clusters[other].y) < height {
+                    if clusters[index].isHighlighted == clusters[other].isHighlighted,
+                       abs(clusters[index].x - clusters[other].x) < width, abs(clusters[index].y - clusters[other].y) < height {
                         let absorbed = clusters.remove(at: other)
                         let total = Double(clusters[index].photos.count + absorbed.photos.count)
                         clusters[index].x = (clusters[index].x * Double(clusters[index].photos.count)
@@ -1002,20 +1016,39 @@ final class LocationPhotoGrouper {
         lastMapPointsPerPoint = mapPointsPerPoint
 
         let added = changedClusters.map { LocationPhotoGroup(photos: $0.photos) }
-        for group in added { newGroups[group.key] = group }
+        for group in added {
+            group.emphasis = emphasis(of: group)
+            newGroups[group.key] = group
+        }
         groupsByKey = newGroups
         mapView.removeAnnotations(removedGroups)
         mapView.addAnnotations(added)
         for group in updated {
             (mapView.view(for: group) as? LocationPhotoAnnotationView)?.updateThumbnail()
         }
+
+        // Groups kept when the highlighted photos change, e.g. when all photos are shown again
+        for group in newGroups.values {
+            let emphasis = emphasis(of: group)
+            guard group.emphasis != emphasis else { continue }
+            group.emphasis = emphasis
+            if let view = mapView.view(for: group) as? LocationPhotoAnnotationView {
+                UIView.animate(withDuration: 0.25) { view.applyEmphasis() }
+            }
+        }
+    }
+
+    private func emphasis(of group: LocationPhotoGroup) -> LocationPhotoEmphasis {
+        guard let highlightedImageIDs, let first = group.photos.first else { return .normal }
+        return highlightedImageIDs.contains(first.imageID) ? .highlighted : .dimmed
     }
 
     /// Views of new groups fade in rather than pop up
     static func fadeIn(_ views: [MKAnnotationView]) {
-        for view in views where view is LocationPhotoAnnotationView {
-            view.alpha = 0
-            UIView.animate(withDuration: 0.25) { view.alpha = 1 }
+        for view in views {
+            guard let photoView = view as? LocationPhotoAnnotationView else { continue }
+            photoView.alpha = 0
+            UIView.animate(withDuration: 0.25) { photoView.alpha = photoView.emphasisAlpha }
         }
     }
 }
@@ -1117,8 +1150,10 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
             badgeLabel.layer.cornerRadius = height / 2
         }
 
+        applyEmphasis()
+
         isAccessibilityElement = true
-        accessibilityTraits = .button
+        accessibilityTraits = emphasis == .highlighted ? [.button, .selected] : .button
         let noun = photos.count == 1
             ? String(localized: "singleImage", comment: "Photo")
             : String(localized: "severalImages", comment: "Photos")
@@ -1127,13 +1162,36 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
 
     /// The border, the arrow and the outline of the badge are drawn by layers: their colour does not follow the palette by itself
     func applyColorPalette() {
-        imageView.layer.borderColor = PwgColor.background.cgColor
         imageView.backgroundColor = PwgColor.background
         imageView.tintColor = PwgColor.rightLabel
-        arrowLayer.fillColor = PwgColor.background.cgColor
         // Not the tint colour, which is the label colour since iOS 26: white on white in dark mode
         badgeLabel.backgroundColor = PwgColor.orange
         badgeLabel.layer.borderColor = PwgColor.background.cgColor
+        applyEmphasis()
+    }
+
+    // MARK: Emphasis
+    private var emphasis: LocationPhotoEmphasis {
+        (annotation as? LocationPhotoGroup)?.emphasis ?? .normal
+    }
+
+    /// Dimmed groups remain visible, giving the context of the highlighted ones
+    var emphasisAlpha: CGFloat {
+        emphasis == .dimmed ? 0.4 : 1
+    }
+
+    /// Highlighted groups are framed in orange, as the badges, and stand above the others
+    func applyEmphasis() {
+        let frameColor = emphasis == .highlighted ? PwgColor.orange : PwgColor.background
+        imageView.layer.borderColor = frameColor.cgColor
+        arrowLayer.fillColor = frameColor.cgColor
+        switch emphasis {
+        case .normal:       zPriority = .defaultUnselected
+        case .highlighted:  zPriority = .max
+        case .dimmed:       zPriority = .min
+        }
+        // Views fading in reach their transparency at the end of the animation
+        if alpha > 0 { alpha = emphasisAlpha }
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {

@@ -42,6 +42,60 @@ extension AlbumViewController
         let mapVC = AlbumMapViewController()
         navigationController?.pushViewController(mapVC, animated: true)
     }
+
+    /// Proposed when photos of this album whose location is known are in cache, which is checked when the menu opens
+    func showOnMapMenu() -> UIMenuElement? {
+        guard categoryId != pwgSmartAlbum.root.rawValue, categoryId != pwgSmartAlbum.search.rawValue
+        else { return nil }
+        let deferred = UIDeferredMenuElement.uncached { [weak self] completion in
+            guard let self, let photos = geotaggedPhotos(), let first = photos.values.first
+            else { completion([]); return }
+            let action = UIAction(title: String(localized: "imageOptions_showOnMap", comment: "Show on Map"),
+                                  image: UIImage(systemName: LocationMapMode.globeSymbolName(near: first))) { [weak self] _ in
+                self?.showOnMap(photos)
+            }
+            action.accessibilityIdentifier = "org.piwigo.album.showOnMap"
+            completion([action])
+        }
+        return UIMenu(title: "", identifier: UIMenu.Identifier("org.piwigo.album.showOnMap"),
+                      options: .displayInline, children: [deferred])
+    }
+
+    /// Locations of the photos of this album in cache by photo ID, or nil if none is known
+    private func geotaggedPhotos() -> [Int64: CLLocationCoordinate2D]? {
+        guard let album = albumProvider.getAlbum(withID: categoryId, inContext: mainContext)
+        else { return nil }
+        let fetchRequest = NSFetchRequest<NSDictionary>(entityName: "Image")
+        fetchRequest.resultType = .dictionaryResultType
+        // The identifier keeps photos taken at the same place apart: identical rows are merged by the join with the albums
+        fetchRequest.propertiesToFetch = [#keyPath(Image.pwgID), #keyPath(Image.latitude), #keyPath(Image.longitude)]
+        fetchRequest.predicate = NSPredicate(format: "ANY albums == %@ AND latitude != 0 AND longitude != 0", album)
+        var photos = [Int64: CLLocationCoordinate2D]()
+        for values in (try? mainContext.fetch(fetchRequest)) ?? [] {
+            guard let imageID = values[#keyPath(Image.pwgID)] as? Int64,
+                  let latitude = values[#keyPath(Image.latitude)] as? Double,
+                  let longitude = values[#keyPath(Image.longitude)] as? Double
+            else { continue }
+            let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+            if CLLocationCoordinate2DIsValid(coordinate) { photos[imageID] = coordinate }
+        }
+        return photos.isEmpty ? nil : photos
+    }
+
+    /// Returns to the map if it is already in the stack, otherwise presents it above this album
+    @MainActor
+    private func showOnMap(_ photos: [Int64: CLLocationCoordinate2D]) {
+        guard let navController = navigationController else { return }
+        let coordinates = Array(photos.values), imageIDs = Set(photos.keys)
+        if let mapVC = navController.viewControllers.last(where: { $0 is AlbumMapViewController }) as? AlbumMapViewController {
+            mapVC.focus(on: coordinates, highlighting: imageIDs)
+            navController.popToViewController(mapVC, animated: true)
+        } else {
+            let mapVC = AlbumMapViewController()
+            mapVC.focus(on: coordinates, highlighting: imageIDs)
+            navController.pushViewController(mapVC, animated: true)
+        }
+    }
 }
 
 
@@ -66,9 +120,12 @@ final class AlbumMapViewController: UIViewController
     /// The photos are framed once the size of the map is known
     private var needsFramingPhotos = true
     private var framedMapSize: CGSize?
-    /// Location of the photo to show instead of all photos, e.g. when the map is opened from an image
-    private var focusedCoordinate: CLLocationCoordinate2D?
-    /// A map already shown below other views zooms to the photo once it appears, instead of jumping to it
+    /// Locations of the photos to show instead of all photos, e.g. when the map is opened from an image or an album
+    private var focusedPoints: [MKMapPoint]?
+    /// Photos of the album shown with the command Show on Map: their groups are highlighted,
+    /// and the subtitle counts them instead of the photos of the cache
+    private var highlightedImageIDs: Set<Int64>?
+    /// A map already shown below other views zooms to the photos once it appears, instead of jumping to them
     private var animatesFocus = false
 
     /// Location of the device if known, otherwise a longitude deduced from the time zone, for choosing the globe icon
@@ -87,7 +144,17 @@ final class AlbumMapViewController: UIViewController
     /// Shows the photo taken at the given location at a scale where streets can be seen.
     /// Applied when the map appears, also when it already exists below other views.
     func focus(on coordinate: CLLocationCoordinate2D) {
-        focusedCoordinate = coordinate
+        focus(on: [coordinate])
+    }
+
+    /// Shows the photos taken at the given locations, or their largest group if they are too far apart.
+    /// Applied when the map appears, also when it already exists below other views.
+    func focus(on coordinates: [CLLocationCoordinate2D], highlighting imageIDs: Set<Int64>? = nil) {
+        guard coordinates.isEmpty == false else { return }
+        focusedPoints = coordinates.map { MKMapPoint($0) }
+        highlightedImageIDs = imageIDs
+        grouper.highlightedImageIDs = imageIDs
+        if isViewLoaded { updateSubtitle() }
         if isViewLoaded, needsFramingPhotos == false {
             animatesFocus = true
         } else {
@@ -164,9 +231,14 @@ final class AlbumMapViewController: UIViewController
             framePhotos()
         }
         needsFramingPhotos = photosByID.isEmpty
-        if animatesFocus, let focusedCoordinate {
+        if animatesFocus {
             animatesFocus = false
-            zoom(to: focusedCoordinate)
+            // The area is found as when the map is first shown, then reached smoothly from the current one
+            let currentRect = mapView.visibleMapRect
+            framePhotos()
+            let targetRect = mapView.visibleMapRect
+            mapView.setVisibleMapRect(currentRect, animated: false)
+            mapView.setVisibleMapRect(targetRect, animated: true)
         }
     }
 
@@ -294,11 +366,19 @@ final class AlbumMapViewController: UIViewController
         updateSubtitle()
     }
 
-    /// Number of photos of the cache shown on the map, e.g. "28 geotagged photos in cache", also when there is none
+    /// Number of photos of the cache shown on the map, e.g. "28 geotagged photos in cache", also when there is none,
+    /// or of the album shown with the command Show on Map, e.g. "3 geotagged photos in album"
     private func updateSubtitle() {
-        let subtitle = String.localizedStringWithFormat(
-            String(localized: "categoryDiscoverMap_cached", comment: "%lld geotagged photos in cache"),
-            Int64(photosByID.count))
+        let subtitle: String
+        if let highlightedImageIDs {
+            subtitle = String.localizedStringWithFormat(
+                String(localized: "categoryDiscoverMap_inAlbum", comment: "%lld geotagged photos in album"),
+                Int64(highlightedImageIDs.count))
+        } else {
+            subtitle = String.localizedStringWithFormat(
+                String(localized: "categoryDiscoverMap_cached", comment: "%lld geotagged photos in cache"),
+                Int64(photosByID.count))
+        }
         if #available(iOS 26.0, *) {
             navigationItem.titleView = glassTitleView(withTitle: title ?? "", subtitle: subtitle)
         } else {
@@ -341,6 +421,10 @@ final class AlbumMapViewController: UIViewController
     /// The map shows all the photos again
     @objc private func showAllPhotos() {
         guard photosByID.isEmpty == false else { return }
+        focusedPoints = nil
+        highlightedImageIDs = nil
+        grouper.highlightedImageIDs = nil
+        updateSubtitle()
         UIView.animate(withDuration: 0.6, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
             self.framePhotos()
         }
@@ -404,14 +488,23 @@ final class AlbumMapViewController: UIViewController
 
     /// The scale shows where all photos were taken; if they are too far apart, the largest group is centred
     private func framePhotos() {
-        let points = focusedCoordinate.map { [MKMapPoint($0)] } ?? photosByID.values.map { MKMapPoint($0.coordinate) }
-        guard let first = points.first else { return }
         framedMapSize = mapView.bounds.size
         // The groups are computed for the area finally shown, not for the default one of MapKit
         defer {
             grouper.isEnabled = true
             grouper.update()
         }
+        if let focusedPoints {
+            frame(focusedPoints, zoomingOnLargestGroup: true)
+        } else {
+            frame(photosByID.values.map { MKMapPoint($0.coordinate) }, zoomingOnLargestGroup: false)
+        }
+    }
+
+    /// Shows the given points; when too far apart, the largest group is centred at the widest scale,
+    /// or framed at the scale showing all its photos.
+    private func frame(_ points: [MKMapPoint], zoomingOnLargestGroup: Bool) {
+        guard let first = points.first else { return }
         var rect = points.reduce(MKMapRect(origin: first, size: MKMapSize())) {
             $0.union(MKMapRect(origin: $1, size: MKMapSize()))
         }
@@ -437,17 +530,26 @@ final class AlbumMapViewController: UIViewController
         guard innerWidth > 0, innerHeight > 0 else { return }
         let window = MKMapSize(width: visible.size.width * innerWidth / bounds.width,
                                height: visible.size.height * innerHeight / bounds.height)
-        if let largest = LocationPanelViewController.groups(of: points, fittingIn: window).first {
+        if zoomingOnLargestGroup {
+            let largest = Self.largestGroup(of: points, fittingIn: window)
+            if largest.isEmpty == false, largest.count < points.count {
+                frame(largest, zoomingOnLargestGroup: false)
+            }
+        } else if let largest = LocationPanelViewController.groups(of: points, fittingIn: window).first {
             mapView.setCenter(largest.centre, animated: false)
         }
     }
 
-    /// Zooms to a scale where streets can be seen around the photo, as framePhotos() does for a single photo
-    private func zoom(to coordinate: CLLocationCoordinate2D) {
-        let side = 500 * MKMapPointsPerMeterAtLatitude(coordinate.latitude)
-        let point = MKMapPoint(coordinate)
-        let rect = MKMapRect(x: point.x - side / 2, y: point.y - side / 2, width: side, height: side)
-        mapView.setVisibleMapRect(rect, edgePadding: framingInsets, animated: true)
+    /// Points of the largest group fitting in the window, as the first group of LocationPanelViewController.groups()
+    private static func largestGroup(of points: [MKMapPoint], fittingIn window: MKMapSize) -> [MKMapPoint] {
+        var best = [MKMapPoint]()
+        for point in points {
+            let area = MKMapRect(x: point.x - window.width / 2, y: point.y - window.height / 2,
+                                 width: window.width, height: window.height)
+            let members = points.filter { area.contains($0) }
+            if members.count > best.count { best = members }
+        }
+        return best
     }
 
     /// Margins keeping the thumbnails inside the part of the map which is not under the bars
