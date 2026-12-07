@@ -853,6 +853,13 @@ final class LocationPhotoGroup: NSObject, MKAnnotation {
     private(set) var photos = [LocationPhotoAnnotation]()
     /// Set by the grouper, which never mixes highlighted photos with others in a group
     var emphasis = LocationPhotoEmphasis.normal
+    /// Set by the grouper: the highlighted photo whose thumbnail represents the group, e.g. the photo shown on the map
+    var coverImageID: Int64?
+    /// Photo whose thumbnail represents the group, if it is not the first one with a thumbnail
+    var cover: LocationPhotoAnnotation? {
+        guard let coverImageID else { return nil }
+        return photos.first(where: { $0.imageID == coverImageID })
+    }
     /// Observed by MapKit, which moves the view when the group gains or loses photos
     @objc dynamic private(set) var coordinate = CLLocationCoordinate2D()
     /// Identifiers of the photos: a group made of the same photos after a move of the map keeps its view
@@ -1023,6 +1030,7 @@ final class LocationPhotoGrouper {
         let added = changedClusters.map { LocationPhotoGroup(photos: $0.photos) }
         for group in added {
             group.emphasis = emphasis(of: group)
+            group.coverImageID = coverImageID(of: group)
             newGroups[group.key] = group
         }
         groupsByKey = newGroups
@@ -1034,13 +1042,25 @@ final class LocationPhotoGrouper {
 
         // Groups kept when the highlighted photos change, e.g. when all photos are shown again
         for group in newGroups.values {
+            let view = mapView.view(for: group) as? LocationPhotoAnnotationView
+            let coverImageID = coverImageID(of: group)
+            if group.coverImageID != coverImageID {
+                group.coverImageID = coverImageID
+                view?.updateThumbnail()
+            }
             let emphasis = emphasis(of: group)
             guard group.emphasis != emphasis else { continue }
             group.emphasis = emphasis
-            if let view = mapView.view(for: group) as? LocationPhotoAnnotationView {
+            if let view {
                 UIView.animate(withDuration: 0.25) { view.applyEmphasis() }
             }
         }
+    }
+
+    /// A group containing the photo shown on the map shows its thumbnail, whichever its neighbours are
+    private func coverImageID(of group: LocationPhotoGroup) -> Int64? {
+        guard groupsHighlightedPhotosApart == false, let highlightedImageIDs else { return nil }
+        return group.photos.first(where: { highlightedImageIDs.contains($0.imageID) })?.imageID
     }
 
     private func emphasis(of group: LocationPhotoGroup) -> LocationPhotoEmphasis {
@@ -1134,14 +1154,18 @@ final class LocationPhotoAnnotationView: MKAnnotationView {
     }
 
     func updateThumbnail() {
-        let photos = (annotation as? LocationPhotoGroup)?.photos ?? []
-        if let thumbnail = photos.lazy.compactMap(\.thumbnail).first {
+        let group = annotation as? LocationPhotoGroup
+        let photos = group?.photos ?? []
+        // The cover, e.g. the photo shown on the map, replaces the thumbnail of another photo once loaded
+        let cover = group?.cover
+        if let cover, cover.thumbnail == nil { onNeedsThumbnail?(cover) }
+        if let thumbnail = cover?.thumbnail ?? photos.lazy.compactMap(\.thumbnail).first {
             imageView.image = thumbnail
             imageView.contentMode = .scaleAspectFill
         } else {
             imageView.image = UIImage(systemName: "photo")
             imageView.contentMode = .center
-            if let first = photos.first { onNeedsThumbnail?(first) }
+            if cover == nil, let first = photos.first { onNeedsThumbnail?(first) }
         }
 
         // Number of photos of a group
