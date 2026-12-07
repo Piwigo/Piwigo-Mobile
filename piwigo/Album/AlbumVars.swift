@@ -91,7 +91,11 @@ final class AlbumVars: @unchecked Sendable {
     /// - Number of images per row in portrait mode
     @UserDefault("thumbnailsPerRowInPortrait", defaultValue: UIDevice.current.userInterfaceIdiom == .phone ? 4 : 6)
     var thumbnailsPerRowInPortrait: Int
-    
+
+    /// - Seconds taken by this device to prepare the map for one photo, measured at the last opening (0 if unknown)
+    @UserDefault("mapSecondsPerPhoto", defaultValue: 0.0)
+    var mapSecondsPerPhoto: Double
+
 
     // MARK: - Vars in UserDefaults / App Group
     // Album variables stored in UserDefaults / App Group

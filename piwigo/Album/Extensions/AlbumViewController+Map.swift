@@ -39,8 +39,36 @@ extension AlbumViewController
 
     @MainActor
     func showMap() {
-        let mapVC = AlbumMapViewController()
-        navigationController?.pushViewController(mapVC, animated: true)
+        push(AlbumMapViewController())
+    }
+
+    /// Presents a new map. Preparing it takes a time proportional to the number of photos and to the speed of the device
+    /// (4.8 s for 1,156 photos on an iPhone 6s, 0.2 s on an iPhone 16 Pro), during which the main thread is busy:
+    /// when the time predicted from the last opening exceeds a threshold, a HUD tells the user that the map is coming.
+    @MainActor
+    private func push(_ mapVC: AlbumMapViewController) {
+        guard let navController = navigationController else { return }
+        let photoCount = AlbumMapViewController.cachedPhotoCount(in: mainContext)
+        /// Without a measure, the device is assumed slow: the HUD appears above 300 photos and the first opening calibrates it
+        let secondsPerPhoto = AlbumVars.shared.mapSecondsPerPhoto > 0 ? AlbumVars.shared.mapSecondsPerPhoto : 0.001
+        let showsHUD = Double(photoCount) * secondsPerPhoto > 0.3
+        mapVC.onPrepared = { [weak self] seconds in
+            // The cost per photo is measured when it is meaningful, i.e. not dominated by the fixed cost of MapKit
+            if photoCount >= 50 {
+                AlbumVars.shared.mapSecondsPerPhoto = seconds / Double(photoCount)
+            }
+            if showsHUD { Task { await self?.hideHUD() } }
+        }
+        guard showsHUD else {
+            mapVC.startPreparation()
+            navController.pushViewController(mapVC, animated: true)
+            return
+        }
+        // The map is pushed once the HUD is shown: the main thread is busy until the map is prepared
+        showHUD(withTitle: String(localized: "categoryDiscoverMap_preparing", comment: "Preparing Map…")) {
+            mapVC.startPreparation()
+            navController.pushViewController(mapVC, animated: true)
+        }
     }
 
     /// Proposed when photos of this album whose location is known are in cache, which is checked when the menu opens
@@ -96,7 +124,7 @@ extension AlbumViewController
         } else {
             let mapVC = AlbumMapViewController()
             mapVC.focus(on: coordinates, highlighting: imageIDs)
-            navController.pushViewController(mapVC, animated: true)
+            push(mapVC)
         }
     }
 }
@@ -130,6 +158,31 @@ final class AlbumMapViewController: UIViewController
     private var highlightedImageIDs: Set<Int64>?
     /// A map already shown below other views zooms to the photos once it appears, instead of jumping to them
     private var animatesFocus = false
+    /// Called once, when the photos are framed for the first time, i.e. when the map is prepared,
+    /// with the seconds elapsed since startPreparation()
+    var onPrepared: ((TimeInterval) -> Void)?
+    private var preparationStart = CFAbsoluteTimeGetCurrent()
+
+    func startPreparation() {
+        preparationStart = CFAbsoluteTimeGetCurrent()
+    }
+
+    /// Number of photos which the map loads, i.e. the photos of the cache whose location is known
+    static func cachedPhotoCount(in context: NSManagedObjectContext) -> Int {
+        let fetchRequest = Image.fetchRequest()
+        fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            NSPredicate(format: "server.path == %@", ServerVars.shared.serverPath),
+            NSPredicate(format: "ANY users.username == %@", ServerVars.shared.username),
+            NSPredicate(format: "latitude != 0 AND longitude != 0")
+        ])
+        return (try? context.count(for: fetchRequest)) ?? 0
+    }
+
+    private func didPrepare() {
+        guard let onPrepared else { return }
+        self.onPrepared = nil
+        onPrepared(CFAbsoluteTimeGetCurrent() - preparationStart)
+    }
 
     /// Location of the device if known, otherwise a longitude deduced from the time zone, for choosing the globe icon
     static var approximateDeviceCoordinate: CLLocationCoordinate2D? {
@@ -234,6 +287,7 @@ final class AlbumMapViewController: UIViewController
             framePhotos()
         }
         needsFramingPhotos = photosByID.isEmpty
+        didPrepare()
         if animatesFocus {
             animatesFocus = false
             framePhotosSmoothly()
@@ -499,6 +553,7 @@ final class AlbumMapViewController: UIViewController
         defer {
             grouper.isEnabled = true
             grouper.update()
+            didPrepare()
         }
         if let focusedPoints {
             frame(focusedPoints, zoomingOnLargestGroup: true)

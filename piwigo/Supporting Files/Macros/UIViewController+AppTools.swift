@@ -93,7 +93,7 @@ extension UIViewController {
     @MainActor
     func showHUD(withTitle title: String, detail: String? = nil, minWidth: CGFloat = 200,
                  buttonTitle: String? = nil, buttonTarget: UIViewController? = nil, buttonSelector: Selector? = nil,
-                 inMode mode: pwgHudMode = .indeterminate) {
+                 inMode mode: pwgHudMode = .indeterminate, completion: (() -> Void)? = nil) {
         // Remove an existing HUD if needed
         if let hud = self.view.viewWithTag(pwgTagHUD) as? PiwigoHUD {
             hud.removeFromSuperview()
@@ -103,7 +103,7 @@ extension UIViewController {
         else { preconditionFailure("PiwigoHUD not found/instantiated") }
         hud.show(withTitle: title, detail: detail, minWidth: minWidth,
                  buttonTitle: buttonTitle, buttonTarget: buttonTarget, buttonSelector: buttonSelector,
-                 inMode: mode, view: self.view)
+                 inMode: mode, view: self.view, completion: completion)
     }
     
     @MainActor
