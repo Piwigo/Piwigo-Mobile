@@ -54,17 +54,29 @@ extension AlbumViewController
     
     // MARK: - Images Menu
     /// - for editing image parameters
-    /// - for adding or adjusting the location of photos
     /// - for syncing the properties held by Piwigo with the metadata of the files
+    /// - for adjusting the information of photos, e.g. adding or adjusting their location
+    /// - for rotating photos
     func imagesMenu() -> UIMenu {
         let menuId = UIMenu.Identifier("org.piwigo.images.imageMenu")
         let menu = UIMenu(title: "", image: nil, identifier: menuId,
                           options: UIMenu.Options.displayInline,
                           children: [editParamsAction(),
-                                     locationAction(),
                                      syncMetadataAction(),
+                                     adjustInfoMenu(),
                                      rotateMenu()].compactMap({$0}))
         return menu
+    }
+
+    /// Submenu whose icon is the one of the button showing the information of a photo.
+    /// Returns nil when no information of the selected photos can be adjusted.
+    private func adjustInfoMenu() -> UIMenu? {
+        let children: [UIMenuElement] = [locationAction()].compactMap { $0 }
+        if children.isEmpty { return nil }
+        return UIMenu(title: String(localized: "imageOptions_adjustInfo", comment: "Adjust Info…"),
+                      image: UIImage(systemName: "info.circle"),
+                      identifier: UIMenu.Identifier("org.piwigo.images.adjustInfoMenu"),
+                      children: children)
     }
 
     
