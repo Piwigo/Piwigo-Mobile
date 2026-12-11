@@ -52,7 +52,7 @@ extension SelectCategoryViewController: UITableViewDataSource
         switch wantedAction {
         case .setAlbumThumbnail:
             if section == 0 {
-                return inputImages.first?.albums?.filter({$0.pwgID > 0}).count ?? 0
+                return albumIdsOfInputImage.count
             } else {
                 return (albums.fetchedObjects ?? []).count
             }
@@ -77,8 +77,8 @@ extension SelectCategoryViewController: UITableViewDataSource
             if wantedAction == .setAlbumThumbnail {
                 // Albums in which this image belongs to
                 var catId = inputAlbum.pwgID     // This album always exists in cache
-                if let catIds = inputImages.first?.albums?.compactMap({$0.pwgID}).filter({$0 > 0}),
-                   catIds.count > indexPath.row {
+                let catIds = albumIdsOfInputImage
+                if catIds.count > indexPath.row {
                     catId = catIds[indexPath.row]
                 }
                 guard let selectedAlbum = AlbumProvider().getAlbum(withID: catId, inContext: mainContext)
