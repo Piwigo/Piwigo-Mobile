@@ -80,8 +80,8 @@ extension ImageViewController {
     @MainActor
     var metadataContentHeight: CGFloat {
         let panel = metadataPanel
-        if let metadataVC = panel.cardViewController ?? panel.viewController {
-            return metadataVC.contentHeight
+        if let switchVC = panel.cardSwitchViewController ?? panel.switchViewController {
+            return switchVC.contentHeight
         }
         return ImageMetadataViewController.preferredContentHeight(hasLocation: metadataCoordinate(of: imageData) != nil)
     }
@@ -110,9 +110,36 @@ extension ImageViewController {
         let canAdjustLocation = userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: [imageData.addedBy])
             && canEditLocation(of: imageData)
         metadataVC.onAdjustLocation = canAdjustLocation ? { [weak self] in self?.editLocation() } : nil
+        /// The original file is renamed in place by the users who can edit the image
+        let canRename = userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: [imageData.addedBy])
+        let imageID = imageData.pwgID
+        metadataVC.onRenameFile = canRename ? { [weak self] name in
+            self?.renameOriginalFile(ofImageWithID: imageID, to: name)
+        } : nil
         metadataVC.configure(summaryOf: metadataSummarySource())
         metadataVC.configure(with: metadataCoordinate(of: imageData))
         loadMetadata(into: metadataVC)
+        if let switchVC = metadataVC.parent as? MetadataSwitchViewController {
+            configureSwitch(switchVC)
+        }
+    }
+
+    /// The segmented control proposes the properties held by Piwigo to the users who can edit them,
+    /// and the Sync button the comparison of these properties with the metadata of a photo
+    @MainActor
+    private func configureSwitch(_ switchVC: MetadataSwitchViewController) {
+        guard let imageData else { return }
+        let canEdit = userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: [imageData.addedBy])
+        switchVC.onContentChange = { [weak self] in self?.metadataContentDidChange() }
+        switchVC.onSync = { [weak self] in self?.syncMetadata() }
+        /// iPad: the card is titled Metadata or Properties according to the presented content
+        switchVC.onModeChange = { [weak self, weak switchVC] in
+            guard let switchVC, let card = self?.metadataPanel.card,
+                  self?.metadataPanel.cardSwitchViewController === switchVC else { return }
+            card.title = switchVC.contentTitle
+        }
+        switchVC.configure(image: imageData, userData: userData, canEdit: canEdit,
+                           canSync: canEdit && canSyncMetadata, delegate: self)
     }
 
     /// Reads the EXIF, GPS, IPTC and WebP metadata of the files in cache, which keep those of the original
@@ -311,15 +338,18 @@ extension ImageViewController {
         // Table presenting the metadata, in a card above the photo
         guard let metadataVC = storyboard?.instantiateViewController(withIdentifier: "ImageMetadataViewController") as? ImageMetadataViewController
         else { preconditionFailure("Could not load ImageMetadataViewController") }
+        let switchVC = MetadataSwitchViewController(metadataViewController: metadataVC)
+        addChild(switchVC)
+        let card = MetadataCardView(contentView: switchVC.view)
         configureMetadata(of: metadataVC)
-        addChild(metadataVC)
-        let card = MetadataCardView(contentView: metadataVC.view)
         card.onClose = { [weak self] in self?.dismissMetadataCard() }
         card.panGesture.addTarget(self, action: #selector(didPanMetadataCard(_:)))
         view.addSubview(card)
-        metadataVC.didMove(toParent: self)
+        switchVC.didMove(toParent: self)
         panel.card = card
         panel.cardViewController = metadataVC
+        panel.cardSwitchViewController = switchVC
+        card.title = switchVC.contentTitle
         panel.isCardSuspended = false
         updatePageScrollLock()
         
@@ -340,21 +370,23 @@ extension ImageViewController {
     @MainActor
     func dismissMetadataCard() {
         let panel = metadataPanel
-        guard let card = panel.card, let metadataVC = panel.cardViewController else { return }
+        guard let card = panel.card, let switchVC = panel.cardSwitchViewController else { return }
+        switchVC.view.endEditing(true)
         panel.card = nil
         panel.cardViewController = nil
+        panel.cardSwitchViewController = nil
         panel.isCardSuspended = false
         panel.isDraggingCard = false
         updateInfoButtonImage()
         updatePageScrollLock()
         
-        metadataVC.willMove(toParent: nil)
+        switchVC.willMove(toParent: nil)
         UIView.animate(withDuration: 0.2, animations: {
             card.alpha = 0
             card.transform = CGAffineTransform(scaleX: 0.94, y: 0.94)
         }, completion: { _ in
             card.removeFromSuperview()
-            metadataVC.removeFromParent()
+            switchVC.removeFromParent()
         })
     }
     
@@ -555,6 +587,11 @@ extension ImageViewController {
             transform = isOpen ? .identity : CGAffineTransform(translationX: 0, y: geometry.containerInset)
         }
         if panelView.transform != transform { panelView.transform = transform }
+        if let header = panel.headerView {
+            if header.transform != transform { header.transform = transform }
+            let alpha: CGFloat = isOpen ? 1 : 0
+            if header.alpha != alpha { header.alpha = alpha }
+        }
         panel.travel = geometry.isSideBySide ? min(geometry.containerInset, 250) : geometry.containerInset
     }
 
@@ -611,8 +648,11 @@ extension ImageViewController {
         // Table presenting the metadata
         guard let metadataVC = storyboard?.instantiateViewController(withIdentifier: "ImageMetadataViewController") as? ImageMetadataViewController
         else { preconditionFailure("Could not load ImageMetadataViewController") }
+        let switchVC = MetadataSwitchViewController(metadataViewController: metadataVC)
+        switchVC.hostsHeader = false        // Presented over the photo, above the panel
         panel.viewController = metadataVC
-        addChild(metadataVC)
+        panel.switchViewController = switchVC
+        addChild(switchVC)
 
         // View hosting the table
         let panelView = UIView()
@@ -625,15 +665,23 @@ extension ImageViewController {
         view.addSubview(panelView)
         panel.panelView = panelView
 
-        metadataVC.view.translatesAutoresizingMaskIntoConstraints = false
-        panelView.addSubview(metadataVC.view)
+        switchVC.view.translatesAutoresizingMaskIntoConstraints = false
+        panelView.addSubview(switchVC.view)
         NSLayoutConstraint.activate([
-            metadataVC.view.topAnchor.constraint(equalTo: panelView.topAnchor),
-            metadataVC.view.bottomAnchor.constraint(equalTo: panelView.bottomAnchor),
-            metadataVC.view.leadingAnchor.constraint(equalTo: panelView.leadingAnchor),
-            metadataVC.view.trailingAnchor.constraint(equalTo: panelView.trailingAnchor)
+            switchVC.view.topAnchor.constraint(equalTo: panelView.topAnchor),
+            switchVC.view.bottomAnchor.constraint(equalTo: panelView.bottomAnchor),
+            switchVC.view.leadingAnchor.constraint(equalTo: panelView.leadingAnchor),
+            switchVC.view.trailingAnchor.constraint(equalTo: panelView.trailingAnchor)
         ])
-        metadataVC.didMove(toParent: self)
+        switchVC.didMove(toParent: self)
+
+        // Segmented control and Sync or Save button, over the photo
+        /// It is not a subview of the panel, which clips its content: it follows the panel's transform.
+        let header = switchVC.headerView
+        header.alpha = 0
+        view.addSubview(header)
+        panel.headerView = header
+        let gap = MetadataSwitchViewController.headerGap
 
         // Constraints in portrait orientation
         let height = panelView.heightAnchor.constraint(equalToConstant: 0)
@@ -648,7 +696,10 @@ extension ImageViewController {
             panelView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             panelView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             panelView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            height
+            height,
+            header.leadingAnchor.constraint(equalTo: panelView.leadingAnchor),
+            header.trailingAnchor.constraint(equalTo: panelView.trailingAnchor),
+            header.bottomAnchor.constraint(equalTo: panelView.topAnchor, constant: -gap)
         ]
 
         // Constraints in landscape orientation
@@ -658,7 +709,10 @@ extension ImageViewController {
             panelView.topAnchor.constraint(equalTo: view.topAnchor),
             panelView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             panelView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            width
+            width,
+            header.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            header.trailingAnchor.constraint(equalTo: panelView.leadingAnchor),
+            header.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -gap)
         ]
     }
 
@@ -675,6 +729,7 @@ extension ImageViewController {
         panelView.backgroundColor = .clear
         panelView.isHidden = false
         view.bringSubviewToFront(panelView)
+        if let header = panel.headerView { view.bringSubviewToFront(header) }
 
         // Start from the closed position
         if panel.state == .closed {
@@ -789,6 +844,7 @@ extension ImageViewController {
             updatePhotoArea(isPanelOpen: state != .closed)
         }
         if state == .closed {
+            panel.switchViewController?.view.endEditing(true)
             panel.panelView?.isHidden = true
         }
         
@@ -907,7 +963,7 @@ extension ImageViewController: UIGestureRecognizerDelegate {
         if panel.isPresented {
             // A drag down closes the panel, unless the table has to scroll
             guard velocity.y > 0 else { return false }
-            if let panelView = panel.panelView, let tableView = panel.viewController?.tableView,
+            if let panelView = panel.panelView, let tableView = panel.switchViewController?.activeTableView,
                panelView.frame.contains(pan.location(in: view)),
                tableView.contentOffset.y > -tableView.adjustedContentInset.top + 1 {
                 return false
@@ -929,6 +985,10 @@ extension ImageViewController: UIGestureRecognizerDelegate {
         let panel = metadataPanel
         // The floating card (iPad) handles its own touches
         if let card = panel.card, touch.view?.isDescendant(of: card) == true {
+            return false
+        }
+        // So do the segmented control and the button presented above the panel
+        if let header = panel.headerView, touch.view?.isDescendant(of: header) == true {
             return false
         }
         if let panelView = panel.panelView, panelView.isHidden == false,

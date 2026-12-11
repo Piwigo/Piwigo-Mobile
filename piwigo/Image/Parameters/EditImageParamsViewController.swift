@@ -28,30 +28,45 @@ final class EditImageParamsViewController: UIViewController
     weak var delegate: (any EditImageParamsDelegate)?
     
     @IBOutlet weak var editImageParamsTableView: UITableView!
+
+    /// Edited in the metadata panel of the photo (or its card on iPad) instead of being presented:
+    /// no thumbnail, no navigation bar, and the panel proposes the button saving the changes.
+    var isEmbedded = false
+    /// Called when the properties to update change, so that the panel enables its Save button
+    var onParametersChange: (() -> Void)?
+    /// Called once the changes have been saved on the server
+    var onParametersSaved: (() -> Void)?
+    /// The row of the thumbnails is not presented in the metadata panel
+    var rowOffset: Int { isEmbedded ? 1 : 0 }
+    /// Properties modified by the user and not yet saved
+    var hasChanges: Bool {
+        shouldUpdateTitle || shouldUpdateAuthor || shouldUpdateDateCreated
+            || shouldUpdatePrivacyLevel || shouldUpdateTags || shouldUpdateComment
+    }
     private let kEditImageParamsViewWidth: CGFloat = 512.0
     
-    var shouldUpdateTitle = false
+    var shouldUpdateTitle = false { didSet { onParametersChange?() } }
     var commonTitle = ""
     
-    var shouldUpdateAuthor = false
+    var shouldUpdateAuthor = false { didSet { onParametersChange?() } }
     var commonAuthor = ""
     
     var hasDatePicker = false
     var hasTimePicker = false
-    var shouldUpdateDateCreated = false
+    var shouldUpdateDateCreated = false { didSet { onParametersChange?() } }
     var commonDateCreated = DateUtilities.unknownDate
     var oldCreationDate = Date()
     private var timeOffset = TimeInterval.zero
     
-    var shouldUpdatePrivacyLevel = false
+    var shouldUpdatePrivacyLevel = false { didSet { onParametersChange?() } }
     var commonPrivacyLevel = pwgPrivacy.everybody.rawValue
     
-    var shouldUpdateTags = false
+    var shouldUpdateTags = false { didSet { onParametersChange?() } }
     var commonTags = Set<Tag>()
     var addedTags = Set<Tag>()
     var removedTags = Set<Tag>()
     
-    var shouldUpdateComment = false
+    var shouldUpdateComment = false { didSet { onParametersChange?() } }
     var commonComment = ""
     
     enum EditImageParamsOrder : Int {
@@ -93,17 +108,18 @@ final class EditImageParamsViewController: UIViewController
         // Title
         title = String(localized: "imageDetailsView_title", comment: "Properties")
         
-        // Buttons
-        let cancel = UIBarButtonItem(barButtonSystemItem: .close, target: self, action: #selector(cancelEdit))
-        cancel.accessibilityIdentifier = "cancelEdit"
-        let done = UIBarButtonItem(barButtonSystemItem: .save, target: self, action: #selector(doneEdit))
-        done.accessibilityIdentifier = "Done"
-        
-        // Navigation bar
-        navigationController?.isNavigationBarHidden = false
-        navigationItem.leftBarButtonItem = cancel
-        navigationItem.rightBarButtonItem = done
-        navigationController?.navigationBar.accessibilityIdentifier = "editParams"
+        // Buttons and navigation bar, which the metadata panel does not have
+        if isEmbedded == false {
+            let cancel = UIBarButtonItem(barButtonSystemItem: .close, target: self, action: #selector(cancelEdit))
+            cancel.accessibilityIdentifier = "cancelEdit"
+            let done = UIBarButtonItem(barButtonSystemItem: .save, target: self, action: #selector(doneEdit))
+            done.accessibilityIdentifier = "Done"
+            
+            navigationController?.isNavigationBarHidden = false
+            navigationItem.leftBarButtonItem = cancel
+            navigationItem.rightBarButtonItem = done
+            navigationController?.navigationBar.accessibilityIdentifier = "editParams"
+        }
         
         // Reset common parameters
         hasDatePicker = false
@@ -119,7 +135,9 @@ final class EditImageParamsViewController: UIViewController
         view.backgroundColor = PwgColor.background
         
         // Navigation bar
-        navigationController?.navigationBar.configAppearance(withLargeTitles: false)
+        if isEmbedded == false {
+            navigationController?.navigationBar.configAppearance(withLargeTitles: false)
+        }
         
         // Table view
         editImageParamsTableView?.separatorColor = PwgColor.separator
@@ -161,7 +179,7 @@ final class EditImageParamsViewController: UIViewController
         coordinator.animate(alongsideTransition: { [self] _ in
             
             // On iPad, the form is presented in a popover view
-            if view.layoutTraitCollection.hasRegularWidthAndHeight {
+            if isEmbedded == false, view.layoutTraitCollection.hasRegularWidthAndHeight {
                 let windowBounds = view.windowBounds
                 preferredContentSize = CGSize(width: pwgPadSubViewWidth,
                                               height: ceil(windowBounds.height * 2 / 3))
@@ -177,6 +195,9 @@ final class EditImageParamsViewController: UIViewController
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        
+        // The editor of the metadata panel does not disable the buttons of the photo
+        if isEmbedded { return }
         
         // Check if the user is still editing parameters
         if (navigationController?.visibleViewController is SelectPrivacyViewController) || (navigationController?.visibleViewController is TagsViewController) {
@@ -209,13 +230,29 @@ final class EditImageParamsViewController: UIViewController
                 self.editImageParamsTableView?.endUpdates()
                 
                 // Update navigation bar
-                self.navigationController?.navigationBar.configAppearance(withLargeTitles: true)
+                if self.isEmbedded == false {
+                    self.navigationController?.navigationBar.configAppearance(withLargeTitles: true)
+                }
             }
         }
     }
     
     
     // MARK: - Edit image Methods
+    /// Presents the properties of other images, or those of the same images after a change made elsewhere,
+    /// forgetting the changes not saved
+    @MainActor
+    func configure(with images: [Image]) {
+        guard images.isEmpty == false else { return }
+        self.images = images
+        guard isViewLoaded else { return }
+        view.endEditing(true)
+        hasDatePicker = false
+        hasTimePicker = false
+        resetCommonParameters()
+        editImageParamsTableView?.reloadData()
+    }
+
     @MainActor
     private func resetCommonParameters() {
         // Common title?
@@ -326,6 +363,16 @@ final class EditImageParamsViewController: UIViewController
                 mainContext.saveIfNeeded()
                 // Close HUD
                 self.hideHUD(afterDelay: pwgDelayHUD) { [self] in
+                    // The metadata panel presents the saved properties
+                    if isEmbedded {
+                        view.endEditing(true)
+                        hasDatePicker = false
+                        hasTimePicker = false
+                        resetCommonParameters()
+                        editImageParamsTableView?.reloadData()
+                        onParametersSaved?()
+                        return
+                    }
                     // Return to image preview or album view
                     self.dismiss(animated: true)
                 }

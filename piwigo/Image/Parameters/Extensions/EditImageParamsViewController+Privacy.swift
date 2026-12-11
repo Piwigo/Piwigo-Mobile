@@ -14,7 +14,8 @@ extension EditImageParamsViewController: SelectPrivacyDelegate
 {
     func didSelectPrivacyLevel(_ privacyLevel: pwgPrivacy) {
         // Check if the user decided to leave the Edit mode
-        if !(navigationController?.visibleViewController is EditImageParamsViewController) {
+        /// The editor of the metadata panel remains on screen when the selector is dismissed
+        if isEmbedded == false, !(navigationController?.visibleViewController is EditImageParamsViewController) {
             // Returned to image
             delegate?.didFinishEditingParameters()
             return
@@ -30,7 +31,7 @@ extension EditImageParamsViewController: SelectPrivacyDelegate
             var row = EditImageParamsOrder.privacy.rawValue
             row -= hasDatePicker ? 0 : 1
             row -= hasTimePicker ? 0 : 1
-            let indexPath = IndexPath(row: row, section: 0)
+            let indexPath = IndexPath(row: row - rowOffset, section: 0)
             editImageParamsTableView.reloadRows(at: [indexPath], with: .automatic)
         }
     }

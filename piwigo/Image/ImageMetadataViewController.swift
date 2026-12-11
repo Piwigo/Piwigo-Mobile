@@ -45,6 +45,8 @@ final class ImageMetadataViewController: UITableViewController
     var onContentChange: (() -> Void)?
     /// Adjusts the location of the photo, nil if the user cannot: the location alert then does not propose it
     var onAdjustLocation: (() -> Void)?
+    /// Renames the original file, keeping its extension; nil when the user cannot edit the image
+    var onRenameFile: ((String) -> Void)?
 
 
     // MARK: - Sections and Rows
@@ -75,6 +77,14 @@ final class ImageMetadataViewController: UITableViewController
 
     /// Presents the summary of the photo or video, whose file and camera are known as soon as its data are
     @MainActor
+    /// Presents the name of the file again, e.g. after a failed renaming
+    func reloadFileName() {
+        guard isViewLoaded, let index = visibleSections.firstIndex(of: .summary),
+              tableView.numberOfSections > index, tableView.numberOfRows(inSection: index) > 0
+        else { return }
+        tableView.reloadRows(at: [IndexPath(row: 0, section: index)], with: .none)
+    }
+
     func configure(summaryOf source: ImageSummary.Source) {
         guard summary.source != source else { return }
         // A PDF has a summary of its own and no other section: the table changes of structure
@@ -180,6 +190,7 @@ final class ImageMetadataViewController: UITableViewController
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = TableViewUtilities.rowHeight
         tableView.accessibilityIdentifier = "ImageMetadata"
+        tableView.register(FileNameTableViewCell.self, forCellReuseIdentifier: FileNameTableViewCell.reuseIdentifier)
 
         // Register palette changes
         NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
@@ -642,13 +653,7 @@ final class ImageMetadataViewController: UITableViewController
 
         switch SummaryRow(rawValue: indexPath.row) {
         case .file:
-            // Name of the original file and its format
-            let cell = labelCell(stacked: false)
-            cell.configure(with: summary.title, detail: "")
-            if summary.format.isEmpty == false {
-                cell.accessoryView = formatBadge(summary.format)
-            }
-            return cell
+            return fileNameCell(at: indexPath)
         case .camera:
             // Camera, lens, and size of the image
             guard let cell = tableView.dequeueReusableCell(withIdentifier: LabelTableViewCell4.reuseIdentifier,
@@ -694,12 +699,7 @@ final class ImageMetadataViewController: UITableViewController
 
         switch PdfRow(rawValue: indexPath.row) {
         case .file:
-            let cell = labelCell(stacked: false)
-            cell.configure(with: summary.title, detail: "")
-            if summary.format.isEmpty == false {
-                cell.accessoryView = formatBadge(summary.format)
-            }
-            return cell
+            return fileNameCell(at: indexPath)
         case .title:
             // Title, author, and pages, size of the page and size of the file
             guard let cell = tableView.dequeueReusableCell(withIdentifier: LabelTableViewCell4.reuseIdentifier,
@@ -718,6 +718,17 @@ final class ImageMetadataViewController: UITableViewController
             return entryCell(name: String(localized: "imagePdf_producer", comment: "Producer"),
                              value: summary.pdfProducer)
         }
+    }
+
+    /// Name of the original file, renamed in place by the users who can edit the image, and its format
+    private func fileNameCell(at indexPath: IndexPath) -> UITableViewCell {
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: FileNameTableViewCell.reuseIdentifier,
+                                                       for: indexPath) as? FileNameTableViewCell
+        else { preconditionFailure("Could not load FileNameTableViewCell") }
+        cell.configure(with: summary.title, isEditable: onRenameFile != nil)
+        cell.onRename = { [weak self] name in self?.onRenameFile?(name) }
+        cell.accessoryView = summary.format.isEmpty ? nil : formatBadge(summary.format)
+        return cell
     }
 
     /// Grey filled capsule naming the format of a file
@@ -855,7 +866,7 @@ final class ImageMetadataViewController: UITableViewController
         case .summary:
             if summary.source.isPDF {
                 switch PdfRow(rawValue: indexPath.row) {
-                case .file:             return summary.title
+                case .file:             return nil      // Edited in place
                 case .title:            return [summary.pdfTitle, summary.pdfAuthor, summary.pdfDetails].joined(separator: "\n")
                 case .creationDate:     return summary.pdfCreationDate
                 case .modificationDate: return summary.pdfModificationDate
@@ -863,7 +874,7 @@ final class ImageMetadataViewController: UITableViewController
                 }
             }
             switch SummaryRow(rawValue: indexPath.row) {
-            case .file:     return summary.title
+            case .file:     return nil      // Edited in place
             case .camera:   return [summary.camera, summary.lens, summary.details].joined(separator: "\n")
             default:        return (summary.source.isVideo ? summary.video : summary.shooting).joined(separator: " | ")
             }

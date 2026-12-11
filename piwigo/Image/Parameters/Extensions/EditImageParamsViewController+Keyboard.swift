@@ -12,6 +12,10 @@ import UIKit
 extension EditImageParamsViewController
 {
     @objc func onKeyboardWillShow(_ notification: NSNotification) {
+        if isEmbedded {
+            embeddedKeyboardWillShow(notification)
+            return
+        }
         guard view.layoutTraitCollection.hasRegularWidthAndHeight == false,
               let info = notification.userInfo,
               let kbInfo = info[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
@@ -33,6 +37,14 @@ extension EditImageParamsViewController
     }
     
     @objc func onKeyboardDidShow(_ notification: NSNotification) {
+        if isEmbedded {
+            // The edited cell remains visible above the keyboard
+            guard let editedRow = editedRow, isEditingInView,
+                  editedRow.row < editImageParamsTableView.numberOfRows(inSection: 0)
+            else { return }
+            editImageParamsTableView.scrollToRow(at: editedRow, at: .none, animated: true)
+            return
+        }
         guard let editedRow = editedRow,
               let info = notification.userInfo,
               let kbInfo = info[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
@@ -56,12 +68,42 @@ extension EditImageParamsViewController
     
     @objc func onKeyboardWillHide(_ notification: NSNotification) {
         // Reset content inset
-        if view.layoutTraitCollection.hasRegularWidthAndHeight {
+        if isEmbedded {
+            editImageParamsTableView.contentInset = .zero
+            editImageParamsTableView.verticalScrollIndicatorInsets = .zero
+        } else if view.layoutTraitCollection.hasRegularWidthAndHeight {
             let navBarHeight = navigationController?.navigationBar.bounds.size.height ?? 0.0
             editImageParamsTableView.contentInset = UIEdgeInsets(top: 0.0, left: 0.0,
                                                                  bottom: navBarHeight, right: 0.0)
         } else {
             editImageParamsTableView.contentInset = .zero
         }
+    }
+}
+
+
+// MARK: - Keyboard in the Metadata Panel
+extension EditImageParamsViewController
+{
+    /// A text of this editor is being edited, not one of another view
+    var isEditingInView: Bool {
+        func containsFirstResponder(_ view: UIView) -> Bool {
+            if view.isFirstResponder { return true }
+            return view.subviews.contains { containsFirstResponder($0) }
+        }
+        return view.window != nil && containsFirstResponder(editImageParamsTableView)
+    }
+
+    /// The keyboard covers the bottom of the panel or of the card: the table can scroll its rows above it
+    func embeddedKeyboardWillShow(_ notification: NSNotification) {
+        guard isEditingInView,
+              let kbInfo = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+              let window = editImageParamsTableView.window
+        else { return }
+        let keyboardFrame = window.screen.coordinateSpace.convert(kbInfo, to: window)
+        let tableFrame = editImageParamsTableView.convert(editImageParamsTableView.bounds, to: window)
+        let overlap = max(0, tableFrame.maxY - keyboardFrame.minY)
+        editImageParamsTableView.contentInset.bottom = overlap
+        editImageParamsTableView.verticalScrollIndicatorInsets.bottom = overlap
     }
 }

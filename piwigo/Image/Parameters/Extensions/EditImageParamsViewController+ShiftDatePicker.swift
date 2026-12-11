@@ -17,7 +17,7 @@ extension EditImageParamsViewController: EditImageShiftDateDelegate
         commonDateCreated = date
 
         // Update creation date cell
-        let indexPath = IndexPath(row: EditImageParamsOrder.date.rawValue, section: 0)
+        let indexPath = IndexPath(row: EditImageParamsOrder.date.rawValue - rowOffset, section: 0)
         editImageParamsTableView.reloadRows(at: [indexPath], with: .automatic)
     }
 }

@@ -16,7 +16,7 @@ import PwgUIKit
 extension EditImageParamsViewController: UITableViewDataSource
 {
     func rowAt(indexPath: IndexPath) -> Int {
-        var row = indexPath.row
+        var row = indexPath.row + rowOffset
         row += (!hasDatePicker && (row > EditImageParamsOrder.date.rawValue)) ? 1 : 0
         row += (!hasTimePicker && (row > EditImageParamsOrder.time.rawValue)) ? 1 : 0
         row += (!userData.hasAdminRights && (row > EditImageParamsOrder.tags.rawValue)) ? 1 : 0
@@ -24,7 +24,7 @@ extension EditImageParamsViewController: UITableViewDataSource
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        var nberOfRows = EditImageParamsOrder.count.rawValue
+        var nberOfRows = EditImageParamsOrder.count.rawValue - rowOffset
         nberOfRows -= hasDatePicker ? 0 : 1
         nberOfRows -= hasTimePicker ? 0 : 1
         nberOfRows -= userData.hasAdminRights ? 0 : 1

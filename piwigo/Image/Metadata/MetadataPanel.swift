@@ -28,7 +28,9 @@ final class MetadataPanel {
 
     // Views
     var viewController: ImageMetadataViewController?
+    var switchViewController: MetadataSwitchViewController?
     var panelView: UIView?
+    var headerView: UIView?         // Segmented control and button, over the photo above the panel
 
     // Layout
     var isSideBySide = false
@@ -52,6 +54,7 @@ final class MetadataPanel {
     static var lastCardCorner = MetadataCardView.Corner.topRight
     var card: MetadataCardView?
     var cardViewController: ImageMetadataViewController?
+    var cardSwitchViewController: MetadataSwitchViewController?
     var cardCorner: MetadataCardView.Corner {
         get { return Self.lastCardCorner }
         set { Self.lastCardCorner = newValue }

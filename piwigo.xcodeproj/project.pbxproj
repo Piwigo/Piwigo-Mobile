@@ -91,6 +91,8 @@
 		AD2610260000000000000002 /* ImageMetadataViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000001 /* ImageMetadataViewController.swift */; };
 		AD2610260000000000000004 /* ImageViewController+Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000003 /* ImageViewController+Metadata.swift */; };
 		AD2610260000000000000014 /* MetadataPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000013 /* MetadataPanel.swift */; };
+		AD2612080000000000000002 /* MetadataSwitchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2612080000000000000001 /* MetadataSwitchViewController.swift */; };
+		AD2612100000000000000002 /* FileNameTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2612100000000000000001 /* FileNameTableViewCell.swift */; };
 		AD2610260000000000000016 /* MapTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000015 /* MapTableViewCell.swift */; };
 		AD2610260000000000000018 /* AddressTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000017 /* AddressTableViewCell.swift */; };
 		AD261026000000000000001A /* MetadataCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000019 /* MetadataCardView.swift */; };
@@ -648,6 +650,8 @@
 		AD2610260000000000000001 /* ImageMetadataViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageMetadataViewController.swift; sourceTree = "<group>"; };
 		AD2610260000000000000003 /* ImageViewController+Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImageViewController+Metadata.swift"; sourceTree = "<group>"; };
 		AD2610260000000000000013 /* MetadataPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataPanel.swift; sourceTree = "<group>"; };
+		AD2612080000000000000001 /* MetadataSwitchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataSwitchViewController.swift; sourceTree = "<group>"; };
+		AD2612100000000000000001 /* FileNameTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileNameTableViewCell.swift; sourceTree = "<group>"; };
 		AD2610260000000000000015 /* MapTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapTableViewCell.swift; sourceTree = "<group>"; };
 		AD2610260000000000000017 /* AddressTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressTableViewCell.swift; sourceTree = "<group>"; };
 		AD2610260000000000000019 /* MetadataCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataCardView.swift; sourceTree = "<group>"; };
@@ -1675,6 +1679,8 @@
 			isa = PBXGroup;
 			children = (
 				AD2610260000000000000013 /* MetadataPanel.swift */,
+				AD2612080000000000000001 /* MetadataSwitchViewController.swift */,
+				AD2612100000000000000001 /* FileNameTableViewCell.swift */,
 				AD2610260000000000000015 /* MapTableViewCell.swift */,
 				AD2610260000000000000017 /* AddressTableViewCell.swift */,
 				AD2610260000000000000033 /* LabelTableViewCell4.swift */,
@@ -2782,6 +2788,8 @@
 				AD2610260000000000000030 /* MetadataSummaryTableViewCell.swift in Sources */,
 				AD2610260000000000000016 /* MapTableViewCell.swift in Sources */,
 				AD2610260000000000000014 /* MetadataPanel.swift in Sources */,
+				AD2612080000000000000002 /* MetadataSwitchViewController.swift in Sources */,
+				AD2612100000000000000002 /* FileNameTableViewCell.swift in Sources */,
 				AD2610260000000000000002 /* ImageMetadataViewController.swift in Sources */,
 				ADEA26A2285F9E2400B6C9A0 /* ImageViewController+CopyMove.swift in Sources */,
 				ADDB2A6F2B416FF500FDC1B1 /* EditImageParamsViewController+UITableViewDataSource.swift in Sources */,

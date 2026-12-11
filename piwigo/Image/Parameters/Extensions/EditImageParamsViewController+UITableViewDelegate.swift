@@ -13,6 +13,8 @@ import UIKit
 extension EditImageParamsViewController: UITableViewDelegate
 {
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        // Below the segmented control of the metadata panel, the same space as above the metadata
+        if isEmbedded { return ImageMetadataViewController.sectionGap }
         return 0.0 // To hide the section header
     }
 
@@ -39,7 +41,7 @@ extension EditImageParamsViewController: UITableViewDelegate
             else { preconditionFailure("Could not load SelectPrivacyViewController") }
             privacyVC.delegate = self
             privacyVC.privacy = pwgPrivacy(rawValue: commonPrivacyLevel) ?? .everybody
-            navigationController?.pushViewController(privacyVC, animated: true)
+            show(selector: privacyVC)
             
         case .tags:
             // Deselect row
@@ -59,7 +61,7 @@ extension EditImageParamsViewController: UITableViewDelegate
             tagsVC.userData = userData
             let tagList: [Int32] = commonTags.compactMap { Int32($0.pwgID) }
             tagsVC.setPreselectedTagIds(Set(tagList))
-            navigationController?.pushViewController(tagsVC, animated: true)
+            show(selector: tagsVC)
             
         default:
             break
@@ -80,5 +82,22 @@ extension EditImageParamsViewController: UITableViewDelegate
         }
 
         return result
+    }
+
+    /// Pushes the view selecting the tags or the privacy level, or presents it in a navigation controller
+    /// when the properties are edited in the metadata panel, which belongs to the navigation of the photo.
+    @MainActor
+    private func show(selector viewController: UIViewController) {
+        guard isEmbedded else {
+            navigationController?.pushViewController(viewController, animated: true)
+            return
+        }
+        let done = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak viewController] _ in
+            viewController?.dismiss(animated: true)
+        })
+        viewController.navigationItem.leftBarButtonItem = done
+        let navController = UINavigationController(rootViewController: viewController)
+        navController.modalPresentationStyle = .formSheet
+        present(navController, animated: true)
     }
 }

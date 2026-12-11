@@ -15,7 +15,7 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
 {
     func didDeselectImage(withID imageID: Int64) {
         // Hide picker if needed
-        let indexPath = IndexPath(row: EditImageParamsOrder.datePicker.rawValue, section: 0)
+        let indexPath = IndexPath(row: EditImageParamsOrder.datePicker.rawValue - rowOffset, section: 0)
         if hasDatePicker {
             // Found a picker, so remove it
             hasDatePicker = false

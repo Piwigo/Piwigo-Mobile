@@ -14,7 +14,7 @@ import PwgUIKit
 extension EditImageParamsViewController: UITextFieldDelegate
 {
     func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
-        let indexPath = IndexPath(row: textField.tag, section: 0)
+        let indexPath = IndexPath(row: textField.tag - rowOffset, section: 0)
         switch EditImageParamsOrder(rawValue: textField.tag) {
         case .imageName, .author:
             // Will tell onKeyboardDidShow() which cell is being edited
@@ -35,11 +35,11 @@ extension EditImageParamsViewController: UITextFieldDelegate
             if hasTimePicker {
                 hasTimePicker.toggle()
                 let rowIndex = EditImageParamsOrder.timePicker.rawValue - (hasDatePicker ? 0 : 1)
-                removePicker(at: IndexPath(row: rowIndex, section: 0))
+                removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
             }
             
             // Show/hide date picker
-            let indexPath = IndexPath(row: EditImageParamsOrder.datePicker.rawValue, section: 0)
+            let indexPath = IndexPath(row: EditImageParamsOrder.datePicker.rawValue - rowOffset, section: 0)
             hasDatePicker.toggle()
             hasDatePicker ? insertPicker(at: indexPath) : removePicker(at: indexPath)
             
@@ -58,12 +58,12 @@ extension EditImageParamsViewController: UITextFieldDelegate
             if hasDatePicker {
                 hasDatePicker.toggle()
                 let rowIndex = EditImageParamsOrder.datePicker.rawValue
-                removePicker(at: IndexPath(row: rowIndex, section: 0))
+                removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
             }
             
             // Show/hide time picker
             let rowIndex = EditImageParamsOrder.timePicker.rawValue - (hasDatePicker ? 0 : 1)
-            let indexPath = IndexPath(row: rowIndex, section: 0)
+            let indexPath = IndexPath(row: rowIndex - rowOffset, section: 0)
             hasTimePicker.toggle()
             hasTimePicker ? insertPicker(at: indexPath) : removePicker(at: indexPath)
             
@@ -176,13 +176,13 @@ extension EditImageParamsViewController: UITextFieldDelegate
             // Found date picker, remove it
             hasDatePicker.toggle()
             let rowIndex = EditImageParamsOrder.datePicker.rawValue
-            removePicker(at: IndexPath(row: rowIndex, section: 0))
+            removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
         }
         if hasTimePicker {
             // Found time picker, remove it
             hasTimePicker.toggle()
             let rowIndex = EditImageParamsOrder.timePicker.rawValue - (hasDatePicker ? 0 : 1)
-            removePicker(at: IndexPath(row: rowIndex, section: 0))
+            removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
         }
     }
 }

@@ -89,6 +89,11 @@ final class ImageVars: @unchecked Sendable {
     @UserDefault("locationMapMode", defaultValue: 0)
     var locationMapMode: Int
 
+    /// Last content chosen in the metadata panel of a photo, see MetadataSwitchViewController.Mode
+    /// (0: metadata of the file, 1: properties held by Piwigo)
+    @UserDefault("metadataPanelMode", defaultValue: 0)
+    var metadataPanelMode: Int
+
 
     // MARK: - Vars in UserDefaults / App Group
     // Image variables stored in UserDefaults / App Group

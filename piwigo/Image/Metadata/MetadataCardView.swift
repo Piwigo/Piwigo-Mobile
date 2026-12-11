@@ -35,6 +35,11 @@ final class MetadataCardView: UIView, UIGestureRecognizerDelegate
     private let titleLabel = UILabel()
     private let closeButton = UIButton(type: .system)
     private let grabber = UIView()
+    /// "Information" by default
+    var title: String? {
+        get { return titleLabel.text }
+        set { titleLabel.text = newValue }
+    }
     
     // MARK: - Initialisation
     init(contentView: UIView) {

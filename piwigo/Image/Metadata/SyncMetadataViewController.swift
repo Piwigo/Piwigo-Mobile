@@ -224,6 +224,14 @@ final class SyncMetadataViewController: UIViewController
                 choices[property] = adjusted(item.comparison.row(property).defaultChoice, for: item)
             }
         }
+
+        // Rules of a selection: nothing to do where the file and Piwigo hold the same data in all photos
+        if isBatch, items.isEmpty == false {
+            for property in properties
+            where items.values.allSatisfy({ $0.comparison.row(property).isIdentical }) {
+                rules[property] = .skip
+            }
+        }
         isLoading = false
         syncMetadataTableView.reloadData()
         updateSyncButton()
@@ -402,7 +410,7 @@ final class SyncMetadataViewController: UIViewController
         guard let item = orderedItems.first else { return [] }
         let row = item.comparison.row(property)
         if row.isIdentical { return [.identical(property)] }
-        var rows: [Row] = [.value(property, .file), .value(property, .piwigo)]
+        var rows: [Row] = [.value(property, .piwigo), .value(property, .file)]
         if property == .tags { rows.append(.value(property, .both)) }
         return rows + singleWarnings(for: property, of: item).map { .warning($0.0, $0.1) }
     }
@@ -763,14 +771,14 @@ extension SyncMetadataViewController: UITableViewDataSource
         case .rule(let property):
             guard let cell = tableView.dequeueReusableCell(withIdentifier: "SyncMetadataRuleCell", for: indexPath) as? SyncMetadataRuleCell
             else { preconditionFailure("Could not load SyncMetadataRuleCell") }
-            let options: [BatchRule] = property == .tags ? [.file, .piwigo, .both, .skip] : [.file, .piwigo, .fillEmpty, .skip]
+            let options: [BatchRule] = property == .tags ? [.piwigo, .file, .both, .skip] : [.piwigo, .file, .fillEmpty, .skip]
             // Icons of the single mode, the names being read by VoiceOver
             let segments = options.map { rule -> SyncMetadataRuleCell.Segment in
                 switch rule {
                 case .file:      return .init(icons: [.file], label: label(of: .file))
                 case .piwigo:    return .init(icons: [.piwigo], label: label(of: .piwigo))
-                case .both:      return .init(icons: [.file, .piwigo], label: label(of: .both))
-                case .fillEmpty: return .init(icons: [.file, .piwigo],
+                case .both:      return .init(icons: [.piwigo, .file], label: label(of: .both))
+                case .fillEmpty: return .init(icons: [.piwigo, .file],
                                               label: String(localized: "syncMetadata_fillEmpty", comment: "Fill Empty"))
                 case .skip:      return .init(icons: [.skip], label: label(of: .skip))
                 }
@@ -786,7 +794,7 @@ extension SyncMetadataViewController: UITableViewDataSource
             guard let cell = tableView.dequeueReusableCell(withIdentifier: "SyncMetadataChoiceCell", for: indexPath) as? SyncMetadataChoiceCell
             else { preconditionFailure("Could not load SyncMetadataChoiceCell") }
             let value = text(of: orderedItems.first?.comparison.row(property).piwigoValue, for: property)
-            cell.configure(with: [.file, .piwigo], value: value, isChosen: false, isEnabled: false, stacksIcons: true,
+            cell.configure(with: [.piwigo, .file], value: value, isChosen: false, isEnabled: false, stacksIcons: true,
                            canStackVertically: property != .dateTaken)
             cell.accessibilityLabel = String(localized: "syncMetadata_identical", comment: "Identical") + ", " + value
             cell.accessibilityIdentifier = "\(property)-identical"
@@ -811,7 +819,7 @@ extension SyncMetadataViewController: UITableViewDataSource
                 let keys = Set(tags.map(MetadataSyncComparison.key))
                 tags += item.comparison.fileTags.filter { keys.contains(MetadataSyncComparison.key($0)) == false }
                 value = tags.joined(separator: ", ")
-                icons = [.file, .piwigo]
+                icons = [.piwigo, .file]
             }
             let isChosen = self.choice(for: property, of: item) == choice
             let isEnabled = isSelectable(choice, for: property, of: item)
@@ -1138,6 +1146,40 @@ enum SyncMetadataIcons
         else { return nil }
         return UIImage(cgImage: cgImage, scale: image.scale, orientation: .up)
     }()
+
+    /// The Piwigo icon as a mask: its white ring is cut out, the rest is kept
+    static let piwigoMask: UIImage? = {
+        guard let image = piwigo, let input = CIImage(image: image) else { return nil }
+        /// Alpha = 2 × (alpha − blue): 1 for the orange and the dark disc, 0 for the white ring
+        let filter = CIFilter.colorMatrix()
+        filter.inputImage = input
+        filter.rVector = CIVector(x: 0, y: 0, z: 0, w: 0)
+        filter.gVector = CIVector(x: 0, y: 0, z: 0, w: 0)
+        filter.bVector = CIVector(x: 0, y: 0, z: 0, w: 0)
+        filter.aVector = CIVector(x: 0, y: 0, z: -2, w: 2)
+        filter.biasVector = CIVector(x: 0, y: 0, z: 0, w: 0)
+        guard let output = filter.outputImage?.cropped(to: input.extent),
+              let cgImage = CIContext().createCGImage(output, from: output.extent)
+        else { return nil }
+        return UIImage(cgImage: cgImage, scale: image.scale, orientation: .up)
+    }()
+
+    /// The icon of the file or of Piwigo as a template image, tinted by the view presenting it
+    static func monochromeImage(of item: Item, size: CGFloat) -> UIImage? {
+        switch item {
+        case .file, .skip:
+            let configuration = UIImage.SymbolConfiguration(pointSize: size * 0.8)
+            return UIImage(systemName: item == .file ? "doc.richtext" : "nosign", withConfiguration: configuration)?
+                .withRenderingMode(.alwaysTemplate)
+        case .piwigo:
+            guard let mask = piwigoMask else { return nil }
+            let side = size * 0.9
+            let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side))
+            return renderer.image { _ in
+                mask.draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+            }.withRenderingMode(.alwaysTemplate)
+        }
+    }
 
     /// The icons side by side in one image, drawn in their own colours
     static func image(of items: [Item], colored: Bool, size: CGFloat) -> UIImage {

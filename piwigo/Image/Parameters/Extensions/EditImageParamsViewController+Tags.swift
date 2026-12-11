@@ -15,7 +15,8 @@ extension EditImageParamsViewController: TagsViewControllerDelegate
 {
     func didSelectTags(_ selectedTags: Set<Tag>) {
         // Check if the user decided to leave the Edit mode
-        if !(navigationController?.visibleViewController is EditImageParamsViewController) {
+        /// The editor of the metadata panel remains on screen when the selector is dismissed
+        if isEmbedded == false, !(navigationController?.visibleViewController is EditImageParamsViewController) {
             // Returned to image
             delegate?.didFinishEditingParameters()
             return
@@ -47,7 +48,7 @@ extension EditImageParamsViewController: TagsViewControllerDelegate
             var row: Int = EditImageParamsOrder.tags.rawValue
             row -= !hasDatePicker ? 1 : 0
             row -= !hasTimePicker ? 1 : 0
-            let indexPath = IndexPath(row: row, section: 0)
+            let indexPath = IndexPath(row: row - rowOffset, section: 0)
             editImageParamsTableView.reloadRows(at: [indexPath], with: .automatic)
         }
     }
