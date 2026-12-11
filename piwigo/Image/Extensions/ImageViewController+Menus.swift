@@ -49,7 +49,8 @@ extension ImageViewController
     // MARK: - Image Edition
     /// - for rotating image (not video, nor EPS, PDF, and GIF whose animation would be lost)
     /// - for editing image parameters
-    /// - for adjusting the information of a photo, e.g. adding or adjusting its location
+    /// - for adjusting the information of a photo, i.e. adding or adjusting its location
+    ///   and syncing the properties held by Piwigo with the metadata of the file
     func editMenu() -> UIMenu {
         var children: [UIMenuElement?] = [editParamsAction(), adjustInfoMenu()]
         if ServerVars.shared.usesImageRotate, imageData.hasFullResThumbnail {
@@ -64,12 +65,25 @@ extension ImageViewController
     /// Submenu whose icon is the one of the button showing the information of the photo.
     /// Returns nil when no information can be adjusted.
     func adjustInfoMenu() -> UIMenu? {
-        let children: [UIMenuElement] = [locationAction()].compactMap { $0 }
+        let children: [UIMenuElement] = [locationAction(), syncMetadataMenuAction()].compactMap { $0 }
         if children.isEmpty { return nil }
         return UIMenu(title: String(localized: "imageOptions_adjustInfo", comment: "Adjust Info…"),
                       image: UIImage(systemName: "info.circle"),
                       identifier: UIMenu.Identifier("org.piwigo.image.adjustInfoMenu"),
                       children: children)
+    }
+
+    /// Photos only: the properties of a video or a PDF file are not compared with its metadata
+    @MainActor
+    private func syncMetadataMenuAction() -> UIAction? {
+        guard let imageData, imageData.isVideo == false, imageData.isPDF == false else { return nil }
+        let action = UIAction(title: String(localized: "imageOptions_syncMetadata", comment: "Sync Metadata"),
+                              image: UIImage(systemName: "arrow.triangle.2.circlepath"),
+                              handler: { [weak self] _ in
+            self?.syncMetadata()
+        })
+        action.accessibilityIdentifier = "Sync Metadata"
+        return action
     }
 
 
