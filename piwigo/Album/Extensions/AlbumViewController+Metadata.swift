@@ -18,7 +18,7 @@ extension AlbumViewController
     func syncMetadataAction() -> UIAction? {
         guard selectedImageIDs.subtracting(selectedVideosIDs).isEmpty == false else { return nil }
         let actionId = UIAction.Identifier("org.piwigo.images.syncMetadata")
-        let action = UIAction(title: String(localized: "imageOptions_syncMetadata", comment: "Sync Metadata…"),
+        let action = UIAction(title: String(localized: "imageOptions_syncMetadata", comment: "Sync Metadata"),
                               image: UIImage(systemName: "arrow.triangle.2.circlepath"),
                               identifier: actionId, handler: { [weak self] _ in
             guard let self else { return }

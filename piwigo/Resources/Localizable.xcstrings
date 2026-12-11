@@ -28309,126 +28309,126 @@
       }
     },
     "imageOptions_syncMetadata" : {
-      "comment" : "Sync Metadata…",
+      "comment" : "Sync Metadata",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مزامنة البيانات الوصفية…"
+            "value" : "مزامنة البيانات الوصفية"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronizovat metadata…"
+            "value" : "Synchronizovat metadata"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synkroniser metadata…"
+            "value" : "Synkroniser metadata"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metadaten synchronisieren…"
+            "value" : "Metadaten synchronisieren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sync Metadata…"
+            "value" : "Sync Metadata"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizar metadatos…"
+            "value" : "Sincronizar metadatos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchroniser les métadonnées…"
+            "value" : "Synchroniser les métadonnées"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metaadatok szinkronizálása…"
+            "value" : "Metaadatok szinkronizálása"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sinkronkan Metadata…"
+            "value" : "Sinkronkan Metadata"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizza metadati…"
+            "value" : "Sincronizza metadati"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メタデータを同期…"
+            "value" : "メタデータを同期"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metadata synchroniseren…"
+            "value" : "Metadata synchroniseren"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchronizuj metadane…"
+            "value" : "Synchronizuj metadane"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizar metadados…"
+            "value" : "Sincronizar metadados"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizar metadados…"
+            "value" : "Sincronizar metadados"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Синхронизировать метаданные…"
+            "value" : "Синхронизировать метаданные"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synkronisera metadata…"
+            "value" : "Synkronisera metadata"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Синхронізувати метадані…"
+            "value" : "Синхронізувати метадані"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同步元数据…"
+            "value" : "同步元数据"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同步中繼資料…"
+            "value" : "同步中繼資料"
           }
         }
       }
