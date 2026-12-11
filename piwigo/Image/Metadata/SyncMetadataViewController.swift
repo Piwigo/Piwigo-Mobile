@@ -1086,9 +1086,9 @@ final class SyncMetadataChoiceCell: UITableViewCell
         self.canStackVertically = canStackVertically
         iconStack.axis = .horizontal
 
-        // Value
+        // Value, highlighted when it is kept
         valueLabel.text = value
-        valueLabel.textColor = isEnabled && stacksIcons == false ? PwgColor.leftLabel : PwgColor.rightLabel
+        valueLabel.textColor = isChosen && isEnabled ? PwgColor.leftLabel : PwgColor.rightLabel
     }
 
     /// Icons side by side when the value fits on one line next to them, one above the other otherwise
