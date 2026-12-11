@@ -24,7 +24,7 @@ extension ImageViewController
     func goToAlbumMenu() -> UIMenu? {
         guard let actions = goToAlbumActions() else { return nil }
         return UIMenu(title: String(localized: "imageOptions_goToAlbum", comment: "Go To Album…"),
-                      image: nil,
+                      image: UIImage(systemName: "rectangle.stack"),
                       identifier: UIMenu.Identifier("org.piwigo.image.goToAlbum"),
                       children: [actions])
     }
