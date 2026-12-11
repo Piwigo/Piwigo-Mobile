@@ -50,9 +50,8 @@ extension ImageViewController
     /// - for rotating image (not video, nor EPS, PDF, and GIF whose animation would be lost)
     /// - for editing image parameters
     /// - for adding or adjusting the location of a photo
-    /// - for syncing the properties held by Piwigo with the metadata of the file
     func editMenu() -> UIMenu {
-        var children: [UIMenuElement?] = [editParamsAction(), locationAction(), syncMetadataAction()]
+        var children: [UIMenuElement?] = [editParamsAction(), locationAction()]
         if ServerVars.shared.usesImageRotate, imageData.hasFullResThumbnail {
             children.append(rotateMenu())
         }
