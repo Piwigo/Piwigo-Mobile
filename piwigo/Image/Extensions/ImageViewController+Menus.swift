@@ -51,11 +51,14 @@ extension ImageViewController
     /// - for editing image parameters
     /// - for adjusting the information of a photo, i.e. adding or adjusting its location
     ///   and syncing the properties held by Piwigo with the metadata of the file
+    /// - for sharing the URL of the page presenting the image on the Piwigo server
+    @MainActor
     func editMenu() -> UIMenu {
         var children: [UIMenuElement?] = [editParamsAction(), adjustInfoMenu()]
         if ServerVars.shared.usesImageRotate, imageData.hasFullResThumbnail {
             children.append(rotateMenu())
         }
+        children.append(shareLinkAction())
         return UIMenu(title: "", image: nil,
                       identifier: UIMenu.Identifier("org.piwigo.image.editMenu"),
                       options: .displayInline,
@@ -88,7 +91,8 @@ extension ImageViewController
 
 
     // MARK: - Image Sharing
-    /// - for sharing the URL of the page presenting the image on the Piwigo server
+    /// - for sharing the URL of the page presenting the image on the Piwigo server,
+    ///   to the users who cannot edit the image (the edit menu proposes it to the others)
     @MainActor
     func shareMenu() -> UIMenu {
         return UIMenu(title: "", image: nil,

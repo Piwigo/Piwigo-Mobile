@@ -31,8 +31,8 @@ extension ImageViewController {
             /// - to set the image as album thumbnail
             /// - to rotate a photo clockwise or counterclockwise,
             /// - to edit image parameters,
-            /// - to share the URL of the page presenting the image
-            let menu = UIMenu(title: "", children: [editMenu(), albumMenu(), shareMenu(), goToMenu()].compactMap({$0}))
+            /// - to share the URL of the page presenting the image (in the group of the edition)
+            let menu = UIMenu(title: "", children: [editMenu(), albumMenu(), goToMenu()].compactMap({$0}))
             actionBarButton = getActionBarButton(with: menu)
             
             // Configure the navigation bar and toolbar
