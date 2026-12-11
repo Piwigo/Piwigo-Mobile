@@ -465,6 +465,16 @@ final class MetadataSwitchViewController: UIViewController
         propertiesViewController = propertiesVC
         measuredPropertiesHeight = 0
         embed(propertiesVC)
+
+        // Lays out the table now so that the panel or the card is sized from its height,
+        // not from the estimate, when the editor is first presented (no jump)
+        if view.window != nil, let tableView = propertiesVC.editImageParamsTableView {
+            view.layoutIfNeeded()
+            tableView.layoutIfNeeded()
+            if tableView.bounds.width > 0, tableView.contentSize.height > 0 {
+                measuredPropertiesHeight = tableView.contentSize.height
+            }
+        }
         contentSizeObservation = propertiesVC.editImageParamsTableView?.observe(\.contentSize) { [weak self] _, _ in
             Task { @MainActor [weak self] in
                 self?.updateMeasuredPropertiesHeight()
