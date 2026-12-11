@@ -37,16 +37,17 @@ extension AlbumViewController
         }
     }
 
+    /// Also called by the Home Screen quick action, which shows the map without animation
     @MainActor
-    func showMap() {
-        push(AlbumMapViewController())
+    func showMap(animated: Bool = true) {
+        push(AlbumMapViewController(), animated: animated)
     }
 
     /// Presents a new map. Preparing it takes a time proportional to the number of photos and to the speed of the device
     /// (4.8 s for 1,156 photos on an iPhone 6s, 0.2 s on an iPhone 16 Pro), during which the main thread is busy:
     /// when the time predicted from the last opening exceeds a threshold, a HUD tells the user that the map is coming.
     @MainActor
-    private func push(_ mapVC: AlbumMapViewController) {
+    private func push(_ mapVC: AlbumMapViewController, animated: Bool) {
         guard let navController = navigationController else { return }
         let photoCount = AlbumMapViewController.cachedPhotoCount(in: mainContext)
         /// Without a measure, the device is assumed slow: the HUD appears above 300 photos and the first opening calibrates it
@@ -61,13 +62,13 @@ extension AlbumViewController
         }
         guard showsHUD else {
             mapVC.startPreparation()
-            navController.pushViewController(mapVC, animated: true)
+            navController.pushViewController(mapVC, animated: animated)
             return
         }
         // The map is pushed once the HUD is shown: the main thread is busy until the map is prepared
         showHUD(withTitle: String(localized: "categoryDiscoverMap_preparing", comment: "Preparing Map…")) {
             mapVC.startPreparation()
-            navController.pushViewController(mapVC, animated: true)
+            navController.pushViewController(mapVC, animated: animated)
         }
     }
 
@@ -124,7 +125,7 @@ extension AlbumViewController
         } else {
             let mapVC = AlbumMapViewController()
             mapVC.focus(on: coordinates, highlighting: imageIDs)
-            push(mapVC)
+            push(mapVC, animated: true)
         }
     }
 }

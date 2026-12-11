@@ -573,8 +573,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                     // Return to root view controller
                     navController.popToRootViewController(animated: false)
 
-                    // Present the map of the photos in cache
-                    navController.pushViewController(AlbumMapViewController(), animated: false)
+                    // Present the map of the photos in cache, with a HUD if preparing it takes a while
+                    guard let albumVC = navController.viewControllers.first as? AlbumViewController
+                    else { return false }
+                    albumVC.showMap(animated: false)
                 }
             }
         }
