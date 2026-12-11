@@ -49,9 +49,9 @@ extension ImageViewController
     // MARK: - Image Edition
     /// - for rotating image (not video, nor EPS, PDF, and GIF whose animation would be lost)
     /// - for editing image parameters
-    /// - for adding or adjusting the location of a photo
+    /// - for adjusting the information of a photo, e.g. adding or adjusting its location
     func editMenu() -> UIMenu {
-        var children: [UIMenuElement?] = [editParamsAction(), locationAction()]
+        var children: [UIMenuElement?] = [editParamsAction(), adjustInfoMenu()]
         if ServerVars.shared.usesImageRotate, imageData.hasFullResThumbnail {
             children.append(rotateMenu())
         }
@@ -59,6 +59,17 @@ extension ImageViewController
                       identifier: UIMenu.Identifier("org.piwigo.image.editMenu"),
                       options: .displayInline,
                       children: children.compactMap {$0} )
+    }
+
+    /// Submenu whose icon is the one of the button showing the information of the photo.
+    /// Returns nil when no information can be adjusted.
+    func adjustInfoMenu() -> UIMenu? {
+        let children: [UIMenuElement] = [locationAction()].compactMap { $0 }
+        if children.isEmpty { return nil }
+        return UIMenu(title: String(localized: "imageOptions_adjustInfo", comment: "Adjust Info…"),
+                      image: UIImage(systemName: "info.circle"),
+                      identifier: UIMenu.Identifier("org.piwigo.image.adjustInfoMenu"),
+                      children: children)
     }
 
 
