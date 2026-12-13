@@ -63,8 +63,7 @@ extension EditImageParamsViewController: UITableViewDataSource
             guard let cell = tableView.dequeueReusableCell(withIdentifier: cellIdentifier, for: indexPath) as? TextFieldTableViewCell
             else { preconditionFailure("Could not load TextFieldTableViewCell") }
             let title = String(localized: "editImageDetails_author", comment: "Author")
-            let placeholder = String(localized: "settings_defaultAuthorPlaceholder", comment: "Author Name")
-            cell.configure(with: title, input: commonAuthor, placeHolder: placeholder)
+            cell.configure(with: title, input: commonAuthor, placeHolder: authorPlaceholder)
             cell.rightTextField.textColor = shouldUpdateAuthor ? PwgColor.orange : PwgColor.rightLabel
             cell.rightTextField.tag = row
             cell.rightTextField.delegate = self

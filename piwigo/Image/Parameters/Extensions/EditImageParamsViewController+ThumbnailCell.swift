@@ -43,18 +43,21 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
     }
 
     func didShowImage(withID imageID: Int64) {
-        // The placeholder of the title presents the title of the photo shown when the titles differ
+        // The placeholders present the title and the author of the photo shown when they differ
         shownImageID = imageID
-        updateTitlePlaceholder()
+        updatePlaceholders()
     }
 
-    func updateTitlePlaceholder() {
-        let indexPath = IndexPath(row: EditImageParamsOrder.imageName.rawValue - rowOffset, section: 0)
-        guard let cell = editImageParamsTableView.cellForRow(at: indexPath) as? TextFieldTableViewCell
-        else { return }
-        cell.rightTextField.attributedPlaceholder = NSAttributedString(string: titlePlaceholder, attributes: [
-            .foregroundColor: PwgColor.placeHolder
-        ])
+    func updatePlaceholders() {
+        let rows: [(EditImageParamsOrder, String)] = [(.imageName, titlePlaceholder), (.author, authorPlaceholder)]
+        for (row, placeholder) in rows {
+            let indexPath = IndexPath(row: row.rawValue - rowOffset, section: 0)
+            guard let cell = editImageParamsTableView.cellForRow(at: indexPath) as? TextFieldTableViewCell
+            else { continue }
+            cell.rightTextField.attributedPlaceholder = NSAttributedString(string: placeholder, attributes: [
+                .foregroundColor: PwgColor.placeHolder
+            ])
+        }
     }
 
     func didRenameFileOfImage(_ imageData: Image) {

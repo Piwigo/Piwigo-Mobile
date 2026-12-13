@@ -77,17 +77,6 @@ extension EditImageParamsViewController: UITextFieldDelegate
         return true
     }
     
-    func textFieldDidBeginEditing(_ textField: UITextField) {
-        switch EditImageParamsOrder(rawValue: textField.tag) {
-        case .author:
-            // Author
-            shouldUpdateAuthor = true
-            textField.textColor = PwgColor.orange
-        default:
-            break
-        }
-    }
-    
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange,
                    replacementString string: String) -> Bool {
         guard let finalString = (textField.text as NSString?)?.replacingCharacters(in: range, with: string)
@@ -97,10 +86,11 @@ extension EditImageParamsViewController: UITextFieldDelegate
         case .imageName:
             // Title, which all photos adopt once the user has typed it
             commonTitle = finalString
-            didEditTitle(in: textField)
+            didEdit(textField)
         case .author:
-            // Author
+            // Author, which all photos adopt once the user has typed it
             commonAuthor = finalString
+            didEdit(textField)
         default:
             break
         }
@@ -112,10 +102,11 @@ extension EditImageParamsViewController: UITextFieldDelegate
         case .imageName:
             // Title, removed from all photos
             commonTitle = ""
-            didEditTitle(in: textField)
+            didEdit(textField)
         case .author:
-            // Author
+            // Author, removed from all photos
             commonAuthor = ""
+            didEdit(textField)
         default:
             break
         }
@@ -140,13 +131,21 @@ extension EditImageParamsViewController: UITextFieldDelegate
         }
     }
     
-    /// Tapping the title does not change the titles of the photos, only typing or clearing it does
-    private func didEditTitle(in textField: UITextField) {
-        guard shouldUpdateTitle == false else { return }
-        shouldUpdateTitle = true
+    /// Tapping the title or the author does not change those of the photos, only typing or clearing it does
+    private func didEdit(_ textField: UITextField) {
+        switch EditImageParamsOrder(rawValue: textField.tag) {
+        case .imageName:
+            guard shouldUpdateTitle == false else { return }
+            shouldUpdateTitle = true
+        case .author:
+            guard shouldUpdateAuthor == false else { return }
+            shouldUpdateAuthor = true
+        default:
+            return
+        }
         textField.textColor = PwgColor.orange
-        // The placeholder no longer presents the title of the photo shown
-        updateTitlePlaceholder()
+        // The placeholder no longer presents the value of the photo shown
+        updatePlaceholders()
     }
     
     private func checkDateValidity(andReloadRowAt indexPath: IndexPath) {

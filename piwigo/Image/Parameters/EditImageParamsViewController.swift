@@ -47,7 +47,7 @@ final class EditImageParamsViewController: UIViewController
     
     var shouldUpdateTitle = false { didSet { onParametersChange?() } }
     var commonTitle = ""
-    /// The first photo fully visible in the collection, whose title is the placeholder when the titles differ
+    /// The first photo fully visible in the collection, whose title and author are the placeholders when they differ
     var shownImageID: Int64?
     
     var shouldUpdateAuthor = false { didSet { onParametersChange?() } }
@@ -267,12 +267,9 @@ final class EditImageParamsViewController: UIViewController
         
         // Common author?
         shouldUpdateAuthor = false
-        commonAuthor = images[0].author
-        if images.contains(where: { $0.author != commonAuthor }) {
+        commonAuthor = author(of: images[0])
+        if images.contains(where: { author(of: $0) != commonAuthor }) {
             // Images authors are different
-            commonAuthor = ""
-        }
-        if commonAuthor == "NSNotFound" {
             commonAuthor = ""
         }
         
@@ -312,21 +309,37 @@ final class EditImageParamsViewController: UIViewController
         }
     }
     
-    // MARK: - Title
+    // MARK: - Title and Author
     /// The title of a photo, empty if it has none
     func title(of image: Image) -> String {
         return image.titleStr == "NSNotFound" ? "" : image.titleStr
     }
     
-    /// The placeholder of the title: when the titles differ, the title of the first photo fully visible
-    /// in the collection, so that the user does not believe that the photos have no title. This holds
-    /// after deselecting all photos but one, the titles having differed when the view appeared.
+    /// The author of a photo, empty if it has none
+    func author(of image: Image) -> String {
+        return image.author == "NSNotFound" ? "" : image.author
+    }
+    
+    /// The first photo fully visible in the collection
+    private var shownImage: Image {
+        return images.first(where: { $0.pwgID == shownImageID }) ?? images[0]
+    }
+    
+    /// The placeholders of the title and the author: when they differ, those of the first photo fully visible
+    /// in the collection, so that the user does not believe that the photos have none. This holds
+    /// after deselecting all photos but one, the values having differed when the view appeared.
     var titlePlaceholder: String {
         let placeholder = String(localized: "editImageDetails_titlePlaceholder", comment: "Title placeholder")
         guard commonTitle.isEmpty, shouldUpdateTitle == false else { return placeholder }
-        let image = images.first(where: { $0.pwgID == shownImageID }) ?? images[0]
-        let title = title(of: image)
+        let title = title(of: shownImage)
         return title.isEmpty ? placeholder : title
+    }
+    
+    var authorPlaceholder: String {
+        let placeholder = String(localized: "settings_defaultAuthorPlaceholder", comment: "Author Name")
+        guard commonAuthor.isEmpty, shouldUpdateAuthor == false else { return placeholder }
+        let author = author(of: shownImage)
+        return author.isEmpty ? placeholder : author
     }
     
     /// The date of the first photo having one, or the unknown date if none has one.
