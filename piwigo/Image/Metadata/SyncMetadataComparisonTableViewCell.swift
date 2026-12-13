@@ -202,6 +202,7 @@ final class SyncMetadataComparisonCollectionViewCell: UICollectionViewCell
         separatorLeft.isAccessibilityElement = false
         separatorRight.isAccessibilityElement = false
         directionIcon.isAccessibilityElement = false
+        fileIcon.image = Self.symbol("richtext.page")
 
         // VoiceOver reads each value with the name of its side
         piwigoLabel.isAccessibilityElement = true
@@ -261,13 +262,18 @@ final class SyncMetadataComparisonCollectionViewCell: UICollectionViewCell
         case .both:         name = "arrow.up.arrow.down"
         case nil:           name = nil
         }
-        directionIcon.image = name.flatMap { UIImage(systemName: $0) }
+        directionIcon.image = name.flatMap { Self.symbol($0) }
         switch direction {
         case .toPiwigo, .toFile, .both:
             directionIcon.tintColor = PwgColor.leftLabel
         default:
             directionIcon.tintColor = PwgColor.rightLabel
         }
+    }
+
+    /// A system symbol, or its copy in the assets before iOS 17
+    private static func symbol(_ name: String) -> UIImage? {
+        return UIImage(systemName: name) ?? UIImage(named: name)
     }
 
     private func loadThumbnail(of imageData: Image) {
