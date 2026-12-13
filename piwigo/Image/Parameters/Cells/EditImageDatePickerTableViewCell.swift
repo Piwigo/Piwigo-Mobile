@@ -411,6 +411,9 @@ final class PickerNote {
         
         topConstraint = label.topAnchor.constraint(equalTo: view.bottomAnchor)
         bottomConstraint = contentView.bottomAnchor.constraint(equalTo: label.bottomAnchor)
+        // The table first lays out an inserted picker at the estimated row height before sizing it:
+        // a required constraint would then conflict with the height of the picker
+        bottomConstraint.priority = UILayoutPriority(999)
         let margins = contentView.layoutMarginsGuide
         NSLayoutConstraint.activate([
             topConstraint, bottomConstraint,
