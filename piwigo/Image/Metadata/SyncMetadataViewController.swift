@@ -397,7 +397,8 @@ final class SyncMetadataViewController: UIViewController
     private func rows(in section: Section) -> [Row] {
         switch section {
         case .photos:
-            return [.photos]
+            // Single photo: no collection, only the plan in the header
+            return isBatch ? [.photos] : []
         case .loading:
             return [.loading]
         case .property(let property):
