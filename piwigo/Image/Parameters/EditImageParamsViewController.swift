@@ -47,8 +47,8 @@ final class EditImageParamsViewController: UIViewController
     
     var shouldUpdateTitle = false { didSet { onParametersChange?() } }
     var commonTitle = ""
-    /// The first photo fully visible in the collection, whose title, author and description are the placeholders
-    /// when they differ
+    /// The first photo fully visible in the collection, whose title, author, description and tags are presented
+    /// as placeholders when they differ
     var shownImageID: Int64?
     
     var shouldUpdateAuthor = false { didSet { onParametersChange?() } }
@@ -347,6 +347,19 @@ final class EditImageParamsViewController: UIViewController
     var descriptionPlaceholder: String {
         guard commonComment.isEmpty, shouldUpdateComment == false else { return "" }
         return shownImage.commentStr
+    }
+    
+    /// The tags of the row and whether they are those of the photo shown, presented as a placeholder.
+    /// Until the user selects tags, those of the photo shown are presented when the photos have different tags,
+    /// instead of the tags common to all photos.
+    var tagsDetail: (text: String, isPlaceholder: Bool) {
+        let tagIDs = { (image: Image) in Set((image.tags ?? []).map(\.pwgID)) }
+        let firstTagIDs = tagIDs(images[0])
+        let isPlaceholder = shouldUpdateTags == false && images.contains(where: { tagIDs($0) != firstTagIDs })
+        let tags = isPlaceholder ? (shownImage.tags ?? []) : commonTags
+        let names = tags.map(\.name).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        let text = names.isEmpty ? String(localized: "none", comment: "none") : names.joined(separator: ", ")
+        return (text, isPlaceholder)
     }
     
     /// The date of the first photo having one, or the unknown date if none has one.

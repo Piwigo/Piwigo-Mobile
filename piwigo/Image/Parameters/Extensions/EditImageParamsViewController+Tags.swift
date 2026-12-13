@@ -45,11 +45,15 @@ extension EditImageParamsViewController: TagsViewControllerDelegate
             commonTags = Set(selectedTags)
 
             // Refresh table row
-            var row: Int = EditImageParamsOrder.tags.rawValue
-            row -= !hasDatePicker ? 1 : 0
-            row -= !hasTimePicker ? 1 : 0
-            let indexPath = IndexPath(row: row - rowOffset, section: 0)
-            editImageParamsTableView.reloadRows(at: [indexPath], with: .automatic)
+            editImageParamsTableView.reloadRows(at: [tagsIndexPath], with: .automatic)
         }
+    }
+    
+    /// The row of the tags, which only administrators have
+    var tagsIndexPath: IndexPath {
+        var row: Int = EditImageParamsOrder.tags.rawValue
+        row -= !hasDatePicker ? 1 : 0
+        row -= !hasTimePicker ? 1 : 0
+        return IndexPath(row: row - rowOffset, section: 0)
     }
 }

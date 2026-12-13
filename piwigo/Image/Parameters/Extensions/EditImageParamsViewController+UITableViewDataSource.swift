@@ -132,12 +132,10 @@ extension EditImageParamsViewController: UITableViewDataSource
             guard let cell = tableView.dequeueReusableCell(withIdentifier: "LabelTableViewCell2", for: indexPath) as? LabelTableViewCell
             else { preconditionFailure("Could not load LabelTableViewCell")}
             let title = String(localized: "editImageDetails_tags", comment: "Tags")
-            // Retrieve tags and switch to old cache data format
-            let tagList: String = commonTags.compactMap({"\($0.name), "}).reduce("", +)
-            let tagString = String(tagList.dropLast(2))
-            let detail = tagString.isEmpty ? String(localized: "none", comment: "none") : tagString
-            cell.configure(with: title, detail: detail)
-            cell.detailLabel.textColor = shouldUpdateTags ? PwgColor.orange : PwgColor.rightLabel
+            let detail = tagsDetail
+            cell.configure(with: title, detail: detail.text)
+            cell.detailLabel.textColor = shouldUpdateTags ? PwgColor.orange
+                : detail.isPlaceholder ? PwgColor.placeHolder : PwgColor.rightLabel
             cell.accessoryType = .disclosureIndicator
             tableViewCell = cell
             
