@@ -421,7 +421,10 @@ final class EditImageParamsViewController: UIViewController
         
         // Update image creation date?
         if shouldUpdateDateCreated {
-            if imageData.dateCreated < DateUtilities.weekAfterInterval {
+            if commonDateCreated == DateUtilities.unknownDate {
+                // Unset: the dates of all photos are unset, not shifted
+                paramsDict["date_creation"] = DateUtilities.string(from: DateUtilities.unknownDateInterval)
+            } else if imageData.dateCreated < DateUtilities.weekAfterInterval {
                 paramsDict["date_creation"] = ""
             } else {
                 paramsDict["date_creation"] = DateUtilities.string(from: imageData.dateCreated + timeOffset)
@@ -475,7 +478,11 @@ final class EditImageParamsViewController: UIViewController
         
         // Update image creation date?
         if shouldUpdateDateCreated {
-            imageData.dateCreated += timeOffset
+            if commonDateCreated == DateUtilities.unknownDate {
+                imageData.dateCreated = DateUtilities.unknownDateInterval
+            } else {
+                imageData.dateCreated += timeOffset
+            }
         }
         
         // Update image privacy level?

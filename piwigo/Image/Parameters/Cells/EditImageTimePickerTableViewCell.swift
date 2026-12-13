@@ -28,6 +28,8 @@ class EditImageTimePickerTableViewCell: UITableViewCell {
     private let pickerMinutesPerHour: Int = 60
     private let pickerSecondsPerMinute: Int = 60
     private var pickerDateInSecs: TimeInterval = TimeInterval()
+    /// What happens to the photos of a selection, below the picker
+    private var note: PickerNote?
     
     enum PickerComponents : Int {
         case hour
@@ -59,6 +61,9 @@ class EditImageTimePickerTableViewCell: UITableViewCell {
         let pmRange = (dateString as NSString).range(of: formatter.pmSymbol)
         is24hFormat = amRange.location == NSNotFound && pmRange.location == NSNotFound
         
+        // Note presented below the picker
+        note = PickerNote(in: contentView, below: timePicker)
+        
         // Register palette changes
         NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
                                                name: Notification.Name.pwgPaletteChanged, object: nil)
@@ -69,6 +74,7 @@ class EditImageTimePickerTableViewCell: UITableViewCell {
         timePicker?.backgroundColor = PwgColor.cellBackground
         timePicker?.tintColor = PwgColor.leftLabel
         timePicker?.reloadAllComponents()
+        note?.applyColorPalette()
     }
         
     override func prepareForReuse() {
@@ -76,6 +82,11 @@ class EditImageTimePickerTableViewCell: UITableViewCell {
     }
 
     // MARK: - Picker Methods
+    /// Explains what happens to the photos of a selection, empty for a single photo
+    func setNote(_ text: String) {
+        note?.setText(text)
+    }
+    
     func config(withDate date: Date?, animated: Bool) {
         // Adopts current date if provided date is nil
         let pickerDate = date ?? Date()

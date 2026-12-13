@@ -41,6 +41,8 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
     @IBOutlet private weak var removeImageButton: UIButton!
 
     private var imageID = Int64.zero
+    /// The creation date, presented in the longest format fitting the width of the label
+    private var dateCreated: Date?
     private var renameFileNameAction: UIAlertAction?
     private var oldFileName: String?
 
@@ -111,22 +113,12 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         
         // Image date and time
         imageDate.text = ""; imageTime.text = ""
+        dateCreated = nil
         if imageData.dateCreated != DateUtilities.unknownDateInterval {
-            let dateCreated = Date(timeIntervalSinceReferenceDate: imageData.dateCreated)
-            let dateFormatter = DateUtilities.dateFormatter
-            if bounds.size.width > CGFloat(430) {
-                // i.e. larger than iPhone 14 Pro Max screen width
-                dateFormatter.dateStyle = .long
-                dateFormatter.timeStyle = .none
-                imageDate.text = dateFormatter.string(from: dateCreated)
-            } else {
-                dateFormatter.dateStyle = .short
-                dateFormatter.timeStyle = .none
-                imageDate.text = dateFormatter.string(from: dateCreated)
-            }
-            dateFormatter.dateStyle = .none
-            dateFormatter.timeStyle = .medium
-            imageTime.text = dateFormatter.string(from: dateCreated)
+            let date = Date(timeIntervalSinceReferenceDate: imageData.dateCreated)
+            dateCreated = date
+            imageDate.text = dateText(of: date)
+            imageTime.text = ImageDateFormat.time(of: date)
         }
 
         // Get image from cache or download it
@@ -156,6 +148,25 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         }
     }
     
+    /// The date as in the table of the properties if there is enough space, i.e. on all devices
+    /// except those 320 points wide where the month may be abbreviated or presented in digits
+    private func dateText(of date: Date) -> String {
+        let formats = ImageDateFormat.dates(of: date)
+        let width = imageDate.bounds.width
+        guard width > 0, let font = imageDate.font else { return formats[0] }
+        return formats.first(where: { ($0 as NSString).size(withAttributes: [.font: font]).width <= width })
+            ?? formats[formats.count - 1]
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // The width of the label is only known once the cell is laid out
+        guard let dateCreated else { return }
+        contentView.layoutIfNeeded()
+        let text = dateText(of: dateCreated)
+        if imageDate.text != text { imageDate.text = text }
+    }
+
     private func downsampleImage(atURL fileURL: URL, to cellSize: CGSize) {
         // Downsample image
         let cachedImage = ImageUtilities.downsample(imageAt: fileURL, to: cellSize, for: .image)
@@ -175,6 +186,7 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
 
         imageFile.text = ""
         imageSize.text = ""
+        dateCreated = nil
         imageDate.text = ""
         imageTime.text = ""
     }

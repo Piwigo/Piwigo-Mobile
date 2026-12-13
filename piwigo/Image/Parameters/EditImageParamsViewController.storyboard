@@ -282,66 +282,6 @@
                                             <outlet property="timePicker" destination="go9-LD-JD3" id="Lvr-oS-34W"/>
                                         </connections>
                                     </tableViewCell>
-                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" restorationIdentifier="ShiftDatePickerTableCell" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="ShiftDatePickerTableCell" rowHeight="216" id="dem-EQ-6aH" customClass="EditImageShiftDatePickerTableViewCell" customModule="piwigo" customModuleProvider="target">
-                                        <rect key="frame" x="20" y="1151.5" width="374" height="216"/>
-                                        <autoresizingMask key="autoresizingMask"/>
-                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="dem-EQ-6aH" id="Wvq-H9-P0V">
-                                            <rect key="frame" x="0.0" y="0.0" width="374" height="216"/>
-                                            <autoresizingMask key="autoresizingMask"/>
-                                            <subviews>
-                                                <pickerView contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HRv-Pq-ULD">
-                                                    <rect key="frame" x="0.0" y="0.0" width="374" height="216"/>
-                                                    <constraints>
-                                                        <constraint firstAttribute="height" constant="216" id="lhI-Md-YVf"/>
-                                                    </constraints>
-                                                    <connections>
-                                                        <outlet property="dataSource" destination="dem-EQ-6aH" id="cUC-h7-OGD"/>
-                                                        <outlet property="delegate" destination="dem-EQ-6aH" id="HZD-Kc-62X"/>
-                                                    </connections>
-                                                </pickerView>
-                                            </subviews>
-                                            <constraints>
-                                                <constraint firstItem="HRv-Pq-ULD" firstAttribute="centerX" secondItem="Wvq-H9-P0V" secondAttribute="centerX" id="IhL-s8-lMJ"/>
-                                                <constraint firstAttribute="trailing" secondItem="HRv-Pq-ULD" secondAttribute="trailing" id="K6w-OO-3s3"/>
-                                                <constraint firstItem="HRv-Pq-ULD" firstAttribute="leading" secondItem="Wvq-H9-P0V" secondAttribute="leading" id="TPG-Eb-XCp"/>
-                                                <constraint firstItem="HRv-Pq-ULD" firstAttribute="top" secondItem="Wvq-H9-P0V" secondAttribute="top" id="gEc-aA-bsO"/>
-                                                <constraint firstAttribute="bottom" secondItem="HRv-Pq-ULD" secondAttribute="bottom" id="i3H-V4-dRf"/>
-                                            </constraints>
-                                        </tableViewCellContentView>
-                                        <connections>
-                                            <outlet property="shiftPicker" destination="HRv-Pq-ULD" id="X3y-Zx-6At"/>
-                                        </connections>
-                                    </tableViewCell>
-                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" restorationIdentifier="EditImageShiftTimePickerTableViewCell" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="ShiftTimePickerTableCell" rowHeight="216" id="rU6-8g-k8S" customClass="EditImageShiftTimePickerTableViewCell" customModule="piwigo" customModuleProvider="target">
-                                        <rect key="frame" x="20" y="1367.5" width="374" height="216"/>
-                                        <autoresizingMask key="autoresizingMask"/>
-                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="rU6-8g-k8S" id="cwi-G0-zAH">
-                                            <rect key="frame" x="0.0" y="0.0" width="374" height="216"/>
-                                            <autoresizingMask key="autoresizingMask"/>
-                                            <subviews>
-                                                <pickerView contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="E4Q-Ax-rVe">
-                                                    <rect key="frame" x="0.0" y="0.0" width="374" height="216"/>
-                                                    <constraints>
-                                                        <constraint firstAttribute="height" constant="216" id="SpY-dk-Dcd"/>
-                                                    </constraints>
-                                                    <connections>
-                                                        <outlet property="dataSource" destination="rU6-8g-k8S" id="LCm-YH-jQd"/>
-                                                        <outlet property="delegate" destination="rU6-8g-k8S" id="CIl-13-8Tv"/>
-                                                    </connections>
-                                                </pickerView>
-                                            </subviews>
-                                            <constraints>
-                                                <constraint firstItem="E4Q-Ax-rVe" firstAttribute="centerX" secondItem="cwi-G0-zAH" secondAttribute="centerX" id="79Q-zB-SQS"/>
-                                                <constraint firstItem="E4Q-Ax-rVe" firstAttribute="top" secondItem="cwi-G0-zAH" secondAttribute="top" id="AEN-kZ-EjV"/>
-                                                <constraint firstAttribute="trailing" secondItem="E4Q-Ax-rVe" secondAttribute="trailing" id="AlO-AT-RRO"/>
-                                                <constraint firstAttribute="bottom" secondItem="E4Q-Ax-rVe" secondAttribute="bottom" id="enC-8k-fP4"/>
-                                                <constraint firstItem="E4Q-Ax-rVe" firstAttribute="leading" secondItem="cwi-G0-zAH" secondAttribute="leading" id="oVS-z3-bbS"/>
-                                            </constraints>
-                                        </tableViewCellContentView>
-                                        <connections>
-                                            <outlet property="shiftPicker" destination="E4Q-Ax-rVe" id="weI-wP-9it"/>
-                                        </connections>
-                                    </tableViewCell>
                                     <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" restorationIdentifier="TextFieldTableViewCell" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="TextFieldTableViewCell" id="jp4-Ii-idg" customClass="TextFieldTableViewCell" customModule="piwigo" customModuleProvider="target">
                                         <rect key="frame" x="20" y="1583.5" width="374" height="44"/>
                                         <autoresizingMask key="autoresizingMask"/>
