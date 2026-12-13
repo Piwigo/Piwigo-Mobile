@@ -105,8 +105,6 @@ public struct MetadataTableModel: Sendable {
     public var summary = ImageSummary()
     /// The photo has a location, which the target presents in a section of its own
     public var hasLocation = false
-    /// The date and time and the description come after the metadata of the makers, instead of first
-    public var movesDatesAndDescriptionToEnd = false
 
     /// The sections are shown once the file has been read: without metadata, they tell so
     public private(set) var isKnown = false
@@ -281,17 +279,11 @@ public struct MetadataTableModel: Sendable {
             sections.append(.loading)
             return sections
         }
-        /// A target may show the dates and the description after the other metadata, the dates first
-        let lastGroups: [MetadataGroup] = movesDatesAndDescriptionToEnd ? [.dateTime, .description] : []
-        let firstGroups = MetadataGroup.allCases.filter { lastGroups.contains($0) == false }
-        for group in firstGroups where list(of: .group(group)).entries.isEmpty == false {
+        for group in MetadataGroup.allCases where list(of: .group(group)).entries.isEmpty == false {
             sections.append(.group(group))
         }
         for maker in MetadataMaker.allCases where list(of: .maker(maker)).entries.isEmpty == false {
             sections.append(.maker(maker))
-        }
-        for group in lastGroups where list(of: .group(group)).entries.isEmpty == false {
-            sections.append(.group(group))
         }
         if sections == [.summary] { sections.append(.empty) }
         return sections

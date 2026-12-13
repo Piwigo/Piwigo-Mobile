@@ -65,11 +65,7 @@ final class ImageMetadataViewController: UITableViewController
     }
 
     // MARK: - Summary
-    private var model: MetadataTableModel = {
-        var model = MetadataTableModel()
-        model.movesDatesAndDescriptionToEnd = true
-        return model
-    }()
+    private var model = MetadataTableModel()
     private var summary: ImageSummary {
         get { model.summary }
         set { model.summary = newValue }
