@@ -156,6 +156,7 @@ extension EditImageParamsViewController: UITableViewDataSource
             else { preconditionFailure("Could not load a TextViewTableViewCell!") }
             cell.config(withText: commonComment,
                         inColor: shouldUpdateComment ? PwgColor.orange : PwgColor.rightLabel)
+            cell.setPlaceholder(descriptionPlaceholder)
             
             // Piwigo manages HTML descriptions since v14.0
             // So we disable the editor to prevent a mess when the description contains HTML if needed.

@@ -43,7 +43,7 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
     }
 
     func didShowImage(withID imageID: Int64) {
-        // The placeholders present the title and the author of the photo shown when they differ
+        // The placeholders present the title, the author and the description of the photo shown when they differ
         shownImageID = imageID
         updatePlaceholders()
     }
@@ -57,6 +57,9 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
             cell.rightTextField.attributedPlaceholder = NSAttributedString(string: placeholder, attributes: [
                 .foregroundColor: PwgColor.placeHolder
             ])
+        }
+        if let cell = editImageParamsTableView.cellForRow(at: descriptionIndexPath) as? TextViewTableViewCell {
+            cell.setPlaceholder(descriptionPlaceholder)
         }
     }
 

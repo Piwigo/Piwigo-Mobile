@@ -47,7 +47,8 @@ final class EditImageParamsViewController: UIViewController
     
     var shouldUpdateTitle = false { didSet { onParametersChange?() } }
     var commonTitle = ""
-    /// The first photo fully visible in the collection, whose title and author are the placeholders when they differ
+    /// The first photo fully visible in the collection, whose title, author and description are the placeholders
+    /// when they differ
     var shownImageID: Int64?
     
     var shouldUpdateAuthor = false { didSet { onParametersChange?() } }
@@ -309,7 +310,7 @@ final class EditImageParamsViewController: UIViewController
         }
     }
     
-    // MARK: - Title and Author
+    // MARK: - Title, Author and Description
     /// The title of a photo, empty if it has none
     func title(of image: Image) -> String {
         return image.titleStr == "NSNotFound" ? "" : image.titleStr
@@ -325,7 +326,7 @@ final class EditImageParamsViewController: UIViewController
         return images.first(where: { $0.pwgID == shownImageID }) ?? images[0]
     }
     
-    /// The placeholders of the title and the author: when they differ, those of the first photo fully visible
+    /// The placeholders of the title, the author and the description: when they differ, those of the first photo fully visible
     /// in the collection, so that the user does not believe that the photos have none. This holds
     /// after deselecting all photos but one, the values having differed when the view appeared.
     var titlePlaceholder: String {
@@ -340,6 +341,12 @@ final class EditImageParamsViewController: UIViewController
         guard commonAuthor.isEmpty, shouldUpdateAuthor == false else { return placeholder }
         let author = author(of: shownImage)
         return author.isEmpty ? placeholder : author
+    }
+    
+    /// Without description, the text view presents no placeholder
+    var descriptionPlaceholder: String {
+        guard commonComment.isEmpty, shouldUpdateComment == false else { return "" }
+        return shownImage.commentStr
     }
     
     /// The date of the first photo having one, or the unknown date if none has one.
