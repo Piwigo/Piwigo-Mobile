@@ -127,7 +127,8 @@ extension AutoUploadViewController: UITableViewDataSource
                 let tags = (try? TagProvider().getTags(withIDs: UploadVars.shared.autoUploadTagIds,
                                                        taskContext: mainContext)) ?? []
                 let tagList: String = tags.compactMap({"\($0.name), "}).reduce("", +)
-                let detail = String(tagList.dropLast(2))
+                let tagString = String(tagList.dropLast(2))
+                let detail = tagString.isEmpty ? String(localized: "none", comment: "none") : tagString
                 cell.configure(with: title, detail: detail)
                 cell.accessoryType = .disclosureIndicator
                 tableViewCell = cell
