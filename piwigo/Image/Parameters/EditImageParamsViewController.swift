@@ -481,12 +481,18 @@ final class EditImageParamsViewController: UIViewController
             return
         }
         
+        // Photos whose properties are unchanged are not sent to the server
+        guard let paramsDict = getParameters(forImage: images[index]) else {
+            updateHUD(withProgress: Float(index + 1) / Float(images.count))
+            updateImageProperties(fromIndex: index + 1)
+            return
+        }
+        
         // Update image info on server
         /// The cache will be updated by the parent view controller.
         Task {
             do throws(PwgKitError) {
                 // Set image properties
-                let paramsDict = getParameters(forImage: images[index])
                 try await JSONManager.shared.setInfos(with: paramsDict)
                 
                 await MainActor.run {
@@ -505,64 +511,82 @@ final class EditImageParamsViewController: UIViewController
         }
     }
     
-    private func getParameters(forImage imageData: Image) -> [String : Any] {
+    /// The parameters changing the properties of a photo, nil when none of its properties change
+    private func getParameters(forImage imageData: Image) -> [String : Any]? {
         // Image ID
         var paramsDict: [String : Any] = ["image_id" : imageData.pwgID,
                                           "single_value_mode"   : "replace",
                                           "multiple_value_mode" : "replace"]
+        let baseCount = paramsDict.count
+        
         // Update image title?
-        if shouldUpdateTitle {
+        if shouldUpdateTitle, commonTitle != title(of: imageData) {
             paramsDict["name"] = commonTitle.utf8mb3Encoded
         }
         
-        // Update image author? (We should never set NSNotFound in the database)
-        if shouldUpdateAuthor || imageData.author == "NSNotFound" {
+        // Update image author?
+        if shouldUpdateAuthor, commonAuthor != author(of: imageData) {
             paramsDict["author"] = commonAuthor.utf8mb3Encoded
         }
         
         // Update image creation date?
-        if shouldUpdateDateCreated {
-            if commonDateCreated == DateUtilities.unknownDate {
-                // Unset: the dates of all photos are unset, not shifted
-                paramsDict["date_creation"] = DateUtilities.string(from: DateUtilities.unknownDateInterval)
-            } else if imageData.dateCreated < DateUtilities.weekAfterInterval {
-                // Without any dated photo, all photos take the chosen date. Otherwise, they keep none.
-                paramsDict["date_creation"] = hasDatedReference ? ""
-                    : DateUtilities.string(from: commonDateCreated.timeIntervalSinceReferenceDate)
-            } else {
-                paramsDict["date_creation"] = DateUtilities.string(from: imageData.dateCreated + timeOffset)
-            }
+        if let dateCreated = newDateCreated(of: imageData) {
+            paramsDict["date_creation"] = DateUtilities.string(from: dateCreated)
         }
         
         // Update image privacy level?
-        if shouldUpdatePrivacyLevel,
-           commonPrivacyLevel != pwgPrivacy.unknown.rawValue {
+        if shouldUpdatePrivacyLevel, commonPrivacyLevel != pwgPrivacy.unknown.rawValue,
+           commonPrivacyLevel != imageData.privacyLevel {
             paramsDict["level"] = commonPrivacyLevel
         }
         
         // Update image tags?
-        if shouldUpdateTags {
-            var tags = imageData.tags ?? Set<Tag>()
-            // Loop over the removed tags
-            for tag in removedTags {
-                tags.remove(tag)
-            }
-            // Loop over the added tags
-            for tag in addedTags {
-                tags.insert(tag)
-            }
-            let tagIDs: String = tags.map({"\($0.pwgID),"}).reduce("", +)
-            paramsDict["tag_ids"] = String(tagIDs.dropLast(1))
+        let tagChanges = tagChanges(of: imageData)
+        if tagChanges.added.isEmpty == false || tagChanges.removed.isEmpty == false {
+            let removedIDs = Set(tagChanges.removed.map(\.pwgID))
+            var tagIDs = (imageData.tags ?? []).map(\.pwgID).filter { removedIDs.contains($0) == false }
+            tagIDs += tagChanges.added.map(\.pwgID)
+            paramsDict["tag_ids"] = tagIDs.map { String($0) }.joined(separator: ",")
         }
         
         // Update image description?
         /// token required for updating HTML in title/comment
-        if shouldUpdateComment {
+        if shouldUpdateComment, commonComment != imageData.commentStr {
             paramsDict["comment"] = commonComment.utf8mb3Encoded
             paramsDict["pwg_token"] = ServerVars.shared.pwgToken
         }
         
+        // Nothing to change?
+        if paramsDict.count == baseCount { return nil }
+        
+        // We should never set NSNotFound in the database
+        if paramsDict["author"] == nil, imageData.author == "NSNotFound" {
+            paramsDict["author"] = commonAuthor.utf8mb3Encoded
+        }
         return paramsDict
+    }
+    
+    /// The new creation date of a photo, nil if it does not change
+    private func newDateCreated(of imageData: Image) -> TimeInterval? {
+        guard shouldUpdateDateCreated else { return nil }
+        let isUndated = imageData.dateCreated < DateUtilities.weekAfterInterval
+        if commonDateCreated == DateUtilities.unknownDate {
+            // Unset: the dates of all photos are unset, not shifted
+            return isUndated ? nil : DateUtilities.unknownDateInterval
+        }
+        if isUndated {
+            // Without any dated photo, all photos take the chosen date. Otherwise, they keep none.
+            return hasDatedReference ? nil : commonDateCreated.timeIntervalSinceReferenceDate
+        }
+        return timeOffset == .zero ? nil : imageData.dateCreated + timeOffset
+    }
+    
+    /// The tags added to and removed from a photo, i.e. those it does not have yet and those it has
+    private func tagChanges(of imageData: Image) -> (added: [Tag], removed: [Tag]) {
+        guard shouldUpdateTags else { return ([], []) }
+        let tagIDs = Set((imageData.tags ?? []).map(\.pwgID))
+        return (addedTags.filter { tagIDs.contains($0.pwgID) == false },
+                removedTags.filter { tagIDs.contains($0.pwgID) })
     }
     
     @MainActor
@@ -575,32 +599,25 @@ final class EditImageParamsViewController: UIViewController
         }
         
         // Update image author? (We should never set NSNotFound in the database)
-        if shouldUpdateAuthor || imageData.author == "NSNotFound" {
+        if paramsDict["author"] != nil {
             imageData.author = commonAuthor
         }
         
         // Update image creation date?
-        if shouldUpdateDateCreated {
-            if commonDateCreated == DateUtilities.unknownDate {
-                imageData.dateCreated = DateUtilities.unknownDateInterval
-            } else if imageData.dateCreated >= DateUtilities.weekAfterInterval {
-                imageData.dateCreated += timeOffset
-            } else if hasDatedReference == false {
-                // Without any dated photo, all photos take the chosen date, see getParameters()
-                imageData.dateCreated = commonDateCreated.timeIntervalSinceReferenceDate
-            }
+        if let dateCreated = newDateCreated(of: imageData) {
+            imageData.dateCreated = dateCreated
         }
         
         // Update image privacy level?
-        if shouldUpdatePrivacyLevel,
-           commonPrivacyLevel != pwgPrivacy.unknown.rawValue {
-            imageData.privacyLevel = commonPrivacyLevel
+        if let level = paramsDict["level"] as? Int16 {
+            imageData.privacyLevel = level
         }
         
         // Update image tags?
-        if shouldUpdateTags {
-            // Loop over the removed tags
-            for tag in removedTags {
+        let tagChanges = tagChanges(of: imageData)
+        do {
+            // Loop over the removed tags, which the photo had
+            for tag in tagChanges.removed {
                 // Dissociate tag from image
                 imageData.removeFromTags(tag)
                 if tag.numberOfImagesUnderTag != Int64.max,
@@ -618,8 +635,8 @@ final class EditImageParamsViewController: UIViewController
                                                       inContext: mainContext)
                 }
             }
-            // Loop over the added tags
-            for tag in addedTags {
+            // Loop over the added tags, which the photo did not have
+            for tag in tagChanges.added {
                 // Associate tag to image
                 imageData.addToTags(tag)
                 if tag.numberOfImagesUnderTag < (Int64.max - 1) {   // Avoids possible crash
@@ -639,8 +656,7 @@ final class EditImageParamsViewController: UIViewController
         }
         
         // Update image description?
-        if shouldUpdateComment,
-           let newComment = paramsDict["comment"] as? String {
+        if let newComment = paramsDict["comment"] as? String {
             imageData.commentStr = newComment.utf8mb4Encoded
             imageData.commentRaw = imageData.commentStr
             imageData.comment = imageData.commentStr.attributedPlain
