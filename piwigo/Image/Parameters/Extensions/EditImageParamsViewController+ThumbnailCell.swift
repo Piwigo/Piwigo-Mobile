@@ -43,8 +43,8 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
     }
 
     func didShowImage(withID imageID: Int64) {
-        // The placeholders present the title, the author, the description and the tags of the photo shown
-        // when they differ
+        // The placeholders present the title, the author, the description, the tags and the privacy level
+        // of the photo shown when they differ
         shownImageID = imageID
         updatePlaceholders()
     }
@@ -65,6 +65,12 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
         if userData.hasAdminRights, shouldUpdateTags == false,
            let cell = editImageParamsTableView.cellForRow(at: tagsIndexPath) as? LabelTableViewCell {
             let detail = tagsDetail
+            cell.detailLabel.text = detail.text
+            cell.detailLabel.textColor = detail.isPlaceholder ? PwgColor.placeHolder : PwgColor.rightLabel
+        }
+        if shouldUpdatePrivacyLevel == false,
+           let cell = editImageParamsTableView.cellForRow(at: privacyIndexPath) as? LabelTableViewCell {
+            let detail = privacyDetail
             cell.detailLabel.text = detail.text
             cell.detailLabel.textColor = detail.isPlaceholder ? PwgColor.placeHolder : PwgColor.rightLabel
         }

@@ -47,8 +47,8 @@ final class EditImageParamsViewController: UIViewController
     
     var shouldUpdateTitle = false { didSet { onParametersChange?() } }
     var commonTitle = ""
-    /// The first photo fully visible in the collection, whose title, author, description and tags are presented
-    /// as placeholders when they differ
+    /// The first photo fully visible in the collection, whose title, author, description, tags and privacy level
+    /// are presented as placeholders when they differ
     var shownImageID: Int64?
     
     var shouldUpdateAuthor = false { didSet { onParametersChange?() } }
@@ -360,6 +360,14 @@ final class EditImageParamsViewController: UIViewController
         let names = tags.map(\.name).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
         let text = names.isEmpty ? String(localized: "none", comment: "none") : names.joined(separator: ", ")
         return (text, isPlaceholder)
+    }
+    
+    /// The privacy level of the row and whether it is the one of the photo shown, presented as a placeholder
+    /// when the photos have different levels and the user has not chosen one
+    var privacyDetail: (text: String, isPlaceholder: Bool) {
+        let isPlaceholder = shouldUpdatePrivacyLevel == false && commonPrivacyLevel == pwgPrivacy.unknown.rawValue
+        let level = isPlaceholder ? shownImage.privacyLevel : commonPrivacyLevel
+        return ((pwgPrivacy(rawValue: level) ?? .everybody).name, isPlaceholder)
     }
     
     /// The date of the first photo having one, or the unknown date if none has one.

@@ -28,11 +28,16 @@ extension EditImageParamsViewController: SelectPrivacyDelegate
             commonPrivacyLevel = privacyLevel.rawValue
 
             // Refresh table row
-            var row = EditImageParamsOrder.privacy.rawValue
-            row -= hasDatePicker ? 0 : 1
-            row -= hasTimePicker ? 0 : 1
-            let indexPath = IndexPath(row: row - rowOffset, section: 0)
-            editImageParamsTableView.reloadRows(at: [indexPath], with: .automatic)
+            editImageParamsTableView.reloadRows(at: [privacyIndexPath], with: .automatic)
         }
+    }
+    
+    /// The row of the privacy level, after the tags which only administrators have
+    var privacyIndexPath: IndexPath {
+        var row = EditImageParamsOrder.privacy.rawValue
+        row -= hasDatePicker ? 0 : 1
+        row -= hasTimePicker ? 0 : 1
+        row -= userData.hasAdminRights ? 0 : 1
+        return IndexPath(row: row - rowOffset, section: 0)
     }
 }

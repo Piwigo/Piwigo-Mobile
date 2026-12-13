@@ -143,9 +143,10 @@ extension EditImageParamsViewController: UITableViewDataSource
             guard let cell = tableView.dequeueReusableCell(withIdentifier: "LabelTableViewCell2", for: indexPath) as? LabelTableViewCell
             else { preconditionFailure("Could not load LabelTableViewCell")}
             let title = String(localized: "editImageDetails_privacyLevel", comment: "Who can see this photo?")
-            let privacy = pwgPrivacy(rawValue: commonPrivacyLevel) ?? .everybody
-            cell.configure(with: title, detail: privacy.name)
-            cell.detailLabel.textColor = shouldUpdatePrivacyLevel ? PwgColor.orange : PwgColor.rightLabel
+            let detail = privacyDetail
+            cell.configure(with: title, detail: detail.text)
+            cell.detailLabel.textColor = shouldUpdatePrivacyLevel ? PwgColor.orange
+                : detail.isPlaceholder ? PwgColor.placeHolder : PwgColor.rightLabel
             cell.accessoryType = .disclosureIndicator
             tableViewCell = cell
             
