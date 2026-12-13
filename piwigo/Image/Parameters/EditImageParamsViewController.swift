@@ -278,10 +278,10 @@ final class EditImageParamsViewController: UIViewController
             commonAuthor = ""
         }
         
-        // Common creation date is date of first image with non-nil value, or nil
+        // Common creation date is the date of the first dated photo, the reference of the time shift
         shouldUpdateDateCreated = false
         timeOffset = TimeInterval.zero
-        commonDateCreated = Date(timeIntervalSinceReferenceDate: images[0].dateCreated)
+        commonDateCreated = referenceCreationDate
         oldCreationDate = commonDateCreated
         
         // Common privacy?
@@ -312,6 +312,19 @@ final class EditImageParamsViewController: UIViewController
             // Images comments are different, display no comment
             commonComment = ""
         }
+    }
+    
+    /// The date of the first photo having one, or the unknown date if none has one.
+    /// The pickers present it, and all photos are shifted by the change made to it.
+    /// Photos dated before a week after the unknown date are considered undated, see getParameters().
+    var referenceCreationDate: Date {
+        let image = images.first(where: { $0.dateCreated >= DateUtilities.weekAfterInterval }) ?? images[0]
+        return Date(timeIntervalSinceReferenceDate: image.dateCreated)
+    }
+    
+    /// false when no photo has a date: the chosen date is then given to all photos instead of shifting them
+    var hasDatedReference: Bool {
+        oldCreationDate >= DateUtilities.weekAfter
     }
     
     @MainActor
@@ -425,7 +438,9 @@ final class EditImageParamsViewController: UIViewController
                 // Unset: the dates of all photos are unset, not shifted
                 paramsDict["date_creation"] = DateUtilities.string(from: DateUtilities.unknownDateInterval)
             } else if imageData.dateCreated < DateUtilities.weekAfterInterval {
-                paramsDict["date_creation"] = ""
+                // Without any dated photo, all photos take the chosen date. Otherwise, they keep none.
+                paramsDict["date_creation"] = hasDatedReference ? ""
+                    : DateUtilities.string(from: commonDateCreated.timeIntervalSinceReferenceDate)
             } else {
                 paramsDict["date_creation"] = DateUtilities.string(from: imageData.dateCreated + timeOffset)
             }
@@ -480,8 +495,11 @@ final class EditImageParamsViewController: UIViewController
         if shouldUpdateDateCreated {
             if commonDateCreated == DateUtilities.unknownDate {
                 imageData.dateCreated = DateUtilities.unknownDateInterval
-            } else {
+            } else if imageData.dateCreated >= DateUtilities.weekAfterInterval {
                 imageData.dateCreated += timeOffset
+            } else if hasDatedReference == false {
+                // Without any dated photo, all photos take the chosen date, see getParameters()
+                imageData.dateCreated = commonDateCreated.timeIntervalSinceReferenceDate
             }
         }
         

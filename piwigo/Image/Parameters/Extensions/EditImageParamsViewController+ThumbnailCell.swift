@@ -28,9 +28,11 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
         let timeInterval = commonDateCreated.timeIntervalSince(oldCreationDate)
         images.removeAll(where: {$0.pwgID == imageID})
 
-        // Update common creation date if needed
-        oldCreationDate = Date(timeIntervalSinceReferenceDate: images[0].dateCreated)
-        commonDateCreated = oldCreationDate.addingTimeInterval(timeInterval)
+        // Update common creation date if needed, the reference photo may have been deselected
+        oldCreationDate = referenceCreationDate
+        if commonDateCreated != DateUtilities.unknownDate {
+            commonDateCreated = oldCreationDate.addingTimeInterval(timeInterval)
+        }
 
         // Refresh table
         editImageParamsTableView.reloadData()

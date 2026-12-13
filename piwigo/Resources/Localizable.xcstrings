@@ -21057,126 +21057,126 @@
       }
     },
     "editImageDetails_dateShiftNote" : {
-      "comment" : "The original date of your first selected photo is shown above. Adjust it and all selected photos will be time-shifted accordingly.",
+      "comment" : "The original date of your first dated photo is shown above. Adjust it and all selected photos will be time-shifted accordingly.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يظهر أعلاه التاريخ الأصلي لأول صورة محددة. عدّله وستُزاح جميع الصور المحددة زمنيًا بالقدر نفسه."
+            "value" : "يظهر أعلاه التاريخ الأصلي لأول صورة مؤرخة بين الصور المحددة. عدّله وستُزاح جميع الصور المحددة زمنيًا بالقدر نفسه."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Výše je zobrazeno původní datum první vybrané fotografie. Upravte jej a všechny vybrané fotografie se odpovídajícím způsobem časově posunou."
+            "value" : "Výše je zobrazeno původní datum první datované fotografie ve výběru. Upravte jej a všechny vybrané fotografie se odpovídajícím způsobem časově posunou."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den oprindelige dato for det første valgte foto vises ovenfor. Justér den, og alle valgte fotos forskydes tilsvarende i tid."
+            "value" : "Den oprindelige dato for det første daterede foto i udvalget vises ovenfor. Justér den, og alle valgte fotos forskydes tilsvarende i tid."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oben wird das ursprüngliche Datum des ersten ausgewählten Fotos angezeigt. Ändern Sie es, und alle ausgewählten Fotos werden entsprechend zeitlich verschoben."
+            "value" : "Oben wird das ursprüngliche Datum des ersten datierten Fotos der Auswahl angezeigt. Ändern Sie es, und alle ausgewählten Fotos werden entsprechend zeitlich verschoben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The original date of your first selected photo is shown above. Adjust it and all selected photos will be time-shifted accordingly."
+            "value" : "The original date of your first dated photo is shown above. Adjust it and all selected photos will be time-shifted accordingly."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arriba se muestra la fecha original de la primera foto seleccionada. Ajústela y todas las fotos seleccionadas se desplazarán en el tiempo en consecuencia."
+            "value" : "Arriba se muestra la fecha original de la primera foto fechada de la selección. Ajústela y todas las fotos seleccionadas se desplazarán en el tiempo en consecuencia."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La date d’origine de la première photo sélectionnée est affichée ci-dessus. Modifiez-la et toutes les photos sélectionnées seront décalées dans le temps en conséquence."
+            "value" : "La date d’origine de la première photo datée de la sélection est affichée ci-dessus. Modifiez-la et toutes les photos sélectionnées seront décalées dans le temps en conséquence."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fent az első kijelölt fotó eredeti dátuma látható. Módosítsa, és az összes kijelölt fotó ennek megfelelően időben eltolódik."
+            "value" : "Fent a kijelölés első dátummal rendelkező fotójának eredeti dátuma látható. Módosítsa, és az összes kijelölt fotó ennek megfelelően időben eltolódik."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tanggal asli foto pertama yang Anda pilih ditampilkan di atas. Sesuaikan tanggal tersebut dan semua foto yang dipilih akan digeser waktunya sesuai perubahan itu."
+            "value" : "Tanggal asli foto pertama yang memiliki tanggal dalam pilihan Anda ditampilkan di atas. Sesuaikan tanggal tersebut dan semua foto yang dipilih akan digeser waktunya sesuai perubahan itu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qui sopra è mostrata la data originale della prima foto selezionata. Modificala e tutte le foto selezionate verranno spostate nel tempo di conseguenza."
+            "value" : "Qui sopra è mostrata la data originale della prima foto datata della selezione. Modificala e tutte le foto selezionate verranno spostate nel tempo di conseguenza."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最初に選択した写真の元の日付が上に表示されています。この日付を調整すると、選択したすべての写真の日時が同じだけずれます。"
+            "value" : "選択した写真のうち、日付のある最初の写真の元の日付が上に表示されています。この日付を調整すると、選択したすべての写真の日時が同じだけずれます。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hierboven staat de oorspronkelijke datum van de eerste geselecteerde foto. Pas deze aan en alle geselecteerde foto’s worden dienovereenkomstig in de tijd verschoven."
+            "value" : "Hierboven staat de oorspronkelijke datum van de eerste gedateerde foto in de selectie. Pas deze aan en alle geselecteerde foto’s worden dienovereenkomstig in de tijd verschoven."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powyżej widać oryginalną datę pierwszego zaznaczonego zdjęcia. Zmień ją, a wszystkie zaznaczone zdjęcia zostaną odpowiednio przesunięte w czasie."
+            "value" : "Powyżej widać oryginalną datę pierwszego datowanego zdjęcia w zaznaczeniu. Zmień ją, a wszystkie zaznaczone zdjęcia zostaną odpowiednio przesunięte w czasie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A data original da primeira foto selecionada é mostrada acima. Ajuste-a e todas as fotos selecionadas serão deslocadas no tempo de acordo."
+            "value" : "A data original da primeira foto datada da seleção é mostrada acima. Ajuste-a e todas as fotos selecionadas serão deslocadas no tempo de acordo."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A data original da primeira fotografia selecionada é apresentada acima. Ajuste-a e todas as fotografias selecionadas serão deslocadas no tempo em conformidade."
+            "value" : "A data original da primeira fotografia datada da seleção é apresentada acima. Ajuste-a e todas as fotografias selecionadas serão deslocadas no tempo em conformidade."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выше показана исходная дата первой выбранной фотографии. Измените её, и все выбранные фотографии будут соответственно сдвинуты во времени."
+            "value" : "Выше показана исходная дата первой фотографии с датой среди выбранных. Измените её, и все выбранные фотографии будут соответственно сдвинуты во времени."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det ursprungliga datumet för det första valda fotot visas ovan. Justera det så tidsförskjuts alla valda foton i motsvarande grad."
+            "value" : "Det ursprungliga datumet för det första daterade fotot i urvalet visas ovan. Justera det så tidsförskjuts alla valda foton i motsvarande grad."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вище показано початкову дату першої вибраної фотографії. Змініть її, і всі вибрані фотографії буде відповідно зсунуто в часі."
+            "value" : "Вище показано початкову дату першої фотографії з датою серед вибраних. Змініть її, і всі вибрані фотографії буде відповідно зсунуто в часі."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "上方显示的是第一张所选照片的原始日期。调整该日期后，所有所选照片的时间都将相应平移。"
+            "value" : "上方显示的是所选照片中第一张带日期照片的原始日期。调整该日期后，所有所选照片的时间都将相应平移。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "上方顯示的是第一張所選照片的原始日期。調整該日期後，所有所選照片的時間都將相應平移。"
+            "value" : "上方顯示的是所選照片中第一張帶日期照片的原始日期。調整該日期後，所有所選照片的時間都將相應平移。"
           }
         }
       }
@@ -21807,126 +21807,126 @@
       }
     },
     "editImageDetails_timeShiftNote" : {
-      "comment" : "The original time of your first selected photo is shown above. Adjust it and all selected photos will be time-shifted accordingly.",
+      "comment" : "The original time of your first dated photo is shown above. Adjust it and all selected photos will be time-shifted accordingly.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يظهر أعلاه الوقت الأصلي لأول صورة محددة. عدّله وستُزاح جميع الصور المحددة زمنيًا بالقدر نفسه."
+            "value" : "يظهر أعلاه الوقت الأصلي لأول صورة مؤرخة بين الصور المحددة. عدّله وستُزاح جميع الصور المحددة زمنيًا بالقدر نفسه."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Výše je zobrazen původní čas první vybrané fotografie. Upravte jej a všechny vybrané fotografie se odpovídajícím způsobem časově posunou."
+            "value" : "Výše je zobrazen původní čas první datované fotografie ve výběru. Upravte jej a všechny vybrané fotografie se odpovídajícím způsobem časově posunou."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det oprindelige klokkeslæt for det første valgte foto vises ovenfor. Justér det, og alle valgte fotos forskydes tilsvarende i tid."
+            "value" : "Det oprindelige klokkeslæt for det første daterede foto i udvalget vises ovenfor. Justér det, og alle valgte fotos forskydes tilsvarende i tid."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oben wird die ursprüngliche Uhrzeit des ersten ausgewählten Fotos angezeigt. Ändern Sie sie, und alle ausgewählten Fotos werden entsprechend zeitlich verschoben."
+            "value" : "Oben wird die ursprüngliche Uhrzeit des ersten datierten Fotos der Auswahl angezeigt. Ändern Sie sie, und alle ausgewählten Fotos werden entsprechend zeitlich verschoben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The original time of your first selected photo is shown above. Adjust it and all selected photos will be time-shifted accordingly."
+            "value" : "The original time of your first dated photo is shown above. Adjust it and all selected photos will be time-shifted accordingly."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arriba se muestra la hora original de la primera foto seleccionada. Ajústela y todas las fotos seleccionadas se desplazarán en el tiempo en consecuencia."
+            "value" : "Arriba se muestra la hora original de la primera foto fechada de la selección. Ajústela y todas las fotos seleccionadas se desplazarán en el tiempo en consecuencia."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’heure d’origine de la première photo sélectionnée est affichée ci-dessus. Modifiez-la et toutes les photos sélectionnées seront décalées dans le temps en conséquence."
+            "value" : "L’heure d’origine de la première photo datée de la sélection est affichée ci-dessus. Modifiez-la et toutes les photos sélectionnées seront décalées dans le temps en conséquence."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fent az első kijelölt fotó eredeti időpontja látható. Módosítsa, és az összes kijelölt fotó ennek megfelelően időben eltolódik."
+            "value" : "Fent a kijelölés első dátummal rendelkező fotójának eredeti időpontja látható. Módosítsa, és az összes kijelölt fotó ennek megfelelően időben eltolódik."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waktu asli foto pertama yang Anda pilih ditampilkan di atas. Sesuaikan waktu tersebut dan semua foto yang dipilih akan digeser waktunya sesuai perubahan itu."
+            "value" : "Waktu asli foto pertama yang memiliki tanggal dalam pilihan Anda ditampilkan di atas. Sesuaikan waktu tersebut dan semua foto yang dipilih akan digeser waktunya sesuai perubahan itu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qui sopra è mostrata l’ora originale della prima foto selezionata. Modificala e tutte le foto selezionate verranno spostate nel tempo di conseguenza."
+            "value" : "Qui sopra è mostrata l’ora originale della prima foto datata della selezione. Modificala e tutte le foto selezionate verranno spostate nel tempo di conseguenza."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最初に選択した写真の元の時刻が上に表示されています。この時刻を調整すると、選択したすべての写真の日時が同じだけずれます。"
+            "value" : "選択した写真のうち、日付のある最初の写真の元の時刻が上に表示されています。この時刻を調整すると、選択したすべての写真の日時が同じだけずれます。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hierboven staat het oorspronkelijke tijdstip van de eerste geselecteerde foto. Pas dit aan en alle geselecteerde foto’s worden dienovereenkomstig in de tijd verschoven."
+            "value" : "Hierboven staat het oorspronkelijke tijdstip van de eerste gedateerde foto in de selectie. Pas dit aan en alle geselecteerde foto’s worden dienovereenkomstig in de tijd verschoven."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powyżej widać oryginalną godzinę pierwszego zaznaczonego zdjęcia. Zmień ją, a wszystkie zaznaczone zdjęcia zostaną odpowiednio przesunięte w czasie."
+            "value" : "Powyżej widać oryginalną godzinę pierwszego datowanego zdjęcia w zaznaczeniu. Zmień ją, a wszystkie zaznaczone zdjęcia zostaną odpowiednio przesunięte w czasie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A hora original da primeira foto selecionada é mostrada acima. Ajuste-a e todas as fotos selecionadas serão deslocadas no tempo de acordo."
+            "value" : "A hora original da primeira foto datada da seleção é mostrada acima. Ajuste-a e todas as fotos selecionadas serão deslocadas no tempo de acordo."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A hora original da primeira fotografia selecionada é apresentada acima. Ajuste-a e todas as fotografias selecionadas serão deslocadas no tempo em conformidade."
+            "value" : "A hora original da primeira fotografia datada da seleção é apresentada acima. Ajuste-a e todas as fotografias selecionadas serão deslocadas no tempo em conformidade."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выше показано исходное время первой выбранной фотографии. Измените его, и все выбранные фотографии будут соответственно сдвинуты во времени."
+            "value" : "Выше показано исходное время первой фотографии с датой среди выбранных. Измените его, и все выбранные фотографии будут соответственно сдвинуты во времени."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den ursprungliga tiden för det första valda fotot visas ovan. Justera den så tidsförskjuts alla valda foton i motsvarande grad."
+            "value" : "Den ursprungliga tiden för det första daterade fotot i urvalet visas ovan. Justera den så tidsförskjuts alla valda foton i motsvarande grad."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вище показано початковий час першої вибраної фотографії. Змініть його, і всі вибрані фотографії буде відповідно зсунуто в часі."
+            "value" : "Вище показано початковий час першої фотографії з датою серед вибраних. Змініть його, і всі вибрані фотографії буде відповідно зсунуто в часі."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "上方显示的是第一张所选照片的原始时间。调整该时间后，所有所选照片的时间都将相应平移。"
+            "value" : "上方显示的是所选照片中第一张带日期照片的原始时间。调整该时间后，所有所选照片的时间都将相应平移。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "上方顯示的是第一張所選照片的原始時間。調整該時間後，所有所選照片的時間都將相應平移。"
+            "value" : "上方顯示的是所選照片中第一張帶日期照片的原始時間。調整該時間後，所有所選照片的時間都將相應平移。"
           }
         }
       }

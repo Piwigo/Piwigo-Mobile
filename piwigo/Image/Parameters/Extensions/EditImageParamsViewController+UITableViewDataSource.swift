@@ -86,7 +86,8 @@ extension EditImageParamsViewController: UITableViewDataSource
             tableViewCell = cell
             
         case .datePicker:
-            // Same picker for a selection, which shifts all photos by the change made to the first one
+            // Same picker for a selection, which shifts all photos by the change made to the first dated one
+            // or gives the chosen date to all photos when none has one (no note then)
             var cellIdentifier: String = ""
             switch contentSizeCategory {
             case .extraSmall, .small, .medium, .large, .extraLarge, .extraExtraLarge:
@@ -98,8 +99,8 @@ extension EditImageParamsViewController: UITableViewDataSource
             else { preconditionFailure("Could not load a EditImageDatePickerTableViewCell") }
             cell.delegate = self
             cell.config(withDate: commonDateCreated, animated: false)
-            cell.setNote(images.count > 1
-                ? String(localized: "editImageDetails_dateShiftNote", comment: "The original date of your first selected photo is shown above. Adjust it and all selected photos will be time-shifted accordingly.")
+            cell.setNote(images.count > 1 && hasDatedReference
+                ? String(localized: "editImageDetails_dateShiftNote", comment: "The original date of your first dated photo is shown above. Adjust it and all selected photos will be time-shifted accordingly.")
                 : "")
             tableViewCell = cell
             
@@ -118,13 +119,14 @@ extension EditImageParamsViewController: UITableViewDataSource
             tableViewCell = cell
             
         case .timePicker:
-            // Same picker for a selection, which shifts all photos by the change made to the first one
+            // Same picker for a selection, which shifts all photos by the change made to the first dated one
+            // or gives the chosen date to all photos when none has one (no note then)
             guard let cell = tableView.dequeueReusableCell(withIdentifier: "TimePickerTableCell", for: indexPath) as? EditImageTimePickerTableViewCell
             else { preconditionFailure("Could not load a EditImageTimePickerTableViewCell") }
             cell.delegate = self
             cell.config(withDate: commonDateCreated, animated: false)
-            cell.setNote(images.count > 1
-                ? String(localized: "editImageDetails_timeShiftNote", comment: "The original time of your first selected photo is shown above. Adjust it and all selected photos will be time-shifted accordingly.")
+            cell.setNote(images.count > 1 && hasDatedReference
+                ? String(localized: "editImageDetails_timeShiftNote", comment: "The original time of your first dated photo is shown above. Adjust it and all selected photos will be time-shifted accordingly.")
                 : "")
             tableViewCell = cell
             
