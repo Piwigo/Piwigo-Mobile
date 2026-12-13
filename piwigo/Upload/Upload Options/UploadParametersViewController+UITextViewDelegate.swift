@@ -12,14 +12,11 @@ import PwgUIKit
 
 extension UploadParametersViewController: UITextViewDelegate {
     
-    func textViewDidBeginEditing(_ textView: UITextView) {
-        shouldUpdateComment = true
-        textView.textColor = PwgColor.orange
-    }
-
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         let finalString = (textView.text as NSString).replacingCharacters(in: range, with: text)
         commonComment = finalString
+        // Tapping the description changes nothing, only typing does
+        textView.textColor = shouldUpdateComment ? PwgColor.orange : PwgColor.rightLabel
         return true
     }
 

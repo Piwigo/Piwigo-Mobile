@@ -24,16 +24,18 @@ class UploadParametersViewController: UITableViewController {
 
     @IBOutlet var paramsTableView: UITableView!
 
+    /// The values applied to the photos to upload, initially the defaults. A value is presented in orange
+    /// only when it differs from its default, tapping a field changing nothing.
     var commonTitle = ""
-    var shouldUpdateTitle = false
+    var shouldUpdateTitle: Bool { commonTitle.isEmpty == false }
     var commonAuthor = UploadVars.shared.defaultAuthor
-    var shouldUpdateAuthor = false
+    var shouldUpdateAuthor: Bool { commonAuthor != UploadVars.shared.defaultAuthor }
     var commonPrivacyLevel = pwgPrivacy(rawValue: UploadVars.shared.defaultPrivacyLevel) ?? .everybody
-    var shouldUpdatePrivacyLevel = false
+    var shouldUpdatePrivacyLevel: Bool { commonPrivacyLevel.rawValue != UploadVars.shared.defaultPrivacyLevel }
     var commonTags = Set<Tag>()
-    var shouldUpdateTags = false
+    var shouldUpdateTags: Bool { commonTags.isEmpty == false }
     var commonComment = ""
-    var shouldUpdateComment = false
+    var shouldUpdateComment: Bool { commonComment.isEmpty == false }
     var userData: UserProperties? {
         return (parent as? UploadSwitchViewController)?.userData
     }
@@ -83,9 +85,6 @@ extension UploadParametersViewController: SelectPrivacyDelegate {
         // Update image parameter
         commonPrivacyLevel = privacyLevel
 
-        // Remember to update image info
-        shouldUpdatePrivacyLevel = true
-
         // Update cell
         let indexPath = IndexPath(row: EditImageDetailsOrder.privacy.rawValue, section: 0)
         paramsTableView.reloadRows(at: [indexPath], with: .automatic)
@@ -98,9 +97,6 @@ extension UploadParametersViewController: TagsViewControllerDelegate {
     func didSelectTags(_ selectedTags: Set<Tag>) {
         // Update image parameter
         commonTags = selectedTags
-
-        // Remember to update image info
-        shouldUpdateTags = true
 
         // Update cell
         let indexPath = IndexPath(row: EditImageDetailsOrder.tags.rawValue, section: 0)
