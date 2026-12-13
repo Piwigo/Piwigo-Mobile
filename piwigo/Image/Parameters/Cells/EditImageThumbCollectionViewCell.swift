@@ -35,9 +35,6 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
     @IBOutlet private weak var editButtonView: UIView!
     @IBOutlet private weak var editImageButton: UIButton!
     @IBOutlet private weak var removeButtonView: UIView!
-
-    /// true when the table cell is transparent, e.g. in Sync Metadata
-    private var hasClearCellBackground = false
     @IBOutlet private weak var removeImageButton: UIButton!
 
     private var imageID = Int64.zero
@@ -51,13 +48,6 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         // Initialization code
         super.awakeFromNib()
 
-        contentView.layer.cornerRadius = 10
-        imageThumbnailView.layer.cornerRadius = 14
-        imageThumbnail.layer.cornerRadius = 10
-        imageDetails.layer.cornerRadius = 10
-        editButtonView.layer.cornerRadius = 5
-        removeButtonView.layer.cornerRadius = 15
-
         editImageButton.tintColor = PwgColor.orange
 
         // Register palette changes
@@ -68,12 +58,10 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
     @MainActor
     @objc func applyColorPalette() {
         // Background
-        // The colours are swapped when the table cell is transparent
-        let tileColor = hasClearCellBackground ? PwgColor.cellBackground : PwgColor.background
-        imageThumbnailView.backgroundColor = tileColor
-        imageDetails.backgroundColor = tileColor
-        editButtonView.backgroundColor = tileColor
-        removeButtonView.backgroundColor = hasClearCellBackground ? PwgColor.background : PwgColor.cellBackground
+        imageThumbnailView.backgroundColor = PwgColor.background
+        imageDetails.backgroundColor = PwgColor.background
+        editButtonView.backgroundColor = PwgColor.background
+        removeButtonView.backgroundColor = PwgColor.cellBackground
 
         // Image size, file name, date and time
         imageSize.textColor = PwgColor.leftLabel
@@ -83,12 +71,8 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         imageTime.textColor = PwgColor.leftLabel
     }
 
-    /// - Parameter hasRename: false hides the button renaming the file, e.g. in Sync Metadata
-    /// - Parameter clearBackground: true when the table cell is transparent, e.g. in Sync Metadata
-    func config(withImage imageData: Image?, removeOption hasRemove: Bool, renameOption hasRename: Bool = true,
-                clearBackground: Bool = false) {
+    func config(withImage imageData: Image?, removeOption hasRemove: Bool) {
         // Colors
-        hasClearCellBackground = clearBackground
         applyColorPalette()
         
         // Check provided image data
@@ -102,7 +86,7 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         if imageData.fileName.isEmpty == false {
             imageFile.text = imageData.fileName
         }
-        editButtonView.isHidden = hasRename == false || imageData.fileName.isEmpty  // Button for renaming file
+        editButtonView.isHidden = imageData.fileName.isEmpty  // Button for renaming file
 
         // Show button for removing image from selection if needed
         removeButtonView.isHidden = !hasRemove

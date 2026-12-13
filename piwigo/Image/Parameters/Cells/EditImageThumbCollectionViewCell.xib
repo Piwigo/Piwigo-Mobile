@@ -69,6 +69,11 @@
                             <constraint firstItem="uU3-Mu-0Lu" firstAttribute="leading" secondItem="dkQ-wh-KaZ" secondAttribute="leading" constant="18" id="xel-gO-Ief"/>
                             <constraint firstItem="cpx-uG-d2M" firstAttribute="firstBaseline" secondItem="C8e-wE-jT7" secondAttribute="baseline" constant="16" symbolType="layoutAnchor" id="zuX-Ot-T2t"/>
                         </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <integer key="value" value="10"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
                     </view>
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="MuK-OP-2Zd">
                         <rect key="frame" x="295" y="0.0" width="35" height="30"/>
@@ -95,6 +100,11 @@
                             <constraint firstAttribute="width" constant="35" id="j2J-gZ-I1J"/>
                             <constraint firstAttribute="height" constant="30" id="sx8-0D-qYk"/>
                         </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <integer key="value" value="5"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
                     </view>
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="778-Ev-GOx">
                         <rect key="frame" x="300" y="122" width="30" height="30"/>
@@ -120,6 +130,11 @@
                             <constraint firstItem="VHE-nC-4xl" firstAttribute="centerY" secondItem="778-Ev-GOx" secondAttribute="centerY" id="S9w-xf-FSz"/>
                             <constraint firstAttribute="width" constant="30" id="SZ0-25-W3e"/>
                         </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <integer key="value" value="15"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
                     </view>
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Ecd-nM-hAy">
                         <rect key="frame" x="0.0" y="0.0" width="152" height="152"/>
@@ -130,6 +145,11 @@
                                     <constraint firstAttribute="width" secondItem="XOv-xv-XJn" secondAttribute="height" multiplier="1:1" id="WB4-ew-Zl2"/>
                                     <constraint firstAttribute="width" constant="144" id="sHT-yh-ILa"/>
                                 </constraints>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                        <integer key="value" value="10"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
                             </imageView>
                         </subviews>
                         <color key="backgroundColor" white="0.66666666666666663" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -139,6 +159,11 @@
                             <constraint firstAttribute="width" secondItem="Ecd-nM-hAy" secondAttribute="height" multiplier="1:1" id="KRN-OE-YHy"/>
                             <constraint firstItem="XOv-xv-XJn" firstAttribute="leading" secondItem="Ecd-nM-hAy" secondAttribute="leading" constant="4" id="oht-3r-cIs"/>
                         </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <integer key="value" value="14"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
                     </view>
                 </subviews>
             </view>
@@ -156,6 +181,11 @@
                 <constraint firstAttribute="bottom" secondItem="dkQ-wh-KaZ" secondAttribute="bottom" constant="15" id="upt-qK-FDj"/>
             </constraints>
             <size key="customSize" width="300" height="144"/>
+            <userDefinedRuntimeAttributes>
+                <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                    <integer key="value" value="10"/>
+                </userDefinedRuntimeAttribute>
+            </userDefinedRuntimeAttributes>
             <connections>
                 <outlet property="editButtonView" destination="MuK-OP-2Zd" id="Xbs-rk-zyU"/>
                 <outlet property="editImageButton" destination="bNO-go-d7Y" id="kqn-8V-38f"/>
