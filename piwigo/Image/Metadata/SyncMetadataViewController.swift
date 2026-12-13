@@ -68,6 +68,8 @@ final class SyncMetadataViewController: UIViewController
 
     /// The label of the header presenting what will be done, updated after each choice
     private weak var planLabel: UILabel?
+    /// Positions of the collections of photos, kept when their sections are reloaded
+    private var comparisonOffsets = [Property: CGFloat]()
 
 
     // MARK: - View Lifecycle
@@ -78,8 +80,8 @@ final class SyncMetadataViewController: UIViewController
         isBatch = images.count > 1
 
         // Table view
-        syncMetadataTableView.register(UINib(nibName: "EditImageThumbTableViewCell", bundle: nil),
-                                       forCellReuseIdentifier: "EditImageThumbTableViewCell")
+        syncMetadataTableView.register(SyncMetadataComparisonTableViewCell.self,
+                                       forCellReuseIdentifier: "SyncMetadataComparisonTableViewCell")
         syncMetadataTableView.register(UITableViewCell.self, forCellReuseIdentifier: "SyncMetadataValueCell")
         syncMetadataTableView.register(SyncMetadataChoiceCell.self, forCellReuseIdentifier: "SyncMetadataChoiceCell")
         syncMetadataTableView.register(SyncMetadataRuleCell.self, forCellReuseIdentifier: "SyncMetadataRuleCell")
@@ -327,9 +329,8 @@ final class SyncMetadataViewController: UIViewController
     }
 
     private func text(of value: String?, for property: Property) -> String {
-        guard let value, value.isEmpty == false else {
-            return String(localized: "None", comment: "None")
-        }
+        /// No value: an empty text, clearer than a word whose gender would depend on the property
+        guard let value, value.isEmpty == false else { return "" }
         guard property == .dateTaken, let moment = ImageFileDateTime(piwigo: value) else { return value }
         let components = DateComponents(year: moment.year, month: moment.month, day: moment.day,
                                         hour: moment.hour, minute: moment.minute, second: moment.second)
@@ -375,7 +376,9 @@ final class SyncMetadataViewController: UIViewController
     }
 
     fileprivate enum Row {
-        case photos, loading
+        case loading
+        /// Selection: the values of Piwigo and of the file of every photo
+        case comparisons(Property)
         /// Single photo: the same value on both sides
         case identical(Property)
         /// Single photo: a value to keep
@@ -397,12 +400,13 @@ final class SyncMetadataViewController: UIViewController
     private func rows(in section: Section) -> [Row] {
         switch section {
         case .photos:
-            // Single photo: no collection, only the plan in the header
-            return isBatch ? [.photos] : []
+            // Only the plan in the header, the photos being presented in each section of a selection
+            return []
         case .loading:
             return [.loading]
         case .property(let property):
-            return isBatch ? [.rule(property)] + batchWarnings(for: property).map { .warning($0.0, $0.1) }
+            return isBatch ? [.comparisons(property), .rule(property)]
+                                + batchWarnings(for: property).map { .warning($0.0, $0.1) }
                            : singleRows(for: property)
         }
     }
@@ -762,11 +766,16 @@ extension SyncMetadataViewController: UITableViewDataSource
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let row = rows(in: sections[indexPath.section])[indexPath.row]
         switch row {
-        case .photos:
-            guard let cell = tableView.dequeueReusableCell(withIdentifier: "EditImageThumbTableViewCell", for: indexPath) as? EditImageThumbTableViewCell
-            else { preconditionFailure("Could not load EditImageThumbTableViewCell") }
-            cell.config(withImages: images, renameOption: false, clearBackground: true)
-            cell.delegate = self
+        case .comparisons(let property):
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: "SyncMetadataComparisonTableViewCell", for: indexPath) as? SyncMetadataComparisonTableViewCell
+            else { preconditionFailure("Could not load SyncMetadataComparisonTableViewCell") }
+            cell.configure(with: comparisonEntries(for: property), canRemove: images.count > 1,
+                           offset: comparisonOffsets[property] ?? 0) { [weak self] imageID in
+                self?.didDeselectImage(withID: imageID)
+            } onScroll: { [weak self] offset in
+                self?.comparisonOffsets[property] = offset
+            }
+            cell.accessibilityIdentifier = "\(property)-comparisons"
             return cell
 
         case .rule(let property):
@@ -968,9 +977,53 @@ extension SyncMetadataViewController: UITableViewDelegate
 }
 
 
-// MARK: - EditImageThumbnailCellDelegate Methods
-extension SyncMetadataViewController: EditImageThumbnailCellDelegate
+// MARK: - Selection
+extension SyncMetadataViewController
 {
+    /// The values of a property held by Piwigo and written in the file of every photo of the selection.
+    /// Photos which are not synced, e.g. videos or files which could not be read, present a dash.
+    private func comparisonEntries(for property: Property) -> [SyncMetadataComparisonTableViewCell.Entry] {
+        return images.map { image in
+            guard let item = items[image.pwgID] else {
+                return .init(image: image, piwigoValue: "—", fileValue: "—", direction: nil)
+            }
+            let row = item.comparison.row(property)
+            return .init(image: image, piwigoValue: text(of: row.piwigoValue, for: property),
+                         fileValue: text(of: row.fileValue, for: property), direction: direction(of: property, for: item))
+        }
+    }
+
+    /// What the sync does with the values of the property, from the changes made in the file and in Piwigo
+    private func direction(of property: Property, for item: SyncMetadataItem) -> SyncMetadataComparisonTableViewCell.Direction {
+        if item.comparison.row(property).isIdentical { return .identical }
+        let (fileChanges, piwigoChanges) = changes(of: item)
+        let changesFile: Bool
+        let changesPiwigo: Bool
+        switch property {
+        case .title:
+            changesFile = fileChanges.title != nil
+            changesPiwigo = piwigoChanges.title != nil
+        case .author:
+            changesFile = fileChanges.author != nil
+            changesPiwigo = piwigoChanges.author != nil
+        case .caption:
+            changesFile = fileChanges.caption != nil
+            changesPiwigo = piwigoChanges.comment != nil
+        case .dateTaken:
+            changesFile = fileChanges.dateTaken != nil
+            changesPiwigo = piwigoChanges.dateCreated != nil
+        case .tags:
+            changesFile = fileChanges.keywords != nil
+            changesPiwigo = piwigoChanges.tags != nil
+        }
+        switch (changesFile, changesPiwigo) {
+        case (true, true):   return .both
+        case (true, false):  return .toFile
+        case (false, true):  return .toPiwigo
+        case (false, false): return .unchanged
+        }
+    }
+
     func didDeselectImage(withID imageID: Int64) {
         images.removeAll(where: { $0.pwgID == imageID })
         items[imageID] = nil
@@ -978,10 +1031,6 @@ extension SyncMetadataViewController: EditImageThumbnailCellDelegate
         syncMetadataTableView.reloadData()
         updateSyncButton()
         delegate?.didDeselectImage(withID: imageID)
-    }
-
-    func didRenameFileOfImage(_ imageData: Image) {
-        // The rename button is hidden in this view
     }
 }
 
