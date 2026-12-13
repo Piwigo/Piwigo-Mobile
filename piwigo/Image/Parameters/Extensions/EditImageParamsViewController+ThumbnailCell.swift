@@ -9,6 +9,7 @@
 import UIKit
 import PwgKit
 import PwgCacheKit
+import PwgUIKit
 
 // MARK: - EditImageThumbnailCellDelegate Methods
 extension EditImageParamsViewController: EditImageThumbnailCellDelegate
@@ -39,6 +40,21 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
 
         // Deselect image in album view
         delegate?.didDeselectImage(withID: imageID)
+    }
+
+    func didShowImage(withID imageID: Int64) {
+        // The placeholder of the title presents the title of the photo shown when the titles differ
+        shownImageID = imageID
+        updateTitlePlaceholder()
+    }
+
+    func updateTitlePlaceholder() {
+        let indexPath = IndexPath(row: EditImageParamsOrder.imageName.rawValue - rowOffset, section: 0)
+        guard let cell = editImageParamsTableView.cellForRow(at: indexPath) as? TextFieldTableViewCell
+        else { return }
+        cell.rightTextField.attributedPlaceholder = NSAttributedString(string: titlePlaceholder, attributes: [
+            .foregroundColor: PwgColor.placeHolder
+        ])
     }
 
     func didRenameFileOfImage(_ imageData: Image) {

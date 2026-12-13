@@ -47,6 +47,8 @@ final class EditImageParamsViewController: UIViewController
     
     var shouldUpdateTitle = false { didSet { onParametersChange?() } }
     var commonTitle = ""
+    /// The first photo fully visible in the collection, whose title is the placeholder when the titles differ
+    var shownImageID: Int64?
     
     var shouldUpdateAuthor = false { didSet { onParametersChange?() } }
     var commonAuthor = ""
@@ -257,12 +259,8 @@ final class EditImageParamsViewController: UIViewController
     private func resetCommonParameters() {
         // Common title?
         shouldUpdateTitle = false
-        if images[0].titleStr == "NSNotFound" {
-            commonTitle = ""
-        } else {
-            commonTitle = images[0].titleStr
-        }
-        if images.contains(where: {$0.titleStr != commonTitle}) {
+        commonTitle = title(of: images[0])
+        if images.contains(where: { title(of: $0) != commonTitle }) {
             // Images titles are different
             commonTitle = ""
         }
@@ -312,6 +310,23 @@ final class EditImageParamsViewController: UIViewController
             // Images comments are different, display no comment
             commonComment = ""
         }
+    }
+    
+    // MARK: - Title
+    /// The title of a photo, empty if it has none
+    func title(of image: Image) -> String {
+        return image.titleStr == "NSNotFound" ? "" : image.titleStr
+    }
+    
+    /// The placeholder of the title: when the titles differ, the title of the first photo fully visible
+    /// in the collection, so that the user does not believe that the photos have no title. This holds
+    /// after deselecting all photos but one, the titles having differed when the view appeared.
+    var titlePlaceholder: String {
+        let placeholder = String(localized: "editImageDetails_titlePlaceholder", comment: "Title placeholder")
+        guard commonTitle.isEmpty, shouldUpdateTitle == false else { return placeholder }
+        let image = images.first(where: { $0.pwgID == shownImageID }) ?? images[0]
+        let title = title(of: image)
+        return title.isEmpty ? placeholder : title
     }
     
     /// The date of the first photo having one, or the unknown date if none has one.

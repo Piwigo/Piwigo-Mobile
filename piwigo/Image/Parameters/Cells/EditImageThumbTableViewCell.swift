@@ -16,6 +16,8 @@ import PwgUIKit
 @objc protocol EditImageThumbnailCellDelegate: NSObjectProtocol {
     func didDeselectImage(withID imageID: Int64)
     func didRenameFileOfImage(_ imageData: Image)
+    /// The first photo fully visible changed after the user scrolled the collection
+    @objc optional func didShowImage(withID imageID: Int64)
 }
 
 final class EditImageThumbTableViewCell: UITableViewCell, UICollectionViewDelegate
@@ -28,6 +30,8 @@ final class EditImageThumbTableViewCell: UITableViewCell, UICollectionViewDelega
     private var hasRenameOption = true
     private var hasClearBackground = false
     private var startingScrollingOffset = CGPoint.zero
+    /// The first photo fully visible, reported to the delegate when it changes
+    private var shownImageID: Int64?
 
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -43,6 +47,7 @@ final class EditImageThumbTableViewCell: UITableViewCell, UICollectionViewDelega
                 clearBackground: Bool = false) {
         // Data
         images = imageSelection
+        shownImageID = nil
         hasRenameOption = hasRename
         hasClearBackground = clearBackground
 
@@ -134,6 +139,22 @@ extension EditImageThumbTableViewCell: EditImageThumbnailDelegate
 // MARK: - UIScrollViewDelegate Methods
 extension EditImageThumbTableViewCell: UIScrollViewDelegate
 {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        // Report the first photo fully visible, or the first one partially visible if none is
+        guard let images, images.isEmpty == false else { return }
+        let bounds = editImageThumbCollectionView.bounds
+        let visibleItems = editImageThumbCollectionView.indexPathsForVisibleItems.sorted()
+        let item = visibleItems.first(where: {
+            guard let frame = editImageThumbCollectionView.layoutAttributesForItem(at: $0)?.frame else { return false }
+            return frame.minX >= bounds.minX - 0.5 && frame.maxX <= bounds.maxX + 0.5
+        }) ?? visibleItems.first
+        guard let item, images.indices.contains(item.item) else { return }
+        let imageID = images[item.item].pwgID
+        guard imageID != shownImageID else { return }
+        shownImageID = imageID
+        delegate?.didShowImage?(withID: imageID)
+    }
+
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         startingScrollingOffset = scrollView.contentOffset
     }
