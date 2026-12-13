@@ -45,32 +45,50 @@ final class EditImageParamsViewController: UIViewController
     }
     private let kEditImageParamsViewWidth: CGFloat = 512.0
     
-    var shouldUpdateTitle = false { didSet { onParametersChange?() } }
+    /// The panel enables its Save button and the presented view its own when a property differs from the original
+    private func parametersDidChange() {
+        onParametersChange?()
+        if isEmbedded == false {
+            navigationItem.rightBarButtonItem?.isEnabled = hasChanges
+        }
+    }
+    
+    var shouldUpdateTitle = false { didSet { parametersDidChange() } }
     var commonTitle = ""
+    /// The values presented when the view appeared, and whether they differed between the photos
+    private(set) var originalTitle = "", titlesDiffer = false
     /// The first photo fully visible in the collection, whose title, author, description, tags and privacy level
     /// are presented as placeholders when they differ
     var shownImageID: Int64?
     
-    var shouldUpdateAuthor = false { didSet { onParametersChange?() } }
+    var shouldUpdateAuthor = false { didSet { parametersDidChange() } }
     var commonAuthor = ""
+    private(set) var originalAuthor = "", authorsDiffer = false
     
     var hasDatePicker = false
     var hasTimePicker = false
-    var shouldUpdateDateCreated = false { didSet { onParametersChange?() } }
+    var shouldUpdateDateCreated = false { didSet { parametersDidChange() } }
     var commonDateCreated = DateUtilities.unknownDate
     var oldCreationDate = Date()
     private var timeOffset = TimeInterval.zero
     
-    var shouldUpdatePrivacyLevel = false { didSet { onParametersChange?() } }
+    var shouldUpdatePrivacyLevel = false { didSet { parametersDidChange() } }
     var commonPrivacyLevel = pwgPrivacy.everybody.rawValue
+    /// The unknown level when the levels of the photos differ
+    private(set) var originalPrivacyLevel = pwgPrivacy.everybody.rawValue
+    /// The list of privacy levels, which reports whether the user tapped a level
+    weak var privacyViewController: SelectPrivacyViewController?
     
-    var shouldUpdateTags = false { didSet { onParametersChange?() } }
+    var shouldUpdateTags = false { didSet { parametersDidChange() } }
     var commonTags = Set<Tag>()
+    /// The tags common to all photos when the view appeared, to which the selected tags are compared
+    private(set) var originalTags = Set<Tag>()
     var addedTags = Set<Tag>()
     var removedTags = Set<Tag>()
     
-    var shouldUpdateComment = false { didSet { onParametersChange?() } }
+    var shouldUpdateComment = false { didSet { parametersDidChange() } }
     var commonComment = ""
+    private(set) var originalComment = "", commentsDiffer = false
     
     enum EditImageParamsOrder : Int {
         case thumbnails
@@ -261,18 +279,22 @@ final class EditImageParamsViewController: UIViewController
         // Common title?
         shouldUpdateTitle = false
         commonTitle = title(of: images[0])
-        if images.contains(where: { title(of: $0) != commonTitle }) {
+        titlesDiffer = images.contains(where: { title(of: $0) != commonTitle })
+        if titlesDiffer {
             // Images titles are different
             commonTitle = ""
         }
+        originalTitle = commonTitle
         
         // Common author?
         shouldUpdateAuthor = false
         commonAuthor = author(of: images[0])
-        if images.contains(where: { author(of: $0) != commonAuthor }) {
+        authorsDiffer = images.contains(where: { author(of: $0) != commonAuthor })
+        if authorsDiffer {
             // Images authors are different
             commonAuthor = ""
         }
+        originalAuthor = commonAuthor
         
         // Common creation date is the date of the first dated photo, the reference of the time shift
         shouldUpdateDateCreated = false
@@ -287,6 +309,7 @@ final class EditImageParamsViewController: UIViewController
             // Images privacy levels are different, display no level
             commonPrivacyLevel = pwgPrivacy.unknown.rawValue
         }
+        originalPrivacyLevel = commonPrivacyLevel
         
         // Common tags?
         shouldUpdateTags = false
@@ -300,14 +323,19 @@ final class EditImageParamsViewController: UIViewController
             // Remove non-common tags
             commonTags.formIntersection(imageTags)
         }
+        originalTags = commonTags
+        addedTags = []
+        removedTags = []
         
         // Common comment?
         shouldUpdateComment = false
         commonComment = images[0].commentStr
-        if images.contains(where: { $0.commentStr != commonComment}) {
+        commentsDiffer = images.contains(where: { $0.commentStr != commonComment })
+        if commentsDiffer {
             // Images comments are different, display no comment
             commonComment = ""
         }
+        originalComment = commonComment
     }
     
     // MARK: - Title, Author and Description
@@ -366,8 +394,12 @@ final class EditImageParamsViewController: UIViewController
     /// when the photos have different levels and the user has not chosen one
     var privacyDetail: (text: String, isPlaceholder: Bool) {
         let isPlaceholder = shouldUpdatePrivacyLevel == false && commonPrivacyLevel == pwgPrivacy.unknown.rawValue
-        let level = isPlaceholder ? shownImage.privacyLevel : commonPrivacyLevel
+        let level = isPlaceholder ? shownImagePrivacyLevel : commonPrivacyLevel
         return ((pwgPrivacy(rawValue: level) ?? .everybody).name, isPlaceholder)
+    }
+    
+    var shownImagePrivacyLevel: Int16 {
+        return shownImage.privacyLevel
     }
     
     /// The date of the first photo having one, or the unknown date if none has one.

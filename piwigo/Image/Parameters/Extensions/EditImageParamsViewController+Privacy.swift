@@ -21,10 +21,15 @@ extension EditImageParamsViewController: SelectPrivacyDelegate
             return
         }
 
-        // Update image parameter?
+        // The list reports its level when it disappears: when the levels differ, the level of the photo shown
+        // is preselected and given to all photos only if the user tapped it
+        let hasTappedLevel = privacyViewController?.hasTappedLevel ?? true
+        if privacyDetail.isPlaceholder, hasTappedLevel == false { return }
+        
+        // Update image parameter? The original level is unknown when the levels differ.
         if privacyLevel.rawValue != commonPrivacyLevel {
-            // Remember to update image info
-            shouldUpdatePrivacyLevel = true
+            // Remember to update image info if the level differs from the original one
+            shouldUpdatePrivacyLevel = privacyLevel.rawValue != originalPrivacyLevel
             commonPrivacyLevel = privacyLevel.rawValue
 
             // Refresh table row

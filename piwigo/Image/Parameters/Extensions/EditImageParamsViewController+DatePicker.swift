@@ -14,7 +14,7 @@ extension EditImageParamsViewController: EditImageDatePickerDelegate
 {
     func didSelectDate(withPicker date: Date) {
         // Apply new date
-        shouldUpdateDateCreated = (commonDateCreated != date)
+        shouldUpdateDateCreated = (date != oldCreationDate)
         commonDateCreated = date
         
         // Update creation date cell
@@ -24,7 +24,7 @@ extension EditImageParamsViewController: EditImageDatePickerDelegate
     
     func didUnsetImageCreationDate() {
         // Apply new date
-        shouldUpdateDateCreated = (commonDateCreated != DateUtilities.unknownDate)
+        shouldUpdateDateCreated = (oldCreationDate != DateUtilities.unknownDate)
         commonDateCreated = DateUtilities.unknownDate
         
         // Close date picker

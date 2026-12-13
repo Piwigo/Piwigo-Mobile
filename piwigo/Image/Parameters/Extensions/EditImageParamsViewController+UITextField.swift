@@ -132,20 +132,24 @@ extension EditImageParamsViewController: UITextFieldDelegate
     }
     
     /// Tapping the title or the author does not change those of the photos, only typing or clearing it does
+    /// When the values differ, any edit is a change. Otherwise, the value must differ from the original one.
     private func didEdit(_ textField: UITextField) {
+        let wasUpdating: Bool, isUpdating: Bool
         switch EditImageParamsOrder(rawValue: textField.tag) {
         case .imageName:
-            guard shouldUpdateTitle == false else { return }
-            shouldUpdateTitle = true
+            wasUpdating = shouldUpdateTitle
+            shouldUpdateTitle = titlesDiffer || commonTitle != originalTitle
+            isUpdating = shouldUpdateTitle
         case .author:
-            guard shouldUpdateAuthor == false else { return }
-            shouldUpdateAuthor = true
+            wasUpdating = shouldUpdateAuthor
+            shouldUpdateAuthor = authorsDiffer || commonAuthor != originalAuthor
+            isUpdating = shouldUpdateAuthor
         default:
             return
         }
-        textField.textColor = PwgColor.orange
+        textField.textColor = isUpdating ? PwgColor.orange : PwgColor.rightLabel
         // The placeholder no longer presents the value of the photo shown
-        updatePlaceholders()
+        if isUpdating != wasUpdating { updatePlaceholders() }
     }
     
     private func checkDateValidity(andReloadRowAt indexPath: IndexPath) {

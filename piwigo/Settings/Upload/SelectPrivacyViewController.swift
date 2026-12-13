@@ -23,6 +23,8 @@ class SelectPrivacyViewController: UIViewController {
     @IBOutlet var privacyTableView: UITableView!
     
     private var _privacy: pwgPrivacy?
+    /// true once the user has tapped a level, even the one already selected
+    private(set) var hasTappedLevel = false
     var privacy: pwgPrivacy {
         get {
             return _privacy ?? .everybody
@@ -139,6 +141,7 @@ extension SelectPrivacyViewController: UITableViewDelegate
         tableView.deselectRow(at: indexPath, animated: true)
         
         // Did the user change the level?
+        hasTappedLevel = true
         let newPrivacy = getPrivacyLevel(forRow: indexPath.row)
         if newPrivacy == privacy { return }
         

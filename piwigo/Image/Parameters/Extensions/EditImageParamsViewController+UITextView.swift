@@ -32,13 +32,13 @@ extension EditImageParamsViewController: UITextViewDelegate
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         let finalString = (textView.text as NSString).replacingCharacters(in: range, with: text)
         commonComment = finalString
-        // Tapping the description does not change those of the photos, only typing does
-        if shouldUpdateComment == false {
-            shouldUpdateComment = true
-            textView.textColor = PwgColor.orange
-            // The placeholder no longer presents the description of the photo shown
-            updatePlaceholders()
-        }
+        // Tapping the description does not change those of the photos, only typing does.
+        // When the descriptions differ, any edit is a change. Otherwise, it must differ from the original one.
+        let wasUpdating = shouldUpdateComment
+        shouldUpdateComment = commentsDiffer || commonComment != originalComment
+        textView.textColor = shouldUpdateComment ? PwgColor.orange : PwgColor.rightLabel
+        // The placeholder no longer presents the description of the photo shown
+        if shouldUpdateComment != wasUpdating { updatePlaceholders() }
         return true
     }
 

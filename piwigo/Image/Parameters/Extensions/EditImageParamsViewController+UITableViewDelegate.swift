@@ -40,7 +40,11 @@ extension EditImageParamsViewController: UITableViewDelegate
             guard let privacyVC = privacySB.instantiateViewController(withIdentifier: "SelectPrivacyViewController") as? SelectPrivacyViewController
             else { preconditionFailure("Could not load SelectPrivacyViewController") }
             privacyVC.delegate = self
-            privacyVC.privacy = pwgPrivacy(rawValue: commonPrivacyLevel) ?? .everybody
+            // The level presented in the row, i.e. the one of the photo shown when the levels differ
+            let isPlaceholder = privacyDetail.isPlaceholder
+            let level = isPlaceholder ? shownImagePrivacyLevel : commonPrivacyLevel
+            privacyVC.privacy = pwgPrivacy(rawValue: level) ?? .everybody
+            privacyViewController = privacyVC
             show(selector: privacyVC)
             
         case .tags:
