@@ -3228,6 +3228,131 @@
         }
       }
     },
+    "categoryDiscoverMap_locating" : {
+      "comment" : "More photos will appear as their details are retrieved.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستظهر صور أخرى عند جلب تفاصيلها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další fotky se objeví po načtení jejich podrobností."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flere fotos vises, efterhånden som deres detaljer hentes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Fotos erscheinen, sobald ihre Details abgerufen sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More photos will appear as their details are retrieved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparecerán más fotos a medida que se obtengan sus detalles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'autres photos apparaîtront à mesure que leurs détails seront récupérés."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "További fotók jelennek meg, ahogy a részleteik betöltődnek."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto lainnya akan muncul saat detailnya diambil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altre foto appariranno man mano che i loro dettagli vengono recuperati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細の取得に応じて、さらに写真が表示されます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer foto's verschijnen zodra hun gegevens zijn opgehaald."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolejne zdjęcia pojawią się po pobraniu ich szczegółów."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais fotos aparecerão à medida que seus detalhes forem obtidos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais fotos aparecerão à medida que os seus detalhes forem obtidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие фото появятся по мере загрузки их сведений."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fler foton visas allt eftersom deras detaljer hämtas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інші фото з'являться в міру отримання їхніх даних."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取详细信息后将显示更多照片。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得詳細資訊後將顯示更多照片。"
+          }
+        }
+      }
+    },
     "categoryDiscoverMap_preparing" : {
       "comment" : "Preparing Map…",
       "localizations" : {

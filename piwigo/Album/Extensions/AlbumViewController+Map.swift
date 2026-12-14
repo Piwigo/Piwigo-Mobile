@@ -158,6 +158,10 @@ final class AlbumMapViewController: UIViewController
     private var highlightedImageIDs: Set<Int64>?
     /// The subtitle counts the photos of the album shown with the command Show on Map instead of those of the cache
     private var showsAlbum = false
+    /// A banner tells once that more photos will appear while the background tasks complete the cache
+    private var isLocatingPhotos = false
+    private var didShowLocatingBanner = false
+    private weak var locatingBanner: UIView?
     /// A map already shown below other views zooms to the photos once it appears, instead of jumping to them
     private var animatesFocus = false
     /// Called once, when the photos are framed for the first time, i.e. when the map is prepared,
@@ -178,6 +182,36 @@ final class AlbumMapViewController: UIViewController
             NSPredicate(format: "latitude != 0 AND longitude != 0")
         ])
         return (try? context.count(for: fetchRequest)) ?? 0
+    }
+
+    /// Whether photos of the cache may still appear on the map: albums whose images were never listed,
+    /// or images whose details were never fetched (see the background tasks image listing and image details).
+    /// Once both are complete, photos missing from the map have no location, e.g. their metadata were stripped.
+    nonisolated static func isLocatingPhotos(in context: NSManagedObjectContext) -> Bool {
+        return context.performAndWait {
+            let serverPath = ServerVars.shared.serverPath, username = ServerVars.shared.username
+
+            // Images whose details were never fetched
+            let imageRequest = Image.fetchRequest()
+            imageRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                NSPredicate(format: "server.path == %@", serverPath),
+                NSPredicate(format: "ANY users.username == %@", username),
+                NSPredicate(format: "fileSize == 0")
+            ])
+            imageRequest.fetchLimit = 1
+            if ((try? context.count(for: imageRequest)) ?? 0) > 0 { return true }
+
+            // Albums having less than half of their images in cache (criterion of AlbumProvider.getAlbumsMissingImages)
+            let albumRequest = Album.fetchRequest()
+            albumRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                NSPredicate(format: "user.server.path == %@", serverPath),
+                NSPredicate(format: "user.username == %@", username),
+                NSPredicate(format: "pwgID > 0 AND nbImages > 0"),
+                NSPredicate(format: "images.@count == 0 OR images.@count < nbImages / 2")
+            ])
+            albumRequest.fetchLimit = 1
+            return ((try? context.count(for: albumRequest)) ?? 0) > 0
+        }
     }
 
     private func didPrepare() {
@@ -271,10 +305,26 @@ final class AlbumMapViewController: UIViewController
         applyColorPalette()
         NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
                                                name: Notification.Name.pwgPaletteChanged, object: nil)
+        // The background tasks run while the app is inactive: the cache can only be completed between two appearances
+        checkLocatingPhotos()
+    }
+
+    /// Checks in the background whether photos of the cache may still appear on the map
+    private func checkLocatingPhotos() {
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let isLocating = AlbumMapViewController.isLocatingPhotos(in: DataController.shared.newTaskContext())
+            await self?.didCheckLocatingPhotos(isLocating)
+        }
+    }
+
+    private func didCheckLocatingPhotos(_ isLocating: Bool) {
+        isLocatingPhotos = isLocating
+        showLocatingBannerIfNeeded()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        locatingBanner?.removeFromSuperview()
         NotificationCenter.default.removeObserver(self, name: Notification.Name.pwgPaletteChanged, object: nil)
     }
 
@@ -297,6 +347,7 @@ final class AlbumMapViewController: UIViewController
             animatesFocus = false
             framePhotosSmoothly()
         }
+        showLocatingBannerIfNeeded()
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -522,6 +573,80 @@ final class AlbumMapViewController: UIViewController
         stack.accessibilityLabel = title + ", " + subtitle
         stack.accessibilityTraits = .header
         return stack
+    }
+
+    // MARK: - Locating Banner
+    /// Banner at the bottom of the map, shown once after the map appears while photos may still appear on it,
+    /// hidden after a few seconds or when tapped. It gives no number of photos to come: many photos have no location.
+    private func showLocatingBannerIfNeeded() {
+        guard isLocatingPhotos, showsAlbum == false, didShowLocatingBanner == false,
+              view.window != nil, locatingBanner == nil
+        else { return }
+        didShowLocatingBanner = true
+
+        let message = String(localized: "categoryDiscoverMap_locating",
+                             comment: "More photos will appear as their details are retrieved.")
+        let label = UILabel()
+        label.text = message
+        label.font = .preferredFont(forTextStyle: .subheadline)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .label
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        label.translatesAutoresizingMaskIntoConstraints = false
+
+        let banner: UIVisualEffectView
+        if #available(iOS 26.0, *) {
+            let glass = UIGlassEffect(style: .regular)
+            glass.isInteractive = true
+            banner = UIVisualEffectView(effect: glass)
+            banner.cornerConfiguration = .uniformCorners(radius: 20)
+        } else {
+            banner = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
+            banner.layer.cornerRadius = 14
+            banner.clipsToBounds = true
+        }
+        banner.translatesAutoresizingMaskIntoConstraints = false
+        banner.contentView.addSubview(label)
+        banner.isAccessibilityElement = true
+        banner.accessibilityLabel = message
+        banner.accessibilityTraits = .staticText
+        banner.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(hideLocatingBanner)))
+        banner.alpha = 0
+        view.addSubview(banner)
+
+        // Above the legal mentions of MapKit, at most as wide as a table view cell
+        let guide = view.safeAreaLayoutGuide
+        let maxWidth = banner.widthAnchor.constraint(lessThanOrEqualToConstant: 340)
+        NSLayoutConstraint.activate([
+            label.topAnchor.constraint(equalTo: banner.contentView.topAnchor, constant: 12),
+            label.bottomAnchor.constraint(equalTo: banner.contentView.bottomAnchor, constant: -12),
+            label.leadingAnchor.constraint(equalTo: banner.contentView.leadingAnchor, constant: 16),
+            label.trailingAnchor.constraint(equalTo: banner.contentView.trailingAnchor, constant: -16),
+            banner.centerXAnchor.constraint(equalTo: guide.centerXAnchor),
+            banner.leadingAnchor.constraint(greaterThanOrEqualTo: guide.leadingAnchor, constant: 16),
+            banner.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -40),
+            maxWidth
+        ])
+        locatingBanner = banner
+
+        UIView.animate(withDuration: 0.3) { banner.alpha = 1 }
+        // VoiceOver users hear the message, and get more time before it disappears
+        UIAccessibility.post(notification: .announcement, argument: message)
+        let delay: TimeInterval = UIAccessibility.isVoiceOverRunning ? 10 : 5
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            self?.hideLocatingBanner()
+        }
+    }
+
+    @objc private func hideLocatingBanner() {
+        guard let banner = locatingBanner else { return }
+        locatingBanner = nil
+        UIView.animate(withDuration: 0.3) {
+            banner.alpha = 0
+        } completion: { _ in
+            banner.removeFromSuperview()
+        }
     }
 
     /// Thumbnails from the cache, or downloaded as in the album, when a view without thumbnail appears
