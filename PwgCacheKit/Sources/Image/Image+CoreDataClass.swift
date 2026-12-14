@@ -589,15 +589,10 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         
         // Loop over image sizes
         pwgImageSize.allCases.forEach { size in
-            // Delete files
+            // Delete files, the optimised one even if the other one is missing
             let dirURL = cacheUrl.appendingPathComponent(size.path)
-            do {
-                try fm.removeItem(at: dirURL.appendingPathComponent(ID))
-                try fm.removeItem(at: dirURL.appendingPathComponent(IDopt))
-                //                debugPrint("••> \(size.name) image: \(self.pwgID) removed from cache.")
-            } catch {
-                //                debugPrint("••> \(size.name) image: \(error.localizedDescription)")
-            }
+            try? fm.removeItem(at: dirURL.appendingPathComponent(ID))
+            try? fm.removeItem(at: dirURL.appendingPathComponent(IDopt))
         }
     }
 
