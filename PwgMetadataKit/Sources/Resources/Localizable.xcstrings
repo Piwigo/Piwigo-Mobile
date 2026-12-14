@@ -1916,7 +1916,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flags der Bildverarbeitung"
+            "value" : "Bildverarbeitungs-Markierungen"
           }
         },
         "en" : {
@@ -2672,7 +2672,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szenen-Flags"
+            "value" : "Szenenmarkierungen"
           }
         },
         "en" : {
@@ -8698,7 +8698,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spezielle Bildverarbeitung"
+            "value" : "Individuell gerendert"
           }
         },
         "en" : {
@@ -10587,7 +10587,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einheit der Brennebenenauflösung"
+            "value" : "Auflösungseinheit der Brennpunktebene"
           }
         },
         "en" : {
@@ -10713,7 +10713,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auflösung der Brennebene X"
+            "value" : "Auflösung der Brennpunktebene X"
           }
         },
         "en" : {
@@ -10839,7 +10839,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auflösung der Brennebene Y"
+            "value" : "Auflösung der Brennpunktebene Y"
           }
         },
         "en" : {
@@ -10965,7 +10965,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verstärkungsregelung"
+            "value" : "Verstärkungsregler"
           }
         },
         "en" : {
@@ -12981,7 +12981,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aufnahmeszenentyp"
+            "value" : "Aufnahmemodus"
           }
         },
         "en" : {
@@ -23156,7 +23156,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mehrfach-Spot"
+            "value" : "Multi-Spot"
           }
         },
         "en" : {
@@ -23406,7 +23406,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teilfeld"
+            "value" : "Partiell"
           }
         },
         "en" : {
@@ -27184,7 +27184,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Peilung zum Ziel"
+            "value" : "Zielrichtung"
           }
         },
         "en" : {
@@ -40592,7 +40592,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farbwerte"
+            "value" : "Chromatizitäten"
           }
         },
         "en" : {
@@ -44372,7 +44372,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Komprimierungsfilter"
+            "value" : "Kompressionsfilter"
           }
         },
         "en" : {
@@ -45128,7 +45128,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gemessener EV"
+            "value" : "Gemessene EV"
           }
         },
         "en" : {
@@ -46388,7 +46388,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Primärfarbwerte"
+            "value" : "Primäre Chromatizitäten"
           }
         },
         "en" : {

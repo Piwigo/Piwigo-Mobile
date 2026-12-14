@@ -2681,13 +2681,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Foto mit Ort im Cache"
+                  "value" : "%lld Foto mit Geotag im Cache"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Fotos mit Ort im Cache"
+                  "value" : "%lld Fotos mit Geotag im Cache"
                 }
               }
             }
@@ -27205,7 +27205,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informationen"
+            "value" : "Information"
           }
         },
         "en" : {
@@ -28079,7 +28079,7 @@
         },
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Gehe zum Album…"
           }
         },
@@ -37208,7 +37208,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld von %2$lld ohne Ort"
+            "value" : "%1$lld von %2$lld Orten unbekannt"
           }
         },
         "en" : {
@@ -66124,7 +66124,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Information"
+            "value" : "Informationen"
           }
         },
         "en" : {
@@ -73165,7 +73165,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piwigo und die Datei erhalten beide alle Schlagwörter."
+            "value" : "Sowohl Piwigo als auch die Datei werden alle Schlagwörter enthalten."
           }
         },
         "en" : {
@@ -73415,7 +73415,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Datei übernimmt den Wert von Piwigo und wird auf dem Server ersetzt."
+            "value" : "Die Datei erhält den Wert von Piwigo und wird auf dem Server ersetzt."
           }
         },
         "en" : {
@@ -73915,7 +73915,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Piwigo-Schlagwörter, nur in der Datei behalten: %@. Ein Administrator kann sie anlegen."
+            "value" : "Keine Piwigo-Schlagwörter, werden nur in der Datei gespeichert: %@. Ein Administrator kann sie anlegen."
           }
         },
         "en" : {
