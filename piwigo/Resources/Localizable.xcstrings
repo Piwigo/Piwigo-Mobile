@@ -2621,12 +2621,6 @@
     "categoryDiscoverMap_cached" : {
       "comment" : "%lld geotagged photos in cache",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صور ذات موقع مخزنة مؤقتًا: %lld"
-          }
-        },
         "cs" : {
           "variations" : {
             "plural" : {
@@ -2765,12 +2759,6 @@
             }
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld foto berlokasi dalam cache"
-          }
-        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -2787,12 +2775,6 @@
                 }
               }
             }
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キャッシュ内の位置付き写真%lld枚"
           }
         },
         "nl" : {
@@ -2879,12 +2861,6 @@
             }
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Фото с геометкой в кэше: %lld"
-          }
-        },
         "sv" : {
           "variations" : {
             "plural" : {
@@ -2902,36 +2878,12 @@
               }
             }
           }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Фото з геомітками в кеші: %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "缓存中 %lld 张带位置的照片"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "快取中 %lld 張含位置的照片"
-          }
         }
       }
     },
     "categoryDiscoverMap_inAlbum" : {
       "comment" : "%lld geotagged photos in album",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صور ذات موقع في الألبوم: %lld"
-          }
-        },
         "cs" : {
           "variations" : {
             "plural" : {
@@ -3070,12 +3022,6 @@
             }
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld foto berlokasi dalam album"
-          }
-        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -3092,12 +3038,6 @@
                 }
               }
             }
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アルバム内の位置付き写真%lld枚"
           }
         },
         "nl" : {
@@ -3184,12 +3124,6 @@
             }
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Фото с геометкой в альбоме: %lld"
-          }
-        },
         "sv" : {
           "variations" : {
             "plural" : {
@@ -3206,24 +3140,6 @@
                 }
               }
             }
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Фото з геомітками в альбомі: %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "相册中 %lld 张带位置的照片"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "相簿中 %lld 張含位置的照片"
           }
         }
       }
@@ -28061,19 +27977,19 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "اذهب إلى الألبوم…"
           }
         },
         "cs" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Přejít do alba…"
           }
         },
         "da" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Gå Til Album…"
           }
         },
@@ -28091,91 +28007,91 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ir al álbum…"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Aller à l'album…"
           }
         },
         "hu" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ugrás az albumra…"
           }
         },
         "id" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Buka Album…"
           }
         },
         "it" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Vai All'Album…"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "アルバムへ移動…"
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ga naar Album…"
           }
         },
         "pl" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Przejdź do albumu…"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ir para o álbum…"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Ir para o álbum…"
           }
         },
         "ru" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Перейти к альбому…"
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Gå till Album…"
           }
         },
         "uk" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Перейти до альбому…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "前往相册…"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "前往相簿…"
           }
         }
@@ -36708,7 +36624,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ÖPNV"
+            "value" : "Transit"
           }
         },
         "en" : {
@@ -73040,7 +72956,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leere füllen"
+            "value" : "Leer füllen"
           }
         },
         "en" : {

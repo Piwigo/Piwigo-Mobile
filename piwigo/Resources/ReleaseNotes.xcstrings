@@ -13776,7 +13776,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.4.3\n24. November 2026\n\n• Passt das Layout an Fenster mit veränderbarer Größe und faltbare iPhones an\n• Passt Tabellen und Überschriften an Bildschirme mit abgerundeten Ecken an\n• Korrigiert die Breite der Alben und die Größe der Fotominiaturen\n• Zeigt das Piwigo-Logo beim Teilen eines Links zu einem Album\n• Korrigiert die Schlagwörter der Fotos und beschleunigt deren Import\n• Behebt Fehler und verbessert die Benutzeroberfläche"
+            "value" : "Version 4.4.3\n24. November 2026\n\n• Passt das Layout an in der Größe veränderbare Fenster und klappbare iPhones an\n• Passt Tabellen und Kopfzeilen an Bildschirme mit abgerundeten Ecken an\n• Korrigiert die Breite von Alben und die Größe von Foto-Miniaturansichten\n• Zeigt das Piwigo-Logo an, wenn ein Link zu einem Album geteilt wird\n• Korrigiert die Tags von Fotos und beschleunigt deren Import\n• Behebt Fehler und verbessert die Benutzeroberfläche"
           }
         },
         "en" : {
@@ -13901,7 +13901,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.5\n\n• Zeigt die Metadaten von Fotos, Videos und PDF-Dateien, auch aus anderen Apps mit der neuen Aktion „Metadaten“\n• Fügt den Ort von Fotos hinzu oder passt ihn an, einzeln oder für mehrere auf einmal\n• Gleicht Titel, Autor, Datum, Beschreibung und Schlagwörter der Fotos mit den Metadaten ihrer Dateien ab\n• Zeigt die Fotos auf einer Karte, nach Ort gruppiert\n• Erfordert Piwigo 13 oder neuer\n• Behebt Fehler und verbessert die Benutzeroberfläche"
+            "value" : "Version 4.5\n\n• Zeigt die Metadaten von Fotos, Videos und PDF-Dateien an, auch aus anderen Apps, dank der neuen Metadaten-Aktion\n• Fügt den Standort von Fotos hinzu oder passt ihn an, einzeln oder für mehrere gleichzeitig\n• Synchronisiert Titel, Autor, Datum, Beschreibung und Tags von Fotos mit den Metadaten der jeweiligen Dateien\n• Zeigt die Fotos auf einer Karte an, gruppiert nach Ort\n• Erfordert Piwigo 13 oder höher\n• Behebt Fehler und verbessert die Benutzeroberfläche"
           }
         },
         "en" : {
