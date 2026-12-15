@@ -209,6 +209,13 @@ extension SettingsViewController: UITableViewDelegate
                                                comment: "Install the rotateImage plugin…"),
                                 pwgRotateImagePluginName)
             }
+        case .cache:
+            // Data and images are cached per server, uploads per account
+            footer = String(localized: "settingsFooter_cache",
+                            comment: "Data, thumbnails, photos and videos are cached for this server and shared by its accounts.")
+            if userData.hasUploadRights {
+                footer += " " + String(localized: "settingsFooter_cacheUploads", comment: "Uploads belong to this account.")
+            }
         case .about:
             footer = ServerVars.shared.pwgStatistics
         default:

@@ -792,16 +792,20 @@ public final class AlbumProvider {
     /**
      Return number of albums stored in cache
      */
-    public func getObjectCount(inContext taskContext: NSManagedObjectContext) -> Int64 {
+    /// Number of albums of the current user, or of all the users of the current server
+    /// (the cache of a server is shown and cleared for all its accounts in Settings)
+    public func getObjectCount(ofAllAccounts: Bool = false, inContext taskContext: NSManagedObjectContext) -> Int64 {
         
         // Create a fetch request for the Album entity
         let fetchRequest = NSFetchRequest<NSNumber>(entityName: "Album")
         fetchRequest.resultType = .countResultType
         
-        // Select albums of the current server and user only
+        // Select albums of the current server, and of the current user unless all accounts are counted
         var andPredicates = [NSPredicate]()
         andPredicates.append(NSPredicate(format: "user.server.path == %@", ServerVars.shared.serverPath))
-        andPredicates.append(NSPredicate(format: "user.username == %@", ServerVars.shared.username))
+        if ofAllAccounts == false {
+            andPredicates.append(NSPredicate(format: "user.username == %@", ServerVars.shared.username))
+        }
         fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: andPredicates)
         
         // Fetch number of objects
@@ -820,16 +824,19 @@ public final class AlbumProvider {
     /**
      Clear cached Core Data album entry
      */
-    public func clearAll() {
+    /// Deletes the albums of the current user, or of all the users of the current server
+    public func clearAll(ofAllAccounts: Bool = false) {
         
         // Create a fetch request for the Album entity
         let fetchRequest = Album.fetchRequest()
         fetchRequest.sortDescriptors = [NSSortDescriptor(key: #keyPath(Album.globalRank), ascending: true)]
         
-        // Select albums of the current server and user only
+        // Select albums of the current server, and of the current user unless all accounts are cleared
         var andPredicates = [NSPredicate]()
         andPredicates.append(NSPredicate(format: "user.server.path == %@", ServerVars.shared.serverPath))
-        andPredicates.append(NSPredicate(format: "user.username == %@", ServerVars.shared.username))
+        if ofAllAccounts == false {
+            andPredicates.append(NSPredicate(format: "user.username == %@", ServerVars.shared.username))
+        }
         fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: andPredicates)
         fetchRequest.returnsObjectsAsFaults = true
         fetchRequest.shouldRefreshRefetchedObjects = true

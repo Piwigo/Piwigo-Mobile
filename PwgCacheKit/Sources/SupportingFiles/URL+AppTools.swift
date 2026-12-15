@@ -53,6 +53,15 @@ extension URL {
         return size(of: onlyVideos)
     }
 
+    // Returns the total size of the files of the folder whose names start with one of the prefixes
+    public func folderSize(ofFilesWithPrefixes prefixes: [String]) -> UInt64 {
+        let files = folderContents().filter { file in
+            let fileName = file.lastPathComponent
+            return prefixes.contains { fileName.hasPrefix($0) }
+        }
+        return size(of: files)
+    }
+
     // Returns the total sizes of photos and of videos in the folder, listed once
     public var photoAndVideoFolderSizes: (photos: UInt64, videos: UInt64) {
         var photos = UInt64.zero, videos = UInt64.zero

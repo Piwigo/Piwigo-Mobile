@@ -129,15 +129,19 @@ final class ClearCache
         }
     }
 
-    static func clearData(completion: @escaping () -> Void) {
+    /// Clears the data of the current server, for all its accounts, and the upload requests of the current account.
+    /// Locations, i.e. the names of places shared by all servers, are only cleared with the whole cache.
+    static func clearData(includingLocations: Bool = false, completion: @escaping () -> Void) {
         // Cancel tasks
         cancelTasks {
             // Erase data
             UploadProvider().clearAll()
-            LocationProvider().clearAll()
+            if includingLocations {
+                LocationProvider().clearAll()
+            }
             TagProvider().clearAll()
             ImageProvider().clearAll()
-            AlbumProvider().clearAll()
+            AlbumProvider().clearAll(ofAllAccounts: true)
             
             // Clean directories (if anything left)
             cleanDirectories {
@@ -183,9 +187,9 @@ final class ClearCache
     }
     
     static func cleanDirectories(completion: @escaping () -> Void) {
-        // Clean up Uploads directory (if any left)
+        // Clean up Uploads directory (if any left), keeping the files of the uploads of other accounts
         Task { @UploadManagerActor in
-            UploadManager.shared.deleteFilesInUploadsDirectory()
+            UploadManager.shared.deleteFilesOfNoUploadRequest()
             
             // Performs next tasks after emptying the Uploads directory
             completion()

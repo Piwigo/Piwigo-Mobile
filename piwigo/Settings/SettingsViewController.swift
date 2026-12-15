@@ -125,12 +125,16 @@ final class SettingsViewController: UIViewController {
         // kept the main thread busy for 0.45 s on an iPhone 16 Pro, delaying the opening of the view
         let serverUUID = server.uuid
         let thumbnailSizes = self.getThumbnailSizes(), photoSizes = self.getPhotoSizes()
+        // The Uploads directory is shared by all servers and accounts: only the files of the requests
+        // of the current account are measured
         let uploadCount = userData.hasUploadRights ? server.getUploadCount(inContext: mainContext) : nil
+        let uploadPrefixes = userData.hasUploadRights ? UploadProvider().getFilePrefixes(inContext: mainContext) : []
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let cacheSizes = Server.getCacheSizes(ofServerWithUUID: serverUUID, thumbnailSizes: thumbnailSizes,
                                                   photoSizes: photoSizes)
+            let uploadsSize = DataDirectories.appUploadsDirectory.folderSize(ofFilesWithPrefixes: uploadPrefixes)
             let uploadsDirectorySize = uploadCount == nil ? nil :
-                ByteCountFormatter.string(fromByteCount: Int64(DataDirectories.appUploadsDirectory.folderSize), countStyle: .file)
+                ByteCountFormatter.string(fromByteCount: Int64(uploadsSize), countStyle: .file)
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.thumbCacheSize = cacheSizes.thumbnails

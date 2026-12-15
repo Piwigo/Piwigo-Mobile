@@ -54,14 +54,12 @@ public final nonisolated class Server: NSManagedObject, Identifiable {
     
     
     // MARK: - Cache Management
-    /// Number of locations, albums, images and tags in cache, shown as a number of objects in Settings
+    /// Number of albums, images and tags of the server in cache, of all its accounts, shown as a number of objects
+    /// in Settings. Locations, i.e. the names of places, are shared by all servers and are not counted.
     public func getObjectCount(inContext taskContext: NSManagedObjectContext) -> Int64 {
         // A size in bytes cannot be given: the store holds the data of all servers and accounts.
         // (It does shrink after deletions: Core Data vacuums and checkpoints it after a save.)
-
-        // Calculate number of objects in background thread
-        var totalCount = LocationProvider().getObjectCount(inContext: taskContext)
-        totalCount += AlbumProvider().getObjectCount(inContext: taskContext)
+        var totalCount = AlbumProvider().getObjectCount(ofAllAccounts: true, inContext: taskContext)
         totalCount += ImageProvider().getObjectCount(inContext: taskContext)
         totalCount += TagProvider().getObjectCount(inContext: taskContext)
         return totalCount

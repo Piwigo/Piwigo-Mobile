@@ -66054,6 +66054,256 @@
         }
       }
     },
+    "settingsFooter_cache" : {
+      "comment" : "Data, thumbnails, photos and videos are cached for this server and shared by its accounts.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتم تخزين البيانات والصور المصغرة والصور ومقاطع الفيديو مؤقتًا لهذا الخادم، وتتشاركها حساباته."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data, miniatury, fotky a videa se ukládají do mezipaměti pro tento server a sdílejí je jeho účty."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data, miniaturer, billeder og videoer gemmes i cachen for denne server og deles af dens konti."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten, Miniaturfotos, Fotos und Videos werden für diesen Server zwischengespeichert und von seinen Konten gemeinsam genutzt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data, thumbnails, photos and videos are cached for this server and shared by its accounts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos, miniaturas, fotos y vídeos se almacenan en caché para este servidor y los comparten sus cuentas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les données, vignettes, photos et vidéos sont mises en cache pour ce serveur et partagées par ses comptes."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az adatok, bélyegképek, fotók és videók ehhez a szerverhez kerülnek a gyorsítótárba, és a szerver fiókjai közösen használják őket."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data, gambar mini, gambar, dan video disimpan dalam cache untuk server ini dan dipakai bersama oleh akun-akunnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dati, anteprime, immagini e video sono memorizzati nella cache per questo server e condivisi dai suoi account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データ、サムネイル、写真、ビデオはこのサーバ用にキャッシュされ、そのアカウント間で共有されます。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegevens, miniaturen, foto's en video's worden voor deze server in de cache bewaard en gedeeld door de accounts ervan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dane, miniatury, zdjęcia i filmy są przechowywane w pamięci podręcznej dla tego serwera i współdzielone przez jego konta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados, miniaturas, fotos e vídeos ficam em cache para este servidor e são compartilhados por suas contas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dados, miniaturas, fotografias e vídeos ficam em cache para este servidor e são partilhados pelas suas contas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные, миниатюры, фото и видео кэшируются для этого сервера и общие для всех его учётных записей."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data, miniatyrbilder, bilder och videor cachelagras för den här servern och delas av dess konton."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дані, мініатюри, фото та відео кешуються для цього сервера й спільні для всіх його облікових записів."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据、缩略图、照片和视频按此服务器缓存，由其所有账户共享。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料、縮圖、照片和影片依此伺服器快取，由其所有帳號共用。"
+          }
+        }
+      }
+    },
+    "settingsFooter_cacheUploads" : {
+      "comment" : "Uploads belong to this account.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تخص التحميلات هذا الحساب."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahrávání patří k tomuto účtu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploads hører til denne konto."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochgeladene Elemente gehören zu diesem Konto."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploads belong to this account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las subidas pertenecen a esta cuenta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les transferts appartiennent à ce compte."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A feltöltések ehhez a fiókhoz tartoznak."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unggahan milik akun ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I caricamenti appartengono a questo account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップロードはこのアカウントに属します。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploads horen bij dit account."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przesyłane pliki należą do tego konta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os envios pertencem a esta conta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os carregamentos pertencem a esta conta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выгрузки относятся к этой учётной записи."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppladdningar hör till det här kontot."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вивантаження належать цьому обліковому запису."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上传属于此账户。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上傳屬於此帳號。"
+          }
+        }
+      }
+    },
     "settingsFooter_formats" : {
       "comment" : "The server accepts the following file formats",
       "localizations" : {
