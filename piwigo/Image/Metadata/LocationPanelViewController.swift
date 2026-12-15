@@ -820,6 +820,7 @@ extension LocationPanelViewController: @MainActor CLLocationManagerDelegate
 struct LocationPanelPhoto {
     let imageID: Int64
     let coordinate: CLLocationCoordinate2D
+    /// Nil on the map of the cache, which only builds the URL when the thumbnail is loaded
     let thumbnailURL: URL?
     let thumbnailSize: pwgImageSize
     let serverID: String?

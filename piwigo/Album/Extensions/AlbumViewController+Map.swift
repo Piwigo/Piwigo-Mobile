@@ -145,6 +145,9 @@ final class AlbumMapViewController: UIViewController
     private var annotationsByID = [Int64: LocationPhotoAnnotation]()
     private lazy var grouper = LocationPhotoGrouper(mapView: mapView)
     private var photosByID = [Int64: LocationPanelPhoto]()
+    /// The URL of a thumbnail is only built when it is loaded: building those of all photos took 0.8 s
+    /// for 12,000 photos on an iPhone 16 Pro, delaying the opening of the map
+    private var objectIDsByID = [Int64: NSManagedObjectID]()
     /// Thumbnails are loaded when their annotation views appear
     private var requestedThumbnailIDs = Set<Int64>()
     private let annotationViews = NSHashTable<LocationPhotoAnnotationView>.weakObjects()
@@ -443,14 +446,16 @@ final class AlbumMapViewController: UIViewController
     /// The annotations follow the photos of the cache: photos loaded while the map is shown appear on it
     private func updateAnnotations() {
         var newPhotos = [Int64: LocationPanelPhoto]()
+        var newObjectIDs = [Int64: NSManagedObjectID]()
         for image in images.fetchedObjects ?? [] {
             let coordinate = CLLocationCoordinate2D(latitude: image.latitude, longitude: image.longitude)
             guard CLLocationCoordinate2DIsValid(coordinate) else { continue }
             newPhotos[image.pwgID] = LocationPanelPhoto(imageID: image.pwgID, coordinate: coordinate,
-                                                        thumbnailURL: image.url(forMaxSize: thumbnailSize),
-                                                        thumbnailSize: thumbnailSize,
+                                                        thumbnailURL: nil, thumbnailSize: thumbnailSize,
                                                         serverID: image.server?.uuid, fileSize: image.fileSize)
+            newObjectIDs[image.pwgID] = image.objectID
         }
+        objectIDsByID = newObjectIDs
 
         // Photos removed or moved
         for (imageID, annotation) in annotationsByID {
@@ -651,13 +656,16 @@ final class AlbumMapViewController: UIViewController
 
     /// Thumbnails from the cache, or downloaded as in the album, when a view without thumbnail appears
     private func loadThumbnail(ofImageWithID imageID: Int64) {
-        guard requestedThumbnailIDs.contains(imageID) == false, let photo = photosByID[imageID] else { return }
+        guard requestedThumbnailIDs.contains(imageID) == false, let photo = photosByID[imageID],
+              let objectID = objectIDsByID[imageID],
+              let image = (try? mainContext.existingObject(with: objectID)) as? Image else { return }
         requestedThumbnailIDs.insert(imageID)
+        let thumbnailURL = image.url(forMaxSize: photo.thumbnailSize)
         let scale = max(traitCollection.displayScale, 1)
         let pixelSize = CGSize(width: LocationPhotoAnnotationView.side * scale, height: LocationPhotoAnnotationView.side * scale)
         Task { [weak self] in
             await ImageDownloader.shared.getImage(withID: imageID, ofSize: photo.thumbnailSize, type: .image,
-                                                  atURL: photo.thumbnailURL, fromServer: photo.serverID,
+                                                  atURL: thumbnailURL, fromServer: photo.serverID,
                                                   fileSize: photo.fileSize) { fileURL in
                 let thumbnail = ImageUtilities.downsample(imageAt: fileURL, to: pixelSize, for: .image)
                 Task { @MainActor in self?.setThumbnail(thumbnail, ofImageWithID: imageID) }
@@ -727,21 +735,51 @@ final class AlbumMapViewController: UIViewController
             if largest.isEmpty == false, largest.count < points.count {
                 frame(largest, zoomingOnLargestGroup: false)
             }
-        } else if let largest = LocationPanelViewController.groups(of: points, fittingIn: window).first {
-            mapView.setCenter(largest.centre, animated: false)
+        } else {
+            let largest = Self.largestGroup(of: points, fittingIn: window)
+            let rect = largest.reduce(MKMapRect.null) { $0.union(MKMapRect(origin: $1, size: MKMapSize())) }
+            guard rect.isNull == false else { return }
+            mapView.setCenter(MKMapPoint(x: rect.midX, y: rect.midY).coordinate, animated: false)
         }
     }
 
-    /// Points of the largest group fitting in the window, as the first group of LocationPanelViewController.groups()
+    /// Points of the largest group fitting in the window, found in a time proportional to the number of points:
+    /// the points are counted in cells a quarter of the window wide and high, and the block of 4 × 4 cells
+    /// holding the most points is retained. Testing every point against every other one, as the first group
+    /// of LocationPanelViewController.groups() does, took 13 s for 12,000 photos on an iPhone 16 Pro.
     private static func largestGroup(of points: [MKMapPoint], fittingIn window: MKMapSize) -> [MKMapPoint] {
-        var best = [MKMapPoint]()
-        for point in points {
-            let area = MKMapRect(x: point.x - window.width / 2, y: point.y - window.height / 2,
-                                 width: window.width, height: window.height)
-            let members = points.filter { area.contains($0) }
-            if members.count > best.count { best = members }
+        guard points.isEmpty == false, window.width > 0, window.height > 0 else { return points }
+        struct Cell: Hashable {
+            let column: Int, row: Int
         }
-        return best
+        let steps = 4
+        let cellWidth = window.width / Double(steps), cellHeight = window.height / Double(steps)
+        func cell(of point: MKMapPoint) -> Cell {
+            Cell(column: Int((point.x / cellWidth).rounded(.down)), row: Int((point.y / cellHeight).rounded(.down)))
+        }
+
+        var countByCell = [Cell: Int]()
+        for point in points {
+            countByCell[cell(of: point), default: 0] += 1
+        }
+        // Blocks of cells, identified by their top-left cell: a block is as wide and high as the window
+        var countByBlock = [Cell: Int]()
+        for (cell, count) in countByCell {
+            for column in (cell.column - steps + 1)...cell.column {
+                for row in (cell.row - steps + 1)...cell.row {
+                    countByBlock[Cell(column: column, row: row), default: 0] += count
+                }
+            }
+        }
+        // The same block is retained at each opening when several hold as many points
+        guard let best = countByBlock.max(by: {
+            ($0.value, -$0.key.column, -$0.key.row) < ($1.value, -$1.key.column, -$1.key.row)
+        })?.key else { return points }
+        let columns = best.column..<(best.column + steps), rows = best.row..<(best.row + steps)
+        return points.filter {
+            let cell = cell(of: $0)
+            return columns.contains(cell.column) && rows.contains(cell.row)
+        }
     }
 
     /// Margins keeping the thumbnails inside the part of the map which is not under the bars
