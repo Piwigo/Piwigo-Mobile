@@ -81,14 +81,6 @@ public actor UploadManagerActor {
         uploadIDsToTransfer.removeAll(where: { uploadIDs.contains($0) })
     }
     
-    public func removeAllUploads() async {
-        uploadIDsToPrepare.removeAll()
-        uploadIDsToTransfer.removeAll()
-        
-        // Update badge and default album view button
-        await UploadManager.shared.updateNberOfUploadsToComplete()
-    }
-    
     
     // MARK: - Retries of Transient Failures
     /// Number of times a request whose transfer failed in a way worth retrying is re-attempted

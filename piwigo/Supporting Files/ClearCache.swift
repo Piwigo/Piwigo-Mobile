@@ -165,17 +165,23 @@ final class ClearCache
         }
     }
     
+    /// Cancels the uploads of the current account, whose requests are about to be cleared, and the other tasks.
+    /// The uploads of the other accounts keep their requests, so their tasks are left running.
     static func cancelTasks(completion: @escaping () -> Void) {
         Task(priority: .utility) { @UploadManagerActor in
             UploadVars.shared.isPaused = true
-            await UploadManagerActor.shared.removeAllUploads()
+            /// Completed requests are neither queued nor transferred: only pending ones are cancelled
+            let uploadIDs = UploadProvider().getIDsOfPendingUploads(
+                inContext: DataController.shared.newTaskContext(autoMergingChanges: false)).0
+            await UploadManagerActor.shared.removeUploads(withIDs: uploadIDs)
             
-            // Cancel upload tasks, then other tasks
+            // Cancel the upload tasks of these requests, which carry their identifier, then other tasks
+            let uploadURIs = Set(uploadIDs.map { $0.uriRepresentation().absoluteString })
             let allUploadTasks = await UploadSessionManager.shared.allTasks()
-            allUploadTasks.forEach({$0.cancel()})
-            
-            // Update badge and upload queue button
-            UploadManager.shared.updateNberOfUploadsToComplete()
+            allUploadTasks.filter { task in
+                guard let uploadURI = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID) else { return false }
+                return uploadURIs.contains(uploadURI)
+            }.forEach { $0.cancel() }
 
             // Cancel other tasks
             let allDataTasks = await dataSession.allTasks
@@ -190,6 +196,9 @@ final class ClearCache
         // Clean up Uploads directory (if any left), keeping the files of the uploads of other accounts
         Task { @UploadManagerActor in
             UploadManager.shared.deleteFilesOfNoUploadRequest()
+
+            // Update badge and upload queue button now that the upload requests are deleted
+            UploadManager.shared.updateNberOfUploadsToComplete()
             
             // Performs next tasks after emptying the Uploads directory
             completion()
