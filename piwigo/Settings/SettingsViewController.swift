@@ -120,7 +120,7 @@ final class SettingsViewController: UIViewController {
         // Calculate cache sizes
         guard let server = try? ServerProvider().getCurrentServer(inContext: mainContext)
         else { preconditionFailure("!!! User not provided !!!!") }
-        self.dataCacheSize = server.getAlbumImageCount(inContext: mainContext)
+        self.dataCacheSize = getDataCacheSize(of: server)
         // The folders are measured in the background: listing thousands of cached files
         // kept the main thread busy for 0.45 s on an iPhone 16 Pro, delaying the opening of the view
         let serverUUID = server.uuid

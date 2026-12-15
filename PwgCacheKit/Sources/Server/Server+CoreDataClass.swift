@@ -54,20 +54,17 @@ public final nonisolated class Server: NSManagedObject, Identifiable {
     
     
     // MARK: - Cache Management
-    public func getAlbumImageCount(inContext taskContext: NSManagedObjectContext) -> String {
-        // WAL checkpointing is not controllable ► not an appropriate solution
-//        let dataURL = DataDirectories.appGroupDirectory
-//        let folderSize = dataURL.folderSize
-//        return ByteCountFormatter.string(fromByteCount: Int64(folderSize), countStyle: .file)
-        
+    /// Number of locations, albums, images and tags in cache, shown as a number of objects in Settings
+    public func getObjectCount(inContext taskContext: NSManagedObjectContext) -> Int64 {
+        // A size in bytes cannot be given: the store holds the data of all servers and accounts.
+        // (It does shrink after deletions: Core Data vacuums and checkpoints it after a save.)
+
         // Calculate number of objects in background thread
         var totalCount = LocationProvider().getObjectCount(inContext: taskContext)
         totalCount += AlbumProvider().getObjectCount(inContext: taskContext)
         totalCount += ImageProvider().getObjectCount(inContext: taskContext)
         totalCount += TagProvider().getObjectCount(inContext: taskContext)
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        return formatter.string(from: totalCount as NSNumber) ?? "NaN"
+        return totalCount
     }
 
     public func getUploadCount(inContext taskContext: NSManagedObjectContext) -> String {

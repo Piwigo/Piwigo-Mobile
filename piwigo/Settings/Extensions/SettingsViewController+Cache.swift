@@ -31,6 +31,14 @@ extension SettingsViewController
         let thumbSize = max(AlbumVars.shared.defaultThumbnailSize, AlbumVars.shared.defaultAlbumThumbnailSize)
         return Set(allSizes.filter({$0.rawValue > thumbSize}))
     }
+
+    // MARK: - Cached Data
+    /// Number of objects in cache, e.g. "12,345 objects"
+    func getDataCacheSize(of server: Server) -> String {
+        let count = server.getObjectCount(inContext: mainContext)
+        return String.localizedStringWithFormat(
+            String(localized: "settings_databaseObjects", comment: "%lld objects"), count)
+    }
     
     
     // MARK: - Update Cache Cells
@@ -95,7 +103,7 @@ extension SettingsViewController
                         self.mainContext.saveIfNeeded()
 
                         // Refresh Settings cell related with data
-                        self.dataCacheSize = server.getAlbumImageCount(inContext: self.mainContext)
+                        self.dataCacheSize = self.getDataCacheSize(of: server)
                     }
                     
                     // Will fetch all album data recursively when fetching the root album
@@ -214,7 +222,7 @@ extension SettingsViewController
                         server.clearCachedImages(ofSizes: Set(pwgImageSize.allCases), exceptVideos: false)
                         
                         // Refresh variables and cells
-                        self.dataCacheSize = server.getAlbumImageCount(inContext: self.mainContext)
+                        self.dataCacheSize = self.getDataCacheSize(of: server)
                         var sizes = self.getThumbnailSizes()
                         self.thumbCacheSize = server.getCacheSize(forImageSizes: sizes)
                         sizes = self.getPhotoSizes()
