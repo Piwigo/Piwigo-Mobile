@@ -296,6 +296,11 @@ public final class DataMigrator: NSObject, Sendable {
                 }
                 
                 // Perform a migration
+                /// A step with an inferred mapping model reports no progress: the progress bar advances
+                /// according to the time this step should take, deduced from the size of the store.
+                if migrationStep.isInferred {
+                    announceStepWithoutProgress(forStoreAt: currentURL)
+                }
                 do {
                     try manager.migrateStore(from: currentURL, type: .sqlite, options: nil,
                                              mapping: migrationStep.mappingModel,
@@ -329,6 +334,7 @@ public final class DataMigrator: NSObject, Sendable {
             }
             
             DataMigrator.logger.notice("Migration step \(index + 1)/\(migrationSteps.count): Completed")
+            updateProgressBar(1)
         }
         
         // Replace original store with new store if old and new URLs are identical
@@ -671,6 +677,18 @@ extension DataMigrator {
         OperationQueue.current?.operations.first?.isCancelled ?? false
     }
     
+    /// Tells the DataMigrationViewController that a step reporting no progress begins, with the size of the store
+    /// in bytes, from which it estimates the time the step takes. The progress bar is reset to 0.
+    func announceStepWithoutProgress(forStoreAt storeURL: URL) {
+        let storeSize = (try? storeURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        DispatchQueue.main.async {
+            let userInfo: [String : Any] = ["progress" : NSNumber(value: Float(0)),
+                                            "storeSize" : NSNumber(value: Int64(storeSize))]
+            NotificationCenter.default.post(name: Notification.Name.pwgMigrationProgressUpdated,
+                                            object: nil, userInfo: userInfo)
+        }
+    }
+
     // Updates the progress bar of the DataMigrationViewController
     func updateProgressBar(_ progress: Float) {
         DispatchQueue.main.async {

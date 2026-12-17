@@ -16,6 +16,8 @@ struct DataMigrationStep {
     let sourceModel: NSManagedObjectModel
     let destinationModel: NSManagedObjectModel
     let mappingModel: NSMappingModel
+    /// Whether the mapping model is inferred: such a step reports no progress (no migration policy is called)
+    let isInferred: Bool
     
 
     // MARK: - Initialisation
@@ -23,30 +25,24 @@ struct DataMigrationStep {
         let sourceModel = NSManagedObjectModel.managedObjectModel(forVersion: sourceVersion)
         let destinationModel = NSManagedObjectModel.managedObjectModel(forVersion: destinationVersion)
         
-        guard let mappingModel = DataMigrationStep.mappingModel(fromSourceModel: sourceModel,
-                                                                toDestinationModel: destinationModel) else {
+        // First, search for a custom migration mapping existing in the bundle (Standard migration),
+        // then try and infer a mapping model (Lightweight migration)
+        let customMapping = DataMigrationStep.customMappingModel(fromSourceModel: sourceModel,
+                                                                  toDestinationModel: destinationModel)
+        guard let mappingModel = customMapping
+                ?? DataMigrationStep.inferredMappingModel(fromSourceModel: sourceModel,
+                                                          toDestinationModel: destinationModel) else {
             fatalError("Expected modal mapping not present")
         }
         
         self.sourceModel = sourceModel
         self.destinationModel = destinationModel
         self.mappingModel = mappingModel
+        self.isInferred = customMapping == nil
     }
     
 
     // MARK: - Mapping
-    private static func mappingModel(fromSourceModel sourceModel: NSManagedObjectModel,
-                                     toDestinationModel destinationModel: NSManagedObjectModel) -> NSMappingModel? {
-        // First, search for a custom migration mapping existing in the bundle (Standard migration)
-        guard let customMapping = customMappingModel(fromSourceModel: sourceModel,
-                                                     toDestinationModel: destinationModel) else {
-            // Try and infer a mapping model (Lightweight migration)
-            return inferredMappingModel(fromSourceModel:sourceModel,
-                                        toDestinationModel: destinationModel)
-        }
-        return customMapping
-    }
-    
     private static func inferredMappingModel(fromSourceModel sourceModel: NSManagedObjectModel,
                                              toDestinationModel destinationModel: NSManagedObjectModel) -> NSMappingModel? {
         return try? NSMappingModel.inferredMappingModel(forSourceModel: sourceModel,

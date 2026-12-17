@@ -97,6 +97,7 @@ class DataMigrationViewController: UIViewController {
         // Prevent the device from locking itself, and iOS from suspending the app, during the migration
         UIApplication.shared.isIdleTimerDisabled = true
         isMigrationInterrupted = false
+        stopEstimatedProgress()
         progressView.progress = 0
         
         // Perform migration in background task to prevent triggering watchdog after 10 s
@@ -255,13 +256,65 @@ class DataMigrationViewController: UIViewController {
     }
     
     @objc func updateProgress(_ notification: Notification) {
-        guard let progressString = notification.userInfo?["progress"] as? Float else { return }
-        progressView.progress = Float(progressString)
+        guard let progress = notification.userInfo?["progress"] as? Float else { return }
+        stopEstimatedProgress()
+        progressView.progress = progress
+        
+        // A step reporting no progress begins: advance the bar according to the time it should take
+        if let storeSize = notification.userInfo?["storeSize"] as? Int64, storeSize > 0 {
+            startEstimatedProgress(lasting: Self.estimatedDuration(ofStepForStoreOfSize: storeSize))
+        }
     }
     
     deinit {
         // Unregister all observers
         NotificationCenter.default.removeObserver(self)
+    }
+    
+    
+    // MARK: - Estimated Progress
+    /// Advances the progress bar during the migration steps which report no progress,
+    /// i.e. those whose mapping model is inferred
+    private var estimatedProgressTimer: Timer?
+    
+    /// The bar advances up to this value at the estimated end of the step, and jumps to 1 when the step completes
+    private static let estimatedProgressMax: Float = 0.9
+    
+    /**
+     Time taken by an inferred migration step, proportional to the size of the store and inversely proportional
+     to the single-core score of the processor. The migration 0P → 0Q of a 411.9 MB store holding 40,000 images took:
+     — 10.0 s for the step (12.1 s in all) on an iPad Pro 11-inch 2018 (A12X, score 1340), i.e. 13,400 score·s,
+     — 4.3 s in all on an iPhone 16 Pro (A18 Pro, score 2890), i.e. about 3.6 s for the step and 10,400 score·s.
+     The average, 11,900 score·s, gives 19 s for the step on an iPhone 6s with the same store.
+     */
+    private static func estimatedDuration(ofStepForStoreOfSize storeSize: Int64) -> TimeInterval {
+        let referenceStoreSize = 411_900_000.0      // bytes
+        let referenceScoreSeconds = 11_900.0        // single-core score × seconds for the reference store
+        let score = Double(max(UIDevice.current.singleCoreScore, 1))
+        return max(referenceScoreSeconds / score * Double(storeSize) / referenceStoreSize, 0.5)
+    }
+    
+    @MainActor
+    private func startEstimatedProgress(lasting duration: TimeInterval) {
+        let startDate = Date()
+        let startProgress = progressView.progress
+        let span = max(Self.estimatedProgressMax - startProgress, 0)
+        estimatedProgressTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { [weak self] timer in
+            MainActor.assumeIsolated {
+                guard let self else { timer.invalidate(); return }
+                // Eases out, so that the bar slows down when approaching the end of the estimated duration
+                let fraction = Float(min(Date().timeIntervalSince(startDate) / duration, 1))
+                self.progressView.progress = startProgress + span * (1 - (1 - fraction) * (1 - fraction))
+                if fraction >= 1 { self.stopEstimatedProgress() }
+            }
+        }
+        RunLoop.main.add(estimatedProgressTimer!, forMode: .common)
+    }
+    
+    @MainActor
+    private func stopEstimatedProgress() {
+        estimatedProgressTimer?.invalidate()
+        estimatedProgressTimer = nil
     }
     
     

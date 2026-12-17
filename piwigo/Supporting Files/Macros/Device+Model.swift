@@ -860,4 +860,108 @@ extension UIDevice {
             return 16384
         }
     }
+
+
+    // MARK: - Processor Performance
+    /**
+     Geekbench single-core score of the processor, used to estimate how long a task will take on this device.
+     Scores of Geekbench 7 (browser.geekbench.com/ios-benchmarks, 17 December 2026). The processors older than
+     the A12 are not listed: their Geekbench 5 scores were multiplied by 1.16, the ratio observed for the A12 to A14.
+     Unknown devices, i.e. those released after this list, are assumed to be as fast as the most recent ones.
+     */
+    var singleCoreScore: Int {
+        switch identifier {
+        // MARK: iPhone
+        case "iPhone8,1", "iPhone8,2", "iPhone8,4":                 // A9 (extrapolated)
+            return 630
+        case "iPhone9,1", "iPhone9,2", "iPhone9,3", "iPhone9,4":    // A10 Fusion (extrapolated)
+            return 860
+        case "iPhone10,1", "iPhone10,2", "iPhone10,3",
+             "iPhone10,4", "iPhone10,5", "iPhone10,6":              // A11 Bionic (extrapolated)
+            return 1070
+        case "iPhone11,2", "iPhone11,4", "iPhone11,6":              // A12 Bionic
+            return 1280
+        case "iPhone11,8":                                          // A12 Bionic (iPhone XR)
+            return 1050
+        case "iPhone12,1", "iPhone12,3", "iPhone12,5":              // A13 Bionic
+            return 1490
+        case "iPhone12,8":                                          // A13 Bionic (iPhone SE 2nd gen.)
+            return 1400
+        case "iPhone13,1", "iPhone13,2", "iPhone13,3", "iPhone13,4": // A14 Bionic
+            return 1870
+        case "iPhone14,2", "iPhone14,3", "iPhone14,4", "iPhone14,5",
+             "iPhone14,6", "iPhone14,7", "iPhone14,8":              // A15 Bionic
+            return 2050
+        case "iPhone15,2", "iPhone15,3", "iPhone15,4", "iPhone15,5": // A16 Bionic
+            return 2310
+        case "iPhone16,1", "iPhone16,2":                            // A17 Pro
+            return 2500
+        case "iPhone17,3", "iPhone17,4", "iPhone17,5":              // A18
+            return 2780
+        case "iPhone17,1", "iPhone17,2":                            // A18 Pro
+            return 2890
+        case "iPhone18,3", "iPhone18,5":                            // A19
+            return 2960
+        case "iPhone18,1", "iPhone18,2", "iPhone18,4":              // A19 Pro
+            return 3120
+        case "iPhone19,2", "iPhone19,3", "iPhone19,4", "iPhone19,7": // A20 Pro
+            return 3970
+
+        // MARK: iPad
+        case "iPad5,1", "iPad5,2":                                  // A8 (extrapolated)
+            return 370
+        case "iPad5,3", "iPad5,4":                                  // A8X (extrapolated)
+            return 440
+        case "iPad6,11", "iPad6,12":                                // A9 (extrapolated)
+            return 630
+        case "iPad6,3", "iPad6,4", "iPad6,7", "iPad6,8":            // A9X (extrapolated)
+            return 750
+        case "iPad7,5", "iPad7,6", "iPad7,11", "iPad7,12":          // A10 Fusion (extrapolated)
+            return 860
+        case "iPad7,1", "iPad7,2", "iPad7,3", "iPad7,4":            // A10X Fusion (extrapolated)
+            return 960
+        case "iPad11,1", "iPad11,2", "iPad11,3", "iPad11,4",
+             "iPad11,6", "iPad11,7":                                // A12 Bionic
+            return 1210
+        case "iPad8,1", "iPad8,2", "iPad8,3", "iPad8,4",
+             "iPad8,5", "iPad8,6", "iPad8,7", "iPad8,8":            // A12X Bionic
+            return 1340
+        case "iPad8,9", "iPad8,10", "iPad8,11", "iPad8,12":         // A12Z Bionic
+            return 1380
+        case "iPad12,1", "iPad12,2":                                // A13 Bionic
+            return 1490
+        case "iPad13,1", "iPad13,2", "iPad13,18", "iPad13,19":      // A14 Bionic
+            return 1880
+        case "iPad14,1", "iPad14,2":                                // A15 Bionic
+            return 1910
+        case "iPad13,4", "iPad13,5", "iPad13,6", "iPad13,7",
+             "iPad13,8", "iPad13,9", "iPad13,10", "iPad13,11",
+             "iPad13,16", "iPad13,17":                              // M1
+            return 2160
+        case "iPad15,7", "iPad15,8":                                // A16
+            return 2350
+        case "iPad14,3", "iPad14,4", "iPad14,5", "iPad14,6",
+             "iPad14,8", "iPad14,9", "iPad14,10", "iPad14,11":      // M2
+            return 2360
+        case "iPad16,1", "iPad16,2":                                // A17 Pro
+            return 2510
+        case "iPad15,3", "iPad15,4", "iPad15,5", "iPad15,6":        // M3
+            return 2750
+        case "iPad16,3", "iPad16,4", "iPad16,5", "iPad16,6",
+             "iPad16,8", "iPad16,9", "iPad16,10", "iPad16,11":      // M4
+            return 3210
+        case "iPad17,1", "iPad17,2", "iPad17,3", "iPad17,4":        // M5
+            return 3550
+        case "iPad19,1", "iPad19,2":                                // A20 Pro
+            return 3960
+
+        // MARK: iPod touch
+        case "iPod9,1":                                             // A10 Fusion (extrapolated)
+            return 860
+
+        // MARK: Simulator and unknown devices
+        default:
+            return 3000
+        }
+    }
 }
