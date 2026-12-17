@@ -103,13 +103,23 @@ extension AppDelegate
 
             // Remember when the task started to log its duration
             let startTime = Date.timeIntervalSinceReferenceDate
-            var nberOfAlbums = 0, nberOfImages = 0
+            var nberOfAlbums = 0, nberOfImages = 0, nberOfNewImages = 0
+            /// An import which fails may have added images beforehand, whose number is then unknown
+            var isImporting = false
 
             // Defer finishing code to manage unhandled errors or crashes
             var success = false
             defer {
                 // Schedule the next listing (albums might remain)
                 self.scheduleImageListing()
+
+                // Request the details of the images added to the cache, even if the listing was interrupted
+                if nberOfNewImages > 0 || isImporting {
+                    AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' added \(nberOfNewImages)\(isImporting ? " or more" : "") images to the cache.")
+                    /// Scheduled directly, i.e. even if the app is active or if the details were already requested
+                    CacheVars.shared.shouldFetchImageDetails = true
+                    self.scheduleImageInfos()
+                }
 
                 // Inform the background task scheduler that the task is complete.
                 task.setTaskCompleted(success: success)
@@ -158,7 +168,9 @@ extension AppDelegate
                         let (paging, images) = try await JSONManager.shared.getImages(ofAlbumsWithIDs: albumIDs,
                                                                                       fromPage: page, perPage: perPage)
                         if Task.isCancelled { return }
-                        try await imageProvider.importImagesOfSeveralAlbums(images)
+                        isImporting = true
+                        nberOfNewImages += try await imageProvider.importImagesOfSeveralAlbums(images)
+                        isImporting = false
                         nberOfImages += images.count
 
                         // Last page? The server returns the number of images per page it applied.

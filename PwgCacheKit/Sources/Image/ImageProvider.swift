@@ -115,6 +115,18 @@ public final class ImageProvider {
         /// The number of images of the album is not incremented here: it is adopted as a whole from
         /// the count returned by the server when the lounge is emptied, see emptyLounge().
         try? await self.importImages([imageData], inAlbum: albumId, sort: .albumDefault)
+        Self.didAddImages()
+    }
+    
+    /**
+     Requests the background task fetching the details of the images in cache.
+     To be called after importing images uploaded by the user, not before: the background task might otherwise conclude that no image misses details.
+     */
+    public static func didAddImages() {
+        // Already requested?
+        if CacheVars.shared.shouldFetchImageDetails { return }
+        CacheVars.shared.shouldFetchImageDetails = true
+        NotificationCenter.default.post(name: .pwgShouldFetchImageDetails, object: nil)
     }
     
     /**
@@ -125,7 +137,7 @@ public final class ImageProvider {
     private let batchSize = 25
     public func importImages(_ imageArray: [ImageGetInfo], inAlbum albumId: Int32,
                              sort: pwgImageSort, fromRank rank: Int64 = Int64.min) async throws(PwgKitError) {
-        try await importImages(imageArray, inAlbumWithID: albumId, sort: sort, fromRank: rank)
+        _ = try await importImages(imageArray, inAlbumWithID: albumId, sort: sort, fromRank: rank)
     }
 
     /**
@@ -135,20 +147,22 @@ public final class ImageProvider {
      This import only adds images and album links: the images of an album which are not returned
      are not removed from it, because the images of an album may be returned on another page.
      The ranks are not modified because the images are not sorted in album order.
+     Returns the number of images which were not in cache.
      */
-    public func importImagesOfSeveralAlbums(_ imageArray: [ImageGetInfo]) async throws(PwgKitError) {
-        guard imageArray.isEmpty == false else { return }
-        try await importImages(imageArray, inAlbumWithID: nil, sort: .idAscending, fromRank: Int64.min)
+    @discardableResult
+    public func importImagesOfSeveralAlbums(_ imageArray: [ImageGetInfo]) async throws(PwgKitError) -> Int {
+        guard imageArray.isEmpty == false else { return 0 }
+        return try await importImages(imageArray, inAlbumWithID: nil, sort: .idAscending, fromRank: Int64.min)
     }
 
+    /// Returns the number of images which were not in cache
     private func importImages(_ imageArray: [ImageGetInfo], inAlbumWithID albumId: Int32?,
-                              sort: pwgImageSort, fromRank rank: Int64) async throws(PwgKitError) {
+                              sort: pwgImageSort, fromRank rank: Int64) async throws(PwgKitError) -> Int {
         // We shall perform at least one import in case where
         // the user did delete all images
         guard imageArray.isEmpty == false
         else {
-            _ = try await importOneBatch([ImageGetInfo](), inAlbum: albumId, sort: sort)
-            return
+            return try await importOneBatch([ImageGetInfo](), inAlbum: albumId, sort: sort)
         }
         
         // Process records in batches to avoid a high memory footprint.
@@ -159,6 +173,7 @@ public final class ImageProvider {
         numBatches += count % batchSize > 0 ? 1 : 0
         
         // Loop over the batches
+        var nberOfNewImages = 0
         for batchNumber in 0 ..< numBatches {
             // Stop importing images if user cancelled the search
             if userDidCancelSearch { break }
@@ -173,9 +188,10 @@ public final class ImageProvider {
             
             // Stop the entire import if any batch is unsuccessful.
             let startRank = rank + Int64(batchStart)
-            try await importOneBatch(imagesBatch, inAlbum: albumId,
-                                     sort: sort, fromRank: startRank)
+            nberOfNewImages += try await importOneBatch(imagesBatch, inAlbum: albumId,
+                                                        sort: sort, fromRank: startRank)
         }
+        return nberOfNewImages
     }
     
     /**
@@ -185,9 +201,10 @@ public final class ImageProvider {
      
      This function catches throws within the closure and uses a return value
      to indicate whether the import is successful.
+     Returns the number of images which were not in cache.
      */
     private func importOneBatch(_ imagesBatch: [ImageGetInfo], inAlbum albumId: Int32?,
-                                sort: pwgImageSort, fromRank startRank: Int64 = Int64.min) async throws(PwgKitError) {
+                                sort: pwgImageSort, fromRank startRank: Int64 = Int64.min) async throws(PwgKitError) -> Int {
         
         // Get background context
         /// This context is dropped when the import returns: it has no reason to merge the saves
@@ -202,7 +219,7 @@ public final class ImageProvider {
         // the cooperative pool for the whole import, starving the other tasks and
         // actors (e.g. the ImageDownloader would not serve any thumbnail).
         do {
-            try await bckgContext.perform { () throws -> Void in
+            return try await bckgContext.perform { () throws -> Int in
                 
                 // Get current user object (should exist at this stage)
                 let user = try UserProvider().getCurrentUser(inContext: bckgContext)
@@ -249,6 +266,7 @@ public final class ImageProvider {
                 // Loop over new images
                 let cachedImages:[Image] = try bckgContext.fetch(fetchRequest)
                 var rank = startRank
+                var nberOfNewImages = 0
                 for imageData in imagesBatch {
                     
                     // Stop importing images if user cancelled the search
@@ -309,6 +327,7 @@ public final class ImageProvider {
                             try image.update(with: imageData,
                                              sort:sort, rank: rank,
                                              user: user, albums: albums)
+                            nberOfNewImages += 1
                         }
                         catch let error as PwgKitError {
                             // Delete invalid Image from the private queue context.
@@ -333,6 +352,7 @@ public final class ImageProvider {
                 Task { @MainActor in
                     DataController.shared.mainContext.saveIfNeeded()
                 }
+                return nberOfNewImages
             }
         }
         catch let error as PwgKitError { throw error }
@@ -410,6 +430,27 @@ public final class ImageProvider {
             append(imageIDs(matching: NSPredicate(format: "fileSize != 0 AND dateGetInfos < %@", oldestDate),
                             sortedBy: #keyPath(Image.dateGetInfos)))
             return orderedIDs
+        }
+    }
+
+    /// Returns whether images of the current user have unknown details (file size unknown).
+    /// The images with the given IDs are ignored: they are those whose details were just
+    /// requested, e.g. images deleted from the server since, which may never get details.
+    public func hasImagesMissingDetails(ignoring imageIDs: Set<Int64>,
+                                        inContext taskContext: NSManagedObjectContext) -> Bool {
+        return taskContext.performAndWait { () -> Bool in
+            let request = NSFetchRequest<NSManagedObjectID>(entityName: "Image")
+            request.resultType = .managedObjectIDResultType
+            request.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                NSPredicate(format: "server.path == %@", ServerVars.shared.serverPath),
+                NSPredicate(format: "ANY users.username == %@", ServerVars.shared.username),
+                NSPredicate(format: "fileSize == 0"),
+                NSPredicate(format: "NOT (pwgID IN %@)", Array(imageIDs))
+            ])
+            request.fetchLimit = 1
+            // Check again later if the images could not be fetched
+            guard let results = try? taskContext.fetch(request) else { return true }
+            return results.isEmpty == false
         }
     }
 

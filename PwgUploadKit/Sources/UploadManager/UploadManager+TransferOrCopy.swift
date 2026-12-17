@@ -255,6 +255,7 @@ extension UploadManager {
             // Update image data in cache
             // The provided sort option will not change the rankManual/rankRandom values.
             try? await ImageProvider().importImages([pwgData], inAlbum: properties.category, sort: .albumDefault)
+            ImageProvider.didAddImages()
             
             // Update displayed albums which are concerned
             try? AlbumProvider().updateAlbums(addingImages: 1, toAlbumWithID: properties.category,

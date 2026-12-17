@@ -54,6 +54,14 @@ public class CacheVars: @unchecked Sendable {
     @UserDefault("didDeriveImageUUIDs", defaultValue: false, userDefaults: UserDefaults.dataSuite)
     public var didDeriveImageUUIDs: Bool
 
+    /// - Whether the details of images in cache should be fetched by the background task 'imageInfos'.
+    ///   Set when images are listed by the background task 'imageListing' or uploaded,
+    ///   see ImageProvider.didAddImages(),
+    ///   and at logout because the next account may have images without details.
+    ///   Reset by the background task once no image is left without details.
+    @UserDefault("shouldFetchImageDetails", defaultValue: true, userDefaults: UserDefaults.dataSuite)
+    public var shouldFetchImageDetails: Bool
+
     
     // MARK: - Vars in Memory
     // Variables kept in memory

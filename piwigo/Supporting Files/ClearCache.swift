@@ -42,6 +42,7 @@ final class ClearCache
             // Back to default album settings
             AlbumVars.shared.defaultCategory = 0
             CacheVars.shared.recentCategories = "0"
+            CacheVars.shared.shouldFetchImageDetails = true
             AlbumVars.shared.isFetchingAlbumData = Set<Int32>()
             AlbumVars.shared.canShareAlbums = nil
             AlbumVars.shared.shareVisits = [:]

@@ -40,6 +40,10 @@ extension AppDelegate
        or in Low Data Mode. Will adopt a method returning the details of several images
        when the Piwigo server provides one (see https://github.com/Piwigo/Piwigo/issues/981).
 
+       The task is rescheduled until no image is left without details. It is then scheduled
+       again only after images were added to the cache by the background task listing images,
+       which schedules it directly, or were uploaded by the app, see ImageProvider.didAddImages().
+
        For testing the background task:
        - Build and run the app on a device, then background it to schedule the task.
        - Bring the app to the foreground again. Then in Xcode, hit the pause button in the debugger, type one of the commands:
@@ -79,6 +83,19 @@ extension AppDelegate
             // Fetch the details of the images
             self.handleImageInfos(task: task)
         }
+
+        // Schedule the task when images are uploaded while the app is in the background
+        NotificationCenter.default.addObserver(self, selector: #selector(scheduleImageInfosInBackground),
+                                               name: Notification.Name.pwgShouldFetchImageDetails, object: nil)
+    }
+
+    @objc func scheduleImageInfosInBackground() {
+        // Performed in the main queue, i.e. not while the app is entering the background
+        DispatchQueue.main.async {
+            // The task is scheduled when the app enters the background
+            if UploadVars.shared.isApplicationActive { return }
+            self.scheduleImageInfos()
+        }
     }
 
     func scheduleImageInfos() {
@@ -86,6 +103,13 @@ extension AppDelegate
         guard ServerVars.shared.serverPath.isEmpty == false,
               ServerVars.shared.login.isEmpty == false
         else { return }
+
+        // NOP if no image is left without details
+        guard CacheVars.shared.shouldFetchImageDetails
+        else {
+            AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' not scheduled: no image missing details.")
+            return
+        }
 
         // Fetching requires network connectivity and external power
         let request = BGProcessingTaskRequest(identifier: pwgBackgroundImageInfosTask)
@@ -118,11 +142,24 @@ extension AppDelegate
             let startTime = Date.timeIntervalSinceReferenceDate
             var nberOfImages = 0, nberOfSkippedImages = 0, nberOfPendingImages = 0
             var isPausedForUploads = false
+            /// IDs of the images whose details were requested, nil until the images are selected
+            var requestedIDs: Set<Int64>?
 
             // Defer finishing code to manage unhandled errors or crashes
             var success = false
             defer {
-                // Schedule the next run (images might remain)
+                // Any image left without details?
+                /// The images refused by the server are not requested again until images are added.
+                /// The flag is reset before checking the cache so that images added meanwhile are not missed.
+                if let requestedIDs {
+                    CacheVars.shared.shouldFetchImageDetails = false
+                    if ImageProvider().hasImagesMissingDetails(ignoring: requestedIDs,
+                                                               inContext: DataController.shared.newTaskContext()) {
+                        CacheVars.shared.shouldFetchImageDetails = true
+                    }
+                }
+
+                // Schedule the next run if images remain
                 self.scheduleImageInfos()
 
                 // Inform the background task scheduler that the task is complete.
@@ -143,6 +180,7 @@ extension AppDelegate
                                                                             limit: pwgImageInfosMaxPerRun,
                                                                             inContext: bckgContext)
                 nberOfPendingImages = imageIDs.count
+                requestedIDs = []
                 if imageIDs.isEmpty {
                     success = true
                     AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' completed: no image missing details.")
@@ -171,11 +209,13 @@ extension AppDelegate
                         if Task.isCancelled { break }
                         try await imageProvider.importImagesOfSeveralAlbums([imageData])
                         nberOfImages += 1
+                        requestedIDs?.insert(imageID)
                     }
                     catch {
                         // Skip images refused by the server (e.g. deleted since), stop on other errors
                         if case .pwgError = error, error.requiresLogout == false {
                             nberOfSkippedImages += 1
+                            requestedIDs?.insert(imageID)
                             continue
                         }
                         throw error
