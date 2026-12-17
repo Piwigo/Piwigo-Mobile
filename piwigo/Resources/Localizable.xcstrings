@@ -2801,25 +2801,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zdjęcia z lokalizacją w cache"
+                  "value" : "%lld zdjęcia z geolokalizacją w cache"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zdjęć z lokalizacją w cache"
+                  "value" : "%lld zdjęć z geolokalizacją w cache"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zdjęcie z lokalizacją w cache"
+                  "value" : "%lld zdjęcie z geolokalizacją w cache"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zdjęcia z lokalizacją w cache"
+                  "value" : "%lld zdjęcia z geolokalizacją w cache"
                 }
               }
             }
@@ -3064,25 +3064,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zdjęcia z lokalizacją w albumie"
+                  "value" : "%lld zdjęcia z geolokalizacją w albumie"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zdjęć z lokalizacją w albumie"
+                  "value" : "%lld zdjęć z geolokalizacją w albumie"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zdjęcie z lokalizacją w albumie"
+                  "value" : "%lld zdjęcie z geolokalizacją w albumie"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld zdjęcia z lokalizacją w albumie"
+                  "value" : "%lld zdjęcia z geolokalizacją w albumie"
                 }
               }
             }
@@ -3222,7 +3222,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kolejne zdjęcia pojawią się po pobraniu ich szczegółów."
+            "value" : "Kolejne zdjęcia pojawią się po pobraniu ich właściwości."
           }
         },
         "pt-BR" : {
@@ -21175,7 +21175,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powyżej widać oryginalną datę pierwszego datowanego zdjęcia w zaznaczeniu. Zmień ją, a wszystkie zaznaczone zdjęcia zostaną odpowiednio przesunięte w czasie."
+            "value" : "Powyżej widać oryginalną datę pierwszego datowanego zdjęcia w zaznaczeniu. Zmień ją, a czas wszystkich zaznaczonych zdjęć zostanie odpowiednio przesunięty."
           }
         },
         "pt-BR" : {
@@ -21925,7 +21925,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Powyżej widać oryginalną godzinę pierwszego datowanego zdjęcia w zaznaczeniu. Zmień ją, a wszystkie zaznaczone zdjęcia zostaną odpowiednio przesunięte w czasie."
+            "value" : "Powyżej widać oryginalny czas pierwszego datowanego zdjęcia w zaznaczeniu. Zmień go, a czas wszystkich zaznaczonych zdjęć zostanie odpowiednio przesunięty."
           }
         },
         "pt-BR" : {
@@ -83930,7 +83930,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyświetla metadane zdjęć, filmów i plików PDF, również z innych aplikacji dzięki nowej czynności Metadane."
+            "value" : "Wyświetla metadane zdjęć, filmów i plików PDF, również z innych aplikacji, dzięki nowemu narzędziu Metadane."
           }
         },
         "pt-BR" : {
