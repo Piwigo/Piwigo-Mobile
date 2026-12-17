@@ -7,6 +7,7 @@
 //
 
 import CoreData
+import SQLite3
 import XCTest
 @testable import PwgCacheKit
 
@@ -820,5 +821,62 @@ final class MigrationFixtureTests: XCTestCase {
         for url in urls {
             NSPersistentStoreCoordinator.destroyStore(at: url)
         }
+    }
+
+    /**
+     `0P → 0Q` only adds fetch indexes.
+
+     Fetch indexes are not part of the entity version hashes: without the hash modifiers
+     of `0Q`, a `0P` store would open as is and never receive them. The object URIs must
+     not change either, since the background upload tasks carry the one of their request.
+     */
+    func testIndexesAreAddedBy0PTo0QWithoutChangingObjectURIs() throws {
+        let expectedIndexes: Set<String> = ["Z_Album_byPwgIDIndex", "Z_Image_byPwgIDIndex",
+                                            "Z_Image_byFileSizeIndex"]
+        let stores = [("Upload", try makeStore(version: .version0P, uploads: uploadCount)),
+                      ("Image", try makeImageStore(version: .version0P, images: imageCount)),
+                      ("Album", try makeAlbumStore(version: .version0P, albums: albumCount))]
+
+        for (entityName, sourceURL) in stores {
+            XCTAssertTrue(try indexNames(at: sourceURL).isDisjoint(with: expectedIndexes))
+            let before = try objectURIs(at: sourceURL, version: .version0P, entityName: entityName)
+            XCTAssertEqual(before.count, 3)
+
+            let destinationURL = try migrate(sourceURL, from: .version0P, to: .version0Q)
+            XCTAssertEqual(try objectURIs(at: destinationURL, version: .version0Q, entityName: entityName),
+                           before, "0P ► 0Q changed the object URIs of \(entityName)")
+            XCTAssertTrue(try indexNames(at: destinationURL).isSuperset(of: expectedIndexes),
+                          "0P ► 0Q did not create the fetch indexes")
+
+            NSPersistentStoreCoordinator.destroyStore(at: sourceURL)
+            NSPersistentStoreCoordinator.destroyStore(at: destinationURL)
+        }
+    }
+
+    /// The URI of every instance of an entity held by a store, which contains the UUID of the store.
+    private func objectURIs(at url: URL, version: DataMigrationVersion,
+                            entityName: String) throws -> Set<String> {
+        try withRows(at: url, version: version, entityName: entityName) { rows in
+            Set(rows.map { $0.objectID.uriRepresentation().absoluteString })
+        }
+    }
+
+    /// The names of the SQLite indexes of a store.
+    private func indexNames(at url: URL) throws -> Set<String> {
+        var database: OpaquePointer?, statement: OpaquePointer?
+        defer {
+            sqlite3_finalize(statement)
+            sqlite3_close(database)
+        }
+        guard sqlite3_open_v2(url.path, &database, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK,
+              sqlite3_prepare_v2(database, "SELECT name FROM sqlite_master WHERE type = 'index'",
+                                 -1, &statement, nil) == SQLITE_OK
+        else { throw CocoaError(.fileReadUnknown) }
+
+        var names = Set<String>()
+        while sqlite3_step(statement) == SQLITE_ROW {
+            if let name = sqlite3_column_text(statement, 0) { names.insert(String(cString: name)) }
+        }
+        return names
     }
 }

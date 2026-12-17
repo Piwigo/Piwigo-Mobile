@@ -613,7 +613,11 @@ private extension DataMigrationVersion {
                     DataMigrator.logger.error("\(logPrefix) 4.4")
                     return .version0O
                 }
-                return .version0P
+                else if appVersion.compare("4.5", options: .numeric) == .orderedAscending {
+                    DataMigrator.logger.error("\(logPrefix) 4.5")
+                    return .version0P
+                }
+                return .version0Q
             }
         }
         return compatibleVersion

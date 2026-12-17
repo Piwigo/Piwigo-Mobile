@@ -44,6 +44,7 @@ final class MigrationChainTests: XCTestCase {
     private static let inferenceOnlySteps: Set<String> = [
         "01→02", "02→03", "03→04", "04→05", "05→06", "06→07", "07→08", "08→09",
         "0C→0F", "0D→0F", "0E→0F",
+        "0P→0Q",        // only adds fetch indexes
     ]
 
     /**
