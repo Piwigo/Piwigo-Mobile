@@ -55,8 +55,9 @@ public struct ImageIdentityMigration {
     }
 
     /// Performs the migration and reports the progress between 0 and 1
+    /// The batches are saved before reporting the progress, so `progress` may throw to interrupt the migration.
     @discardableResult
-    public func run(progress: (Float) -> Void = { _ in }) throws -> Report {
+    public func run(progress: (Float) throws -> Void = { _ in }) throws -> Report {
         let context = makeContext()
         return try context.performAndWait {
             var report = Report()
@@ -67,7 +68,7 @@ public struct ImageIdentityMigration {
             // Delete the images which belong to no server
             report.orphans = try deleteOrphans(in: context)
             processed += report.orphans
-            progress(Float(processed) / Float(total))
+            try progress(Float(processed) / Float(total))
 
             // Process the images server after server
             let serverRequest = NSFetchRequest<NSManagedObjectID>(entityName: "Server")
@@ -115,7 +116,7 @@ public struct ImageIdentityMigration {
 
                     report.images += survivors.count
                     processed += images.count
-                    progress(min(1, Float(processed) / Float(total)))
+                    try progress(min(1, Float(processed) / Float(total)))
                     lastImageID = upperImageID
                 }
             }

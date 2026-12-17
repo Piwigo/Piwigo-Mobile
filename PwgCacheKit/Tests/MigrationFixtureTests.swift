@@ -853,6 +853,52 @@ final class MigrationFixtureTests: XCTestCase {
         }
     }
 
+    /**
+     A migration cancelled because the app is about to be suspended must report a timeout,
+     leave the store as it was and no temporary store behind, so that it can be restarted.
+     */
+    func testInterruptedMigrationCanBeRestarted() throws {
+        let storeURL = try makeImageStore(version: .version0O, images: imageCount)
+        let filesBefore = try temporaryStores()
+
+        // Interrupted attempt
+        XCTAssertThrowsError(try migrateInOperation(storeURL, cancelled: true)) { error in
+            XCTAssertEqual(error as? DataMigrationError, .timeout)
+        }
+        XCTAssertEqual(try temporaryStores().subtracting(filesBefore), [])
+        /// The coordinator reading the store must be released before the next attempt, which needs an exclusive access.
+        let uuids = try autoreleasepool {
+            try cachedUUIDs(at: storeURL, version: .version0O, entityName: "Image")
+        }
+        XCTAssertEqual(uuids, expectedUUIDs("image", imageCount))
+
+        // Next attempt
+        try migrateInOperation(storeURL, cancelled: false)
+        XCTAssertEqual(try cachedUUIDs(at: storeURL, version: .current, entityName: "Image"),
+                       expectedUUIDs("image", imageCount))
+
+        NSPersistentStoreCoordinator.destroyStore(at: storeURL)
+    }
+
+    /// Migrates a store to the current version as the app does, i.e. in an operation which may be cancelled.
+    private func migrateInOperation(_ storeURL: URL, cancelled: Bool) throws {
+        var result: Result<Void, any Error> = .success(())
+        let queue = OperationQueue()
+        let operation = BlockOperation()
+        operation.addExecutionBlock { [unowned operation] in
+            if cancelled { operation.cancel() }
+            result = Result { try DataMigrator().migrateStore(at: storeURL, toVersion: .current, at: storeURL) }
+        }
+        queue.addOperations([operation], waitUntilFinished: true)
+        try result.get()
+    }
+
+    /// The stores created by the migrator for its steps, which are named after a UUID without extension.
+    private func temporaryStores() throws -> Set<String> {
+        Set(try FileManager.default.contentsOfDirectory(atPath: NSTemporaryDirectory())
+            .filter { UUID(uuidString: $0) != nil })
+    }
+
     /// The URI of every instance of an entity held by a store, which contains the UUID of the store.
     private func objectURIs(at url: URL, version: DataMigrationVersion,
                             entityName: String) throws -> Set<String> {

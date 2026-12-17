@@ -275,6 +275,26 @@ final class ImageIdentityMigrationTests: XCTestCase {
         XCTAssertEqual(steps, steps.sorted(), "The progress should never go backwards")
     }
 
+    func testInterruptedMigrationCanBeRestarted() throws {
+        for pwgID in Int64(1)...5 {
+            try storeImage(pwgID, ofServer: "S1")
+        }
+
+        // The app is about to be suspended after the second batch
+        var steps = 0
+        XCTAssertThrowsError(try migration(batchSize: 1).run { _ in
+            steps += 1
+            if steps == 3 { throw DataMigrationError.timeout }      // First call: orphans
+        }) { error in
+            XCTAssertEqual(error as? DataMigrationError, .timeout)
+        }
+        XCTAssertEqual(try storedImages().filter({ $0.uuid.hasPrefix("S1-") }).count, 2,
+                       "The batches processed before the interruption should be saved")
+
+        try migration(batchSize: 1).run()
+        XCTAssertEqual(try storedImages().map(\.uuid), ["S1-1", "S1-2", "S1-3", "S1-4", "S1-5"])
+    }
+
     func testEmptyStore() throws {
         XCTAssertEqual(try migration(batchSize: 10).run(), ImageIdentityMigration.Report())
     }

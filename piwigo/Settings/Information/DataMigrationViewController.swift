@@ -24,7 +24,11 @@ class DataMigrationViewController: UIViewController {
     private var migrationBckgTask: UIBackgroundTaskIdentifier = .invalid
 
     // Background queue in which the migration is performed
-    private let queue = OperationQueue()
+    /// Each attempt gets its own queue because the migrator looks for a cancelled operation in it.
+    private var queue: OperationQueue?
+    
+    // Whether the migration was interrupted and must be restarted when the app becomes active
+    private var isMigrationInterrupted = false
     
     
     // MARK: - View Lifecycle
@@ -68,7 +72,7 @@ class DataMigrationViewController: UIViewController {
     
     override func viewDidAppear(_ animated: Bool) {
         // Should this view launch the migration?
-        guard let migrator = self.migrator
+        guard let migrator = self.migrator, queue == nil
         else {
             #if DEBUG
             debugPrint("Migration already running. Display view only...")
@@ -82,29 +86,42 @@ class DataMigrationViewController: UIViewController {
         NotificationCenter.default.addObserver(self, selector: #selector(appDidBecomeActive),
                                                name: UIApplication.didBecomeActiveNotification, object: nil)
 
+        // Launch the migration
+        launchMigration(with: migrator)
+    }
+    
+    
+    // MARK: - Migration
+    @MainActor
+    private func launchMigration(with migrator: DataMigrator) {
+        // Prevent the device from locking itself, and iOS from suspending the app, during the migration
+        UIApplication.shared.isIdleTimerDisabled = true
+        isMigrationInterrupted = false
+        progressView.progress = 0
+        
         // Perform migration in background task to prevent triggering watchdog after 10 s
         let migrateOperation = BlockOperation {
             do {
                 // Launch the migration of the database
                 try migrator.migrateStore()
-                
-                // Tell iOS that the background task can be ended
-                self.endBackgroundTaskIfActive()
 
                 // Migration completed
                 CacheVars.shared.isMigrationRunning = false
+            }
+            catch DataMigrationError.timeout {
+                // The store still needs to be migrated: do not present views which would open it
+                DispatchQueue.main.async {
+                    self.migrationWasInterrupted(migrator)
+                }
+                return
             }
             catch {
                 // Report error
                 DispatchQueue.main.async {
                     // Prepare messages
                     let title = String(localized: "CoreData_MigrationError_title", comment: "Migration Failed")
-                    var message = String(localized: "CoreData_MigrationError_generic", comment: "An unexpected error occurred during the migration.")
-                    var errorMsg = error.localizedDescription
-                    if let error = error as? DataMigrationError {
-                        message = error.localizedDescription
-                        errorMsg = ""
-                    }
+                    let message = String(localized: "CoreData_MigrationError_generic", comment: "An unexpected error occurred during the migration.")
+                    let errorMsg = error.localizedDescription
                     
                     let activeScenes = UIApplication.shared.connectedScenes
                         .filter({ $0.activationState == .foregroundActive })
@@ -119,6 +136,10 @@ class DataMigrationViewController: UIViewController {
             
             // Present login and/or album views
             DispatchQueue.main.async {
+                // Migration completed or failed
+                UIApplication.shared.isIdleTimerDisabled = false
+                defer { self.endBackgroundTaskIfActive() }
+                
                 guard let appDelegate = UIApplication.shared.delegate as? AppDelegate
                 else { return }
                 
@@ -207,10 +228,23 @@ class DataMigrationViewController: UIViewController {
         CacheVars.shared.isMigrationRunning = true
 
         // Perform migration in background to prevent triggering watchdog after 10 s
+        let queue = OperationQueue()
+        self.queue = queue
         queue.name = "org.piwigo.dataMigrationQueue"
         queue.maxConcurrentOperationCount = .max
         queue.qualityOfService = .userInteractive
         queue.addOperations([migrateOperation], waitUntilFinished: false)
+    }
+    
+    /// The app was about to be suspended: restart the migration now if it is active again, or when it will be.
+    @MainActor
+    private func migrationWasInterrupted(_ migrator: DataMigrator) {
+        endBackgroundTaskIfActive()
+        if UIApplication.shared.applicationState == .active {
+            launchMigration(with: migrator)
+        } else {
+            isMigrationInterrupted = true
+        }
     }
     
     override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
@@ -252,12 +286,14 @@ class DataMigrationViewController: UIViewController {
             #endif
             if timeRemaining < 5 {
                 // Stop the migration
+                /// The background task ends when the migration has stopped, or when its time has expired,
+                /// so that iOS does not suspend the app while the migrator cleans up.
                 #if DEBUG
                 debugPrint("Data Migration: Migration halted due to low background time remaining.")
                 #endif
-                self.queue.cancelAllOperations()
-                // End the background task
-                endBackgroundTaskIfActive()
+                self.queue?.cancelAllOperations()
+                self.updateTimer?.invalidate()
+                self.updateTimer = nil
             }
         }
     }
@@ -279,6 +315,9 @@ class DataMigrationViewController: UIViewController {
     }
     
     @objc func appWillResignActive() {
+        // No migration is running when it waits for the app to become active
+        if isMigrationInterrupted { return }
+        
         #if DEBUG
         debugPrint("Data Migration: App is going to background.")
         #endif
@@ -294,5 +333,10 @@ class DataMigrationViewController: UIViewController {
         debugPrint( "Data Migration: App is back in foreground.")
         #endif
         endBackgroundTaskIfActive()
+        
+        // Restart the migration if it was interrupted
+        if isMigrationInterrupted, let migrator {
+            launchMigration(with: migrator)
+        }
     }
 }
