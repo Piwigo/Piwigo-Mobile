@@ -56908,7 +56908,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld obiektu"
+                  "value" : "%lld obiektów"
                 }
               }
             }
@@ -66132,7 +66132,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dane, miniatury, zdjęcia i filmy są przechowywane w pamięci podręcznej dla tego serwera i współdzielone przez jego konta."
+            "value" : "Dane, miniatury, zdjęcia i filmy są przechowywane w pamięci podręcznej dla tego serwera i współdzielone przez jego użytkowników."
           }
         },
         "pt-BR" : {
@@ -66257,7 +66257,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesyłane pliki należą do tego konta."
+            "value" : "Przesyłane pliki należą do tego użytkownika."
           }
         },
         "pt-BR" : {
