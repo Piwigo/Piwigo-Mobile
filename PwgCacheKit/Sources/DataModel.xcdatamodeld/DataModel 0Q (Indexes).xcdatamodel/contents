@@ -82,6 +82,19 @@
         </fetchIndex>
         <fetchIndex name="byFileSizeIndex">
             <fetchIndexElement property="fileSize" type="Binary" order="ascending"/>
+            <fetchIndexElement property="pwgID" type="Binary" order="ascending"/>
+            <fetchIndexElement property="server" type="Binary" order="ascending"/>
+        </fetchIndex>
+        <fetchIndex name="byServerLocationIndex">
+            <fetchIndexElement property="server" type="Binary" order="ascending"/>
+            <fetchIndexElement property="latitude" type="Binary" order="ascending"/>
+            <fetchIndexElement property="longitude" type="Binary" order="ascending"/>
+            <fetchIndexElement property="pwgID" type="Binary" order="ascending"/>
+        </fetchIndex>
+        <fetchIndex name="byServerDateGetInfosIndex">
+            <fetchIndexElement property="server" type="Binary" order="ascending"/>
+            <fetchIndexElement property="dateGetInfos" type="Binary" order="ascending"/>
+            <fetchIndexElement property="fileSize" type="Binary" order="ascending"/>
         </fetchIndex>
         <uniquenessConstraints>
             <uniquenessConstraint>
