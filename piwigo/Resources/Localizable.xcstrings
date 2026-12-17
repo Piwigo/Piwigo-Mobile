@@ -21133,7 +21133,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arriba se muestra la fecha original de la primera foto fechada de la selección. Ajústela y todas las fotos seleccionadas se desplazarán en el tiempo en consecuencia."
+            "value" : "Arriba se muestra la fecha original de la primera foto de la selección que tiene fecha. Ajústela y todas las fotos seleccionadas se desplazarán en el tiempo en consecuencia."
           }
         },
         "fr" : {
@@ -21883,7 +21883,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arriba se muestra la hora original de la primera foto fechada de la selección. Ajústela y todas las fotos seleccionadas se desplazarán en el tiempo en consecuencia."
+            "value" : "Arriba se muestra la hora original de la primera foto de la selección que tiene fecha. Ajústela y todas las fotos seleccionadas se desplazarán en el tiempo en consecuencia."
           }
         },
         "fr" : {
@@ -83888,7 +83888,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra los metadatos de fotos, vídeos y archivos PDF, también desde otras apps con la nueva acción Metadatos."
+            "value" : "Muestra los metadatos de fotos, vídeos y archivos PDF, también desde otras apps gracias a la nueva acción Metadatos."
           }
         },
         "fr" : {
