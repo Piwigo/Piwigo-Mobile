@@ -89,6 +89,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         let migrator = DataMigrator()
         CacheVars.shared.isMigrationRunning = migrator.requiresMigration()
         
+        // Delete the backup left by a migration performed with a previous version of the app
+        if CacheVars.shared.isMigrationRunning == false {
+            migrator.deleteUnusedBackup()
+        }
+        
         // Register launch handlers for tasks
         /// All launch handlers must be registered before application finishes launching.
         /// Will have to check if pwg.images.uploadAsync is available

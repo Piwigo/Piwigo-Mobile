@@ -8,6 +8,7 @@
 
 import CoreData
 import SQLite3
+import PwgKit
 import XCTest
 @testable import PwgCacheKit
 
@@ -876,6 +877,27 @@ final class MigrationFixtureTests: XCTestCase {
         try migrateInOperation(storeURL, cancelled: false)
         XCTAssertEqual(try cachedUUIDs(at: storeURL, version: .current, entityName: "Image"),
                        expectedUUIDs("image", imageCount))
+
+        NSPersistentStoreCoordinator.destroyStore(at: storeURL)
+    }
+
+    /// The backup must remain available until the store is migrated, and not fill the disk afterwards.
+    func testBackupIsDeletedOnceTheStoreIsMigrated() throws {
+        let storeURL = try makeImageStore(version: .version0O, images: imageCount)
+        let backupURL = DataDirectories.appBackupDirectory.appendingPathComponent(storeURL.lastPathComponent)
+
+        // Interrupted attempt
+        XCTAssertThrowsError(try migrateInOperation(storeURL, cancelled: true))
+        DataMigrator().deleteUnusedBackup(ofStoreAt: storeURL)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: backupURL.path), "The store is not migrated yet")
+
+        // Next attempt
+        try migrateInOperation(storeURL, cancelled: false)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: backupURL.path))
+        DataMigrator().deleteUnusedBackup(ofStoreAt: storeURL)
+        let backupName = storeURL.deletingPathExtension().lastPathComponent
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: DataDirectories.appBackupDirectory.path)
+            .filter { $0.hasPrefix(backupName) }, [])
 
         NSPersistentStoreCoordinator.destroyStore(at: storeURL)
     }

@@ -114,6 +114,9 @@ public final class DataMigrator: NSObject, Sendable {
 
         // Derive the uuid of the images if needed
         try migrateImageIdentitiesIfNeeded()
+        
+        // The backup is not needed anymore
+        deleteUnusedBackup()
     }
     
     private func migrateImageIdentitiesIfNeeded() throws {
@@ -371,12 +374,7 @@ public final class DataMigrator: NSObject, Sendable {
         let appBackupStoresDirectory = DataDirectories.appBackupDirectory
         
         // Delete old backup files so that we won't restore files from mixed versions
-        storeExtension.allCases.forEach { ext in
-            let backupURL = appBackupStoresDirectory
-                .appendingPathComponent(storeURL.lastPathComponent)
-                .deletingPathExtension().appendingPathExtension(ext.rawValue)
-            try? fm.removeItem(at: backupURL)
-        }
+        deleteBackup(ofStoreAt: storeURL)
         
         // Loop over all files of the data store
         storeExtension.allCases.forEach { ext in
@@ -395,6 +393,29 @@ public final class DataMigrator: NSObject, Sendable {
                 }
             }
         }
+    }
+    
+    private func deleteBackup(ofStoreAt storeURL: URL) {
+        storeExtension.allCases.forEach { ext in
+            let backupURL = DataDirectories.appBackupDirectory
+                .appendingPathComponent(storeURL.lastPathComponent)
+                .deletingPathExtension().appendingPathExtension(ext.rawValue)
+            try? FileManager.default.removeItem(at: backupURL)
+        }
+    }
+    
+    /// Deletes the backup made by the last migration, which is as large as the store before that migration.
+    /// To be called by the app only, when no migration is required, because extensions have their own directory.
+    public func deleteUnusedBackup() {
+        deleteUnusedBackup(ofStoreAt: DataDirectories.appGroupDirectory.appendingPathComponent(SQLfileName))
+    }
+    
+    /// The backup is kept as long as the store cannot be read or does not match the current data model.
+    func deleteUnusedBackup(ofStoreAt storeURL: URL) {
+        guard let metadata = NSPersistentStoreCoordinator.metadata(at: storeURL),
+              DataMigrationVersion.shippedVersionForStoreMetadata(metadata) == .current
+        else { return }
+        deleteBackup(ofStoreAt: storeURL)
     }
     
     public func restoreStore(storeURL: URL) {
