@@ -48,24 +48,24 @@
 # A list of devices you want to take the screenshots from
 # https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications
 devices([
-"iPhone Duo",
+#"iPhone Duo",
 "iPhone Air",								# iPhone with Dynamic Island (large display)
 "iPhone 14 Plus",							# iPhone with Face ID (large display)
 "iPhone 18 Pro",							# iPhone with Dynamic Island (medium display)
 "iPhone 17e",								# iPhone with Face ID (medium display)
-iPhone 8 Plus",								# iPhone with Home Button (large display)
+#"iPhone 8 Plus",								# iPhone with Home Button (large display)
 "iPhone SE (3rd generation)",				# iPhone with Home Button (medium display)
-"iPhone SE (1st generation)",				# iPhone with Home Button (4" display)
+#"iPhone SE (1st generation)",				# iPhone with Home Button (4" display)
 "iPad Pro 13-inch (M5)",					# 13" display
 "iPad Pro (12.9-inch) (2nd generation)",	# 12.9" display
 "iPad Pro 11-inch (M5)",					# 11" display
 "iPad Pro (10.5-inch)",						# 10.5" display
-"iPad Pro (9.7-inch)",						# 9.7" display
+#"iPad Pro (9.7-inch)",						# 9.7" display
 ])
 
 # List of languages
 languages([
-"en-US",
+"ar-SA",
 "zh-Hans",
 "zh-Hant",
 "cs",
@@ -84,7 +84,7 @@ languages([
 "es-ES",
 "sv",
 "uk",
-"ar-SA"
+"en-US"
 ])
 
 # Parameters

@@ -40,8 +40,6 @@ final class PwgScreenshots: XCTestCase {
         // Use XCTAssert and related functions to verify your tests produce the correct results.
         let app = XCUIApplication()
         let deviceType = UIDevice().modelName
-        let duoFoldedOrOtherDevice = (deviceType != "iPhone Duo") || ((deviceType == "iPhone Duo") && isDuoFolded(app))
-        let duoUnfoldedOrOtherDevice = (deviceType != "iPhone Duo") || ((deviceType == "iPhone Duo") && !isDuoFolded(app))
         sleep(3)
         
         // Force an album fetch
@@ -52,43 +50,43 @@ final class PwgScreenshots: XCTestCase {
         
         // MARK: Screenshot #1
         // Open Discover menu on mediuam/large display
-        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
-            app.buttons["discover"].firstMatch.tap()
-            sleep(2);
-            if duoFoldedOrOtherDevice {
-                snapshot("01")
-            }
-        } else {
-            if duoFoldedOrOtherDevice {
-                snapshot("01")
-            }
-        }
+//        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
+//            app.buttons["discover"].firstMatch.tap()
+//            sleep(2);
+//            if duoFoldedOrOtherDevice {
+//                snapshot("01")
+//            }
+//        } else {
+//            if duoFoldedOrOtherDevice {
+//                snapshot("01")
+//            }
+//        }
         
         
         // MARK: Screenshot #2
         // Map of image groups
-        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) {
-            app.buttons["discover"].firstMatch.tap()
-        }
-        app.buttons["Map"].tap()
-        sleep(3);
-        if #unavailable(iOS 26) {
-            sleep(2)
-        }
-        if duoFoldedOrOtherDevice {
-            snapshot("02")
-        }
+//        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) {
+//            app.buttons["discover"].firstMatch.tap()
+//        }
+//        app.buttons["Map"].tap()
+//        sleep(3);
+//        if #unavailable(iOS 26) {
+//            sleep(2)
+//        }
+//        if duoFoldedOrOtherDevice {
+//            snapshot("02")
+//        }
         
         // Return to root album
-        if deviceType.hasPrefix("iPhone") {
-            if #unavailable(iOS 26) {
-                app.navigationBars.buttons.element(boundBy: 0).tap()
-            } else {
-                app.buttons["BackButton"].firstMatch.tap()
-            }
-        } else {
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-        }
+//        if deviceType.hasPrefix("iPhone") {
+//            if #unavailable(iOS 26) {
+//                app.navigationBars.buttons.element(boundBy: 0).tap()
+//            } else {
+//                app.buttons["BackButton"].firstMatch.tap()
+//            }
+//        } else {
+//            app.navigationBars.buttons.element(boundBy: 0).tap()
+//        }
         
         
         // MARK: Screenshot #3
@@ -129,14 +127,14 @@ final class PwgScreenshots: XCTestCase {
             app.collectionViews["org.piwigo.albumCollectionView"].firstMatch.swipeUp(velocity: 200)
             sleep(1)
         }
-        if duoFoldedOrOtherDevice {
-            snapshot("03")
-        }
+//        if duoFoldedOrOtherDevice {
+//            snapshot("03")
+//        }
         
         // MARK: Screenshot #4
         // Fullscreen Image with Action menu
         // https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications
-        if duoFoldedOrOtherDevice {
+        if duoFoldedOrOtherDevice(app, deviceType) {
             app.collectionViews["org.piwigo.albumCollectionView"].cells["Clos de Vougeot"].tap()
         } else {
             app.collectionViews["org.piwigo.albumCollectionView"].cells["Clos de Vougeot - Cour"].tap()
@@ -209,7 +207,7 @@ final class PwgScreenshots: XCTestCase {
         if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
             app.buttons["actions"].firstMatch.tap()
         }
-        if duoUnfoldedOrOtherDevice {
+        if duoUnfoldedOrOtherDevice(app, deviceType) {
             snapshot("04")
         }
         
@@ -232,55 +230,55 @@ final class PwgScreenshots: XCTestCase {
         
         // MARK: Screenshot #5
         // Modify Parameters view with Action menu
-        app.collectionViews["org.piwigo.albumCollectionView"].cells["Hotel de Coimbra"].tap()
-        sleep(2)
-        if #available(iOS 18.0, *) {
-            image = app.scrollViews.scrollViews.images.firstMatch
-        } else {
-            image = app.scrollViews.images.firstMatch
-        }
-        switch deviceType {
-        case "iPhone Duo":
-            image.pinch(withScale: 1.18, velocity: 2.0)
-            sleep(1)
-            image.tap()
-        case let str where str.contains("iPhone"):
-            break
-        case "iPad Pro 9.7-inch (Wi-Fi + Cellular)":                // 9.7-inch
-            break
-        case "iPad Pro 10.5 inch (Wi-Fi)":                          // 10.5-inch
-            break
-        case "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)":            // 11-inch
+//        app.collectionViews["org.piwigo.albumCollectionView"].cells["Hotel de Coimbra"].tap()
+//        sleep(2)
+//        if #available(iOS 18.0, *) {
+//            image = app.scrollViews.scrollViews.images.firstMatch
+//        } else {
+//            image = app.scrollViews.images.firstMatch
+//        }
+//        switch deviceType {
+//        case "iPhone Duo":
+//            image.pinch(withScale: 1.18, velocity: 2.0)
+//            sleep(1)
+//            image.tap()
+//        case let str where str.contains("iPhone"):
+//            break
+//        case "iPad Pro 9.7-inch (Wi-Fi + Cellular)":                // 9.7-inch
+//            break
+//        case "iPad Pro 10.5 inch (Wi-Fi)":                          // 10.5-inch
+//            break
+//        case "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)":            // 11-inch
             // pinch not working with iOS 26.5, done by app in DEBUG mode
 //            image.pinch(withScale: 1.15, velocity: 2.0)
 //            sleep(1)
 //            image.tap()
-            image.tap()
-            break
-        case "iPad Pro 12.9-inch (2nd generation) (Wi-Fi)":         // 12.9-inch
-            break
-        case "iPad Pro 13-inch (M5) (Wi-Fi + Cellular)":            // 13-inch
-            break
-        default:
-            preconditionFailure("Unmanaged model")
-        }
-        sleep(1)                        // Leave time for animation
-        app.buttons["actions"].firstMatch.tap()
-        app.buttons["Edit Parameters"].firstMatch.tap()
-        sleep(2)                        // Leave time for animation
-        if duoFoldedOrOtherDevice {
-            snapshot("05")
-        }
+//            image.tap()
+//            break
+//        case "iPad Pro 12.9-inch (2nd generation) (Wi-Fi)":         // 12.9-inch
+//            break
+//        case "iPad Pro 13-inch (M5) (Wi-Fi + Cellular)":            // 13-inch
+//            break
+//        default:
+//            preconditionFailure("Unmanaged model")
+//        }
+//        sleep(1)                        // Leave time for animation
+//        app.buttons["actions"].firstMatch.tap()
+//        app.buttons["Edit Parameters"].firstMatch.tap()
+//        sleep(2)                        // Leave time for animation
+//        if duoFoldedOrOtherDevice {
+//            snapshot("05")
+//        }
         
         // Dismiss "Properties" view
-        app.buttons["cancelEdit"].tap()
-        sleep(2)                        // Leave time for animation
-        if deviceType == "iPhone Duo" {
-            app.toolbars["Toolbar"].buttons["BackButton"].tap()
-        } else {
-            app.navigationBars["ImageViewNav"].buttons["back"].tap()
-        }
-        sleep(2)                        // Leave time for animation
+//        app.buttons["cancelEdit"].tap()
+//        sleep(2)                        // Leave time for animation
+//        if deviceType == "iPhone Duo" {
+//            app.toolbars["Toolbar"].buttons["BackButton"].tap()
+//        } else {
+//            app.navigationBars["ImageViewNav"].buttons["back"].tap()
+//        }
+//        sleep(2)                        // Leave time for animation
 
         // Scroll until image "Charles Chaplin" is hittable
         let collection = app.collectionViews["org.piwigo.albumCollectionView"]
@@ -296,8 +294,8 @@ final class PwgScreenshots: XCTestCase {
         } else {
             app.navigationBars["ImageViewNav"].buttons["info"].firstMatch.tap()
         }
-        sleep(3)                        // Leave time for loading map
-        if duoUnfoldedOrOtherDevice {
+        sleep(4)                        // Leave time for loading map
+        if duoUnfoldedOrOtherDevice(app, deviceType) {
             snapshot("06")
         }
         
@@ -320,7 +318,7 @@ final class PwgScreenshots: XCTestCase {
                     app.navigationBars["ImageViewNav"].buttons["info"].tap()
                 }
             } else {
-                app.navigationBars["ImageViewNav"].buttons["info"].firstMatch.tap()
+                app.buttons["info"].firstMatch.tap()
             }
             app.navigationBars["ImageViewNav"].buttons["back"].tap()
         }
@@ -365,7 +363,7 @@ final class PwgScreenshots: XCTestCase {
             app.navigationBars.buttons["select"].tap()
         }
         sleep(1)                        // Leave time for animation
-        if duoFoldedOrOtherDevice {
+        if duoFoldedOrOtherDevice(app, deviceType) {
             snapshot("07")
         }
         
@@ -378,31 +376,31 @@ final class PwgScreenshots: XCTestCase {
         
         // MARK: Screenshot #8
         // Show recent images with upload parameters
-        if #unavailable(iOS 26) {
-            app.buttons["add"].tap()
-        }
-        sleep(3)                        // Leave time for animation
-        app.buttons["org.piwigo.addImages"].tap()
-        sleep(1)                        // Leave time for animation
-        app.tables.children(matching: .cell).matching(identifier: "Recent").element.tap()
-        sleep(1)                        // Leave time for animation
-        let images = app.collectionViews.matching(identifier: "CameraRoll").children(matching: .cell)
-        if deviceType.hasPrefix("iPhone") {
-            images.element(boundBy: 0).children(matching: .other).element.swipeDown()
-        }
-        images.element(boundBy: 0).children(matching: .other).element.tap()
-        images.element(boundBy: 1).children(matching: .other).element.tap()
-        images.element(boundBy: 2).children(matching: .other).element.tap()
-        images.element(boundBy: 3).children(matching: .other).element.tap()
-        images.element(boundBy: 4).children(matching: .other).element.tap()
-        images.element(boundBy: 5).children(matching: .other).element.tap()
-        images.element(boundBy: 6).children(matching: .other).element.tap()
-        images.element(boundBy: 8).children(matching: .other).element.tap()
-        app.buttons["org.piwigo.upload.images.upload"].tap()
-        sleep(1)
-        if duoFoldedOrOtherDevice {
-            snapshot("08")
-        }
+//        if #unavailable(iOS 26) {
+//            app.buttons["add"].tap()
+//        }
+//        sleep(3)                        // Leave time for animation
+//        app.buttons["org.piwigo.addImages"].tap()
+//        sleep(1)                        // Leave time for animation
+//        app.tables.children(matching: .cell).matching(identifier: "Recent").element.tap()
+//        sleep(1)                        // Leave time for animation
+//        let images = app.collectionViews.matching(identifier: "CameraRoll").children(matching: .cell)
+//        if deviceType.hasPrefix("iPhone") {
+//            images.element(boundBy: 0).children(matching: .other).element.swipeDown()
+//        }
+//        images.element(boundBy: 0).children(matching: .other).element.tap()
+//        images.element(boundBy: 1).children(matching: .other).element.tap()
+//        images.element(boundBy: 2).children(matching: .other).element.tap()
+//        images.element(boundBy: 3).children(matching: .other).element.tap()
+//        images.element(boundBy: 4).children(matching: .other).element.tap()
+//        images.element(boundBy: 5).children(matching: .other).element.tap()
+//        images.element(boundBy: 6).children(matching: .other).element.tap()
+//        images.element(boundBy: 8).children(matching: .other).element.tap()
+//        app.buttons["org.piwigo.upload.images.upload"].tap()
+//        sleep(1)
+//        if duoFoldedOrOtherDevice {
+//            snapshot("08")
+//        }
         
         
         // MARK: Screenshot #9
@@ -411,84 +409,84 @@ final class PwgScreenshots: XCTestCase {
         // tab sits on the left in Arabic, so the swipe has to go the other way to
         // reach it. Snapshot.deviceLanguage names the language being captured, and
         // an empty one (test run outside fastlane) falls back to left-to-right.
-        let uploadSwitch = app.navigationBars["org.piwigo.upload.switchView"]
-            .segmentedControls["org.piwigo.upload.switch"]
-        let isRTL = NSLocale.characterDirection(forLanguage: Snapshot.deviceLanguage) == .rightToLeft
-        if isRTL {
-            uploadSwitch.swipeLeft()
-        } else {
-            uploadSwitch.swipeRight()
-        }
-        sleep(1)
-        if duoFoldedOrOtherDevice {
-            snapshot("09")
-        }
+//        let uploadSwitch = app.navigationBars["org.piwigo.upload.switchView"]
+//            .segmentedControls["org.piwigo.upload.switch"]
+//        let isRTL = NSLocale.characterDirection(forLanguage: Snapshot.deviceLanguage) == .rightToLeft
+//        if isRTL {
+//            uploadSwitch.swipeLeft()
+//        } else {
+//            uploadSwitch.swipeRight()
+//        }
+//        sleep(1)
+//        if duoFoldedOrOtherDevice {
+//            snapshot("09")
+//        }
         
         // Dismiss upload views
-        if deviceType == "iPhone Duo" {
-            if isDuoFolded(app) {
-                app.toolbars["Toolbar"].buttons["cancelUpload"].tap()
-                sleep(1)                        // Leave time for animation
-                app.toolbars["Toolbar"].buttons.element(boundBy: 0).tap()
-                sleep(1)                        // Leave time for animation
-                app.toolbars["Toolbar"].buttons["cancelLocalAlbums"].tap()
-            } else {
-                app.navigationBars["org.piwigo.upload.switchView"].buttons["cancelUpload"].tap()
-                sleep(1)                        // Leave time for animation
-                app.toolbars["Toolbar"].buttons.element(boundBy: 0).tap()
-            }
-        } else {
-            app.navigationBars["org.piwigo.upload.switchView"].buttons["cancelUpload"].tap()
-            sleep(1)                        // Leave time for animation
-            app.navigationBars["org.piwigo.upload.images.navigation"].buttons.element(boundBy: 0).tap()
-            sleep(1)                        // Leave time for animation
-            app.navigationBars["org.piwigo.upload.album.navigation"].buttons["cancelLocalAlbums"].tap()
-        }
-        if #available(iOS 26.0, *) {
-            app/*@START_MENU_TOKEN@*/.buttons["BackButton"].firstMatch.press(forDuration: 1.7)/*[[".navigationBars",".buttons[\"Album\"].firstMatch",".tap()",".press(forDuration: 1.7)",".buttons[\"BackButton\"].firstMatch"],[[[-1,4,2],[-1,1,2],[-1,0,1]],[[-1,4,2],[-1,1,2]],[[-1,3],[-1,2]]],[0,0]]@END_MENU_TOKEN@*/
-            app/*@START_MENU_TOKEN@*/.buttons["discover"]/*[[".navigationBars",".buttons",".buttons[\"Mere\"]",".buttons[\"discover\"]"],[[[-1,3],[-1,2],[-1,0,1]],[[-1,3],[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
-        } else {
-            app.buttons["rootAlbum"].tap()
-        }
-        sleep(1)                        // Leave time for animation
+//        if deviceType == "iPhone Duo" {
+//            if isDuoFolded(app) {
+//                app.toolbars["Toolbar"].buttons["cancelUpload"].tap()
+//                sleep(1)                        // Leave time for animation
+//                app.toolbars["Toolbar"].buttons.element(boundBy: 0).tap()
+//                sleep(1)                        // Leave time for animation
+//                app.toolbars["Toolbar"].buttons["cancelLocalAlbums"].tap()
+//            } else {
+//                app.navigationBars["org.piwigo.upload.switchView"].buttons["cancelUpload"].tap()
+//                sleep(1)                        // Leave time for animation
+//                app.toolbars["Toolbar"].buttons.element(boundBy: 0).tap()
+//            }
+//        } else {
+//            app.navigationBars["org.piwigo.upload.switchView"].buttons["cancelUpload"].tap()
+//            sleep(1)                        // Leave time for animation
+//            app.navigationBars["org.piwigo.upload.images.navigation"].buttons.element(boundBy: 0).tap()
+//            sleep(1)                        // Leave time for animation
+//            app.navigationBars["org.piwigo.upload.album.navigation"].buttons["cancelLocalAlbums"].tap()
+//        }
+//        if #available(iOS 26.0, *) {
+//            app/*@START_MENU_TOKEN@*/.buttons["BackButton"].firstMatch.press(forDuration: 1.7)/*[[".navigationBars",".buttons[\"Album\"].firstMatch",".tap()",".press(forDuration: 1.7)",".buttons[\"BackButton\"].firstMatch"],[[[-1,4,2],[-1,1,2],[-1,0,1]],[[-1,4,2],[-1,1,2]],[[-1,3],[-1,2]]],[0,0]]@END_MENU_TOKEN@*/
+//            app/*@START_MENU_TOKEN@*/.buttons["discover"]/*[[".navigationBars",".buttons",".buttons[\"Mere\"]",".buttons[\"discover\"]"],[[[-1,3],[-1,2],[-1,0,1]],[[-1,3],[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
+//        } else {
+//            app.buttons["rootAlbum"].tap()
+//        }
+//        sleep(1)                        // Leave time for animation
 
         
         // MARK: Screenshot #10
         // Show app settings
-        var cellID: String
-        switch deviceType {
-        case "iPhone SE (1st generation)":                          // 4-inch
-            cellID = "defaultImagePreviewSize"
-        case "iPhone SE (3rd generation)",                          // 4.7-inch
-             "iPhone Duo":
-            cellID = "switchAutoPlayOnDevice"
-        case "iPhone 8 Plus",                                       // 5.5-inch
-             "iPhone 17e",                                          // 6.1-inch
-             "iPhone 18 Pro":                                       // 6.3-inch
-            cellID = "switchLoopVideosOnDevice"
-        case "iPhone 14 Plus",                                      // 6.5-inch
-             "iPhone Air":                                          // 6.9-inch
-            cellID = "defaultAuthorName"
-        case "iPad Pro 9.7-inch (Wi-Fi + Cellular)":                // 9.7-inch
-            cellID = "defaultPrivacyLevel"
-        case "iPad Pro 10.5 inch (Wi-Fi)":                          // 10.5-inch
-            cellID = "uploadLivePhotoAs"
-        case "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)":            // 11-inch
-            cellID = "defaultPrivacyLevel"
-        case "iPad Pro 12.9-inch (2nd generation) (Wi-Fi)":         // 12.9-inch
-            cellID = "compressBeforeUpload"
-        case "iPad Pro 13-inch (M5) (Wi-Fi + Cellular)":            // 13-inch
-            cellID = "uploadLivePhotoAs"
-        default:
-            preconditionFailure("Unmanaged model")
-        }
-        app/*@START_MENU_TOKEN@*/.buttons["settings"]/*[[".buttons.containing(.image, identifier: \"gear\")",".cells",".buttons[\"Indstillinger\"]",".buttons[\"settings\"]"],[[[-1,3],[-1,2],[-1,1,1],[-1,0]],[[-1,3],[-1,2]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
-        sleep(1)                        // Leave time for animation
-        let table = app.tables["org.piwigo.settings"]
-        table.scrollUp(toReveal: table.cells[cellID])
-        if duoFoldedOrOtherDevice {
-            snapshot("10")
-        }
+//        var cellID: String
+//        switch deviceType {
+//        case "iPhone SE (1st generation)":                          // 4-inch
+//            cellID = "defaultImagePreviewSize"
+//        case "iPhone SE (3rd generation)",                          // 4.7-inch
+//             "iPhone Duo":
+//            cellID = "switchAutoPlayOnDevice"
+//        case "iPhone 8 Plus",                                       // 5.5-inch
+//             "iPhone 17e",                                          // 6.1-inch
+//             "iPhone 18 Pro":                                       // 6.3-inch
+//            cellID = "switchLoopVideosOnDevice"
+//        case "iPhone 14 Plus",                                      // 6.5-inch
+//             "iPhone Air":                                          // 6.9-inch
+//            cellID = "defaultAuthorName"
+//        case "iPad Pro 9.7-inch (Wi-Fi + Cellular)":                // 9.7-inch
+//            cellID = "defaultPrivacyLevel"
+//        case "iPad Pro 10.5 inch (Wi-Fi)":                          // 10.5-inch
+//            cellID = "uploadLivePhotoAs"
+//        case "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)":            // 11-inch
+//            cellID = "defaultPrivacyLevel"
+//        case "iPad Pro 12.9-inch (2nd generation) (Wi-Fi)":         // 12.9-inch
+//            cellID = "compressBeforeUpload"
+//        case "iPad Pro 13-inch (M5) (Wi-Fi + Cellular)":            // 13-inch
+//            cellID = "uploadLivePhotoAs"
+//        default:
+//            preconditionFailure("Unmanaged model")
+//        }
+//        app/*@START_MENU_TOKEN@*/.buttons["settings"]/*[[".buttons.containing(.image, identifier: \"gear\")",".cells",".buttons[\"Indstillinger\"]",".buttons[\"settings\"]"],[[[-1,3],[-1,2],[-1,1,1],[-1,0]],[[-1,3],[-1,2]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
+//        sleep(1)                        // Leave time for animation
+//        let table = app.tables["org.piwigo.settings"]
+//        table.scrollUp(toReveal: table.cells[cellID])
+//        if duoFoldedOrOtherDevice {
+//            snapshot("10")
+//        }
     }
 
     /// Returns true when the iPhone Duo shows the app on its outer (folded) screen.
@@ -498,6 +496,16 @@ final class PwgScreenshots: XCTestCase {
         let shortSide = min(size.width, size.height)
         // Outer screen: 466 × 678 pt. Inner screen: 951 × 669 pt.
         return shortSide < 560
+    }
+
+    @MainActor
+    private func duoFoldedOrOtherDevice(_ app: XCUIApplication, _ deviceType: String) -> Bool {
+        return (deviceType != "iPhone Duo") || ((deviceType == "iPhone Duo") && isDuoFolded(app))
+    }
+    
+    @MainActor
+    private func duoUnfoldedOrOtherDevice(_ app: XCUIApplication, _ deviceType: String) -> Bool {
+        return (deviceType != "iPhone Duo") || ((deviceType == "iPhone Duo") && !isDuoFolded(app))
     }
 }
 
