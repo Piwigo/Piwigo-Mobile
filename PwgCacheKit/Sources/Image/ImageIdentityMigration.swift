@@ -25,10 +25,14 @@ import PwgKit
    albums, users and tags of the others, and their location if it has none,
  — sets the derived uuid of the remaining images.
 
- The images are processed server after server, in batches of consecutive image IDs so that
- all the instances of an image belong to the same batch. Each batch is saved and the context
+ The images are processed server after server. Their IDs are listed once, then the duplicates
+ are merged and finally the uuids are set, in batches. Each batch is saved and the context
  reset so that the memory footprint remains low. Running the migration again on a migrated
  store changes nothing, so an interrupted migration can be restarted from the beginning.
+
+ Batches must be fetched by object ID. Core Data stores hold no SQLite statistics, so a range
+ of image IDs combined with the server is searched with the index of the server only: every
+ batch would read all the images of the server (more than 60 MB for 50,000 images).
  */
 public struct ImageIdentityMigration {
 
@@ -79,45 +83,27 @@ public struct ImageIdentityMigration {
                       serverUUID.isEmpty == false
                 else { continue }
 
-                var lastImageID = Int64.min
-                while let upperImageID = try upperImageID(ofServer: serverID, after: lastImageID, in: context) {
-                    // Images whose ID belongs to ]lastImageID, upperImageID]
-                    let request = Image.fetchRequest()
-                    request.predicate = NSPredicate(format: "server == %@ AND pwgID > %@ AND pwgID <= %@",
-                                                    serverID, NSNumber(value: lastImageID), NSNumber(value: upperImageID))
-                    request.sortDescriptors = [NSSortDescriptor(key: #keyPath(Image.pwgID), ascending: true)]
-                    let images = try context.fetch(request)
+                // List the images, then separate those which are stored once from the others
+                let (uniqueIDs, duplicateIDs) = try images(ofServer: serverID, in: context)
 
-                    // Merge the duplicates, then save before assigning the uuids
-                    /// A deleted duplicate might hold the derived uuid already (e.g. created by the share extension).
-                    var survivors = [Image]()
-                    for (_, instances) in Dictionary(grouping: images, by: { $0.pwgID }) {
-                        let survivor = mostComplete(of: instances)
-                        for duplicate in instances where duplicate !== survivor {
-                            merge(duplicate, into: survivor)
-                            // Keep the cached files shared with the survivor
-                            duplicate.server = nil
-                            context.delete(duplicate)
-                            report.duplicates += 1
-                        }
-                        survivors.append(survivor)
-                    }
-                    try context.save()
-
-                    // Assign the derived uuids
-                    for image in survivors {
-                        let newUUID = Image.uuid(forImageWithID: image.pwgID, ofServerWithUUID: serverUUID)
-                        if image.uuid != newUUID {
-                            image.uuid = newUUID
-                        }
-                    }
-                    try context.save()
-                    context.reset()
-
-                    report.images += survivors.count
-                    processed += images.count
+                // Merge the duplicates, then save before assigning the uuids
+                /// A deleted duplicate might hold the derived uuid already (e.g. created by the share extension).
+                var survivorIDs = [NSManagedObjectID]()
+                for batch in batches(of: duplicateIDs) {
+                    let (survivors, deleted) = try mergeDuplicates(batch, in: context)
+                    survivorIDs += survivors
+                    report.duplicates += deleted
+                    processed += deleted
                     try progress(min(1, Float(processed) / Float(total)))
-                    lastImageID = upperImageID
+                }
+
+                // Assign the derived uuids
+                let imageIDs = uniqueIDs + survivorIDs
+                for start in stride(from: 0, to: imageIDs.count, by: batchSize) {
+                    let batch = Array(imageIDs[start..<min(start + batchSize, imageIDs.count)])
+                    report.images += try deriveUUIDs(ofImages: batch, ofServerWithUUID: serverUUID, in: context)
+                    processed += batch.count
+                    try progress(min(1, Float(processed) / Float(total)))
                 }
             }
 
@@ -145,16 +131,110 @@ public struct ImageIdentityMigration {
         return count
     }
 
-    /// The ID of the last image of the next batch, nil when all images of the server were processed
-    private func upperImageID(ofServer serverID: NSManagedObjectID, after imageID: Int64,
-                              in context: NSManagedObjectContext) throws -> Int64? {
+    /// The images of a server which are stored once, and the instances of each image stored several times.
+    /// Both are returned in the order of the rows, so that the batches read and write neighbouring pages.
+    private func images(ofServer serverID: NSManagedObjectID, in context: NSManagedObjectContext)
+    throws -> (unique: [NSManagedObjectID], duplicates: [[NSManagedObjectID]]) {
+        let objectID = NSExpressionDescription()
+        objectID.name = "objectID"
+        objectID.expression = NSExpression.expressionForEvaluatedObject()
+        objectID.expressionResultType = .objectIDAttributeType
+
+        /// Only the object ID and the image ID are fetched: the byServerLocationIndex index holds both,
+        /// so no image is read. Sorting with a descriptor would make SQLite read all the images.
         let request = NSFetchRequest<NSDictionary>(entityName: "Image")
         request.resultType = .dictionaryResultType
-        request.propertiesToFetch = [#keyPath(Image.pwgID)]
-        request.predicate = NSPredicate(format: "server == %@ AND pwgID > %@", serverID, NSNumber(value: imageID))
-        request.sortDescriptors = [NSSortDescriptor(key: #keyPath(Image.pwgID), ascending: true)]
-        request.fetchLimit = batchSize
-        return (try context.fetch(request).last?[#keyPath(Image.pwgID)] as? NSNumber)?.int64Value
+        request.propertiesToFetch = [objectID, #keyPath(Image.pwgID)]
+        request.predicate = NSPredicate(format: "server == %@", serverID)
+
+        return try autoreleasepool {
+            let rows = try context.fetch(request).compactMap { row -> (number: Int64, objectID: NSManagedObjectID, pwgID: Int64)? in
+                guard let objectID = row["objectID"] as? NSManagedObjectID,
+                      let pwgID = (row[#keyPath(Image.pwgID)] as? NSNumber)?.int64Value
+                else { return nil }
+                return (rowNumber(of: objectID), objectID, pwgID)
+            }
+            .sorted { $0.number < $1.number }
+            var instanceCounts = [Int64 : Int](minimumCapacity: rows.count)
+            rows.forEach { instanceCounts[$0.pwgID, default: 0] += 1 }
+
+            var unique = [NSManagedObjectID](), duplicates = [Int64 : [NSManagedObjectID]]()
+            for row in rows {
+                if instanceCounts[row.pwgID] == 1 {
+                    unique.append(row.objectID)
+                } else {
+                    duplicates[row.pwgID, default: []].append(row.objectID)
+                }
+            }
+            return (unique, duplicates.sorted(by: { $0.key < $1.key }).map(\.value))
+        }
+    }
+
+    /// The row of an object in its table, 0 if unknown: the URI of an object ID ends with e.g. "p123"
+    private func rowNumber(of objectID: NSManagedObjectID) -> Int64 {
+        Int64(objectID.uriRepresentation().lastPathComponent.dropFirst()) ?? 0
+    }
+
+    /// Groups the duplicates in batches, keeping all the instances of an image in the same batch
+    private func batches(of duplicates: [[NSManagedObjectID]]) -> [[[NSManagedObjectID]]] {
+        var batches = [[[NSManagedObjectID]]](), batch = [[NSManagedObjectID]](), count = 0
+        for instances in duplicates {
+            batch.append(instances)
+            count += instances.count
+            if count >= batchSize {
+                batches.append(batch)
+                batch = []
+                count = 0
+            }
+        }
+        if batch.isEmpty == false { batches.append(batch) }
+        return batches
+    }
+
+    /// Keeps one instance of each image, and returns the instances kept and the number of deleted ones
+    private func mergeDuplicates(_ batch: [[NSManagedObjectID]], in context: NSManagedObjectContext)
+    throws -> (survivors: [NSManagedObjectID], deleted: Int) {
+        try autoreleasepool {
+            let request = Image.fetchRequest()
+            request.predicate = NSPredicate(format: "self IN %@", batch.flatMap({ $0 }))
+            let images = Dictionary(uniqueKeysWithValues: try context.fetch(request).map { ($0.objectID, $0) })
+
+            var survivors = [NSManagedObjectID](), deleted = 0
+            for instances in batch.map({ $0.compactMap { images[$0] } }) where instances.isEmpty == false {
+                let survivor = mostComplete(of: instances)
+                for duplicate in instances where duplicate !== survivor {
+                    merge(duplicate, into: survivor)
+                    // Keep the cached files shared with the survivor
+                    duplicate.server = nil
+                    context.delete(duplicate)
+                    deleted += 1
+                }
+                survivors.append(survivor.objectID)
+            }
+            try context.save()
+            context.reset()
+            return (survivors, deleted)
+        }
+    }
+
+    /// Sets the uuid derived from the server and the image ID, and returns the number of images
+    private func deriveUUIDs(ofImages objectIDs: [NSManagedObjectID], ofServerWithUUID serverUUID: String,
+                             in context: NSManagedObjectContext) throws -> Int {
+        try autoreleasepool {
+            let request = Image.fetchRequest()
+            request.predicate = NSPredicate(format: "self IN %@", objectIDs)
+            request.returnsObjectsAsFaults = false
+            let images = try context.fetch(request)
+            for image in images {
+                let newUUID = Image.uuid(forImageWithID: image.pwgID, ofServerWithUUID: serverUUID)
+                if image.uuid != newUUID {
+                    image.uuid = newUUID
+                }
+            }
+            try context.save()
+            context.reset()
+            return images.count
+        }
     }
 
     /// The instance whose details are known, the most recent ones first, then the one in most albums
