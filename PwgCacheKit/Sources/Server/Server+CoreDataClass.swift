@@ -60,8 +60,8 @@ public final nonisolated class Server: NSManagedObject, Identifiable {
         // A size in bytes cannot be given: the store holds the data of all servers and accounts.
         // (It does shrink after deletions: Core Data vacuums and checkpoints it after a save.)
         var totalCount = AlbumProvider().getObjectCount(ofAllAccounts: true, inContext: taskContext)
-        totalCount += ImageProvider().getObjectCount(inContext: taskContext)
-        totalCount += TagProvider().getObjectCount(inContext: taskContext)
+        totalCount += ImageProvider().getObjectCount(of: self, inContext: taskContext)
+        totalCount += TagProvider().getObjectCount(of: self, inContext: taskContext)
         return totalCount
     }
 

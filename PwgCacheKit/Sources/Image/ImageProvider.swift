@@ -34,14 +34,17 @@ public final class ImageProvider {
 
     
     // MARK: - Get Images
-    public func getObjectCount(inContext taskContext: NSManagedObjectContext) -> Int64 {
+    /// Number of images of a server in cache
+    public func getObjectCount(of server: Server, inContext taskContext: NSManagedObjectContext) -> Int64 {
 
         // Create a fetch request for the Image entity
         let fetchRequest = NSFetchRequest<NSNumber>(entityName: "Image")
         fetchRequest.resultType = .countResultType
         
-        // Select images of the current server
-        fetchRequest.predicate = NSPredicate(format: "server.path == %@", ServerVars.shared.serverPath)
+        // Select images of the server
+        /// With the server object, only the index of the relationship is read. With "server.path", SQLite reads
+        /// the whole table of images: 98 MB and 2 to 3 s on an iPad Pro 2018.
+        fetchRequest.predicate = NSPredicate(format: "server == %@", server)
 
         // Fetch number of objects
         do {
