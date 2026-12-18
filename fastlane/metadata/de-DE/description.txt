@@ -1,26 +1,31 @@
-Piwigo für iPhone/iPad/iPod ergänzt die Fotogalerie-Software in der Cloud Piwigo (v13.0 oder höher):
+Piwigo für iPhone und iPad bringt Ihre Piwigo-Fotogalerie in Ihre Hosentasche: Durchsuchen, organisieren, hochladen und teilen Sie Ihre Fotos, Videos und PDF-Dateien, wo immer Sie sind. Erfordert einen Piwigo-Server ab Version 13.0.
 
-• Durchsuchen Sie Ihre Alben,
-• Alben erstellen, löschen, verschieben und umbenennen,
-• Fotos und Videos suchen, bearbeiten, herunterladen und löschen,
-• Kopieren und Verschieben von Fotos und Videos zwischen Alben,
-• Hinzufügen und Entfernen von Fotos und Videos aus Ihren Favoriten,
-• Ein Foto als Albumbild festlegen,\n• Hochladen von Fotos und Videos:
-  - mit veränderbarer Größe und Qualität,
-  - mit Beschreibung, Autor, Tags, EXIF-Metadaten,
-  - mit oder ohne GPS-Metadaten.
-• Alben, Fotos und Videos teilen.
+• Alben durchsuchen
+• Alben erstellen, umbenennen, verschieben und löschen
+• Fotos, Videos und PDF-Dateien suchen, herunterladen und löschen
+• Diese zwischen Alben kopieren und verschieben
+• Deren Metadaten anzeigen
+• Den Aufnahmeort von Fotos hinzufügen oder anpassen
+• Fotoeigenschaften mit den Metadaten ihrer Dateien synchron halten
+• Diese zu Ihren Favoriten hinzufügen oder daraus entfernen
+• Ein Foto als Titelbild eines Albums wählen
+• Fotos und Videos hochladen:
+   – in der gewünschten Größe und Qualität
+   – mit Titel, Beschreibung, Autor, Tags und EXIF-Metadaten
+   – mit oder ohne GPS-Standort
+• PDF-Dateien mit Titel, Beschreibung, Autor und Tags hochladen
+• Alben, Fotos, Videos und PDF-Dateien teilen
 
-Piwigo ermöglicht es Ihnen, Ihre eigene Fotogalerie im Internet zu erstellen. Es enthält viele leistungsstarke Funktionen wie Alben, Tags, Geolokalisierung, viele Ebenen der Anpassung, Upload durch Besucher, Datenschutz, Kalender oder Statistiken.
+Piwigo ermöglicht es Ihnen, Ihre eigene Fotogalerie im Internet zu erstellen. Es bietet Alben, Tags, Geolokalisierung, umfangreiche Anpassungsmöglichkeiten, Uploads durch Besucher, Datenschutzeinstellungen, einen Kalender und Statistiken.
 
-Piwigo ist kostenlos und quelloffen.
+Piwigo ist kostenlos und Open Source.
 
-Piwigo ist auch mit den folgenden Plugins kompatibel:
-- Community: ermöglicht es Benutzern, Alben zu erstellen und Fotos hinzuzufügen
-- rotateImage: ermöglicht das Drehen von Bildern
-- Share Album: Ermöglicht das Teilen privater Alben mit Personen, die kein Konto haben
-- piwigo-two_factor: Fügt die Zwei-Faktor-Authentifizierung (2FA) hinzu
-- piwigo-videojs: fügt Videounterstützung hinzu
+Diese App funktioniert außerdem mit den folgenden Erweiterungen eines Piwigo-Servers:
+• Community: ermöglicht es Benutzern, Alben zu erstellen und Fotos hinzuzufügen
+• rotateImage: ermöglicht das Drehen von Bildern
+• Share Album: ermöglicht das Teilen privater Alben mit Personen, die kein Konto haben
+• piwigo-two_factor: fügt die Zwei-Faktor-Authentifizierung (2FA) hinzu
+• piwigo-videojs: fügt Videounterstützung hinzu
 
 Feedback oder Fragen?
-Piwigo bietet kostenlosen Support über https://de.piwigo.org/forum, wir würden uns freuen von Dir zu hören.
+Piwigo bietet kostenlosen Support über https://de.piwigo.org/forum, und wir freuen uns, von Ihnen zu hören.

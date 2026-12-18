@@ -1,1 +1,1 @@
-Piwigo, nuvem, álbum, foto, vídeo, imagem, enviar, baixar
+nuvem,álbum,sincronizar,vídeo,enviar,baixar,galeria,auto-hospedado,backup,PDF,mapa,compartilhar

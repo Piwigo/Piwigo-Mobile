@@ -1,27 +1,31 @@
-Piwigo per iPhone/iPad/iPod integra il software di galleria fotografica nel cloud Piwigo (v13.0 o successivo):
+Piwigo per iPhone e iPad porta la tua galleria fotografica Piwigo sempre con te: sfoglia, organizza, carica e condividi foto, video e file PDF ovunque tu sia. Richiede un server Piwigo, versione 13.0 o successiva.
 
-• Sfoglia i tuoi album,
-• Crea, elimina, sposta e rinomina gli album,
-• Ricerca, modifica, scarica ed elimina foto e video,
-• Copia e sposta foto e video tra gli album,
-• Aggiungi e rimuovi foto e video dai tuoi preferiti,
-• Imposta una foto come immagine dell'album,
-• Caricamento di foto e video:
-  - di dimensioni e qualità modificabili,
-  - con descrizione, autore, tag, metadati EXIF,
-  - con o senza metadati GPS.
-• Condividi album, foto e video.
+• Sfoglia i tuoi album
+• Crea, rinomina, sposta ed elimina album
+• Cerca, scarica ed elimina foto, video e file PDF
+• Copiali e spostali tra gli album
+• Visualizza i loro metadati
+• Aggiungi o modifica la posizione delle foto
+• Mantieni le proprietà delle foto sincronizzate con i metadati dei loro file
+• Aggiungili ai preferiti o rimuovili
+• Scegli una foto come copertina di un album
+• Carica foto e video:
+   – nelle dimensioni e nella qualità che preferisci
+   – con titolo, descrizione, autore, tag e metadati EXIF
+   – con o senza posizione GPS
+• Carica file PDF con titolo, descrizione, autore e tag
+• Condividi album, foto, video e file PDF
 
-Piwigo ti consente di creare la tua galleria fotografica sul web. Include molte funzioni potenti come album, tag, geolocalizzazione, molti livelli di personalizzazione, caricamento da parte dei visitatori, privacy, calendario o statistiche.
+Piwigo ti consente di creare la tua galleria fotografica sul web. Offre album, tag, geolocalizzazione, ampie possibilità di personalizzazione, caricamento da parte dei visitatori, controllo della privacy, un calendario e statistiche.
 
-Piwigo è gratuito e opensource.
+Piwigo è gratuito e open source.
 
-Piwigo è anche compatibile con le seguenti estensioni:
-- Community: consente agli utenti non amministratori di aggiungere foto
-- rotateImage: consente di ruotare le immagini
-- Share Album: consente di condividere album privati con persone che non dispongono di un account
-- piwigo-two_factor: aggiunge l'autenticazione a due fattori (2FA)
-- piwigo-videojs: aggiunge il supporto video
+Questa app funziona anche con le seguenti estensioni di un server Piwigo:
+• Community: consente agli utenti di creare album e aggiungere foto
+• rotateImage: consente di ruotare le immagini
+• Share Album: consente di condividere album privati con persone che non dispongono di un account
+• piwigo-two_factor: aggiunge l'autenticazione a due fattori (2FA)
+• piwigo-videojs: aggiunge il supporto video
 
 Feedback o domande?
-Piwigo offre supporto gratuito a https://piwigo.org/forum e ci piacerebbe sentirti.
+Piwigo offre supporto gratuito su https://piwigo.org/forum e saremo felici di sentirti.

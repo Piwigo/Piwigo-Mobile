@@ -1,1 +1,1 @@
-Piwigo, cloud, album, photo, video, image, upload, download
+cloud,album,sync,video,image,upload,download,gallery,self-hosted,backup,PDF,geotag,map,share

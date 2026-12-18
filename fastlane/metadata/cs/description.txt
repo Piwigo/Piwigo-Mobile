@@ -1,27 +1,31 @@
-Piwigo pro iPhone/iPad/iPod doplňuje software fotogalerie v cloudu Piwigo (v13.0 nebo novější):
+Piwigo pro iPhone a iPad – vaše fotogalerie Piwigo vždy po ruce: procházejte, organizujte, nahrávejte a sdílejte své fotky, videa a soubory PDF, ať jste kdekoli. Vyžaduje server Piwigo verze 13.0 nebo novější.
 
-• Procházejte svá alba,
-• Vytvářejte, mažte, přesouvejte a přejmenovávejte alba,
-• Vyhledávejte, upravujte, stahujte a mažte fotky a videa,
-• Kopírujte a přesouvejte fotky a videa mezi alby,
-• Přidávejte a odebírejte fotky a videa ze svých oblíbených,
-• Nastavte fotku jako obrázek alba,
+• Procházejte svá alba
+• Vytvářejte, přejmenovávejte, přesouvejte a mažte alba
+• Vyhledávejte, stahujte a mažte fotky, videa a soubory PDF
+• Kopírujte je a přesouvejte mezi alby
+• Zobrazte jejich metadata
+• Přidávejte nebo upravujte polohu fotek
+• Udržujte vlastnosti fotek v souladu s metadaty jejich souborů
+• Přidávejte je do oblíbených nebo je z nich odebírejte
+• Zvolte fotku jako obálku alba
 • Nahrávejte fotky a videa:
-   - s upravitelnou velikostí a kvalitou,
-   - s popisem, autorem, štítky a metadaty EXIF,
-   - s metadaty GPS nebo bez nich.
-• Sdílejte alba, fotky a videa.
+   – ve velikosti a kvalitě podle vašeho výběru
+   – s názvem, popisem, autorem, štítky a metadaty EXIF
+   – s polohou GPS nebo bez ní
+• Nahrávejte soubory PDF s názvem, popisem, autorem a štítky
+• Sdílejte alba, fotky, videa a soubory PDF
 
-Piwigo vám umožní vytvořit si vlastní fotogalerii na webu. Nabízí řadu výkonných funkcí, jako jsou alba, štítky, geolokace, mnoho úrovní přizpůsobení, nahrávání návštěvníky, soukromí, kalendář nebo statistiky.
+Piwigo vám umožní vytvořit si vlastní fotogalerii na webu. Nabízí alba, štítky, geolokaci, rozsáhlé možnosti přizpůsobení, nahrávání návštěvníky, ochranu soukromí, kalendář a statistiky.
 
 Piwigo je svobodný a otevřený software.
 
-Piwigo je také kompatibilní s následujícími rozšířeními:
-- Community: umožňuje uživatelům vytvářet alba a přidávat fotky
-- rotateImage: umožňuje otáčet obrázky
-- Share Album: umožňuje sdílet soukromá alba s lidmi, kteří nemají účet
-- piwigo-two_factor: přidává dvoufázové ověření (2FA)
-- piwigo-videojs: přidává podporu videa
+Tato aplikace funguje také s následujícími rozšířeními serveru Piwigo:
+• Community: umožňuje uživatelům vytvářet alba a přidávat fotky
+• rotateImage: umožňuje otáčet obrázky
+• Share Album: umožňuje sdílet soukromá alba s lidmi, kteří nemají účet
+• piwigo-two_factor: přidává dvoufázové ověření (2FA)
+• piwigo-videojs: přidává podporu videa
 
 Máte připomínky nebo dotazy?
 Piwigo nabízí bezplatnou podporu na https://piwigo.org/forum a rádi se od vás něco dozvíme.

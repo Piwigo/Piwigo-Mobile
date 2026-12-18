@@ -1,27 +1,31 @@
-Piwigo untuk iPhone/iPad/iPod melengkapi perangkat lunak galeri foto berbasis cloud Piwigo (v13.0 atau yang lebih baru):
+Piwigo untuk iPhone dan iPad membawa galeri foto Piwigo Anda ke dalam saku: jelajahi, atur, unggah, dan bagikan foto, video, dan file PDF Anda di mana pun Anda berada. Memerlukan server Piwigo versi 13.0 atau yang lebih baru.
 
-• Menjelajahi album Anda,
-• Membuat, menghapus, memindahkan, dan mengganti nama album,
-• Mencari, mengedit, mengunduh, dan menghapus foto serta video,
-• Menyalin dan memindahkan foto serta video antar album,
-• Menambahkan dan menghapus foto serta video dari daftar favorit Anda,
-• Menetapkan foto sebagai gambar sampul album,
+• Menjelajahi album Anda
+• Membuat, mengganti nama, memindahkan, dan menghapus album
+• Mencari, mengunduh, dan menghapus foto, video, dan file PDF
+• Menyalin dan memindahkannya antar album
+• Melihat metadatanya
+• Menambahkan atau menyesuaikan lokasi foto
+• Menjaga properti foto tetap selaras dengan metadata filenya
+• Menambahkannya ke atau menghapusnya dari daftar favorit Anda
+• Memilih foto sebagai sampul album
 • Mengunggah foto dan video:
-   - dengan ukuran dan kualitas yang dapat disesuaikan,
-   - beserta deskripsi, nama pengunggah, tag, dan metadata EXIF,
-   - dengan atau tanpa metadata GPS.
-• Berbagi album, foto, dan video.
+   – dengan ukuran dan kualitas pilihan Anda
+   – beserta judul, deskripsi, penulis, tag, dan metadata EXIF
+   – dengan atau tanpa lokasi GPS
+• Mengunggah file PDF beserta judul, deskripsi, penulis, dan tag
+• Berbagi album, foto, video, dan file PDF
 
-Piwigo memungkinkan Anda membuat galeri foto sendiri di web. Piwigo dilengkapi dengan banyak fitur canggih seperti album, tag, geolokasi, berbagai tingkat penyesuaian, unggahan oleh pengunjung, privasi, kalender, atau statistik.
+Piwigo memungkinkan Anda membuat galeri foto sendiri di web. Piwigo menawarkan album, tag, geolokasi, penyesuaian yang luas, unggahan oleh pengunjung, pengaturan privasi, kalender, dan statistik.
 
 Piwigo gratis dan bersumber terbuka.
 
-Piwigo juga kompatibel dengan ekstensi berikut:
-- Community: memungkinkan pengguna membuat album dan menambahkan foto
-- rotateImage: memungkinkan Anda memutar gambar
-- Share Album: memungkinkan Anda berbagi album pribadi dengan orang yang tidak memiliki akun
-- piwigo-two_factor: menambahkan otentikasi dua faktor (2FA)
-- piwigo-videojs: menambahkan dukungan video
+Aplikasi ini juga berfungsi dengan ekstensi server Piwigo berikut:
+• Community: memungkinkan pengguna membuat album dan menambahkan foto
+• rotateImage: memungkinkan Anda memutar gambar
+• Share Album: memungkinkan Anda berbagi album pribadi dengan orang yang tidak memiliki akun
+• piwigo-two_factor: menambahkan autentikasi dua faktor (2FA)
+• piwigo-videojs: menambahkan dukungan video
 
 Ada masukan atau pertanyaan?
 Piwigo menyediakan dukungan gratis di https://piwigo.org/forum dan kami sangat menantikan kabar dari Anda.

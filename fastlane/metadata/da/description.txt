@@ -1,28 +1,31 @@
-Piwigo til iPhone/iPad/iPod supplerer fotobiblioteksporgrammet i skyen Piwigo (v13.0 eller højere): 
+Piwigo til iPhone og iPad giver dig dit Piwigo-fotogalleri i lommen: gennemse, organiser, upload og del dine fotos, videoer og PDF-filer, uanset hvor du er. Kræver en Piwigo-server, version 13.0 eller nyere.
 
-• Gennemse dine album,
-• Opret, slette, flytte og omdøbe album,
-• Søg, redigere, hente og slette fotos og videoer,
-• Kopier og flyt fotos og videoer mellem album,
-• Tilføj og fjern fotos og videoer fra dine favoritter,
-• Angive et foto som albumbilledet,
+• Gennemse dine album
+• Opret, omdøb, flyt og slet album
+• Søg efter, hent og slet fotos, videoer og PDF-filer
+• Kopiér og flyt dem mellem album
+• Se deres metadata
+• Tilføj eller justér placeringen af fotos
+• Hold fotoegenskaberne synkroniseret med metadataene i deres filer
+• Tilføj dem til dine favoritter, eller fjern dem igen
+• Vælg et foto som albumforside
 • Upload fotos og videoer:
-  - modificer størrelse og kvalitet, 
-  - med beskrivelse, forfatter, tags, EXIF metadata, 
-  - med eller uden GPS-metadata. 
-• Upload videoer,
-• Del album, fotos og videoer.
+   – i den størrelse og kvalitet, du vælger
+   – med titel, beskrivelse, forfatter, tags og EXIF-metadata
+   – med eller uden GPS-placering
+• Upload PDF-filer med titel, beskrivelse, forfatter og tags
+• Del album, fotos, videoer og PDF-filer
 
-Piwigo giver dig mulighed for at oprette dit eget galleri på nettet. Det indeholder mange kraftfulde funktioner såsom album, tags og Geolokalisering mange niveauer af tilpasning, upload af besøgende, privatlivets fred, kalender eller statistikker. 
+Piwigo giver dig mulighed for at oprette dit eget fotogalleri på nettet. Det tilbyder album, tags, geolokalisering, omfattende tilpasning, upload fra besøgende, privatlivsindstillinger, en kalender og statistikker.
 
-Piwigo er gratis og opensource.
+Piwigo er gratis og open source.
 
-Piwigo er også kompatibel med følgende filtypenavne:
-- Community: tillader ikke-admin brugere at tilføje foto
-- rotateImage: giver dig mulighed for at rotere billeder
-- Share Album: giver mulighed for at dele private album med personer, der ikke har en konto
-- piwigo-two_factor: tilføjer tofaktorautentificering (2FA)
-- piwigo-videojs: tilføjer support for videofiler
+Denne app fungerer også med følgende udvidelser til en Piwigo-server:
+• Community: giver brugere mulighed for at oprette album og tilføje fotos
+• rotateImage: giver dig mulighed for at rotere billeder
+• Share Album: giver mulighed for at dele private album med personer, der ikke har en konto
+• piwigo-two_factor: tilføjer tofaktorgodkendelse (2FA)
+• piwigo-videojs: tilføjer understøttelse af video
 
-Feedback eller spørgsmål? 
-Piwigo tilbyder gratis support på https://piwigo.org/forum og vi vil gerne høre fra dig.
+Feedback eller spørgsmål?
+Piwigo tilbyder gratis support på https://piwigo.org/forum, og vi vil gerne høre fra dig.

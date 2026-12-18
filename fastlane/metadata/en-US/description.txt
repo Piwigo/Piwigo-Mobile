@@ -1,27 +1,31 @@
-Piwigo for iPhone/iPad/iPod supplements the photo gallery software in the cloud Piwigo (v13.0 or higher):
+Piwigo for iPhone and iPad brings your Piwigo photo gallery to your pocket: browse, organize, upload and share your photos, videos and PDF files wherever you are. Requires a Piwigo server, version 13.0 or later.
 
-• Browse your albums,
-• Create, delete, move and rename albums,
-• Search, edit, download and delete photos and videos,
-• Copy and move photos and videos between albums,
-• Add and remove photos and videos from your favorites,
-• Set a photo as album image,
+• Browse your albums
+• Create, rename, move and delete albums
+• Search, download and delete photos, videos and PDF files
+• Copy and move them between albums
+• View their metadata
+• Add or adjust the location of photos
+• Keep photo properties in sync with the metadata of their files
+• Add them to or remove them from your favorites
+• Choose a photo as an album's cover
 • Upload photos and videos:
-   - of modifiable size and quality,
-   - with description, author, tags, EXIF metadata,
-   - with or without GPS metadata.
-• Share albums, photos and videos.
+   – at the size and quality you choose
+   – with title, description, author, tags and EXIF metadata
+   – with or without GPS location
+• Upload PDF files with title, description, author and tags
+• Share albums, photos, videos and PDF files
 
-Piwigo empowers you to create your own photo gallery on the web. It includes many powerful features such as albums, tags, geolocation, many levels of customization, upload by visitors, privacy, calendar or statistics.
+Piwigo lets you build your own photo gallery on the web. It offers albums, tags, geolocation, extensive customization, uploads by visitors, privacy controls, a calendar and statistics.
 
-Piwigo is free and opensource.
+Piwigo is free and open source.
 
-Piwigo is also compatible with the following extensions:
-- Community: allows users to create albums and add photos
-- rotateImage: enables you to rotate images
-- Share Album: allows to share private albums with people who do not have an account
-- piwigo-two_factor: adds two-factor authentication (2FA)
-- piwigo-videojs: adds video support
+This app also works with the following Piwigo server extensions:
+• Community: lets users create albums and add photos
+• rotateImage: lets you rotate images
+• Share Album: lets you share private albums with people who don't have an account
+• piwigo-two_factor: adds two-factor authentication (2FA)
+• piwigo-videojs: adds video support
 
-Feedback or questions ?
-Piwigo offers free support at https://piwigo.org/forum and we'd love to hear from you.
+Feedback or questions?
+Piwigo offers free support at https://piwigo.org/forum, and we'd love to hear from you.

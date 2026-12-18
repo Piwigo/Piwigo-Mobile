@@ -1,6 +1,6 @@
-This version adds a Share extension and a shortcut allowing to upload photos, videos and PDF files. The photo previewer is now compatible with animated Gif images (album provided for testing). Many bugs were also fixed (list provided in the TestFlight section).
+This version presents the metadata of photos, videos and PDF files, in the app (info button of the image viewer) and from other apps with the new Metadata action of the Share sheet. It also allows to add or adjust the location of photos, one by one in the image viewer or several at once in selection mode, to sync the title, author, date, description and tags of photos with the metadata of their files (Sync Metadata action), and to present the photos on a map grouped by place (menu of an album, or Home Screen quick action). This version requires Piwigo 13 or later. Many bugs were also fixed (list provided in the TestFlight section).
 
 Here is the address of the server requiring the above credentials and allowing to test all functionalities: https://piwigo.lelievre-berna.net/16.x/
 And here are servers you can try without credentials: https://raia.com, https://www.neilfitzgeraldphoto.co.nz/gallery, http://www.dongshawhwei.com/photos.
 
-The privacy policy is provided in the app in Chinese (Simplified), Danish, Dutch,  English, French, German, Hungarian, Indonesian, Italian, Japanese, Polish, Russian, Spanish and Swedish.
+The privacy policy is provided in the app in Arabic, Chinese (Simplified and Traditional), Czech, Danish, Dutch, English, French, German, Hungarian, Indonesian, Italian, Japanese, Polish, Portuguese (Brazil and Portugal), Russian, Spanish, Swedish and Ukrainian.

@@ -1,27 +1,31 @@
-Piwigo voor iPhone / iPad / iPod vormt een aanvulling op de fotogalerij-software in de cloud Piwigo (v13.0 of hoger):
+Piwigo voor iPhone en iPad brengt je Piwigo-fotogalerij naar je broekzak: bekijk, orden, upload en deel je foto's, video's en pdf-bestanden waar je ook bent. Vereist een Piwigo-server, versie 13.0 of hoger.
 
-• Blader door jouw albums,
-• Albums maken, verwijderen, verplaatsen en hernoemen,
-• Zoek, bewerk, download en verwijder foto's en video's,
-• Kopieer en verplaats foto's en video's tussen albums,
-• Foto's toevoegen aan en verwijderen uit favorieten,
-• Een foto instellen als albumfoto,
-• Foto’s en video’s uploaden:
-  - van aanpasbare grootte en kwaliteit,
-  - met beschrijving, fotograaf, labels, EXIF-metadata,
-  - met of zonder GPS-metadata.
-• Albums, foto’s en video’s delen.
+• Door je albums bladeren
+• Albums aanmaken, hernoemen, verplaatsen en verwijderen
+• Foto's, video's en pdf-bestanden zoeken, downloaden en verwijderen
+• Ze kopiëren en verplaatsen tussen albums
+• Hun metadata bekijken
+• De locatie van foto's toevoegen of aanpassen
+• Fotokenmerken synchroon houden met de metadata van hun bestanden
+• Ze aan je favorieten toevoegen of eruit verwijderen
+• Een foto kiezen als omslag van een album
+• Foto's en video's uploaden:
+   – in de grootte en kwaliteit die je kiest
+   – met titel, beschrijving, auteur, labels en EXIF-metadata
+   – met of zonder GPS-locatie
+• Pdf-bestanden uploaden met titel, beschrijving, auteur en labels
+• Albums, foto's, video's en pdf-bestanden delen
 
-Piwigo stelt je in staat om jouw eigen fotogalerij op het web te maken. Het bevat veel krachtige functies zoals albums, labels, geolocatie, vele niveaus van aanpassing, uploaden door bezoekers, privacy, kalender of statistieken.
+Piwigo stelt je in staat om je eigen fotogalerij op het web te maken. Het biedt albums, labels, geolocatie, uitgebreide aanpassingsmogelijkheden, uploaden door bezoekers, privacyinstellingen, een kalender en statistieken.
 
-Piwigo is gratis en opensource.
+Piwigo is gratis en open source.
 
-Piwigo is ook compatibel met de volgende extensies:
-- Community: staat toe dat niet-beheerder-gebruikers foto's toevoegen
-- rotateImage: hiermee kunt u afbeeldingen roteren
-- Share Album: hiermee kun je privéalbums delen met mensen die geen account hebben
-- piwigo-two_factor: voegt tweefactorauthenticatie (2FA) toe
-- piwigo-videos: voegt video ondersteuning toe
+Deze app werkt ook met de volgende extensies van een Piwigo-server:
+• Community: hiermee kunnen gebruikers albums aanmaken en foto's toevoegen
+• rotateImage: hiermee kun je afbeeldingen roteren
+• Share Album: hiermee kun je privéalbums delen met mensen die geen account hebben
+• piwigo-two_factor: voegt tweefactorauthenticatie (2FA) toe
+• piwigo-videojs: voegt video-ondersteuning toe
 
 Feedback of vragen?
-Piwigo biedt gratis ondersteuning bij https://piwigo.org/forum en we horen graag van je.
+Piwigo biedt gratis ondersteuning op https://piwigo.org/forum en we horen graag van je.

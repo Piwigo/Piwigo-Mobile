@@ -1,1 +1,1 @@
-Piwigo, Cloud, album, foto, video, bild, ladda upp, ladda ner
+cloud,album,synk,video,bild,ladda upp,ladda ner,galleri,egen server,backup,PDF,geotagg,karta,dela

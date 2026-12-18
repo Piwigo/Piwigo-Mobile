@@ -1,1 +1,1 @@
-Piwigo, cloud, album, photo, video, image, upload, download
+雲端,相簿,同步,影片,影像,圖片,上傳,下載,圖庫,自架,備份,PDF,地理標記,地圖,分享

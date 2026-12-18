@@ -1,1 +1,1 @@
-Piwigo, cloud, album, fotka, video, obrázek, nahrát, stáhnout
+cloud,album,synchronizace,video,nahrát,stáhnout,galerie,vlastní server,záloha,PDF,geotag,mapa,sdílet

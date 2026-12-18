@@ -1,1 +1,1 @@
-Piwigo, cloud, album, foto, video, billede, upload, download
+cloud,album,synkronisering,video,upload,download,galleri,selvhostet,backup,PDF,geotag,kort,del

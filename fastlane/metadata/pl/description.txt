@@ -1,27 +1,31 @@
-Piwigo dla urządzeń iPhone/iPad/iPod obsługuje oprogramowanie galerii zdjęć w chmurze Piwigo (w wersji 13.0 lub wyższej). Aplikacja pozwala na:
+Piwigo na iPhone'a i iPada to Twoja galeria zdjęć Piwigo zawsze pod ręką: przeglądaj, porządkuj, przesyłaj i udostępniaj zdjęcia, filmy i pliki PDF, gdziekolwiek jesteś. Wymaga serwera Piwigo w wersji 13.0 lub nowszej.
 
-• Przeglądanie albumów.
-• Tworzenie, usuwanie, przenoszenie i zmianę nazw albumów.
-• Wyszukiwanie, edycję, pobieranie i usuwanie zdjęć i filmów.
-• Kopiowanie i przenoszenie zdjęć i filmów między albumami.
-• Dodawanie i usuwanie zdjęć i filmów z Twoich Ulubionych.
-• Ustawianie zdjęcia jako zdjęcia albumu.
-• Przesyłanie zdjęć i filmów:
-  - z możliwością modyfikacji rozmiaru i jakości,
-  - z opisem, autorem, znacznikami, metadanymi EXIF,
-  - z metadanymi GPS lub bez nich.
-• Udostępniaj albumy, zdjęcia i filmy.
+• Przeglądaj swoje albumy
+• Twórz, zmieniaj nazwy, przenoś i usuwaj albumy
+• Wyszukuj, pobieraj i usuwaj zdjęcia, filmy i pliki PDF
+• Kopiuj je i przenoś między albumami
+• Wyświetlaj ich metadane
+• Dodawaj lub zmieniaj lokalizację zdjęć
+• Synchronizuj właściwości zdjęć z metadanymi ich plików
+• Dodawaj je do Ulubionych lub je z nich usuwaj
+• Wybierz zdjęcie jako okładkę albumu
+• Przesyłaj zdjęcia i filmy:
+   – w wybranym rozmiarze i jakości
+   – z tytułem, opisem, autorem, znacznikami i metadanymi EXIF
+   – z lokalizacją GPS lub bez niej
+• Przesyłaj pliki PDF z tytułem, opisem, autorem i znacznikami
+• Udostępniaj albumy, zdjęcia, filmy i pliki PDF
 
-Piwigo umożliwia Ci tworzenie własnej galerii zdjęć w sieci. Zawiera wiele potężnych funkcji, takich jak albumy, znaczniki, geolokalizacja, wiele poziomów personalizacji, przesyłanie przez gości, prywatność, kalendarz czy statystyki.
+Piwigo umożliwia Ci tworzenie własnej galerii zdjęć w sieci. Oferuje albumy, znaczniki, geolokalizację, rozbudowane możliwości personalizacji, przesyłanie przez gości, ustawienia prywatności, kalendarz i statystyki.
 
 Piwigo jest oprogramowaniem bezpłatnym i otwartym.
 
-Piwigo jest również kompatybilny z następującymi rozszerzeniami:
-- Community: umożliwia dodawanie zdjęć użytkownikom bez uprawnień administratora
-- rotateImage: umożliwia obracanie obrazów
-- Share Album: umożliwia udostępnianie prywatnych albumów osobom, które nie mają konta
-- piwigo-two_factor: dodaje uwierzytelnianie dwuskładnikowe (2FA)
-- piwigo-videojs: dodaje obsługę wideo
+Ta aplikacja współpracuje również z następującymi rozszerzeniami serwera Piwigo:
+• Community: umożliwia użytkownikom tworzenie albumów i dodawanie zdjęć
+• rotateImage: umożliwia obracanie obrazów
+• Share Album: umożliwia udostępnianie prywatnych albumów osobom, które nie mają konta
+• piwigo-two_factor: dodaje uwierzytelnianie dwuskładnikowe (2FA)
+• piwigo-videojs: dodaje obsługę wideo
 
 Opinie lub pytania?
 Piwigo oferuje bezpłatną pomoc w https://piwigo.org/forum i chcielibyśmy poznać Twoje zdanie.

@@ -1,1 +1,1 @@
-Piwigo, Cloud, album, zdjęcie, video, obraz, wysyłanie, pobieranie
+chmura,album,sync,wideo,przesyłanie,pobieranie,galeria,własny serwer,kopia,PDF,mapa,udostępnij

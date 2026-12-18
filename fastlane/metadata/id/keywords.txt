@@ -1,1 +1,1 @@
-Piwigo, cloud, album, foto, video, gambar, unggah, unduh
+cloud,album,sinkronisasi,video,unggah,unduh,galeri,self-hosted,cadangan,PDF,geotag,peta,berbagi

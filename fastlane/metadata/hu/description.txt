@@ -1,27 +1,31 @@
-A Piwigo for iPhone/iPad/iPod a Piwigo (v13.0 vagy újabb) cloud fotógaléria-szoftver kiegészítője.
+A Piwigo iPhone-ra és iPadre a zsebedbe hozza a Piwigo fotógalériádat: böngészd, rendszerezd, töltsd fel és oszd meg fotóidat, videóidat és PDF-fájljaidat, bárhol is vagy. 13.0-s vagy újabb verziójú Piwigo-szerver szükséges.
 
-• Böngészhetsz az albumjaidban,
-• Létrehozhatsz, törölhetsz, mozgathatsz és átnevezhetsz albumokat,
-• Kereshetsz, szerkeszthetsz, letölthetsz és törölhetsz fotókat és videókat,
-• Másolhatsz, mozgathatsz fotókat és videókat albumok között,
-• Kedvenc fotók és videók kezelése,
-• Beállíthatod albumok nyitóképét,
+• Böngészhetsz az albumaidban
+• Albumokat hozhatsz létre, nevezhetsz át, helyezhetsz át és törölhetsz
+• Fotókat, videókat és PDF-fájlokat kereshetsz, tölthetsz le és törölhetsz
+• Albumok között másolhatod és mozgathatod őket
+• Megtekintheted a metaadataikat
+• Hozzáadhatod vagy módosíthatod a fotók helyét
+• A fotók tulajdonságait szinkronban tarthatod a fájljaik metaadataival
+• Hozzáadhatod őket a kedvencekhez, vagy eltávolíthatod őket onnan
+• Kiválaszthatod egy album borítóképét
 • Feltölthetsz fotókat és videókat:
-  - változtatható méretben és minőségben,
-  - megjegyzésekkel, szerzői információval, címkékkel és EXIF adatokkal,
-  - GPS adatokkal, vagy akár nélkülük is.
-• Albumok, fotók és videók megosztása.
+   – az általad választott méretben és minőségben
+   – címmel, leírással, szerzővel, címkékkel és EXIF-metaadatokkal
+   – GPS-helyadatokkal vagy azok nélkül
+• Feltölthetsz PDF-fájlokat címmel, leírással, szerzővel és címkékkel
+• Megoszthatsz albumokat, fotókat, videókat és PDF-fájlokat
 
-A Piwigoval saját fotógalériát hozhatsz létre a weben. Számos hatékony funkciót tartalmaz, mint például albumok, címkék, helymeghatározás, több szintű testreszabhatóság, látogatók általi feltöltések, adatvédelem, naptár és statisztikák.
+A Piwigóval saját fotógalériát hozhatsz létre a weben. Albumokat, címkéket, helymeghatározást, széles körű testreszabhatóságot, látogatói feltöltést, adatvédelmi beállításokat, naptárt és statisztikákat kínál.
 
 A Piwigo ingyenes és nyílt forráskódú.
 
-A Piwigo a következő bővítményekkel is kompatibilis:
-- Community: nem-admin felhasználók is tölthetnek fel képeket
-- rotateImage: lehetővé teszi a képek elforgatását
-- Share Album: lehetővé teszi a privát albumok megosztását olyan személyekkel is, akik nem rendelkeznek fiókkal
-- piwigo-two_factor: kétfaktoros hitelesítést (2FA) biztosít
-- piwigo-videojs: videófájlok támogatása
+Ez az alkalmazás a Piwigo-szerver következő bővítményeivel is működik:
+• Community: lehetővé teszi, hogy a felhasználók albumokat hozzanak létre és fotókat adjanak hozzá
+• rotateImage: lehetővé teszi a képek elforgatását
+• Share Album: lehetővé teszi a privát albumok megosztását olyan személyekkel is, akik nem rendelkeznek fiókkal
+• piwigo-two_factor: kétfaktoros hitelesítést (2FA) biztosít
+• piwigo-videojs: videótámogatást biztosít
 
 Visszajelzés vagy kérdések?
 A Piwigo ingyenes támogatást nyújt a https://piwigo.org/forum címen, írj nekünk.
