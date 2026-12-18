@@ -17,7 +17,7 @@ import PwgUIKit
 import PwgUploadKit
 
 enum pwgImageAction {
-    case edit, delete, share
+    case edit, editLocation, syncMetadata, delete, share
     case copyImages, moveImages
     case favorite, unfavorite
     case rotateImagesLeft, rotateImagesRight
@@ -136,8 +136,6 @@ final class AlbumViewController: UIViewController
     lazy var albumLabelsHeight: CGFloat = defaultAlbumLabelsHeight
     let defaultAlbumMaxWidth: CGFloat = 200.0
     lazy var albumMaxWidth: CGFloat = defaultAlbumMaxWidth
-    let defaultOldAlbumHeight: CGFloat = 147.0
-    lazy var oldAlbumHeight: CGFloat = defaultOldAlbumHeight
     lazy var imageSize = pwgImageSize(rawValue: AlbumVars.shared.defaultThumbnailSize) ?? .thumb
     let defaultImageHeaderHeight: CGFloat = 49.0
     lazy var imageHeaderHeight: CGFloat = defaultImageHeaderHeight
@@ -268,6 +266,22 @@ final class AlbumViewController: UIViewController
     }()
     
     
+    // MARK: - Instantiation
+    /// Returns an album view controller titled before its view is loaded, so that the menu of
+    /// the back button lists it when it is placed below the top of the navigation stack.
+    @MainActor
+    static func instantiate(forAlbumWithID albumID: Int32) -> AlbumViewController {
+        let albumSB = UIStoryboard(name: "AlbumViewController", bundle: nil)
+        guard let albumVC = albumSB.instantiateViewController(withIdentifier: "AlbumViewController") as? AlbumViewController
+        else { preconditionFailure("Could not load AlbumViewController") }
+        albumVC.categoryId = albumID
+        albumVC.navigationItem.title = albumID == pwgSmartAlbum.root.rawValue
+            ? Localized.tabBar_albums
+            : AlbumProvider().getProperties(ofAlbumWithID: albumID, inContext: DataController.shared.mainContext)?.name
+        return albumVC
+    }
+
+
     // MARK: - View Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -285,7 +299,7 @@ final class AlbumViewController: UIViewController
         collectionView?.isPrefetchingEnabled = true
         collectionView?.register(UINib(nibName: "AlbumHeaderReusableView", bundle: nil), forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "AlbumHeaderReusableView")
         collectionView?.register(UINib(nibName: "AlbumCollectionViewCell", bundle: nil), forCellWithReuseIdentifier: "AlbumCollectionViewCell")
-        collectionView?.register(AlbumCollectionViewCellOld.self, forCellWithReuseIdentifier: "AlbumCollectionViewCellOld")
+        collectionView?.register(UINib(nibName: "AlbumDescCollectionViewCell", bundle: nil), forCellWithReuseIdentifier: "AlbumDescCollectionViewCell")
         collectionView?.register(UINib(nibName: "ImageCollectionViewCell", bundle: nil), forCellWithReuseIdentifier: "ImageCollectionViewCell")
         collectionView?.register(UINib(nibName: "ImageHeaderReusableView", bundle: nil), forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "ImageHeaderReusableView")
         collectionView?.register(ImageFooterReusableView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: "ImageFooterReusableView")
@@ -487,9 +501,6 @@ final class AlbumViewController: UIViewController
             if let albumCell = cell as? AlbumCollectionViewCell {
                 albumCell.applyColorPalette()
             }
-            else if let albumCell = cell as? AlbumCollectionViewCellOld {
-                albumCell.applyColorPalette()
-            }
             else if let imageCell = cell as? ImageCollectionViewCell {
                 imageCell.applyColorPalette()
             }
@@ -523,11 +534,9 @@ final class AlbumViewController: UIViewController
         navigationItem.backButtonDisplayMode = view.layoutTraitCollection.hasRegularWidthAndHeight ? .generic : .minimal
         
         // Should we reload the collection view?
-        if AlbumVars.shared.displayAlbumDescriptions,
-           collectionView.visibleCells.first is AlbumCollectionViewCell {
-            collectionView?.reloadData()
-        } else if AlbumVars.shared.displayAlbumDescriptions == false,
-                  collectionView.visibleCells.first is AlbumCollectionViewCellOld {
+        /// AlbumDescCollectionViewCell is a subclass of AlbumCollectionViewCell
+        if let albumCell = collectionView.visibleCells.first(where: { $0 is AlbumCollectionViewCell }),
+           AlbumVars.shared.displayAlbumDescriptions != (albumCell is AlbumDescCollectionViewCell) {
             collectionView?.reloadData()
         }
         
@@ -851,6 +860,12 @@ final class AlbumViewController: UIViewController
     }
 
     func startFetchingAlbumAndImages(withHUD: Bool) {
+        // The orphans are photos of the map found in the cache: the server cannot list them
+        if categoryId == pwgSmartAlbum.orphans.rawValue {
+            collectionView?.refreshControl?.endRefreshing()
+            return
+        }
+
         // Remember that the app is uploading this album data
         AlbumVars.shared.isFetchingAlbumData.insert(categoryId)
         
@@ -1002,99 +1017,75 @@ final class AlbumViewController: UIViewController
         /// https://developer.apple.com/design/human-interface-guidelines/typography#Specifications
         switch contentSizeCategory {
         case .extraSmall:
-            // Album w/o description: Headline 14 pnts + Footnote 12 pnts
+            // Album banner: Headline 14 pnts + Footnote 12 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight - 3.0 - 1.0
             albumMaxWidth = defaultAlbumMaxWidth
-            // Album w/ description: Headline 14 pnts + 4x Footnote 12 pnts + Caption2 11 pnts
-            oldAlbumHeight = defaultOldAlbumHeight - 3.0 - 4 * 1.0 - 0.0
             // Image section header height: Subhead 12 pnts + Footnote 12 pnts
             imageHeaderHeight = defaultImageHeaderHeight - 3.0 - 1.0
         case .small:
-            // Album w/o description: Headline 15 pnts + Footnote 12 pnts
+            // Album banner: Headline 15 pnts + Footnote 12 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight - 2.0 - 1.0
             albumMaxWidth = defaultAlbumMaxWidth
-            // Album w/ description: Headline 15 pnts + 4x Footnote 12 pnts + Caption2 11 pnts
-            oldAlbumHeight = defaultOldAlbumHeight - 2.0 - 4 * 1.0 - 0.0
             // Image section header height: Subhead 13 pnts + Footnote 12 pnts
             imageHeaderHeight = defaultImageHeaderHeight - 2.0 - 1.0
         case .medium:
-            // Album w/o description: Headline 16 pnts + Footnote 12 pnts
+            // Album banner: Headline 16 pnts + Footnote 12 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight - 1.0 - 1.0
             albumMaxWidth = defaultAlbumMaxWidth
-            // Album w/ description: Headline 16 pnts + 4x Footnote 12 pnts + Caption2 11 pnts
-            oldAlbumHeight = defaultOldAlbumHeight - 1.0 - 4 * 1.0 - 0.0
             // Image section header height: Subhead 14 pnts + Footnote 12 pnts
             imageHeaderHeight = defaultImageHeaderHeight - 1.0 - 1.0
         case .large:    // default style
-            // Album w/o description: Headline 17 pnts + Footnote 13 pnts (see XIB)
+            // Album banner: Headline 17 pnts + Footnote 13 pnts (see XIB)
             albumLabelsHeight = defaultAlbumLabelsHeight
             albumMaxWidth = defaultAlbumMaxWidth
-            // Album w/ description: Headline 17 pnts + 4x Footnote 13 pnts + Caption2 11 pnts (see XIB)
-            oldAlbumHeight = defaultOldAlbumHeight
             // Image section header height: Subhead 15 pnts + Footnote 13 pnts
             imageHeaderHeight = defaultImageHeaderHeight
         case .extraLarge:
-            // Album w/o description: Headline 19 pnts + Footnote 15 pnts
+            // Album banner: Headline 19 pnts + Footnote 15 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight + 2.0 + 2.0
             albumMaxWidth = defaultAlbumMaxWidth + 16.0
-            // Album w/ description: Headline 19 pnts + 4x Footnote 15 pnts + Caption2 13 pnts
-            oldAlbumHeight = defaultOldAlbumHeight + 2.0 + 4 * 2.0 + 2.0
             // Image section header height: Subhead 17 pnts + Footnote 15 pnts
             imageHeaderHeight = defaultImageHeaderHeight + 2.0 + 2.0
         case .extraExtraLarge:
-            // Album w/o description: Headline 21 pnts + Footnote 17 pnts
+            // Album banner: Headline 21 pnts + Footnote 17 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight + 4.0 + 4.0
             albumMaxWidth = defaultAlbumMaxWidth + 32.0
-            // Album w/ description: Headline 21 pnts + 4x Footnote 17 pnts + Caption2 15 pnts
-            oldAlbumHeight = defaultOldAlbumHeight + 4.0 + 4 * 4.0 + 4.0
             // Image section header height: Subhead 19 pnts + Footnote 17 pnts
             imageHeaderHeight = defaultImageHeaderHeight + 4.0 + 4.0
         case .extraExtraExtraLarge:
-            // Album w/o description: Headline 23 pnts + Footnote 19 pnts
+            // Album banner: Headline 23 pnts + Footnote 19 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight + 6.0 + 6.0
             albumMaxWidth = defaultAlbumMaxWidth + 48.0
-            // Album w/ description: Headline 23 pnts + 4x Footnote 19 pnts + Caption2 17 pnts
-            oldAlbumHeight = defaultOldAlbumHeight + 6.0 + 4 * 6.0 + 6.0
             // Image section header height: Subhead 21 pnts + Footnote 19 pnts
             imageHeaderHeight = defaultImageHeaderHeight + 6.0 + 6.0
         case .accessibilityMedium:
-            // Album w/o description: Headline 28 pnts + Footnote 23 pnts
+            // Album banner: Headline 28 pnts + Footnote 23 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight + 11.0 + 10.0
             albumMaxWidth = defaultAlbumMaxWidth + 84.0
-            // Album w/ description: Headline 28 pnts + 4x Footnote 23 pnts + Caption2 20 pnts
-            oldAlbumHeight = defaultOldAlbumHeight + 11.0 + 4 * 10.0 + 9.0
             // Image section header height: Subhead 25 pnts + Footnote 23 pnts
             imageHeaderHeight = defaultImageHeaderHeight + 10.0 - 17.0
         case .accessibilityLarge:
-            // Album w/o description: Headline 33 pnts + Footnote 27 pnts
+            // Album banner: Headline 33 pnts + Footnote 27 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight + 16.0 + 14.0
             albumMaxWidth = defaultAlbumMaxWidth + 120.0
-            // Album w/ description: Headline 33 pnts + 4x Footnote 27 pnts + Caption2 24 pnts
-            oldAlbumHeight = defaultOldAlbumHeight + 16.0 + 4 * 14.0 + 13.0
             // Image section header height: Subhead 30 pnts + Footnote 27 pnts
             imageHeaderHeight = defaultImageHeaderHeight + 15.0 - 17.0
         case .accessibilityExtraLarge:
-            // Album w/o description: Headline 40 pnts + Footnote 33 pnts
+            // Album banner: Headline 40 pnts + Footnote 33 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight + 23.0 + 20.0
             albumMaxWidth = defaultAlbumMaxWidth + 172.0
-            // Album w/ description: Headline 40 pnts + 4x Footnote 33 pnts + Caption2 29 pnts
-            oldAlbumHeight = defaultOldAlbumHeight + 23.0 + 4 * 20.0 + 18.0
             // Image section header height: Subhead 36 pnts + Footnote 33 pnts
             imageHeaderHeight = defaultImageHeaderHeight + 21.0 - 17.0
         case .accessibilityExtraExtraLarge:
-            // Album w/o description: Headline 47 pnts + Footnote 38 pnts
+            // Album banner: Headline 47 pnts + Footnote 38 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight + 30.0 + 25.0
             albumMaxWidth = defaultAlbumMaxWidth + 220.0
-            // Album w/ description: Headline 47 pnts + 4x Footnote 38 pnts + Caption2 34 pnts
-            oldAlbumHeight = defaultOldAlbumHeight + 30.0 + 4 * 25.0 + 23.0
             // Image section header height: Subhead 42 pnts + Footnote 38 pnts
             imageHeaderHeight = defaultImageHeaderHeight + 27.0 - 17.0
         case .accessibilityExtraExtraExtraLarge:
-            // Album w/o description: Headline 53 pnts + Footnote 44 pnts
+            // Album banner: Headline 53 pnts + Footnote 44 pnts
             albumLabelsHeight = defaultAlbumLabelsHeight + 36.0 + 31.0
             albumMaxWidth = defaultAlbumMaxWidth + 268.0
-            // Album w/ description: Headline 53 pnts + 4x Footnote 44 pnts + Caption2 40 pnts
-            oldAlbumHeight = defaultOldAlbumHeight + 36.0 + 4 * 31.0 + 29.0
             // Image section header height: Subhead 49 pnts + Footnote 44 pnts
             imageHeaderHeight = defaultImageHeaderHeight + 34.0 - 17.0
         case .unspecified:
@@ -1102,7 +1093,6 @@ final class AlbumViewController: UIViewController
         default:
             albumLabelsHeight = defaultAlbumLabelsHeight
             albumMaxWidth = defaultAlbumMaxWidth
-            oldAlbumHeight = defaultOldAlbumHeight
             imageHeaderHeight = defaultImageHeaderHeight
         }
     }
@@ -1215,7 +1205,7 @@ final class AlbumViewController: UIViewController
 //}
 #endif
         if let appVersionString = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-            if AppVars.shared.didShowWhatsNewAppVersion.compare("4.4", options: .numeric) == .orderedAscending,
+            if AppVars.shared.didShowWhatsNewAppVersion.compare("4.5", options: .numeric) == .orderedAscending,
                appVersionString.compare(AppVars.shared.didShowWhatsNewAppVersion, options: .numeric) == .orderedDescending {
                 // Display What's New in Piwigo
                 let whatsNewSB = UIStoryboard(name: "WhatsNewViewController", bundle: nil)
@@ -1307,6 +1297,7 @@ final class AlbumViewController: UIViewController
 //AppVars.shared.dateOfLastUpdateCheck = Date.timeIntervalSinceReferenceDate
 //AppVars.shared.latestStoreVersion = "99.0"
 //AppVars.shared.latestStoreURL = "https://apps.apple.com/app/piwigo/id472225196"
+//AppVars.shared.latestStoreMinimumOS = "16.0"    // Use "99.0" to check that no alert is shown
 //AppVars.shared.lastInvitedStoreVersion = ""
 #endif
         Task {

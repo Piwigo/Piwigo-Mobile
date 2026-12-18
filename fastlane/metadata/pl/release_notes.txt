@@ -1,6 +1,6 @@
-• Dostosowuje układ do okien o zmiennym rozmiarze i składanych iPhone'ów
-• Dostosowuje tabele i nagłówki do ekranów o zaokrąglonych rogach
-• Poprawia szerokość albumów i rozmiar miniatur zdjęć
-• Pokazuje logo Piwigo podczas udostępniania odnośnika do albumu
-• Poprawia tagi zdjęć i przyspiesza ich import
+• Wyświetla metadane zdjęć, filmów i plików PDF, także z innych aplikacji za pomocą nowej czynności Metadane
+• Dodaje lub dostosowuje lokalizację zdjęć, pojedynczo lub kilku naraz
+• Synchronizuje tytuł, autora, datę, opis i tagi zdjęć z metadanymi ich plików
+• Wyświetla zdjęcia na mapie, pogrupowane według miejsca
+• Wymaga Piwigo 13 lub nowszego
 • Poprawki błędów i ulepszenia interfejsu

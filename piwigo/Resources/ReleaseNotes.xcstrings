@@ -13758,121 +13758,246 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الإصدار 4.4.3\n\n• تكييف التخطيط مع النوافذ القابلة لتغيير الحجم وهواتف iPhone القابلة للطي\n• ملاءمة الجداول والعناوين للشاشات ذات الزوايا المستديرة\n• تصحيح عرض الألبومات وحجم مصغّرات الصور\n• عرض شعار Piwigo عند مشاركة رابط ألبوم\n• تصحيح علامات الصور وتسريع استيرادها\n• إصلاح العلل وتحسين الواجهة"
+            "value" : "الإصدار 4.4.3\n24 نوفمبر 2026\n\n• تكييف التخطيط مع النوافذ القابلة لتغيير الحجم وهواتف iPhone القابلة للطي\n• ملاءمة الجداول والعناوين للشاشات ذات الزوايا المستديرة\n• تصحيح عرض الألبومات وحجم مصغّرات الصور\n• عرض شعار Piwigo عند مشاركة رابط ألبوم\n• تصحيح علامات الصور وتسريع استيرادها\n• إصلاح العلل وتحسين الواجهة"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verze 4.4.3\n\n• Přizpůsobuje rozvržení oknům s měnitelnou velikostí a skládacím iPhonům\n• Přizpůsobuje tabulky a záhlaví obrazovkám se zaoblenými rohy\n• Opravuje šířku alb a velikost náhledů fotek\n• Zobrazuje logo Piwigo při sdílení odkazu na album\n• Opravuje štítky fotek a zrychluje jejich import\n• Opravuje chyby a vylepšuje rozhraní"
+            "value" : "Verze 4.4.3\n24. listopadu 2026\n\n• Přizpůsobuje rozvržení oknům s měnitelnou velikostí a skládacím iPhonům\n• Přizpůsobuje tabulky a záhlaví obrazovkám se zaoblenými rohy\n• Opravuje šířku alb a velikost náhledů fotek\n• Zobrazuje logo Piwigo při sdílení odkazu na album\n• Opravuje štítky fotek a zrychluje jejich import\n• Opravuje chyby a vylepšuje rozhraní"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.4.3\n\n• Tilpasser layoutet til vinduer i variabel størrelse og foldbare iPhones\n• Tilpasser tabeller og overskrifter til skærme med afrundede hjørner\n• Retter albummernes bredde og størrelsen på billedernes miniaturer\n• Viser Piwigo-logoet, når et link til et album deles\n• Retter billedernes etiketter og fremskynder importen af dem\n• Retter fejl og forbedrer brugerfladen"
+            "value" : "Version 4.4.3\n24. november 2026\n\n• Tilpasser layoutet til vinduer i variabel størrelse og foldbare iPhones\n• Tilpasser tabeller og overskrifter til skærme med afrundede hjørner\n• Retter albummernes bredde og størrelsen på billedernes miniaturer\n• Viser Piwigo-logoet, når et link til et album deles\n• Retter billedernes etiketter og fremskynder importen af dem\n• Retter fejl og forbedrer brugerfladen"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.4.3\n\n• Passt das Layout an Fenster mit veränderbarer Größe und faltbare iPhones an\n• Passt Tabellen und Überschriften an Bildschirme mit abgerundeten Ecken an\n• Korrigiert die Breite der Alben und die Größe der Fotominiaturen\n• Zeigt das Piwigo-Logo beim Teilen eines Links zu einem Album\n• Korrigiert die Schlagwörter der Fotos und beschleunigt deren Import\n• Behebt Fehler und verbessert die Benutzeroberfläche"
+            "value" : "Version 4.4.3\n24. November 2026\n\n• Passt das Layout an in der Größe veränderbare Fenster und klappbare iPhones an\n• Passt Tabellen und Kopfzeilen an Bildschirme mit abgerundeten Ecken an\n• Korrigiert die Breite von Alben und die Größe von Foto-Miniaturansichten\n• Zeigt das Piwigo-Logo an, wenn ein Link zu einem Album geteilt wird\n• Korrigiert die Tags von Fotos und beschleunigt deren Import\n• Behebt Fehler und verbessert die Benutzeroberfläche"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.4.3\n\n• Adapts the layout to resizable windows and foldable iPhones\n• Adjusts tables and headers to screens with rounded corners\n• Corrects the width of albums and the size of photo thumbnails\n• Presents the Piwigo logo when sharing a link to an album\n• Corrects the tags of photos and speeds up their import\n• Fixes bugs and improves the interface"
+            "value" : "Version 4.4.3\nNovember 24, 2026\n\n• Adapts the layout to resizable windows and foldable iPhones\n• Adjusts tables and headers to screens with rounded corners\n• Corrects the width of albums and the size of photo thumbnails\n• Presents the Piwigo logo when sharing a link to an album\n• Corrects the tags of photos and speeds up their import\n• Fixes bugs and improves the interface"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versión 4.4.3\n\n• Adapta el diseño a las ventanas redimensionables y a los iPhone plegables\n• Ajusta las tablas y los encabezados a las pantallas con esquinas redondeadas\n• Corrige el ancho de los álbumes y el tamaño de las miniaturas de las fotos\n• Muestra el logotipo de Piwigo al compartir un enlace a un álbum\n• Corrige las etiquetas de las fotos y acelera su importación\n• Corrige errores y mejora la interfaz"
+            "value" : "Versión 4.4.3\n24 de noviembre de 2026\n\n• Adapta el diseño a las ventanas redimensionables y a los iPhone plegables\n• Ajusta las tablas y los encabezados a las pantallas con esquinas redondeadas\n• Corrige el ancho de los álbumes y el tamaño de las miniaturas de las fotos\n• Muestra el logotipo de Piwigo al compartir un enlace a un álbum\n• Corrige las etiquetas de las fotos y acelera su importación\n• Corrige errores y mejora la interfaz"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.4.3\n\n• Adapte la mise en page aux fenêtres redimensionnables et aux iPhone pliables\n• Ajuste les tableaux et les en-têtes aux écrans à coins arrondis\n• Corrige la largeur des albums et la taille des miniatures des photos\n• Présente le logo Piwigo lors du partage d'un lien vers un album\n• Corrige les tags des photos et accélère leur import\n• Corrige des bogues et améliore l'interface"
+            "value" : "Version 4.4.3\n24 novembre 2026\n\n• Adapte la mise en page aux fenêtres redimensionnables et aux iPhone pliables\n• Ajuste les tableaux et les en-têtes aux écrans à coins arrondis\n• Corrige la largeur des albums et la taille des miniatures des photos\n• Présente le logo Piwigo lors du partage d'un lien vers un album\n• Corrige les tags des photos et accélère leur import\n• Corrige des bogues et améliore l'interface"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4.4.3-as verzió\n\n• Az elrendezést átméretezhető ablakokhoz és összecsukható iPhone-okhoz igazítja\n• A táblázatokat és fejléceket lekerekített sarkú képernyőkhöz igazítja\n• Javítja az albumok szélességét és a fotóbélyegképek méretét\n• Megjeleníti a Piwigo logóját album hivatkozásának megosztásakor\n• Javítja a fotók címkéit és gyorsítja azok importálását\n• Hibajavítások és a kezelőfelület fejlesztése"
+            "value" : "4.4.3-as verzió\n2026. november 24.\n\n• Az elrendezést átméretezhető ablakokhoz és összecsukható iPhone-okhoz igazítja\n• A táblázatokat és fejléceket lekerekített sarkú képernyőkhöz igazítja\n• Javítja az albumok szélességét és a fotóbélyegképek méretét\n• Megjeleníti a Piwigo logóját album hivatkozásának megosztásakor\n• Javítja a fotók címkéit és gyorsítja azok importálását\n• Hibajavítások és a kezelőfelület fejlesztése"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versi 4.4.3\n\n• Menyesuaikan tata letak dengan jendela yang dapat diubah ukurannya dan iPhone lipat\n• Menyesuaikan tabel dan tajuk dengan layar bersudut membulat\n• Memperbaiki lebar album dan ukuran miniatur foto\n• Menampilkan logo Piwigo saat membagikan tautan ke album\n• Memperbaiki tag foto dan mempercepat impornya\n• Memperbaiki bug dan meningkatkan antarmuka"
+            "value" : "Versi 4.4.3\n24 November 2026\n\n• Menyesuaikan tata letak dengan jendela yang dapat diubah ukurannya dan iPhone lipat\n• Menyesuaikan tabel dan tajuk dengan layar bersudut membulat\n• Memperbaiki lebar album dan ukuran miniatur foto\n• Menampilkan logo Piwigo saat membagikan tautan ke album\n• Memperbaiki tag foto dan mempercepat impornya\n• Memperbaiki bug dan meningkatkan antarmuka"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versione 4.4.3\n\n• Adatta il layout alle finestre ridimensionabili e agli iPhone pieghevoli\n• Adatta le tabelle e le intestazioni agli schermi con angoli arrotondati\n• Corregge la larghezza degli album e la dimensione delle miniature delle foto\n• Mostra il logo Piwigo quando si condivide un link a un album\n• Corregge i tags delle foto e ne accelera l'importazione\n• Corregge i bug e migliora l'interfaccia"
+            "value" : "Versione 4.4.3\n24 novembre 2026\n\n• Adatta il layout alle finestre ridimensionabili e agli iPhone pieghevoli\n• Adatta le tabelle e le intestazioni agli schermi con angoli arrotondati\n• Corregge la larghezza degli album e la dimensione delle miniature delle foto\n• Mostra il logo Piwigo quando si condivide un link a un album\n• Corregge i tags delle foto e ne accelera l'importazione\n• Corregge i bug e migliora l'interfaccia"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バージョン 4.4.3\n\n• サイズ変更可能なウインドウと折りたたみ式 iPhone にレイアウトを対応\n• 角の丸い画面に合わせて表とヘッダーを調整\n• アルバムの幅と写真サムネールのサイズを修正\n• アルバムのリンクを共有する際に Piwigo のロゴを表示\n• 写真のタグを修正し、取り込みを高速化\n• 不具合の修正とインターフェイスの改善"
+            "value" : "バージョン 4.4.3\n2026年11月24日\n\n• サイズ変更可能なウインドウと折りたたみ式 iPhone にレイアウトを対応\n• 角の丸い画面に合わせて表とヘッダーを調整\n• アルバムの幅と写真サムネールのサイズを修正\n• アルバムのリンクを共有する際に Piwigo のロゴを表示\n• 写真のタグを修正し、取り込みを高速化\n• 不具合の修正とインターフェイスの改善"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versie 4.4.3\n\n• Past de lay-out aan op vensters met variabele grootte en opvouwbare iPhones\n• Past tabellen en koppen aan op schermen met afgeronde hoeken\n• Corrigeert de breedte van albums en de grootte van fotominiaturen\n• Toont het Piwigo-logo bij het delen van een koppeling naar een album\n• Corrigeert de labels van foto's en versnelt het importeren ervan\n• Lost fouten op en verbetert de interface"
+            "value" : "Versie 4.4.3\n24 november 2026\n\n• Past de lay-out aan op vensters met variabele grootte en opvouwbare iPhones\n• Past tabellen en koppen aan op schermen met afgeronde hoeken\n• Corrigeert de breedte van albums en de grootte van fotominiaturen\n• Toont het Piwigo-logo bij het delen van een koppeling naar een album\n• Corrigeert de labels van foto's en versnelt het importeren ervan\n• Lost fouten op en verbetert de interface"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wersja 4.4.3\n\n• Dostosowuje układ do okien o zmiennym rozmiarze i składanych iPhone'ów\n• Dostosowuje tabele i nagłówki do ekranów o zaokrąglonych rogach\n• Poprawia szerokość albumów i rozmiar miniatur zdjęć\n• Pokazuje logo Piwigo podczas udostępniania odnośnika do albumu\n• Poprawia tagi zdjęć i przyspiesza ich import\n• Poprawki błędów i usprawnienia interfejsu"
+            "value" : "Wersja 4.4.3\n24 listopada 2026\n\n• Dostosowuje układ do okien o zmiennym rozmiarze i składanych iPhone'ów\n• Dostosowuje tabele i nagłówki do ekranów o zaokrąglonych rogach\n• Poprawia szerokość albumów i rozmiar miniatur zdjęć\n• Pokazuje logo Piwigo podczas udostępniania odnośnika do albumu\n• Poprawia tagi zdjęć i przyspiesza ich import\n• Poprawki błędów i usprawnienia interfejsu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versão 4.4.3\n\n• Adapta o layout às janelas redimensionáveis e aos iPhones dobráveis\n• Ajusta as tabelas e os cabeçalhos às telas com cantos arredondados\n• Corrige a largura dos álbuns e o tamanho das miniaturas das fotos\n• Apresenta o logotipo do Piwigo ao compartilhar um link para um álbum\n• Corrige as etiquetas das fotos e acelera sua importação\n• Corrige erros e melhora a interface"
+            "value" : "Versão 4.4.3\n24 de novembro de 2026\n\n• Adapta o layout às janelas redimensionáveis e aos iPhones dobráveis\n• Ajusta as tabelas e os cabeçalhos às telas com cantos arredondados\n• Corrige a largura dos álbuns e o tamanho das miniaturas das fotos\n• Apresenta o logotipo do Piwigo ao compartilhar um link para um álbum\n• Corrige as etiquetas das fotos e acelera sua importação\n• Corrige erros e melhora a interface"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versão 4.4.3\n\n• Adapta o esquema às janelas redimensionáveis e aos iPhones dobráveis\n• Ajusta as tabelas e os cabeçalhos aos ecrãs com cantos arredondados\n• Corrige a largura dos álbuns e o tamanho das miniaturas das fotografias\n• Apresenta o logótipo do Piwigo ao partilhar uma ligação para um álbum\n• Corrige as etiquetas das fotografias e acelera a sua importação\n• Corrige erros e melhora a interface"
+            "value" : "Versão 4.4.3\n24 de novembro de 2026\n\n• Adapta o esquema às janelas redimensionáveis e aos iPhones dobráveis\n• Ajusta as tabelas e os cabeçalhos aos ecrãs com cantos arredondados\n• Corrige a largura dos álbuns e o tamanho das miniaturas das fotografias\n• Apresenta o logótipo do Piwigo ao partilhar uma ligação para um álbum\n• Corrige as etiquetas das fotografias e acelera a sua importação\n• Corrige erros e melhora a interface"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Версия 4.4.3\n\n• Макет адаптирован к окнам изменяемого размера и складным iPhone\n• Таблицы и заголовки подогнаны под экраны со скруглёнными углами\n• Исправлены ширина альбомов и размер миниатюр фото\n• Логотип Piwigo показывается при отправке ссылки на альбом\n• Исправлены теги фото и ускорен их импорт\n• Исправлены ошибки и улучшен интерфейс"
+            "value" : "Версия 4.4.3\n24 ноября 2026\n\n• Макет адаптирован к окнам изменяемого размера и складным iPhone\n• Таблицы и заголовки подогнаны под экраны со скруглёнными углами\n• Исправлены ширина альбомов и размер миниатюр фото\n• Логотип Piwigo показывается при отправке ссылки на альбом\n• Исправлены теги фото и ускорен их импорт\n• Исправлены ошибки и улучшен интерфейс"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.4.3\n\n• Anpassar layouten till fönster med variabel storlek och vikbara iPhone-modeller\n• Anpassar tabeller och rubriker till skärmar med rundade hörn\n• Rättar albumens bredd och storleken på fotominiatyrerna\n• Visar Piwigo-logotypen när en länk till ett album delas\n• Rättar fotonas etiketter och snabbar upp importen av dem\n• Fixar fel och förbättrar gränssnittet"
+            "value" : "Version 4.4.3\n24 november 2026\n\n• Anpassar layouten till fönster med variabel storlek och vikbara iPhone-modeller\n• Anpassar tabeller och rubriker till skärmar med rundade hörn\n• Rättar albumens bredd och storleken på fotominiatyrerna\n• Visar Piwigo-logotypen när en länk till ett album delas\n• Rättar fotonas etiketter och snabbar upp importen av dem\n• Fixar fel och förbättrar gränssnittet"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Версія 4.4.3\n\n• Пристосовує макет до вікон змінного розміру та складаних iPhone\n• Пристосовує таблиці та заголовки до екранів із заокругленими кутами\n• Виправляє ширину альбомів та розмір мініатюр фото\n• Показує логотип Piwigo під час поширення посилання на альбом\n• Виправляє теги фото та пришвидшує їх імпорт\n• Виправляє помилки та покращує інтерфейс"
+            "value" : "Версія 4.4.3\n24 листопада 2026\n\n• Пристосовує макет до вікон змінного розміру та складаних iPhone\n• Пристосовує таблиці та заголовки до екранів із заокругленими кутами\n• Виправляє ширину альбомів та розмір мініатюр фото\n• Показує логотип Piwigo під час поширення посилання на альбом\n• Виправляє теги фото та пришвидшує їх імпорт\n• Виправляє помилки та покращує інтерфейс"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "版本 4.4.3\n\n• 使布局适配可调整大小的窗口与折叠屏 iPhone\n• 调整表格与标题以适配圆角屏幕\n• 修正相册宽度与照片缩略图尺寸\n• 分享相册链接时显示 Piwigo 标志\n• 修正照片的标签并加快其导入\n• 修复问题并改进界面"
+            "value" : "版本 4.4.3\n2026年11月24日\n\n• 使布局适配可调整大小的窗口与折叠屏 iPhone\n• 调整表格与标题以适配圆角屏幕\n• 修正相册宽度与照片缩略图尺寸\n• 分享相册链接时显示 Piwigo 标志\n• 修正照片的标签并加快其导入\n• 修复问题并改进界面"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "版本 4.4.3\n\n• 使版面配置適應可調整大小的視窗與摺疊式 iPhone\n• 調整表格與標題以適應圓角螢幕\n• 修正相簿寬度與照片縮圖尺寸\n• 分享相簿連結時顯示 Piwigo 標誌\n• 修正照片的標籤並加快其匯入\n• 修復問題並改進介面"
+            "value" : "版本 4.4.3\n2026年11月24日\n\n• 使版面配置適應可調整大小的視窗與摺疊式 iPhone\n• 調整表格與標題以適應圓角螢幕\n• 修正相簿寬度與照片縮圖尺寸\n• 分享相簿連結時顯示 Piwigo 標誌\n• 修正照片的標籤並加快其匯入\n• 修復問題並改進介面"
+          }
+        }
+      }
+    },
+    "v4.5.0_text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإصدار 4.5\n\n• عرض البيانات الوصفية للصور ومقاطع الفيديو وملفات PDF، ومن التطبيقات الأخرى أيضًا عبر الإجراء الجديد «البيانات الوصفية»\n• إضافة موقع الصور أو تعديله، صورةً صورة أو لعدة صور دفعة واحدة\n• مزامنة عنوان الصور ومؤلفها وتاريخها ووصفها ووسومها مع البيانات الوصفية لملفاتها\n• عرض الصور على خريطة، مجمّعة حسب المكان\n• يتطلب Piwigo 13 أو أحدث\n• إصلاح العلل وتحسين الواجهة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verze 4.5\n\n• Zobrazuje metadata fotografií, videí a souborů PDF, nově i z jiných aplikací pomocí akce Metadata\n• Přidává nebo upravuje polohu fotografií, jednotlivě nebo hromadně\n• Synchronizuje název, autora, datum, popis a štítky fotografií s metadaty jejich souborů\n• Zobrazuje fotografie na mapě, seskupené podle místa\n• Vyžaduje Piwigo 13 nebo novější\n• Opravuje chyby a vylepšuje rozhraní"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.5\n\n• Viser metadata for fotos, videoer og PDF-filer, også fra andre apps med den nye handling Metadata\n• Tilføjer eller justerer placeringen af fotos, ét ad gangen eller flere på én gang\n• Synkroniserer titel, forfatter, dato, beskrivelse og tags for fotos med metadataene i deres filer\n• Viser fotos på et kort, grupperet efter sted\n• Kræver Piwigo 13 eller nyere\n• Retter fejl og forbedrer brugerfladen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.5\n\n• Zeigt die Metadaten von Fotos, Videos und PDF-Dateien an, auch aus anderen Apps, dank der neuen Metadaten-Aktion\n• Fügt den Standort von Fotos hinzu oder passt ihn an, einzeln oder für mehrere gleichzeitig\n• Synchronisiert Titel, Autor, Datum, Beschreibung und Tags von Fotos mit den Metadaten der jeweiligen Dateien\n• Zeigt die Fotos auf einer Karte an, gruppiert nach Ort\n• Erfordert Piwigo 13 oder höher\n• Behebt Fehler und verbessert die Benutzeroberfläche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.5\n\n• Presents the metadata of photos, videos and PDF files, also from other apps with the new Metadata action\n• Adds or adjusts the location of photos, one by one or several at once\n• Syncs the title, author, date, description and tags of photos with the metadata of their files\n• Presents the photos on a map, grouped by place\n• Requires Piwigo 13 or later\n• Fixes bugs and improves the interface"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión 4.5\n\n• Muestra los metadatos de fotos, vídeos y archivos PDF, también desde otras apps con la nueva acción Metadatos\n• Añade o ajusta la ubicación de las fotos, una a una o varias a la vez\n• Sincroniza el título, el autor, la fecha, la descripción y las etiquetas de las fotos con los metadatos de sus archivos\n• Muestra las fotos en un mapa, agrupadas por lugar\n• Requiere Piwigo 13 o posterior\n• Corrige errores y mejora la interfaz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.5\n\n• Présente les métadonnées des photos, vidéos et fichiers PDF, également depuis d'autres apps avec la nouvelle action Métadonnées\n• Ajoute ou ajuste la position des photos, une par une ou plusieurs à la fois\n• Synchronise le titre, l'auteur, la date, la description et les tags des photos avec les métadonnées de leurs fichiers\n• Présente les photos sur une carte, regroupées par lieu\n• Nécessite Piwigo 13 ou ultérieur\n• Corrige des bogues et améliore l'interface"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4.5-ös verzió\n\n• Megjeleníti a fényképek, videók és PDF-fájlok metaadatait, más alkalmazásokból is az új Metaadatok művelettel\n• Hozzáadja vagy módosítja a fényképek helyét, egyenként vagy többet egyszerre\n• Szinkronizálja a fényképek címét, szerzőjét, dátumát, leírását és címkéit a fájljaik metaadataival\n• Térképen jeleníti meg a fényképeket, hely szerint csoportosítva\n• Piwigo 13 vagy újabb szükséges\n• Hibajavítások és a felület fejlesztése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versi 4.5\n\n• Menampilkan metadata foto, video, dan file PDF, juga dari app lain dengan tindakan Metadata yang baru\n• Menambahkan atau menyesuaikan lokasi foto, satu per satu atau beberapa sekaligus\n• Menyinkronkan judul, penulis, tanggal, deskripsi, dan tag foto dengan metadata filenya\n• Menampilkan foto di peta, dikelompokkan menurut tempat\n• Memerlukan Piwigo 13 atau lebih baru\n• Memperbaiki bug dan menyempurnakan antarmuka"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versione 4.5\n\n• Mostra i metadati di foto, video e file PDF, anche da altre app con la nuova azione Metadati\n• Aggiunge o regola la posizione delle foto, una alla volta o più insieme\n• Sincronizza titolo, autore, data, descrizione e tag delle foto con i metadati dei loro file\n• Mostra le foto su una mappa, raggruppate per luogo\n• Richiede Piwigo 13 o successivo\n• Corregge errori e migliora l'interfaccia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン 4.5\n\n• 写真、ビデオ、PDF ファイルのメタデータを表示。新しい「メタデータ」アクションでほかの App からも表示可能\n• 写真の位置情報を 1 枚ずつ、または複数まとめて追加・調整\n• 写真のタイトル、作成者、日付、説明、タグをファイルのメタデータと同期\n• 写真を場所ごとにまとめて地図に表示\n• Piwigo 13 以降が必要\n• 不具合の修正とインターフェイスの改善"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versie 4.5\n\n• Toont de metadata van foto's, video's en pdf-bestanden, ook vanuit andere apps met de nieuwe actie Metadata\n• Voegt de locatie van foto's toe of past die aan, één voor één of meerdere tegelijk\n• Synchroniseert de titel, auteur, datum, beschrijving en tags van foto's met de metadata van hun bestanden\n• Toont de foto's op een kaart, gegroepeerd per plaats\n• Vereist Piwigo 13 of nieuwer\n• Verhelpt fouten en verbetert de interface"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wersja 4.5\n\n• Wyświetla metadane zdjęć, filmów i plików PDF, także z innych aplikacji za pomocą nowej czynności Metadane\n• Dodaje lub dostosowuje lokalizację zdjęć, pojedynczo lub kilku naraz\n• Synchronizuje tytuł, autora, datę, opis i tagi zdjęć z metadanymi ich plików\n• Wyświetla zdjęcia na mapie, pogrupowane według miejsca\n• Wymaga Piwigo 13 lub nowszego\n• Poprawia błędy i ulepsza interfejs"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão 4.5\n\n• Mostra os metadados de fotos, vídeos e arquivos PDF, também a partir de outros apps com a nova ação Metadados\n• Adiciona ou ajusta a localização das fotos, uma a uma ou várias de uma vez\n• Sincroniza o título, o autor, a data, a descrição e as tags das fotos com os metadados de seus arquivos\n• Mostra as fotos em um mapa, agrupadas por lugar\n• Requer Piwigo 13 ou posterior\n• Corrige erros e melhora a interface"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão 4.5\n\n• Apresenta os metadados de fotografias, vídeos e ficheiros PDF, também a partir de outras apps com a nova ação Metadados\n• Adiciona ou ajusta a localização das fotografias, uma a uma ou várias de uma vez\n• Sincroniza o título, o autor, a data, a descrição e as etiquetas das fotografias com os metadados dos seus ficheiros\n• Apresenta as fotografias num mapa, agrupadas por local\n• Requer Piwigo 13 ou posterior\n• Corrige erros e melhora a interface"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия 4.5\n\n• Показывает метаданные фото, видео и PDF-файлов, в том числе из других приложений с помощью нового действия «Метаданные»\n• Добавляет или уточняет местоположение фото, по одному или сразу для нескольких\n• Синхронизирует название, автора, дату, описание и теги фото с метаданными их файлов\n• Показывает фото на карте, сгруппированные по местам\n• Требуется Piwigo 13 или новее\n• Исправляет ошибки и улучшает интерфейс"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.5\n\n• Visar metadata för bilder, videor och PDF-filer, även från andra appar med den nya åtgärden Metadata\n• Lägger till eller justerar platsen för bilder, en i taget eller flera samtidigt\n• Synkroniserar titel, upphovsperson, datum, beskrivning och taggar för bilder med metadata i deras filer\n• Visar bilderna på en karta, grupperade efter plats\n• Kräver Piwigo 13 eller senare\n• Åtgärdar fel och förbättrar gränssnittet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версія 4.5\n\n• Показує метадані фото, відео та PDF-файлів, зокрема з інших програм за допомогою нової дії «Метадані»\n• Додає або уточнює місцезнаходження фото, по одному чи одразу для кількох\n• Синхронізує назву, автора, дату, опис і теги фото з метаданими їхніх файлів\n• Показує фото на мапі, згруповані за місцями\n• Потрібен Piwigo 13 або новіший\n• Виправляє помилки та покращує інтерфейс"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 4.5\n\n• 显示照片、视频和 PDF 文件的元数据，也可通过新的“元数据”操作在其他 App 中查看\n• 逐张或批量添加或调整照片的位置\n• 将照片的标题、作者、日期、描述和标签与其文件的元数据同步\n• 在地图上按地点分组显示照片\n• 需要 Piwigo 13 或更高版本\n• 修复错误并改进界面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 4.5\n\n• 顯示照片、影片與 PDF 檔案的中繼資料，也可透過新的「中繼資料」動作在其他 App 中檢視\n• 逐張或批次加入或調整照片的位置\n• 將照片的標題、作者、日期、描述與標籤和其檔案的中繼資料同步\n• 在地圖上依地點分組顯示照片\n• 需要 Piwigo 13 或以上版本\n• 修正錯誤並改善介面"
           }
         }
       }

@@ -64,11 +64,13 @@ final class AppVars: @unchecked Sendable {
     @UserDefault("dateOfLastUpdateCheck", defaultValue: Date.distantPast.timeIntervalSinceReferenceDate)
     var dateOfLastUpdateCheck: TimeInterval
     
-    /// - Remember the latest version found on the App Store and its product page
+    /// - Remember the latest version found on the App Store, its product page and the iOS version it requires
     @UserDefault("latestStoreVersion", defaultValue: "")
     var latestStoreVersion: String
     @UserDefault("latestStoreURL", defaultValue: "")
     var latestStoreURL: String
+    @UserDefault("latestStoreMinimumOS", defaultValue: "")
+    var latestStoreMinimumOS: String
     
     /// - Remember for which App Store version the user was invited to update the app
     @UserDefault("lastInvitedStoreVersion", defaultValue: "")

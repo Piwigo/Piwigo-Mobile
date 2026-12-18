@@ -36,16 +36,16 @@ final class WhatsNewViewController: UIViewController {
         titleLabel.text = String(localized: "whatsNew_title", comment: "What's New in Piwigo")
         
         // What's new — 1st annoucement
-        firstNewsImage.image = UIImage(systemName: "square.and.arrow.up")
+        firstNewsImage.image = UIImage(systemName: "info.circle")
         firstNewsImage.tintColor = PwgColor.orange
-        firstNewsTitle.text = String(localized: "whatsNew_shareAlbums", comment: "Share Private Albums")
-        firstNewsDescription.text = String(localized: "whatsNew_shareAlbumsDescription", comment: "Allows to share private albums with people who do not have an account (requires the Share Album plugin).")
+        firstNewsTitle.text = String(localized: "metadataExtension_title", comment: "Metadata")
+        firstNewsDescription.text = String(localized: "whatsNew_metadata", comment: "Presents the metadata of photos, videos and PDF files, also from other apps with the new Metadata action.")
         
         // What's new — 2nd annoucement
-        secondNewsImage.image = UIImage(systemName: "livephoto")
+        secondNewsImage.image = UIImage(systemName: "globe")
         secondNewsImage.tintColor = PwgColor.orange
-        secondNewsTitle.text = String(localized: "settings_livePhotos", comment: "Live Photos")
-        secondNewsDescription.text = String(localized: "whatsNew_livePhotosImport", comment: "Imports Live Photos as photo, video or both.")
+        secondNewsTitle.text = String(localized: "imageOptions_showOnMap", comment: "Show on Map")
+        secondNewsDescription.text = String(localized: "whatsNew_showOnMap", comment: "Presents the photos on a map, grouped by place.")
         
         // What's new — 3rd annoucement
         if #available(iOS 18.0, *) {

@@ -303,6 +303,42 @@ public final class UploadProvider {
     }
     
     /**
+     Return the beginnings of the names of the files stored in the Uploads directory for the upload requests
+     of the current account, or of all accounts: the name of a file starts with the file key of its request,
+     slashes replaced by dashes (see UploadManager.getUploadFileURL()).
+     */
+    public func getFilePrefixes(ofAllAccounts: Bool = false, inContext taskContext: NSManagedObjectContext) -> [String]
+    {
+        taskContext.performAndWait { () -> [String] in
+            // Create a fetch request for the Upload entity
+            let fetchRequest = Upload.fetchRequest()
+
+            // Select upload requests of the current server and user, unless all accounts are selected
+            if ofAllAccounts == false {
+                var andPredicates = [NSPredicate]()
+                andPredicates.append(NSPredicate(format: "user.server.path == %@", ServerVars.shared.serverPath))
+                andPredicates.append(NSPredicate(format: "user.username == %@", ServerVars.shared.username))
+                fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: andPredicates)
+            }
+
+            // Fetch upload requests
+            do {
+                let uploads = try taskContext.fetch(fetchRequest)
+                return uploads.map { upload in
+                    let prefix = upload.fileKey.replacingOccurrences(of: "/", with: "-")
+                    return prefix.isEmpty ? "file-" + String(Int64(upload.creationDate)) : prefix
+                }
+            }
+            catch let error {
+                #if DEBUG
+                debugPrint("••> Upload requests not fetched: \(error.localizedDescription)")
+                #endif
+            }
+            return []
+        }
+    }
+
+    /**
         Retrieve the number of pending upload requests
      */
     public func getCountOfPendingUploads(inContext taskContext: NSManagedObjectContext) -> Int

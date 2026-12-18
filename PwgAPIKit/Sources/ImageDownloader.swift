@@ -8,7 +8,16 @@
 
 import os
 import Foundation
+import ImageIO
 import PwgKit
+
+/// What the server answered for a downloaded file, to check the file before it is stored
+struct DownloadedFileInfo: Sendable {
+    let statusCode: Int?
+    let contentType: String?
+    /// Length announced by the server, if any
+    let expectedBytes: Int64
+}
 
 public actor ImageDownloader {
     
@@ -211,6 +220,12 @@ public actor ImageDownloader {
     }
     
     
+    /// A download of this image is enqueued or running
+    public func isDownloading(atURL imageURL: URL) -> Bool {
+        return downloads[imageURL] != nil
+    }
+    
+    
     // MARK: - Pause, Cancel Downloads
     public func pauseDownload(atURL imageURL: URL) {
         // Retrieve download instance
@@ -294,29 +309,104 @@ public actor ImageDownloader {
         download.progressHandlers.forEach { $0(progress) }
     }
     
-    func storeAndComplete(tempFile: URL, for imageURL: URL) {
+    func storeAndComplete(tempFile: URL, for imageURL: URL, info: DownloadedFileInfo) {
         guard let download = downloads[imageURL],
               let fileURL = download.fileURL
         else {
+            #if DEBUG
+            ImageDownloader.logger.error("DOWNLOAD LOST: no download instance when storing the file of \(imageURL.absoluteString): temporary file deleted")
+            #endif
             try? FileManager.default.removeItem(at: tempFile)
             return
         }
-        storeDownloadedFile(from: tempFile, to: fileURL, forImageURL: imageURL)
+        // A truncated or invalid file must not replace the one in cache: it would be shown, or served again, as it is
+        if let error = validationError(ofFile: tempFile, info: info, of: download) {
+            try? FileManager.default.removeItem(at: tempFile)
+            download.rejectionError = error
+            if download.isTaskCompleted {
+                failDownload(for: imageURL, error: error)
+            }
+            return
+        }
+        let isStored = storeDownloadedFile(from: tempFile, to: fileURL, forImageURL: imageURL)
         try? FileManager.default.removeItem(at: tempFile)
-//        #if DEBUG
-//        ImageDownloader.logger.notice("Downloaded file of \(download.fileURL.lastPathComponent) stored in cache")
-//        #endif
+        guard isStored else { return }
+        download.isStored = true
+        #if DEBUG
+        ImageDownloader.logger.notice("Downloaded file of \(fileURL.lastPathComponent) stored in cache (task completed: \(download.isTaskCompleted))")
+        #endif
+
+        // The end of the task may have been reported first
+        if download.isTaskCompleted {
+            completeDownload(download, for: imageURL)
+        }
     }
     
     func completeDownloadIfReady(for imageURL: URL) {
         guard let download = downloads[imageURL]
-        else { return }
-//        #if DEBUG
-//        ImageDownloader.logger.notice("Download of \(download.fileURL.lastPathComponent) completed")
-//        #endif
+        else {
+            #if DEBUG
+            ImageDownloader.logger.error("DOWNLOAD LOST: no download instance at the end of the task for \(imageURL.absoluteString)")
+            #endif
+            return
+        }
+        download.isTaskCompleted = true
+        #if DEBUG
+        ImageDownloader.logger.notice("Task of \(download.fileURL.lastPathComponent) completed (file stored: \(download.isStored))")
+        #endif
+
+        // The file was rejected when it was received
+        if let error = download.rejectionError {
+            failDownload(for: imageURL, error: error)
+            return
+        }
+
+        // The handlers are called once the file is in cache, by storeAndComplete() if it is not yet
+        guard download.isStored else { return }
         completeDownload(download, for: imageURL)
     }
     
+    /// The file which was downloaded is not the expected one: nil if it looks complete and valid
+    private func validationError(ofFile file: URL, info: DownloadedFileInfo, of download: ImageDownload) -> PwgKitError? {
+        let name = download.fileURL.lastPathComponent
+        let received = Int64(file.fileSize)
+
+        // The server did not send the file
+        if let status = info.statusCode, (200...299).contains(status) == false {
+            ImageDownloader.logger.error("Rejected file of \(name): status code \(status), content type \(info.contentType ?? "unknown")")
+            return .invalidStatusCode(statusCode: status)
+        }
+
+        // Fewer bytes than announced by the server
+        if info.expectedBytes > 0, received != info.expectedBytes {
+            ImageDownloader.logger.error("Rejected file of \(name): \(received) bytes received instead of \(info.expectedBytes) announced, content type \(info.contentType ?? "unknown")")
+            return .unexpectedData
+        }
+
+        // Much smaller than the original file whose size is known (a margin covers its rounding to a kilobyte)
+        let isOriginal = download.fileURL.deletingLastPathComponent().lastPathComponent == pwgImageSize.fullRes.path
+        if isOriginal, download.fileSize > 0,
+           Double(received) < Double(download.fileSize) * 0.9 - 2048 {
+            ImageDownloader.logger.error("Rejected file of \(name): \(received) bytes received for a file of \(download.fileSize) bytes, content type \(info.contentType ?? "unknown")")
+            return .unexpectedData
+        }
+
+        // An image whose header is cut cannot be opened, whatever the length announced
+        let imageTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"]
+        if let type = info.contentType?.lowercased(), imageTypes.contains(where: { type.hasPrefix($0) }) {
+            let options = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                           kCGImageSourceThumbnailMaxPixelSize: 32,
+                           kCGImageSourceShouldCache: false] as CFDictionary
+            guard let source = CGImageSourceCreateWithURL(file as CFURL, nil),
+                  CGImageSourceCreateThumbnailAtIndex(source, 0, options) != nil
+            else {
+                ImageDownloader.logger.error("Rejected file of \(name): \(received) bytes received which do not make an image, content type \(type)")
+                return .unexpectedData
+            }
+        }
+        return nil
+    }
+
     func failDownload(for imageURL: URL, error: PwgKitError) {
         guard let download = downloads[imageURL]
         else { return }
@@ -353,9 +443,17 @@ public actor ImageDownloader {
     private func completeDownload(_ download: ImageDownload, for imageURL: URL) {
         guard let fileURL = download.fileURL
         else { return }
-//        #if DEBUG
-//        ImageDownloader.logger.notice("Calling \(download.completionHandlers.count) completion handler(s) for \(fileURL.lastPathComponent)")
-//        #endif
+        download.completionCount += 1
+        #if DEBUG
+        let handlersCount = download.completionHandlers.count
+        if download.completionCount > 1 {
+            ImageDownloader.logger.error("COMPLETION HANDLERS CALLED AGAIN (\(download.completionCount) times) for \(fileURL.lastPathComponent)")
+        }
+        ImageDownloader.logger.notice("Calling \(handlersCount) completion handler(s) for \(fileURL.lastPathComponent) (stored: \(download.isStored), task completed: \(download.isTaskCompleted), file size: \(fileURL.fileSize))")
+        if fileURL.fileSize == 0 {
+            ImageDownloader.logger.error("COMPLETION HANDLERS CALLED WITHOUT FILE for \(fileURL.lastPathComponent)")
+        }
+        #endif
         download.completionHandlers.forEach { complete(with: $0, fileURL: fileURL) }
         downloads.removeValue(forKey: imageURL)
 
@@ -369,16 +467,25 @@ public actor ImageDownloader {
     /// They are dispatched on a GCD queue and not with Task.detached, which would run them
     /// on the cooperative pool feeding this actor's executor: enough concurrent decodes
     /// would then leave no thread for the actor, stalling every getImage() call.
-    private static let decodingQueue = DispatchQueue(label: "org.piwigo.apiKit.imageDecoding",
-                                                     qos: .userInitiated, attributes: .concurrent)
+    /// The number of simultaneous decodes is bounded: the map requests all its thumbnails at once,
+    /// and dozens of decodes exhausted the system's decompression sessions which MapKit also needs
+    /// to decode its tiles, freezing the main thread when MapKit waited for them.
+    private static let decodingQueue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.name = "org.piwigo.apiKit.imageDecoding"
+        queue.qualityOfService = .userInitiated
+        queue.maxConcurrentOperationCount = max(2, min(ProcessInfo.processInfo.activeProcessorCount, 4))
+        return queue
+    }()
     private nonisolated func complete(with completionHandler: ((URL) -> Void)?, fileURL: URL) {
         guard let completionHandler else { return }
-        ImageDownloader.decodingQueue.async {
+        ImageDownloader.decodingQueue.addOperation {
             completionHandler(fileURL)
         }
     }
 
-    private func storeDownloadedFile(from location: URL, to fileURL: URL, forImageURL imageURL: URL) {
+    @discardableResult
+    private func storeDownloadedFile(from location: URL, to fileURL: URL, forImageURL imageURL: URL) -> Bool {
         do {
             let fm = FileManager.default
             let dirURL = fileURL.deletingLastPathComponent()
@@ -387,9 +494,11 @@ public actor ImageDownloader {
             }
             try? fm.removeItem(at: fileURL)
             try fm.copyItem(at: location, to: fileURL)
+            return true
         }
         catch {
             failDownload(for: imageURL, error: .otherError(innerError: error))
+            return false
         }
     }
     

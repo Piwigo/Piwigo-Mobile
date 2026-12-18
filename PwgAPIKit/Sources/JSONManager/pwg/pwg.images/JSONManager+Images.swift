@@ -28,14 +28,17 @@ public extension JSONManager {
     }
     
     @concurrent
-    func getInfos(forID imageId: Int64) async throws(PwgKitError) -> ImageGetInfo {
+    /// Background tasks pass allowsCostlyNetworkAccess false so that expensive and constrained networks are not used.
+    func getInfos(forID imageId: Int64,
+                  allowsCostlyNetworkAccess: Bool = true) async throws(PwgKitError) -> ImageGetInfo {
         // Prepare parameters
         let paramsDict: [String : Any] = ["image_id" : imageId]
-        
+
         // Launch request
         let pwgData = try await postRequest(withMethod: pwgImagesGetInfo, paramDict: paramsDict,
                                             jsonObjectClientExpectsToReceive: ImagesGetInfoJSON.self,
-                                            countOfBytesClientExpectsToReceive: 50000)
+                                            countOfBytesClientExpectsToReceive: 50000,
+                                            allowsCostlyNetworkAccess: allowsCostlyNetworkAccess)
         return pwgData.data
     }
     

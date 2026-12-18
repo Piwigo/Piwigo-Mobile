@@ -42,6 +42,7 @@ final class ClearCache
             // Back to default album settings
             AlbumVars.shared.defaultCategory = 0
             CacheVars.shared.recentCategories = "0"
+            CacheVars.shared.shouldFetchImageDetails = true
             AlbumVars.shared.isFetchingAlbumData = Set<Int32>()
             AlbumVars.shared.canShareAlbums = nil
             AlbumVars.shared.shareVisits = [:]
@@ -129,15 +130,19 @@ final class ClearCache
         }
     }
 
-    static func clearData(completion: @escaping () -> Void) {
+    /// Clears the data of the current server, for all its accounts, and the upload requests of the current account.
+    /// Locations, i.e. the names of places shared by all servers, are only cleared with the whole cache.
+    static func clearData(includingLocations: Bool = false, completion: @escaping () -> Void) {
         // Cancel tasks
         cancelTasks {
             // Erase data
             UploadProvider().clearAll()
-            LocationProvider().clearAll()
+            if includingLocations {
+                LocationProvider().clearAll()
+            }
             TagProvider().clearAll()
             ImageProvider().clearAll()
-            AlbumProvider().clearAll()
+            AlbumProvider().clearAll(ofAllAccounts: true)
             
             // Clean directories (if anything left)
             cleanDirectories {
@@ -161,17 +166,23 @@ final class ClearCache
         }
     }
     
+    /// Cancels the uploads of the current account, whose requests are about to be cleared, and the other tasks.
+    /// The uploads of the other accounts keep their requests, so their tasks are left running.
     static func cancelTasks(completion: @escaping () -> Void) {
         Task(priority: .utility) { @UploadManagerActor in
             UploadVars.shared.isPaused = true
-            await UploadManagerActor.shared.removeAllUploads()
+            /// Completed requests are neither queued nor transferred: only pending ones are cancelled
+            let uploadIDs = UploadProvider().getIDsOfPendingUploads(
+                inContext: DataController.shared.newTaskContext(autoMergingChanges: false)).0
+            await UploadManagerActor.shared.removeUploads(withIDs: uploadIDs)
             
-            // Cancel upload tasks, then other tasks
+            // Cancel the upload tasks of these requests, which carry their identifier, then other tasks
+            let uploadURIs = Set(uploadIDs.map { $0.uriRepresentation().absoluteString })
             let allUploadTasks = await UploadSessionManager.shared.allTasks()
-            allUploadTasks.forEach({$0.cancel()})
-            
-            // Update badge and upload queue button
-            UploadManager.shared.updateNberOfUploadsToComplete()
+            allUploadTasks.filter { task in
+                guard let uploadURI = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID) else { return false }
+                return uploadURIs.contains(uploadURI)
+            }.forEach { $0.cancel() }
 
             // Cancel other tasks
             let allDataTasks = await dataSession.allTasks
@@ -183,9 +194,12 @@ final class ClearCache
     }
     
     static func cleanDirectories(completion: @escaping () -> Void) {
-        // Clean up Uploads directory (if any left)
+        // Clean up Uploads directory (if any left), keeping the files of the uploads of other accounts
         Task { @UploadManagerActor in
-            UploadManager.shared.deleteFilesInUploadsDirectory()
+            UploadManager.shared.deleteFilesOfNoUploadRequest()
+
+            // Update badge and upload queue button now that the upload requests are deleted
+            UploadManager.shared.updateNberOfUploadsToComplete()
             
             // Performs next tasks after emptying the Uploads directory
             completion()

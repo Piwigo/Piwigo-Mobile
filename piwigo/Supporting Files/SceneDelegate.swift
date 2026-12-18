@@ -32,6 +32,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     enum ActionType: String {
         case showFavoritesAction = "ShowFavoritesAction"
         case showRecentPhotosAction = "ShowRecentPhotosAction"
+        case showMapAction = "ShowMapAction"
     }
     var savedShortCutItem: UIApplicationShortcutItem!
     var savedUrlContexts: Set<UIOpenURLContext> = []
@@ -373,12 +374,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Prepare Home screen quick actions
         var quickActions: [UIApplicationShortcutItem] = []
         var albumIDs: Set<Int32> = []
+        var isShowingMap = false
         if #available(iOS 26, *) {
             UIApplication.shared.connectedScenes.forEach { scene in
                 if let window = (scene.delegate as? SceneDelegate)?.window,
                    let rootVC = window.windowScene?.rootViewController() {
                     let children = (rootVC as? UINavigationController)?.viewControllers ?? []
                     albumIDs.formUnion(children.compactMap({ $0 as? AlbumViewController}).map({ $0.categoryId }))
+                    isShowingMap = isShowingMap || children.contains(where: { $0 is AlbumMapViewController })
                 }
             }
         }
@@ -397,6 +400,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                                           localizedSubtitle: nil,
                                           icon: UIApplicationShortcutIcon(systemImageName: "sparkles"))
             ])
+        }
+        if isShowingMap == false {
+            // The globe showing the area where the device is, as in the menu of the root album
+            let globe = LocationMapMode.globeSymbolName(near: AlbumMapViewController.approximateDeviceCoordinate)
+            quickActions.append(
+                UIApplicationShortcutItem(type: ActionType.showMapAction.rawValue,
+                                          localizedTitle: String(localized: "categoryDiscoverMap_title", comment: "Map"),
+                                          localizedSubtitle: nil,
+                                          icon: UIApplicationShortcutIcon(systemImageName: globe))
+            )
         }
         UIApplication.shared.shortcutItems = quickActions
     }
@@ -440,6 +453,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let appDelegate = UIApplication.shared.delegate as? AppDelegate
         #if !targetEnvironment(simulator)
         appDelegate?.scheduleAlbumRefresh()
+        #endif
+
+        // Schedule the listing of the images of the albums not displayed yet
+        #if !targetEnvironment(simulator)
+        appDelegate?.scheduleImageListing()
+        #endif
+
+        // Schedule the fetch of the details of the images in cache
+        #if !targetEnvironment(simulator)
+        appDelegate?.scheduleImageInfos()
         #endif
         
         // Clean up /tmp directory
@@ -544,6 +567,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                     else { return false }
                     albumVC.discoverImages(inCategoryId: pwgSmartAlbum.recent.rawValue)
                 }
+            case .showMapAction:
+                // The root view controller should be the AlbumNavigationController
+                if let navController = window?.rootViewController as? AlbumNavigationController {
+                    // Return to root view controller
+                    navController.popToRootViewController(animated: false)
+
+                    // Present the map of the photos in cache, with a HUD if preparing it takes a while
+                    guard let albumVC = navController.viewControllers.first as? AlbumViewController
+                    else { return false }
+                    albumVC.showMap(animated: false)
+                }
             }
         }
         return true
@@ -622,30 +656,24 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 }
                 let lastCommonAlbumId = Array(commonPath).last ?? Int32.zero
                 
-                // Keep album view controllers from which to push the remaining albums
+                // Keep the view controllers from which to push the remaining albums
                 /// Note: firstAlbumVCs should at least contain the root album vew controller.
-                var firstAlbumVCs: [AlbumViewController] = []
+                /// The map may be in the stack, below the albums opened from it.
+                var firstAlbumVCs: [UIViewController] = []
                 guard let navController = self.window?.rootViewController as? AlbumNavigationController,
-                      let albumVCs = navController.viewControllers as? [AlbumViewController],
-                      let indexOfCommonAlbumVC = albumVCs.firstIndex(where: { $0.categoryId == lastCommonAlbumId })
+                      let indexOfCommonAlbumVC = navController.viewControllers.firstIndex(where: {
+                          ($0 as? AlbumViewController)?.categoryId == lastCommonAlbumId })
                 else { return }
-                firstAlbumVCs = Array(albumVCs[...indexOfCommonAlbumVC])
+                firstAlbumVCs = Array(navController.viewControllers[...indexOfCommonAlbumVC])
                 
                 // Create missing album view controllers
                 let remainingPath = destinationPath.filter({ sourcePath.contains($0) == false })
-                let newAlbumVCs = remainingPath.map({
-                    // Create album view controller
-                    let albumSB = UIStoryboard(name: "AlbumViewController", bundle: nil)
-                    guard let subAlbumVC = albumSB.instantiateViewController(withIdentifier: "AlbumViewController") as? AlbumViewController
-                    else { preconditionFailure("Could not load AlbumViewController") }
-                    subAlbumVC.categoryId = $0
-                    return subAlbumVC
-                })
+                let newAlbumVCs = remainingPath.map({ AlbumViewController.instantiate(forAlbumWithID: $0) })
                 
                 // Update the stack of album view controllers
                 let allViewControllers = firstAlbumVCs + newAlbumVCs
                 navController.setViewControllers(allViewControllers, animated: false)
-                guard let albumVC = allViewControllers.last else { return }
+                guard let albumVC = allViewControllers.last as? AlbumViewController else { return }
                 
                 // Get files in the Uploads directory related with the current share
                 var files = [URL]()

@@ -24,6 +24,9 @@ public extension Notification.Name {
     /// - Notifies that place names are available
     static let pwgPlaceNamesAvailable = Notification.Name("pwgPlaceNamesAvailable")
     
+    /// - Notifies that images were added to a cache whose images all had their details
+    static let pwgShouldFetchImageDetails = Notification.Name("pwgShouldFetchImageDetails")
+    
     
     // MARK: - Uploads
     /// - Notifies that auto-uploading should be disabled

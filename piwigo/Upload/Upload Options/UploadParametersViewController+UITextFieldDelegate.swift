@@ -8,22 +8,10 @@
 
 import Foundation
 import UIKit
+import PwgUIKit
 
 extension UploadParametersViewController: UITextFieldDelegate {
     
-    func textFieldDidBeginEditing(_ textField: UITextField) {
-        switch EditImageDetailsOrder(rawValue: textField.tag) {
-        case .imageName:
-            // Title
-            shouldUpdateTitle = true
-        case .author:
-            // Author
-            shouldUpdateAuthor = true
-        default:
-            break
-        }
-    }
-
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         guard let finalString = (textField.text as NSString?)?.replacingCharacters(in: range, with: string) else {
             return true
@@ -31,8 +19,10 @@ extension UploadParametersViewController: UITextFieldDelegate {
         switch EditImageDetailsOrder(rawValue: textField.tag) {
         case .imageName:
             commonTitle = finalString
+            textField.textColor = shouldUpdateTitle ? PwgColor.orange : PwgColor.rightLabel
         case .author:
             commonAuthor = finalString
+            textField.textColor = shouldUpdateAuthor ? PwgColor.orange : PwgColor.rightLabel
         default:
             break
         }
@@ -43,8 +33,10 @@ extension UploadParametersViewController: UITextFieldDelegate {
         switch EditImageDetailsOrder(rawValue: textField.tag) {
         case .imageName:
             commonTitle = ""
+            textField.textColor = shouldUpdateTitle ? PwgColor.orange : PwgColor.rightLabel
         case .author:
             commonAuthor = ""
+            textField.textColor = shouldUpdateAuthor ? PwgColor.orange : PwgColor.rightLabel
         default:
             break
         }

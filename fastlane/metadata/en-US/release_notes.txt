@@ -1,6 +1,6 @@
-• Adapts the layout to resizable windows and foldable iPhones
-• Adjusts tables and headers to screens with rounded corners
-• Corrects the width of albums and the size of photo thumbnails
-• Presents the Piwigo logo when sharing a link to an album
-• Corrects the tags of photos and speeds up their import
+• Presents the metadata of photos, videos and PDF files, also from other apps with the new Metadata action
+• Adds or adjusts the location of photos, one by one or several at once
+• Syncs the title, author, date, description and tags of photos with the metadata of their files
+• Presents the photos on a map, grouped by place
+• Requires Piwigo 13 or later
 • Fixes bugs and improves the interface

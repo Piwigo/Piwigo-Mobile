@@ -23,12 +23,18 @@ public final class JSONManager: @unchecked Sendable {
     public nonisolated
     func postRequest<T: Decodable>(withMethod method: String, paramDict: [String: Any],
                                    jsonObjectClientExpectsToReceive: T.Type,
-                                   countOfBytesClientExpectsToReceive: Int64) async throws(PwgKitError) -> T {
-        
+                                   countOfBytesClientExpectsToReceive: Int64,
+                                   allowsCostlyNetworkAccess: Bool = true) async throws(PwgKitError) -> T {
+
         // Create POST request
         let url = URL(string: ServerVars.shared.service + "/ws.php?format=json&method=\(method)")
         var request = URLRequest(url: url!)
         request.httpMethod = "POST"
+
+        // Refuse cellular networks marked as expensive by iOS and Low Data Mode if requested
+        /// The request then fails with URLError.notConnectedToInternet.
+        request.allowsExpensiveNetworkAccess = allowsCostlyNetworkAccess
+        request.allowsConstrainedNetworkAccess = allowsCostlyNetworkAccess
         request.addValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.addValue("application/json", forHTTPHeaderField: "Accept")
         request.addValue("utf-8", forHTTPHeaderField: "Accept-Charset")

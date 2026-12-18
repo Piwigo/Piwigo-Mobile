@@ -52,6 +52,10 @@ final class AlbumVars: @unchecked Sendable {
     @UserDefault("displayAlbumDescriptions", defaultValue: false)
     var displayAlbumDescriptions: Bool
 
+    /// - Display the description of the current album at the top of its view
+    @UserDefault("displayAlbumDescriptionHeader", defaultValue: true)
+    var displayAlbumDescriptionHeader: Bool
+
     /// - Default image sort option
     @UserDefault("defaultSortRaw", defaultValue: pwgImageSort.albumDefault.rawValue)
     private var defaultSortRaw: Int16
@@ -87,7 +91,11 @@ final class AlbumVars: @unchecked Sendable {
     /// - Number of images per row in portrait mode
     @UserDefault("thumbnailsPerRowInPortrait", defaultValue: UIDevice.current.userInterfaceIdiom == .phone ? 4 : 6)
     var thumbnailsPerRowInPortrait: Int
-    
+
+    /// - Seconds taken by this device to prepare the map for one photo, measured at the last opening (0 if unknown)
+    @UserDefault("mapSecondsPerPhoto", defaultValue: 0.0)
+    var mapSecondsPerPhoto: Double
+
 
     // MARK: - Vars in UserDefaults / App Group
     // Album variables stored in UserDefaults / App Group

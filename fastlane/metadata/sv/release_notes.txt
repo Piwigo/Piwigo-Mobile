@@ -1,6 +1,6 @@
-• Anpassar layouten till fönster med variabel storlek och vikbara iPhone-modeller
-• Anpassar tabeller och rubriker till skärmar med rundade hörn
-• Rättar albumens bredd och storleken på fotominiatyrerna
-• Visar Piwigo-logotypen när en länk till ett album delas
-• Rättar fotonas etiketter och snabbar upp importen av dem
+• Visar metadata för bilder, videor och PDF-filer, även från andra appar med den nya åtgärden Metadata
+• Lägger till eller justerar platsen för bilder, en i taget eller flera samtidigt
+• Synkroniserar titel, upphovsperson, datum, beskrivning och taggar för bilder med metadata i deras filer
+• Visar bilderna på en karta, grupperade efter plats
+• Kräver Piwigo 13 eller senare
 • Felrättningar och förbättringar av gränssnittet

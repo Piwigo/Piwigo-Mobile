@@ -77,9 +77,9 @@ extension UploadQueueViewController: NSFetchedResultsControllerDelegate
         
         // If all upload requests are done, delete all temporary files (in case some would not be deleted)
         if snapshot.numberOfItems == 0 {
-            // Delete remaining files from Upload directory (if any)
+            // Delete remaining files from Upload directory (if any), keeping those of the uploads of other accounts
             Task { @UploadManagerActor in
-                UploadManager.shared.deleteFilesInUploadsDirectory()
+                UploadManager.shared.deleteFilesOfNoUploadRequest()
             }
             // Close the view when there is no more upload request to display
             self.dismiss(animated: true, completion: nil)

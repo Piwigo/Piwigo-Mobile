@@ -7,6 +7,8 @@
 //
 
 import CoreData
+import SQLite3
+import PwgKit
 import XCTest
 @testable import PwgCacheKit
 
@@ -820,5 +822,129 @@ final class MigrationFixtureTests: XCTestCase {
         for url in urls {
             NSPersistentStoreCoordinator.destroyStore(at: url)
         }
+    }
+
+    /**
+     `0P → 0Q` only adds fetch indexes.
+
+     Fetch indexes are not part of the entity version hashes: without the hash modifiers
+     of `0Q`, a `0P` store would open as is and never receive them. The object URIs must
+     not change either, since the background upload tasks carry the one of their request.
+     */
+    func testIndexesAreAddedBy0PTo0QWithoutChangingObjectURIs() throws {
+        let expectedIndexes: Set<String> = ["Z_Album_byPwgIDIndex", "Z_Image_byPwgIDIndex",
+                                            "Z_Image_byFileSizeIndex"]
+        let stores = [("Upload", try makeStore(version: .version0P, uploads: uploadCount)),
+                      ("Image", try makeImageStore(version: .version0P, images: imageCount)),
+                      ("Album", try makeAlbumStore(version: .version0P, albums: albumCount))]
+
+        for (entityName, sourceURL) in stores {
+            XCTAssertTrue(try indexNames(at: sourceURL).isDisjoint(with: expectedIndexes))
+            let before = try objectURIs(at: sourceURL, version: .version0P, entityName: entityName)
+            XCTAssertEqual(before.count, 3)
+
+            let destinationURL = try migrate(sourceURL, from: .version0P, to: .version0Q)
+            XCTAssertEqual(try objectURIs(at: destinationURL, version: .version0Q, entityName: entityName),
+                           before, "0P ► 0Q changed the object URIs of \(entityName)")
+            XCTAssertTrue(try indexNames(at: destinationURL).isSuperset(of: expectedIndexes),
+                          "0P ► 0Q did not create the fetch indexes")
+
+            NSPersistentStoreCoordinator.destroyStore(at: sourceURL)
+            NSPersistentStoreCoordinator.destroyStore(at: destinationURL)
+        }
+    }
+
+    /**
+     A migration cancelled because the app is about to be suspended must report a timeout,
+     leave the store as it was and no temporary store behind, so that it can be restarted.
+     */
+    func testInterruptedMigrationCanBeRestarted() throws {
+        let storeURL = try makeImageStore(version: .version0O, images: imageCount)
+        let filesBefore = try temporaryStores()
+
+        // Interrupted attempt
+        XCTAssertThrowsError(try migrateInOperation(storeURL, cancelled: true)) { error in
+            XCTAssertEqual(error as? DataMigrationError, .timeout)
+        }
+        XCTAssertEqual(try temporaryStores().subtracting(filesBefore), [])
+        /// The coordinator reading the store must be released before the next attempt, which needs an exclusive access.
+        let uuids = try autoreleasepool {
+            try cachedUUIDs(at: storeURL, version: .version0O, entityName: "Image")
+        }
+        XCTAssertEqual(uuids, expectedUUIDs("image", imageCount))
+
+        // Next attempt
+        try migrateInOperation(storeURL, cancelled: false)
+        XCTAssertEqual(try cachedUUIDs(at: storeURL, version: .current, entityName: "Image"),
+                       expectedUUIDs("image", imageCount))
+
+        NSPersistentStoreCoordinator.destroyStore(at: storeURL)
+    }
+
+    /// The backup must remain available until the store is migrated, and not fill the disk afterwards.
+    func testBackupIsDeletedOnceTheStoreIsMigrated() throws {
+        let storeURL = try makeImageStore(version: .version0O, images: imageCount)
+        let backupURL = DataDirectories.appBackupDirectory.appendingPathComponent(storeURL.lastPathComponent)
+
+        // Interrupted attempt
+        XCTAssertThrowsError(try migrateInOperation(storeURL, cancelled: true))
+        DataMigrator().deleteUnusedBackup(ofStoreAt: storeURL)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: backupURL.path), "The store is not migrated yet")
+
+        // Next attempt
+        try migrateInOperation(storeURL, cancelled: false)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: backupURL.path))
+        DataMigrator().deleteUnusedBackup(ofStoreAt: storeURL)
+        let backupName = storeURL.deletingPathExtension().lastPathComponent
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: DataDirectories.appBackupDirectory.path)
+            .filter { $0.hasPrefix(backupName) }, [])
+
+        NSPersistentStoreCoordinator.destroyStore(at: storeURL)
+    }
+
+    /// Migrates a store to the current version as the app does, i.e. in an operation which may be cancelled.
+    private func migrateInOperation(_ storeURL: URL, cancelled: Bool) throws {
+        var result: Result<Void, any Error> = .success(())
+        let queue = OperationQueue()
+        let operation = BlockOperation()
+        operation.addExecutionBlock { [unowned operation] in
+            if cancelled { operation.cancel() }
+            result = Result { try DataMigrator().migrateStore(at: storeURL, toVersion: .current, at: storeURL) }
+        }
+        queue.addOperations([operation], waitUntilFinished: true)
+        try result.get()
+    }
+
+    /// The stores created by the migrator for its steps, which are named after a UUID without extension.
+    private func temporaryStores() throws -> Set<String> {
+        Set(try FileManager.default.contentsOfDirectory(atPath: NSTemporaryDirectory())
+            .filter { UUID(uuidString: $0) != nil })
+    }
+
+    /// The URI of every instance of an entity held by a store, which contains the UUID of the store.
+    private func objectURIs(at url: URL, version: DataMigrationVersion,
+                            entityName: String) throws -> Set<String> {
+        try withRows(at: url, version: version, entityName: entityName) { rows in
+            Set(rows.map { $0.objectID.uriRepresentation().absoluteString })
+        }
+    }
+
+    /// The names of the SQLite indexes of a store.
+    private func indexNames(at url: URL) throws -> Set<String> {
+        var database: OpaquePointer?, statement: OpaquePointer?
+        defer {
+            sqlite3_finalize(statement)
+            sqlite3_close(database)
+        }
+        guard sqlite3_open_v2(url.path, &database, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK,
+              sqlite3_prepare_v2(database, "SELECT name FROM sqlite_master WHERE type = 'index'",
+                                 -1, &statement, nil) == SQLITE_OK
+        else { throw CocoaError(.fileReadUnknown) }
+
+        var names = Set<String>()
+        while sqlite3_step(statement) == SQLITE_ROW {
+            if let name = sqlite3_column_text(statement, 0) { names.insert(String(cString: name)) }
+        }
+        return names
     }
 }

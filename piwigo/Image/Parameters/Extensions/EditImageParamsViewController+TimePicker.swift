@@ -13,12 +13,12 @@ extension EditImageParamsViewController: EditImageTimePickerDelegate
 {
     func didSelectTime(withPicker date: Date) {
         // Apply new date
-        shouldUpdateDateCreated = (commonDateCreated != date)
+        shouldUpdateDateCreated = (date != oldCreationDate)
         commonDateCreated = date
 
         // Update cell
         let rowIndex = EditImageParamsOrder.time.rawValue - (hasDatePicker ? 0 : 1)
-        let indexPath = IndexPath(row: rowIndex, section: 0)
+        let indexPath = IndexPath(row: rowIndex - rowOffset, section: 0)
         editImageParamsTableView.reloadRows(at: [indexPath], with: .automatic)
     }
 }

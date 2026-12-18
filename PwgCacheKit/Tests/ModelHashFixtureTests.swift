@@ -236,6 +236,17 @@ final class ModelHashFixtureTests: XCTestCase {
             "User": "B/nun4tEtFqTgOEG4HhyI849202nC/jOm34i3cxblYw=",
             "UserGroup": "XZNwcukKNqH5LLJJfSfO3n/bZhWqDUAm+t4kRPXxvMo=",
         ],
+        .version0Q: [
+            "Album": "Jm+D0W+kvcob7eFeIazcAV2Sg2q+I/69/Bs8N4HxcAo=",
+            "Image": "lwMu5d5x+FJvI2w57VtqpubmRabihBlW9cxAjwv5KXc=",
+            "Location": "bCP59BwtJeBKuJUX7URAmnvf9P0Q2PlBWNYn9zyJFFY=",
+            "Server": "lL9NbYomUJH5nz2rXLwgJyPn795GcXOVwjAcJKbOfvI=",
+            "Sizes": "4JpZ3ED5mZMQXNaP1xadBPeTvXb3kHOD4pZtOSJ0zI0=",
+            "Tag": "WOELsW5NmBbxLwdiK2TKOUrVgGebeH1R9kNU1Iwu2c0=",
+            "Upload": "53wlOFmAFngkPseUSmdidByRmfHtkl00oLvqkEPu0zM=",
+            "User": "B/nun4tEtFqTgOEG4HhyI849202nC/jOm34i3cxblYw=",
+            "UserGroup": "XZNwcukKNqH5LLJJfSfO3n/bZhWqDUAm+t4kRPXxvMo=",
+        ],
     ]
 
     func testEveryShippedModelHasItsFixture() {

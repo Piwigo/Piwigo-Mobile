@@ -54,24 +54,40 @@ extension AlbumViewController
     
     // MARK: - Images Menu
     /// - for editing image parameters
+    /// - for adjusting the information of photos, i.e. adding or adjusting their location
+    ///   and syncing the properties held by Piwigo with the metadata of the files
+    /// - for rotating photos
     func imagesMenu() -> UIMenu {
         let menuId = UIMenu.Identifier("org.piwigo.images.imageMenu")
         let menu = UIMenu(title: "", image: nil, identifier: menuId,
                           options: UIMenu.Options.displayInline,
                           children: [editParamsAction(),
+                                     adjustInfoMenu(),
                                      rotateMenu()].compactMap({$0}))
         return menu
     }
 
+    /// Submenu whose icon is the one of the button showing the information of a photo.
+    /// Returns nil when no information of the selected photos can be adjusted.
+    private func adjustInfoMenu() -> UIMenu? {
+        let children: [UIMenuElement] = [locationAction(), syncMetadataAction()].compactMap { $0 }
+        if children.isEmpty { return nil }
+        return UIMenu(title: String(localized: "imageOptions_adjustInfo", comment: "Adjust Info…"),
+                      image: UIImage(systemName: "info.circle"),
+                      identifier: UIMenu.Identifier("org.piwigo.images.adjustInfoMenu"),
+                      children: children)
+    }
+
     
     // MARK: - Album Menu
-    /// - for copying images to another album
+    /// - for copying images to another album (not orphans, which can only be moved to an album)
     /// - for moving images to another album
     func albumMenu() -> UIMenu {
         let menuId = UIMenu.Identifier("org.piwigo.images.albumMenu")
+        let copyAction = categoryId == pwgSmartAlbum.orphans.rawValue ? nil : imagesCopyAction()
         let menu = UIMenu(title: "", image: nil, identifier: menuId,
                           options: UIMenu.Options.displayInline,
-                          children: [imagesCopyAction(),
+                          children: [copyAction,
                                      imagesMoveAction()].compactMap({$0}))
         return menu
     }
@@ -99,10 +115,6 @@ extension AlbumViewController
         {
             // Disable user interaction with album cell
             if let albumCell = cell as? AlbumCollectionViewCell {
-                albumCell.contentView.alpha = 0.5
-                albumCell.isUserInteractionEnabled = false
-            }
-            else if let albumCell = cell as? AlbumCollectionViewCellOld {
                 albumCell.contentView.alpha = 0.5
                 albumCell.isUserInteractionEnabled = false
             }
@@ -138,10 +150,6 @@ extension AlbumViewController
         for cell in collectionView?.visibleCells ?? [] {
             // Enable user interaction with album cell
             if let albumCell = cell as? AlbumCollectionViewCell {
-                albumCell.contentView.alpha = 1.0
-                albumCell.isUserInteractionEnabled = true
-            }
-            else if let albumCell = cell as? AlbumCollectionViewCellOld {
                 albumCell.contentView.alpha = 1.0
                 albumCell.isUserInteractionEnabled = true
             }
@@ -253,6 +261,8 @@ extension AlbumViewController
         // Prepare variable for HUD and attribute action
         switch action {
         case .edit              /* Edit images parameters */,
+             .editLocation      /* Add or adjust the location of photos */,
+             .syncMetadata      /* Compare properties with metadata */,
              .delete            /* Distinguish orphanes and ask for confirmation */,
              .share             /* Check Photo Library access rights */:
             
@@ -306,6 +316,10 @@ extension AlbumViewController
         switch action {
         case .edit          /* Edit images parameters */:
             editImages(withIDs: imageIDs)
+        case .editLocation  /* Add or adjust the location of photos */:
+            editLocation(ofImagesWithIDs: imageIDs)
+        case .syncMetadata  /* Compare properties with metadata */:
+            syncMetadata(ofImagesWithIDs: imageIDs)
         case .delete        /* Distinguish orphanes and ask for confirmation */:
             askDeleteConfirmation(forImagesWithID: imageIDs, contextually: contextually)
         case .share         /* Check Photo Library access rights */:

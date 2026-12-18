@@ -51,6 +51,27 @@ extension UploadManager {
         return fileURL
     }
     
+    /// - Delete the files which belong to no upload request
+    /// The Uploads directory is shared by all servers and accounts: once the upload requests of the current
+    /// account are cleared or completed, only the files which belong to no remaining request, of any account,
+    /// are deleted, so that the uploads of the other accounts keep their files.
+    public func deleteFilesOfNoUploadRequest() {
+        let prefixes = UploadProvider().getFilePrefixes(ofAllAccounts: true,
+                                                        inContext: DataController.shared.newTaskContext(autoMergingChanges: false))
+        let fileManager = FileManager.default
+        do {
+            let files = try fileManager.contentsOfDirectory(at: DataDirectories.appUploadsDirectory, includingPropertiesForKeys: nil,
+                                                            options: [.skipsHiddenFiles, .skipsSubdirectoryDescendants])
+            for file in files {
+                let fileName = file.lastPathComponent
+                guard prefixes.contains(where: { fileName.hasPrefix($0) }) == false else { continue }
+                try fileManager.removeItem(at: file)
+            }
+        } catch {
+            UploadManager.logger.notice("Could not clean the Uploads folder: \(error)")
+        }
+    }
+
     /// - Delete Upload files w/ or w/o prefix
     /// The excluded prefix protects the files of the video half of a Live Photo, whose names
     /// start with those of the photo half followed by kLivePhotoMovieSuffix.

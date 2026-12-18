@@ -17,8 +17,10 @@ extension AlbumViewController
 {
     func rotateMenu() -> UIMenu? {
         if selectedVideosIDs.isEmpty {
+            // The icon follows the orientation of the first selected photo in the order of the album
+            let firstSelected = (images.fetchedObjects ?? []).first(where: { selectedImages[$0.pwgID] != nil })
             return UIMenu(title: String(localized: "rotateImage_rotate", comment: "Rotate 90°…"),
-                          image: nil,
+                          image: firstSelected?.rotateMenuImage,
                           identifier: UIMenu.Identifier("org.piwigo.images.rotate"),
                           children: [rotateRightAction(), rotateLeftAction()])
         }

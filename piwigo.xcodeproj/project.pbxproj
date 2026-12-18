@@ -13,14 +13,10 @@
 		AD02D2F62E9A665A0073335F /* EditImageParamsViewController+TimePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD02D2F52E9A665A0073335F /* EditImageParamsViewController+TimePicker.swift */; };
 		AD02D2FB2E9AAB190073335F /* EditImageDatePickerTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD07CABF26DBF13700BEAEFB /* EditImageDatePickerTableViewCell.swift */; };
 		AD06B6E12BEBBCFA00C5F078 /* AlbumViewController+Prefetching.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD06B6E02BEBBCFA00C5F078 /* AlbumViewController+Prefetching.swift */; };
-		AD07CABE26DBE4BA00BEAEFB /* EditImageShiftPickerTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD07CABD26DBE4BA00BEAEFB /* EditImageShiftPickerTableViewCell.swift */; };
 		AD07CAC226DD4B4100BEAEFB /* EditImageThumbCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD07CAC126DD4B4100BEAEFB /* EditImageThumbCollectionViewCell.swift */; };
 		AD07CAC426DD701600BEAEFB /* EditImageThumbTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD07CAC326DD701600BEAEFB /* EditImageThumbTableViewCell.swift */; };
 		AD089CFE2BC2A51600CE4A3E /* ImageCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD211A7527A85EDB005D5E4F /* ImageCollectionViewCell.swift */; };
 		AD089CFF2BC2A52200CE4A3E /* ImageCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AD211A7727AB1FA8005D5E4F /* ImageCollectionViewCell.xib */; };
-		AD089D002BC2A5D700CE4A3E /* AlbumCollectionViewCellOld.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADBE950F279DB4E100397426 /* AlbumCollectionViewCellOld.swift */; };
-		AD089D042BC2A5F800CE4A3E /* AlbumTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD64ED2B27946C2500687793 /* AlbumTableViewCell.swift */; };
-		AD089D052BC2A5FC00CE4A3E /* AlbumTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AD2114592122D3E4004FFC8C /* AlbumTableViewCell.xib */; };
 		AD095BD82FE84F6E00FBBEF3 /* AppMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD095BD72FE84F6E00FBBEF3 /* AppMetrics.swift */; };
 		AD09B7A1303B40DC00E2BC15 /* help09-iOS18.png in Resources */ = {isa = PBXBuildFile; fileRef = AD09B7A0303B40DC00E2BC15 /* help09-iOS18.png */; };
 		AD09B7A7303B437600E2BC15 /* help09.png in Resources */ = {isa = PBXBuildFile; fileRef = AD09B7A6303B437600E2BC15 /* help09.png */; };
@@ -61,6 +57,12 @@
 		AD1806FE2A803DA000B3BEF8 /* VideoVars.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1806FD2A803DA000B3BEF8 /* VideoVars.swift */; };
 		AD18C74027F22A0D002CD05C /* LockOptionsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD18C73F27F22A0D002CD05C /* LockOptionsViewController.swift */; };
 		AD18C74227F22B1B002CD05C /* LockOptionsViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD18C74127F22B1B002CD05C /* LockOptionsViewController.storyboard */; };
+		AD19B3FF30C45D9B0083C37F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD19B3FD30C45D820083C37F /* Foundation.framework */; };
+		AD19B40030C45DAA0083C37F /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD19B3FB30C45D730083C37F /* UIKit.framework */; };
+		AD19B40230C45DB50083C37F /* CoreData.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD19B40130C45DB40083C37F /* CoreData.framework */; };
+		AD19B40430C45DC40083C37F /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD19B40330C45DC30083C37F /* UniformTypeIdentifiers.framework */; };
+		AD19B40530C45DCE0083C37F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD19B3FD30C45D820083C37F /* Foundation.framework */; };
+		AD19B40630C45DD40083C37F /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD19B3FB30C45D730083C37F /* UIKit.framework */; };
 		AD1AD61E2DFF195700D25EF9 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = AD1AD61C2DFF195700D25EF9 /* AppShortcuts.strings */; };
 		AD1BFE3E2745A15800858145 /* UIImageView+AppTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD1BFE3D2745A15800858145 /* UIImageView+AppTools.swift */; };
 		AD2058832B779AF500CF7E0B /* Photos.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD2058822B779AF500CF7E0B /* Photos.framework */; };
@@ -85,9 +87,43 @@
 		AD21EB7D2E54D22A004458D7 /* UIToolbar+AppTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD21EB7C2E54D22A004458D7 /* UIToolbar+AppTools.swift */; };
 		AD21EB7F2E54D349004458D7 /* UISearchBar+AppTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD21EB7E2E54D349004458D7 /* UISearchBar+AppTools.swift */; };
 		AD24011B2BF0BC7D0039B416 /* AlbumViewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD24011A2BF0BC7D0039B416 /* AlbumViewData.swift */; };
-		AD26F0FF2FB8D3B600C86BAC /* CoreData.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD26F0FE2FB8D3B600C86BAC /* CoreData.framework */; };
-		AD26F1012FB8D3BD00C86BAC /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD26F1002FB8D3BD00C86BAC /* UIKit.framework */; };
-		AD26F1032FB8D3F500C86BAC /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AD26F1022FB8D3F500C86BAC /* UniformTypeIdentifiers.framework */; };
+		AD2610260000000000000002 /* ImageMetadataViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000001 /* ImageMetadataViewController.swift */; };
+		AD2610260000000000000004 /* ImageViewController+Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000003 /* ImageViewController+Metadata.swift */; };
+		AD2610260000000000000014 /* MetadataPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000013 /* MetadataPanel.swift */; };
+		AD2610260000000000000016 /* MapTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000015 /* MapTableViewCell.swift */; };
+		AD2610260000000000000018 /* AddressTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000017 /* AddressTableViewCell.swift */; };
+		AD261026000000000000001A /* MetadataCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000019 /* MetadataCardView.swift */; };
+		AD2610260000000000000030 /* MetadataSummaryTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD261026000000000000002F /* MetadataSummaryTableViewCell.swift */; };
+		AD2610260000000000000032 /* VideoSummaryTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000031 /* VideoSummaryTableViewCell.swift */; };
+		AD2610260000000000000034 /* LabelTableViewCell4.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2610260000000000000033 /* LabelTableViewCell4.swift */; };
+		AD26102600000000000000A2 /* PwgMetadataKit in Frameworks */ = {isa = PBXBuildFile; productRef = AD26102600000000000000A1 /* PwgMetadataKit */; };
+		AD26102600000000000000C1 /* MetadataViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000B1 /* MetadataViewController.swift */; };
+		AD26102600000000000000C2 /* LabelTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000B2 /* LabelTableViewCell.swift */; };
+		AD26102600000000000000C3 /* LabelTableViewCell4.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000B3 /* LabelTableViewCell4.swift */; };
+		AD26102600000000000000C4 /* MetadataSummaryTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000B4 /* MetadataSummaryTableViewCell.swift */; };
+		AD26102600000000000000C5 /* AddressTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000B5 /* AddressTableViewCell.swift */; };
+		AD26102600000000000000C6 /* MapTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000B6 /* MapTableViewCell.swift */; };
+		AD26102600000000000000C7 /* MoreTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000B7 /* MoreTableViewCell.swift */; };
+		AD26102600000000000000C8 /* MetadataViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000B8 /* MetadataViewController.storyboard */; };
+		AD26102600000000000000C9 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000B9 /* Localizable.xcstrings */; };
+		AD26102600000000000000CA /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000BA /* InfoPlist.xcstrings */; };
+		AD26102600000000000000CB /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000BB /* Images.xcassets */; };
+		AD26102600000000000000CC /* piwigo.icon in Resources */ = {isa = PBXBuildFile; fileRef = ADA78AFD2E6B6D100049198A /* piwigo.icon */; };
+		AD26102600000000000000CD /* PwgUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = AD26102600000000000000D0 /* PwgUIKit */; };
+		AD26102600000000000000CE /* PwgMetadataKit in Frameworks */ = {isa = PBXBuildFile; productRef = AD26102600000000000000D1 /* PwgMetadataKit */; };
+		AD26102600000000000000CF /* PwgKit in Frameworks */ = {isa = PBXBuildFile; productRef = AD26102600000000000000D2 /* PwgKit */; };
+		AD26102600000000000000DC /* metadataExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AD26102600000000000000BE /* metadataExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AD2611260000000000000002 /* LocationPanelViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611260000000000000001 /* LocationPanelViewController.swift */; };
+		AD2611260000000000000004 /* LocationPanelViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD2611260000000000000003 /* LocationPanelViewController.storyboard */; };
+		AD2611260000000000000006 /* ImageViewController+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611260000000000000005 /* ImageViewController+Location.swift */; };
+		AD2611270000000000000002 /* SyncMetadataViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611270000000000000001 /* SyncMetadataViewController.swift */; };
+		AD2611270000000000000004 /* SyncMetadataViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD2611270000000000000003 /* SyncMetadataViewController.storyboard */; };
+		AD2611290000000000000002 /* AlbumViewController+Location.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611290000000000000001 /* AlbumViewController+Location.swift */; };
+		AD2611290000000000000004 /* AlbumViewController+Metadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611290000000000000003 /* AlbumViewController+Metadata.swift */; };
+		AD2611290000000000000006 /* AlbumViewController+Map.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2611290000000000000005 /* AlbumViewController+Map.swift */; };
+		AD2612080000000000000002 /* MetadataSwitchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2612080000000000000001 /* MetadataSwitchViewController.swift */; };
+		AD2612100000000000000002 /* FileNameTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2612100000000000000001 /* FileNameTableViewCell.swift */; };
+		AD2612130000000000000002 /* SyncMetadataComparisonTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2612130000000000000001 /* SyncMetadataComparisonTableViewCell.swift */; };
 		AD27A16F24C44EEC000AD203 /* EditImageThumbTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AD27A16E24C44EEC000AD203 /* EditImageThumbTableViewCell.xib */; };
 		AD27B85D25A22A2400528F5F /* ShareImageActivityItemProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD27B85C25A22A2400528F5F /* ShareImageActivityItemProvider.swift */; };
 		AD27B87325A7A91800528F5F /* ShareUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD27B87225A7A91800528F5F /* ShareUtilities.swift */; };
@@ -123,8 +159,6 @@
 		AD31E75D2EB106CD00584ECB /* help07-top.png in Resources */ = {isa = PBXBuildFile; fileRef = AD31E7522EB106CD00584ECB /* help07-top.png */; };
 		AD31E75E2EB106CD00584ECB /* help01.png in Resources */ = {isa = PBXBuildFile; fileRef = AD31E7492EB106CD00584ECB /* help01.png */; };
 		AD31E7622EB106CD00584ECB /* help05-top.png in Resources */ = {isa = PBXBuildFile; fileRef = AD31E74F2EB106CD00584ECB /* help05-top.png */; };
-		AD31E7642EB1082500584ECB /* help03-iOS18.png in Resources */ = {isa = PBXBuildFile; fileRef = AD31E7632EB1082500584ECB /* help03-iOS18.png */; };
-		AD31E7662EB1082D00584ECB /* help03.png in Resources */ = {isa = PBXBuildFile; fileRef = AD31E7652EB1082D00584ECB /* help03.png */; };
 		AD31E7682EB109F400584ECB /* help05-bot-iOS18.png in Resources */ = {isa = PBXBuildFile; fileRef = AD31E7672EB109F400584ECB /* help05-bot-iOS18.png */; };
 		AD31E76A2EB10A3800584ECB /* help05-bot.png in Resources */ = {isa = PBXBuildFile; fileRef = AD31E7692EB10A3800584ECB /* help05-bot.png */; };
 		AD31F5F5242FA75C00BD65FC /* AboutViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD31F5F4242FA75C00BD65FC /* AboutViewController.swift */; };
@@ -171,13 +205,18 @@
 		AD4AAFB625A0A1E4007DCD54 /* PasteboardImagesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4AAFB225A0A1E4007DCD54 /* PasteboardImagesViewController.swift */; };
 		AD4AAFB725A0A1E4007DCD54 /* PasteboardImagesViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD4AAFB325A0A1E4007DCD54 /* PasteboardImagesViewController.storyboard */; };
 		AD4AAFB825A0A1E4007DCD54 /* PasteboardImagesHeaderReusableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4AAFB425A0A1E4007DCD54 /* PasteboardImagesHeaderReusableView.swift */; };
+		AD51D1C130B1AD09001A67F6 /* metadataExtensionIcon@1x.png in Resources */ = {isa = PBXBuildFile; fileRef = AD51D1BE30B1AD09001A67F6 /* metadataExtensionIcon@1x.png */; };
+		AD51D1C230B1AD09001A67F6 /* metadataExtensionIcon@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = AD51D1BF30B1AD09001A67F6 /* metadataExtensionIcon@2x.png */; };
+		AD51D1C330B1AD09001A67F6 /* metadataExtensionIcon@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = AD51D1C030B1AD09001A67F6 /* metadataExtensionIcon@3x.png */; };
+		AD51D1C530B1E6CE001A67F6 /* help03-iOS18.png in Resources */ = {isa = PBXBuildFile; fileRef = AD51D1C430B1E6CE001A67F6 /* help03-iOS18.png */; };
+		AD51D1C930B1E911001A67F6 /* help03.png in Resources */ = {isa = PBXBuildFile; fileRef = AD51D1C830B1E911001A67F6 /* help03.png */; };
 		AD5317E125ADC47C0027A26A /* ShareVideoActivityItemProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5317E025ADC47B0027A26A /* ShareVideoActivityItemProvider.swift */; };
-		AD54834A2EA3A9F50032A95E /* EditImageParamsViewController+ShiftDatePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5483492EA3A9F50032A95E /* EditImageParamsViewController+ShiftDatePicker.swift */; };
-		AD54834C2EA3CC740032A95E /* EditImageParamsViewController+ShiftTimePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD54834B2EA3CC740032A95E /* EditImageParamsViewController+ShiftTimePicker.swift */; };
 		AD563B402603FCDB00B6EF93 /* AutoUploadViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD563B3F2603FCDB00B6EF93 /* AutoUploadViewController.swift */; };
 		AD563B422603FCE800B6EF93 /* AutoUploadViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD563B412603FCE800B6EF93 /* AutoUploadViewController.storyboard */; };
 		AD58F77F24EFC62F00ECF6BD /* UploadImageHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD58F77E24EFC62F00ECF6BD /* UploadImageHeaderView.swift */; };
 		AD5B498124E5C02300BDF5B4 /* UploadQueueViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5B498024E5C02300BDF5B4 /* UploadQueueViewController.swift */; };
+		AD5DC0012ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5DC0032ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.swift */; };
+		AD5DC0022ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AD5DC0042ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.xib */; };
 		AD5F5C352FB9A1D600D16523 /* PwgAPIKit in Frameworks */ = {isa = PBXBuildFile; productRef = AD5F5C342FB9A1D600D16523 /* PwgAPIKit */; };
 		AD5FB3A32D96A49400802895 /* RenameFileViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5FB3A22D96A49400802895 /* RenameFileViewController.swift */; };
 		AD5FB3A52D96A4AB00802895 /* RenameFileViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD5FB3A42D96A4AB00802895 /* RenameFileViewController.storyboard */; };
@@ -213,8 +252,6 @@
 		AD747C6825F970A00030253E /* PhoneTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD747C6725F970A00030253E /* PhoneTableViewCell.swift */; };
 		AD770FD623B4BDB5007DAD50 /* EditImageParamsViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD770FD523B4BDB5007DAD50 /* EditImageParamsViewController.storyboard */; };
 		AD7A0CC22C10FF4A008AB50F /* UIButton+AppTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7A0CC12C10FF4A008AB50F /* UIButton+AppTools.swift */; };
-		AD7B4E582E9C0EC900E3219E /* EditImageShiftDatePickerTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7B4E572E9C0EC900E3219E /* EditImageShiftDatePickerTableViewCell.swift */; };
-		AD7B4E5A2E9C0ED800E3219E /* EditImageShiftTimePickerTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7B4E592E9C0ED800E3219E /* EditImageShiftTimePickerTableViewCell.swift */; };
 		AD7D13282DFED40200EEE90D /* AutoUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7D13272DFED40200EEE90D /* AutoUpload.swift */; };
 		AD7D132A2DFEE9F700EEE90D /* AutoUploadError.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7D13292DFEE9F700EEE90D /* AutoUploadError.swift */; };
 		AD7D132C2DFF00FA00EEE90D /* In-AppIntents.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AD7D132B2DFF00FA00EEE90D /* In-AppIntents.xcstrings */; };
@@ -272,6 +309,8 @@
 		AD9F9C312B4B211900943A96 /* SettingsViewController+Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9F9C302B4B211900943A96 /* SettingsViewController+Keyboard.swift */; };
 		AD9F9C332B4B230600943A96 /* LoginViewController+Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9F9C322B4B230600943A96 /* LoginViewController+Keyboard.swift */; };
 		ADA1B0022E2A000000000002 /* AppDelegate+AlbumRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA1B0012E2A000000000001 /* AppDelegate+AlbumRefresh.swift */; };
+		ADA1B0042E2A000000000004 /* AppDelegate+ImageListing.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA1B0032E2A000000000003 /* AppDelegate+ImageListing.swift */; };
+		ADA1B0062E2A000000000006 /* AppDelegate+ImageInfos.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA1B0052E2A000000000005 /* AppDelegate+ImageInfos.swift */; };
 		ADA24DAF243A68FA00864D1F /* DefaultImageThumbnailSizeViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = ADA24DAE243A68FA00864D1F /* DefaultImageThumbnailSizeViewController.storyboard */; };
 		ADA24DB1243A692200864D1F /* DefaultImageThumbnailSizeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA24DB0243A692200864D1F /* DefaultImageThumbnailSizeViewController.swift */; };
 		ADA24DB6243A74C200864D1F /* DefaultImageSizeViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = ADA24DB5243A74C200864D1F /* DefaultImageSizeViewController.storyboard */; };
@@ -430,6 +469,7 @@
 		ADF3AE5E2803529C009F5931 /* ClearClipboardViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = ADF3AE5D280336B6009F5931 /* ClearClipboardViewController.storyboard */; };
 		ADF3EC0C2516515500379E53 /* Device+Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF3EC0B2516515500379E53 /* Device+Model.swift */; };
 		ADF3FD942FB7BD0900C817FB /* ShareViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = ADF3FD932FB7BD0900C817FB /* ShareViewController.storyboard */; };
+		ADF4513D30CF04FA00C9F26F /* SyncMetadataComparisonTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = ADF4513C30CF04FA00C9F26F /* SyncMetadataComparisonTableViewCell.xib */; };
 		ADFA31632E5210EA0019FC4B /* LocalImagesViewController+Menus.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA31622E5210EA0019FC4B /* LocalImagesViewController+Menus.swift */; };
 		ADFA31652E5211340019FC4B /* LocalImagesViewController+Bar.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA31642E5211340019FC4B /* LocalImagesViewController+Bar.swift */; };
 		ADFA31672E5216730019FC4B /* PasteboardImagesViewController+Bar.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADFA31662E5216730019FC4B /* PasteboardImagesViewController+Bar.swift */; };
@@ -440,6 +480,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		AD26102600000000000000DA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D82B8CB31A67820A000E47CA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD26102600000000000000D6;
+			remoteInfo = metadataExtension;
+		};
 		AD30FD3921316DA8009AA30E /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = D82B8CB31A67820A000E47CA /* Project object */;
@@ -481,6 +528,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				ADE2A7462FAF89F600E5E12A /* shareExtension.appex in Embed Foundation Extensions */,
+				AD26102600000000000000DC /* metadataExtension.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -506,7 +554,6 @@
 		AD02D2F52E9A665A0073335F /* EditImageParamsViewController+TimePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditImageParamsViewController+TimePicker.swift"; sourceTree = "<group>"; };
 		AD06B6E02BEBBCFA00C5F078 /* AlbumViewController+Prefetching.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Prefetching.swift"; sourceTree = "<group>"; };
 		AD074F6523F8498A00D6016A /* ClearCache.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ClearCache.swift; sourceTree = "<group>"; };
-		AD07CABD26DBE4BA00BEAEFB /* EditImageShiftPickerTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EditImageShiftPickerTableViewCell.swift; sourceTree = "<group>"; };
 		AD07CABF26DBF13700BEAEFB /* EditImageDatePickerTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EditImageDatePickerTableViewCell.swift; sourceTree = "<group>"; };
 		AD07CAC126DD4B4100BEAEFB /* EditImageThumbCollectionViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EditImageThumbCollectionViewCell.swift; sourceTree = "<group>"; };
 		AD07CAC326DD701600BEAEFB /* EditImageThumbTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EditImageThumbTableViewCell.swift; sourceTree = "<group>"; };
@@ -549,6 +596,10 @@
 		AD1806FD2A803DA000B3BEF8 /* VideoVars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoVars.swift; sourceTree = "<group>"; };
 		AD18C73F27F22A0D002CD05C /* LockOptionsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockOptionsViewController.swift; sourceTree = "<group>"; };
 		AD18C74127F22B1B002CD05C /* LockOptionsViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LockOptionsViewController.storyboard; sourceTree = "<group>"; };
+		AD19B3FB30C45D730083C37F /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/iOSSupport/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
+		AD19B3FD30C45D820083C37F /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		AD19B40130C45DB40083C37F /* CoreData.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreData.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/CoreData.framework; sourceTree = DEVELOPER_DIR; };
+		AD19B40330C45DC30083C37F /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk/System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = DEVELOPER_DIR; };
 		AD1AD61D2DFF195700D25EF9 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		AD1AD61F2DFF1B7C00D25EF9 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		AD1AD6202DFF1C8200D25EF9 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
@@ -586,13 +637,47 @@
 		AD2058B72B77E45800CF7E0B /* CoreLocation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreLocation.framework; path = System/Library/Frameworks/CoreLocation.framework; sourceTree = SDKROOT; };
 		AD2058BA2B77E49A00CF7E0B /* SystemConfiguration.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
 		AD2058BC2B77E51B00CF7E0B /* CryptoKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CryptoKit.framework; path = System/Library/Frameworks/CryptoKit.framework; sourceTree = SDKROOT; };
-		AD2114592122D3E4004FFC8C /* AlbumTableViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = AlbumTableViewCell.xib; sourceTree = "<group>"; };
 		AD211A7527A85EDB005D5E4F /* ImageCollectionViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ImageCollectionViewCell.swift; sourceTree = "<group>"; };
 		AD211A7727AB1FA8005D5E4F /* ImageCollectionViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ImageCollectionViewCell.xib; sourceTree = "<group>"; };
 		AD211A7927BAD596005D5E4F /* LoginUtilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginUtilities.swift; sourceTree = "<group>"; };
 		AD21EB7C2E54D22A004458D7 /* UIToolbar+AppTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIToolbar+AppTools.swift"; sourceTree = "<group>"; };
 		AD21EB7E2E54D349004458D7 /* UISearchBar+AppTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UISearchBar+AppTools.swift"; sourceTree = "<group>"; };
 		AD24011A2BF0BC7D0039B416 /* AlbumViewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumViewData.swift; sourceTree = "<group>"; };
+		AD2610260000000000000001 /* ImageMetadataViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageMetadataViewController.swift; sourceTree = "<group>"; };
+		AD2610260000000000000003 /* ImageViewController+Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImageViewController+Metadata.swift"; sourceTree = "<group>"; };
+		AD2610260000000000000013 /* MetadataPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataPanel.swift; sourceTree = "<group>"; };
+		AD2610260000000000000015 /* MapTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapTableViewCell.swift; sourceTree = "<group>"; };
+		AD2610260000000000000017 /* AddressTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressTableViewCell.swift; sourceTree = "<group>"; };
+		AD2610260000000000000019 /* MetadataCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataCardView.swift; sourceTree = "<group>"; };
+		AD261026000000000000002F /* MetadataSummaryTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataSummaryTableViewCell.swift; sourceTree = "<group>"; };
+		AD2610260000000000000031 /* VideoSummaryTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoSummaryTableViewCell.swift; sourceTree = "<group>"; };
+		AD2610260000000000000033 /* LabelTableViewCell4.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelTableViewCell4.swift; sourceTree = "<group>"; };
+		AD26102600000000000000B0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AD26102600000000000000B1 /* MetadataViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataViewController.swift; sourceTree = "<group>"; };
+		AD26102600000000000000B2 /* LabelTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelTableViewCell.swift; sourceTree = "<group>"; };
+		AD26102600000000000000B3 /* LabelTableViewCell4.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelTableViewCell4.swift; sourceTree = "<group>"; };
+		AD26102600000000000000B4 /* MetadataSummaryTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataSummaryTableViewCell.swift; sourceTree = "<group>"; };
+		AD26102600000000000000B5 /* AddressTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressTableViewCell.swift; sourceTree = "<group>"; };
+		AD26102600000000000000B6 /* MapTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapTableViewCell.swift; sourceTree = "<group>"; };
+		AD26102600000000000000B7 /* MoreTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreTableViewCell.swift; sourceTree = "<group>"; };
+		AD26102600000000000000B8 /* MetadataViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = MetadataViewController.storyboard; sourceTree = "<group>"; };
+		AD26102600000000000000B9 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		AD26102600000000000000BA /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		AD26102600000000000000BB /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
+		AD26102600000000000000BC /* debug.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = debug.entitlements; sourceTree = "<group>"; };
+		AD26102600000000000000BD /* release.entitlements */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.entitlements; path = release.entitlements; sourceTree = "<group>"; };
+		AD26102600000000000000BE /* metadataExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = metadataExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD2611260000000000000001 /* LocationPanelViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocationPanelViewController.swift; sourceTree = "<group>"; };
+		AD2611260000000000000003 /* LocationPanelViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = LocationPanelViewController.storyboard; sourceTree = "<group>"; };
+		AD2611260000000000000005 /* ImageViewController+Location.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "ImageViewController+Location.swift"; sourceTree = "<group>"; };
+		AD2611270000000000000001 /* SyncMetadataViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SyncMetadataViewController.swift; sourceTree = "<group>"; };
+		AD2611270000000000000003 /* SyncMetadataViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = SyncMetadataViewController.storyboard; sourceTree = "<group>"; };
+		AD2611290000000000000001 /* AlbumViewController+Location.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Location.swift"; sourceTree = "<group>"; };
+		AD2611290000000000000003 /* AlbumViewController+Metadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Metadata.swift"; sourceTree = "<group>"; };
+		AD2611290000000000000005 /* AlbumViewController+Map.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Map.swift"; sourceTree = "<group>"; };
+		AD2612080000000000000001 /* MetadataSwitchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataSwitchViewController.swift; sourceTree = "<group>"; };
+		AD2612100000000000000001 /* FileNameTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileNameTableViewCell.swift; sourceTree = "<group>"; };
+		AD2612130000000000000001 /* SyncMetadataComparisonTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncMetadataComparisonTableViewCell.swift; sourceTree = "<group>"; };
 		AD26F0FE2FB8D3B600C86BAC /* CoreData.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreData.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/CoreData.framework; sourceTree = DEVELOPER_DIR; };
 		AD26F1002FB8D3BD00C86BAC /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/iOSSupport/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
 		AD26F1022FB8D3F500C86BAC /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = DEVELOPER_DIR; };
@@ -634,8 +719,6 @@
 		AD31E7522EB106CD00584ECB /* help07-top.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "help07-top.png"; sourceTree = "<group>"; };
 		AD31E7532EB106CD00584ECB /* help08-bot.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "help08-bot.png"; sourceTree = "<group>"; };
 		AD31E7542EB106CD00584ECB /* help08-top.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "help08-top.png"; sourceTree = "<group>"; };
-		AD31E7632EB1082500584ECB /* help03-iOS18.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "help03-iOS18.png"; sourceTree = "<group>"; };
-		AD31E7652EB1082D00584ECB /* help03.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = help03.png; sourceTree = "<group>"; };
 		AD31E7672EB109F400584ECB /* help05-bot-iOS18.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "help05-bot-iOS18.png"; sourceTree = "<group>"; };
 		AD31E7692EB10A3800584ECB /* help05-bot.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "help05-bot.png"; sourceTree = "<group>"; };
 		AD31F5F4242FA75C00BD65FC /* AboutViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AboutViewController.swift; sourceTree = "<group>"; };
@@ -691,22 +774,26 @@
 		AD4AAFB225A0A1E4007DCD54 /* PasteboardImagesViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasteboardImagesViewController.swift; sourceTree = "<group>"; };
 		AD4AAFB325A0A1E4007DCD54 /* PasteboardImagesViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = PasteboardImagesViewController.storyboard; sourceTree = "<group>"; };
 		AD4AAFB425A0A1E4007DCD54 /* PasteboardImagesHeaderReusableView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PasteboardImagesHeaderReusableView.swift; sourceTree = "<group>"; };
+		AD51D1BE30B1AD09001A67F6 /* metadataExtensionIcon@1x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "metadataExtensionIcon@1x.png"; sourceTree = "<group>"; };
+		AD51D1BF30B1AD09001A67F6 /* metadataExtensionIcon@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "metadataExtensionIcon@2x.png"; sourceTree = "<group>"; };
+		AD51D1C030B1AD09001A67F6 /* metadataExtensionIcon@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "metadataExtensionIcon@3x.png"; sourceTree = "<group>"; };
+		AD51D1C430B1E6CE001A67F6 /* help03-iOS18.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "help03-iOS18.png"; sourceTree = "<group>"; };
+		AD51D1C830B1E911001A67F6 /* help03.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = help03.png; sourceTree = "<group>"; };
 		AD5317E025ADC47B0027A26A /* ShareVideoActivityItemProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShareVideoActivityItemProvider.swift; sourceTree = "<group>"; };
-		AD5483492EA3A9F50032A95E /* EditImageParamsViewController+ShiftDatePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditImageParamsViewController+ShiftDatePicker.swift"; sourceTree = "<group>"; };
-		AD54834B2EA3CC740032A95E /* EditImageParamsViewController+ShiftTimePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditImageParamsViewController+ShiftTimePicker.swift"; sourceTree = "<group>"; };
 		AD563B3F2603FCDB00B6EF93 /* AutoUploadViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoUploadViewController.swift; sourceTree = "<group>"; };
 		AD563B412603FCE800B6EF93 /* AutoUploadViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = AutoUploadViewController.storyboard; sourceTree = "<group>"; };
 		AD56B7BB266905ED001D4E21 /* release.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = release.entitlements; sourceTree = "<group>"; };
 		AD58F77E24EFC62F00ECF6BD /* UploadImageHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadImageHeaderView.swift; sourceTree = "<group>"; };
 		AD591A3A1F9116FA008D02B6 /* de */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/About.strings; sourceTree = "<group>"; };
 		AD5B498024E5C02300BDF5B4 /* UploadQueueViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UploadQueueViewController.swift; sourceTree = "<group>"; };
+		AD5DC0032ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumDescCollectionViewCell.swift; sourceTree = "<group>"; };
+		AD5DC0042ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = AlbumDescCollectionViewCell.xib; sourceTree = "<group>"; };
 		AD5FB3A22D96A49400802895 /* RenameFileViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenameFileViewController.swift; sourceTree = "<group>"; };
 		AD5FB3A42D96A4AB00802895 /* RenameFileViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = RenameFileViewController.storyboard; sourceTree = "<group>"; };
 		AD61B7B13032138300E29E00 /* UploadLivePhotoViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = UploadLivePhotoViewController.storyboard; sourceTree = "<group>"; };
 		AD61B7B33032139100E29E00 /* UploadLivePhotoViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UploadLivePhotoViewController.swift; sourceTree = "<group>"; };
 		AD61D2F92571555A00B8DEA0 /* HelpViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = HelpViewController.storyboard; sourceTree = "<group>"; };
 		AD61D3132571598000B8DEA0 /* HelpViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpViewController.swift; sourceTree = "<group>"; };
-		AD64ED2B27946C2500687793 /* AlbumTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlbumTableViewCell.swift; sourceTree = "<group>"; };
 		AD68317A2F66CCCD00518E87 /* AdvancedOptionsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvancedOptionsViewController.swift; sourceTree = "<group>"; };
 		AD68317C2F66CCFF00518E87 /* AdvancedOptionsViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = AdvancedOptionsViewController.storyboard; sourceTree = "<group>"; };
 		AD69739A271885D10015303E /* UIBarButtonItem+AppTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIBarButtonItem+AppTools.swift"; sourceTree = "<group>"; };
@@ -735,8 +822,6 @@
 		AD747C6725F970A00030253E /* PhoneTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneTableViewCell.swift; sourceTree = "<group>"; };
 		AD770FD523B4BDB5007DAD50 /* EditImageParamsViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = EditImageParamsViewController.storyboard; sourceTree = "<group>"; };
 		AD7A0CC12C10FF4A008AB50F /* UIButton+AppTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIButton+AppTools.swift"; sourceTree = "<group>"; };
-		AD7B4E572E9C0EC900E3219E /* EditImageShiftDatePickerTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditImageShiftDatePickerTableViewCell.swift; sourceTree = "<group>"; };
-		AD7B4E592E9C0ED800E3219E /* EditImageShiftTimePickerTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditImageShiftTimePickerTableViewCell.swift; sourceTree = "<group>"; };
 		AD7D13272DFED40200EEE90D /* AutoUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoUpload.swift; sourceTree = "<group>"; };
 		AD7D13292DFEE9F700EEE90D /* AutoUploadError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoUploadError.swift; sourceTree = "<group>"; };
 		AD7D132B2DFF00FA00EEE90D /* In-AppIntents.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "In-AppIntents.xcstrings"; sourceTree = "<group>"; };
@@ -810,6 +895,8 @@
 		AD9F9C302B4B211900943A96 /* SettingsViewController+Keyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsViewController+Keyboard.swift"; sourceTree = "<group>"; };
 		AD9F9C322B4B230600943A96 /* LoginViewController+Keyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoginViewController+Keyboard.swift"; sourceTree = "<group>"; };
 		ADA1B0012E2A000000000001 /* AppDelegate+AlbumRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate+AlbumRefresh.swift"; sourceTree = "<group>"; };
+		ADA1B0032E2A000000000003 /* AppDelegate+ImageListing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate+ImageListing.swift"; sourceTree = "<group>"; };
+		ADA1B0052E2A000000000005 /* AppDelegate+ImageInfos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate+ImageInfos.swift"; sourceTree = "<group>"; };
 		ADA24DAE243A68FA00864D1F /* DefaultImageThumbnailSizeViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = DefaultImageThumbnailSizeViewController.storyboard; sourceTree = "<group>"; };
 		ADA24DB0243A692200864D1F /* DefaultImageThumbnailSizeViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DefaultImageThumbnailSizeViewController.swift; sourceTree = "<group>"; };
 		ADA24DB5243A74C200864D1F /* DefaultImageSizeViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = DefaultImageSizeViewController.storyboard; sourceTree = "<group>"; };
@@ -882,7 +969,6 @@
 		ADBE0C322BE9687100F16A50 /* AlbumViewController+FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+FlowLayout.swift"; sourceTree = "<group>"; };
 		ADBE0C352BE979BB00F16A50 /* AlbumViewController+FetchResults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+FetchResults.swift"; sourceTree = "<group>"; };
 		ADBE45262449969C00AE0001 /* PhotosFetch.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PhotosFetch.swift; sourceTree = "<group>"; };
-		ADBE950F279DB4E100397426 /* AlbumCollectionViewCellOld.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AlbumCollectionViewCellOld.swift; sourceTree = "<group>"; };
 		ADBED55326DEBAE300D1A41B /* EditImageParamsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EditImageParamsViewController.swift; sourceTree = "<group>"; };
 		ADBF55702736E1990014E74A /* UIImage+AppTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIImage+AppTools.swift"; sourceTree = "<group>"; };
 		ADC019732471A70F00532A81 /* UploadQueueViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = UploadQueueViewController.storyboard; sourceTree = "<group>"; };
@@ -980,6 +1066,7 @@
 		ADF3B310207F1EEE0082C384 /* ja */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/About.strings; sourceTree = "<group>"; };
 		ADF3EC0B2516515500379E53 /* Device+Model.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Device+Model.swift"; sourceTree = "<group>"; };
 		ADF3FD932FB7BD0900C817FB /* ShareViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = ShareViewController.storyboard; sourceTree = "<group>"; };
+		ADF4513C30CF04FA00C9F26F /* SyncMetadataComparisonTableViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; name = SyncMetadataComparisonTableViewCell.xib; path = piwigo/Image/Metadata/SyncMetadataComparisonTableViewCell.xib; sourceTree = SOURCE_ROOT; };
 		ADFA31622E5210EA0019FC4B /* LocalImagesViewController+Menus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalImagesViewController+Menus.swift"; sourceTree = "<group>"; };
 		ADFA31642E5211340019FC4B /* LocalImagesViewController+Bar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalImagesViewController+Bar.swift"; sourceTree = "<group>"; };
 		ADFA31662E5216730019FC4B /* PasteboardImagesViewController+Bar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PasteboardImagesViewController+Bar.swift"; sourceTree = "<group>"; };
@@ -996,6 +1083,18 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		AD26102600000000000000D4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AD19B40630C45DD40083C37F /* UIKit.framework in Frameworks */,
+				AD19B40530C45DCE0083C37F /* Foundation.framework in Frameworks */,
+				AD26102600000000000000CD /* PwgUIKit in Frameworks */,
+				AD26102600000000000000CE /* PwgMetadataKit in Frameworks */,
+				AD26102600000000000000CF /* PwgKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AD30FD3121316DA7009AA30E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -1014,9 +1113,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AD26F0FF2FB8D3B600C86BAC /* CoreData.framework in Frameworks */,
-				AD26F1032FB8D3F500C86BAC /* UniformTypeIdentifiers.framework in Frameworks */,
-				AD26F1012FB8D3BD00C86BAC /* UIKit.framework in Frameworks */,
+				AD19B40430C45DC40083C37F /* UniformTypeIdentifiers.framework in Frameworks */,
+				AD19B40230C45DB50083C37F /* CoreData.framework in Frameworks */,
+				AD19B40030C45DAA0083C37F /* UIKit.framework in Frameworks */,
+				AD19B3FF30C45D9B0083C37F /* Foundation.framework in Frameworks */,
 				AD3D3AA22FB8C7C60022EF50 /* PwgKit in Frameworks */,
 				ADE920462FBCD4D600CAF83A /* PwgUIKit in Frameworks */,
 				AD3D3AA42FB8C7CB0022EF50 /* PwgUploadKit in Frameworks */,
@@ -1050,6 +1150,7 @@
 				ADE920442FBCC7CD00CAF83A /* PwgUIKit in Frameworks */,
 				ADC82BA32FB8AD7500118FD4 /* PwgKit in Frameworks */,
 				ADC6690F2FB87FEA0089A564 /* PwgUploadKit in Frameworks */,
+				AD26102600000000000000A2 /* PwgMetadataKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1059,6 +1160,10 @@
 		1F042DC0C96A55B227088605 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				AD19B40330C45DC30083C37F /* UniformTypeIdentifiers.framework */,
+				AD19B40130C45DB40083C37F /* CoreData.framework */,
+				AD19B3FD30C45D820083C37F /* Foundation.framework */,
+				AD19B3FB30C45D730083C37F /* UIKit.framework */,
 				AD26F1022FB8D3F500C86BAC /* UniformTypeIdentifiers.framework */,
 				AD26F1002FB8D3BD00C86BAC /* UIKit.framework */,
 				AD26F0FE2FB8D3B600C86BAC /* CoreData.framework */,
@@ -1103,9 +1208,8 @@
 				AD7000C92E425159007B2791 /* AlbumHeaderReusableView.xib */,
 				AD6A0E772C445C750089A25E /* AlbumCollectionViewCell.swift */,
 				AD6A0E792C445C860089A25E /* AlbumCollectionViewCell.xib */,
-				ADBE950F279DB4E100397426 /* AlbumCollectionViewCellOld.swift */,
-				AD64ED2B27946C2500687793 /* AlbumTableViewCell.swift */,
-				AD2114592122D3E4004FFC8C /* AlbumTableViewCell.xib */,
+				AD5DC0032ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.swift */,
+				AD5DC0042ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.xib */,
 				AD816C902C49672B00A0A466 /* AlbumRenaming.swift */,
 				AD816C922C497DB300A0A466 /* AlbumDeletion.swift */,
 			);
@@ -1167,6 +1271,38 @@
 			name = Strings;
 			sourceTree = "<group>";
 		};
+		AD26102600000000000000BF /* metadataExtension */ = {
+			isa = PBXGroup;
+			children = (
+				AD26102600000000000000B1 /* MetadataViewController.swift */,
+				AD26102600000000000000B8 /* MetadataViewController.storyboard */,
+				AD26102600000000000000B2 /* LabelTableViewCell.swift */,
+				AD26102600000000000000B3 /* LabelTableViewCell4.swift */,
+				AD26102600000000000000B4 /* MetadataSummaryTableViewCell.swift */,
+				AD26102600000000000000B5 /* AddressTableViewCell.swift */,
+				AD26102600000000000000B6 /* MapTableViewCell.swift */,
+				AD26102600000000000000B7 /* MoreTableViewCell.swift */,
+				AD26102600000000000000C0 /* Resources */,
+				AD26102600000000000000B0 /* Info.plist */,
+			);
+			path = metadataExtension;
+			sourceTree = "<group>";
+		};
+		AD26102600000000000000C0 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AD26102600000000000000BC /* debug.entitlements */,
+				AD26102600000000000000BD /* release.entitlements */,
+				AD26102600000000000000B9 /* Localizable.xcstrings */,
+				AD26102600000000000000BA /* InfoPlist.xcstrings */,
+				AD26102600000000000000BB /* Images.xcassets */,
+				AD51D1BE30B1AD09001A67F6 /* metadataExtensionIcon@1x.png */,
+				AD51D1BF30B1AD09001A67F6 /* metadataExtensionIcon@2x.png */,
+				AD51D1C030B1AD09001A67F6 /* metadataExtensionIcon@3x.png */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		AD27CE7A2FF91C6D00553B8E /* AutoUpload */ = {
 			isa = PBXGroup;
 			children = (
@@ -1202,7 +1338,7 @@
 			isa = PBXGroup;
 			children = (
 				AD31E72F2EB106C100584ECB /* help01-iOS18.png */,
-				AD31E7632EB1082500584ECB /* help03-iOS18.png */,
+				AD51D1C430B1E6CE001A67F6 /* help03-iOS18.png */,
 				AD31E7332EB106C100584ECB /* help04-iOS18.png */,
 				AD31E7672EB109F400584ECB /* help05-bot-iOS18.png */,
 				AD31E7352EB106C100584ECB /* help05-top-iOS18.png */,
@@ -1222,7 +1358,7 @@
 			isa = PBXGroup;
 			children = (
 				AD31E7492EB106CD00584ECB /* help01.png */,
-				AD31E7652EB1082D00584ECB /* help03.png */,
+				AD51D1C830B1E911001A67F6 /* help03.png */,
 				AD31E74D2EB106CD00584ECB /* help04.png */,
 				AD31E7692EB10A3800584ECB /* help05-bot.png */,
 				AD31E74F2EB106CD00584ECB /* help05-top.png */,
@@ -1336,9 +1472,6 @@
 				ADC80E4723BDCBAA003A6960 /* EditImageThumbCollectionViewCell.xib */,
 				AD07CABF26DBF13700BEAEFB /* EditImageDatePickerTableViewCell.swift */,
 				AD02D2F32E9A446D0073335F /* EditImageTimePickerTableViewCell.swift */,
-				AD07CABD26DBE4BA00BEAEFB /* EditImageShiftPickerTableViewCell.swift */,
-				AD7B4E572E9C0EC900E3219E /* EditImageShiftDatePickerTableViewCell.swift */,
-				AD7B4E592E9C0ED800E3219E /* EditImageShiftTimePickerTableViewCell.swift */,
 			);
 			path = Cells;
 			sourceTree = "<group>";
@@ -1533,6 +1666,28 @@
 			path = "In-App Intents";
 			sourceTree = "<group>";
 		};
+		ADC7F4B73091E1B50032E277 /* Metadata */ = {
+			isa = PBXGroup;
+			children = (
+				AD2610260000000000000013 /* MetadataPanel.swift */,
+				AD2612080000000000000001 /* MetadataSwitchViewController.swift */,
+				AD2612100000000000000001 /* FileNameTableViewCell.swift */,
+				AD2610260000000000000015 /* MapTableViewCell.swift */,
+				AD2610260000000000000017 /* AddressTableViewCell.swift */,
+				AD2610260000000000000033 /* LabelTableViewCell4.swift */,
+				AD2610260000000000000031 /* VideoSummaryTableViewCell.swift */,
+				AD261026000000000000002F /* MetadataSummaryTableViewCell.swift */,
+				AD2610260000000000000019 /* MetadataCardView.swift */,
+				AD2611260000000000000001 /* LocationPanelViewController.swift */,
+				AD2611260000000000000003 /* LocationPanelViewController.storyboard */,
+				AD2611270000000000000001 /* SyncMetadataViewController.swift */,
+				AD2611270000000000000003 /* SyncMetadataViewController.storyboard */,
+				AD2612130000000000000001 /* SyncMetadataComparisonTableViewCell.swift */,
+				ADF4513C30CF04FA00C9F26F /* SyncMetadataComparisonTableViewCell.xib */,
+			);
+			path = Metadata;
+			sourceTree = "<group>";
+		};
 		ADCCFC3327D5318100E42A6E /* Privacy */ = {
 			isa = PBXGroup;
 			children = (
@@ -1659,8 +1814,6 @@
 				ADDB2A692B416E2100FDC1B1 /* EditImageParamsViewController+ThumbnailCell.swift */,
 				ADDB2A672B416DC600FDC1B1 /* EditImageParamsViewController+DatePicker.swift */,
 				AD02D2F52E9A665A0073335F /* EditImageParamsViewController+TimePicker.swift */,
-				AD5483492EA3A9F50032A95E /* EditImageParamsViewController+ShiftDatePicker.swift */,
-				AD54834B2EA3CC740032A95E /* EditImageParamsViewController+ShiftTimePicker.swift */,
 				ADDB2A632B416D1C00FDC1B1 /* EditImageParamsViewController+Privacy.swift */,
 				ADDB2A612B416C9D00FDC1B1 /* EditImageParamsViewController+Tags.swift */,
 				ADDB2A5D2B416A8400FDC1B1 /* EditImageParamsViewController+UITextField.swift */,
@@ -1678,12 +1831,14 @@
 				ADB65D4E26FBAE0F0094DAF1 /* ImageViewController.swift */,
 				AD3DB4102773957A00017542 /* ImageViewController.storyboard */,
 				AD3DB4142773958A00017542 /* ImageDescriptionView.swift */,
+				AD2610260000000000000001 /* ImageMetadataViewController.swift */,
 				AD3DB4122773958200017542 /* ImageDetailViewController.swift */,
 				12695FF2A60F479AA0A5105C /* GifDetailViewController.swift */,
 				AD09E2FE2A90D6DD00D8E134 /* VideoDetailViewController.swift */,
 				AD6E6C4D2E2C001F00600E5A /* PdfDetailViewController.swift */,
 				ADC1FD9E29E3202500D8ADDC /* PieProgressView.swift */,
 				D818EA031A74D32100733991 /* Extensions */,
+				ADC7F4B73091E1B50032E277 /* Metadata */,
 				AD770FD123B4BD3B007DAD50 /* Parameters */,
 				AD0CC81121EA8A050009FFF6 /* Share */,
 			);
@@ -1720,6 +1875,9 @@
 				ADF29DA72BC9B6850012FF66 /* AlbumViewController+Add.swift */,
 				ADBE0C262BE962D200F16A50 /* AlbumViewController+Favorite.swift */,
 				ADBE0C222BE961E300F16A50 /* AlbumViewController+Edit.swift */,
+				AD2611290000000000000001 /* AlbumViewController+Location.swift */,
+				AD2611290000000000000003 /* AlbumViewController+Metadata.swift */,
+				AD2611290000000000000005 /* AlbumViewController+Map.swift */,
 				ADBE0C242BE9624C00F16A50 /* AlbumViewController+CopyMove.swift */,
 				ADBE0C282BE9631900F16A50 /* AlbumViewController+Rotate.swift */,
 				ADBE0C2A2BE9635800F16A50 /* AlbumViewController+Share.swift */,
@@ -1769,6 +1927,8 @@
 				AD9833A52E37834200159DEA /* ImageViewController+GoTo.swift */,
 				ADEA269D285F909F00B6C9A0 /* ImageViewController+Edit.swift */,
 				AD13CD702B8E5A79001ACBE8 /* ImageViewController+Rotate.swift */,
+				AD2611260000000000000005 /* ImageViewController+Location.swift */,
+				AD2610260000000000000003 /* ImageViewController+Metadata.swift */,
 				ADEA26A5285FA1EB00B6C9A0 /* ImageViewController+Delete.swift */,
 				ADEA2699285F8D5F00B6C9A0 /* ImageViewController+Share.swift */,
 				ADEA269B285F8F2E00B6C9A0 /* ImageViewController+Favorites.swift */,
@@ -1794,6 +1954,7 @@
 			children = (
 				D82B8CBD1A67820A000E47CA /* piwigo */,
 				ADADADEB2FB0AA6F003FB43F /* shareExtension */,
+				AD26102600000000000000BF /* metadataExtension */,
 				AD084E3C265984B000159FE1 /* Supporting Targets */,
 				1F042DC0C96A55B227088605 /* Frameworks */,
 				D82B8CBC1A67820A000E47CA /* Products */,
@@ -1807,6 +1968,7 @@
 				AD30FD3421316DA7009AA30E /* Screenshots.xctest */,
 				AD7F1C0E2B6675AC008E100E /* AppPreviews.xctest */,
 				ADE2A73C2FAF89F600E5E12A /* shareExtension.appex */,
+				AD26102600000000000000BE /* metadataExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1839,6 +2001,8 @@
 				AD3335422666B6D4000A1487 /* AppVars.swift */,
 				ADE1AB8F267F45B8001C1EEB /* AppDelegate.swift */,
 				ADA1B0012E2A000000000001 /* AppDelegate+AlbumRefresh.swift */,
+				ADA1B0032E2A000000000003 /* AppDelegate+ImageListing.swift */,
+				ADA1B0052E2A000000000005 /* AppDelegate+ImageInfos.swift */,
 				ADB3E04A300CC4F100049CFA /* AppDelegate+UploadImages.swift */,
 				ADC709C425115943009CA711 /* SceneDelegate.swift */,
 				AD91127D28154CC2002FB78F /* SceneDelegate+StateRestoration.swift */,
@@ -1973,6 +2137,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		AD26102600000000000000D6 /* metadataExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD26102600000000000000D7 /* Build configuration list for PBXNativeTarget "metadataExtension" */;
+			buildPhases = (
+				AD26102600000000000000D3 /* Sources */,
+				AD26102600000000000000D4 /* Frameworks */,
+				AD26102600000000000000D5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = metadataExtension;
+			packageProductDependencies = (
+				AD26102600000000000000D2 /* PwgKit */,
+				AD26102600000000000000D0 /* PwgUIKit */,
+				AD26102600000000000000D1 /* PwgMetadataKit */,
+			);
+			productName = metadataExtension;
+			productReference = AD26102600000000000000BE /* metadataExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		AD30FD3321316DA7009AA30E /* Screenshots */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AD30FD3B21316DA8009AA30E /* Build configuration list for PBXNativeTarget "Screenshots" */;
@@ -2045,6 +2231,7 @@
 			);
 			dependencies = (
 				ADE2A7452FAF89F600E5E12A /* PBXTargetDependency */,
+				AD26102600000000000000DB /* PBXTargetDependency */,
 			);
 			name = piwigo;
 			productName = piwigo;
@@ -2058,10 +2245,13 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastSwiftUpdateCheck = 2650;
+				LastSwiftUpdateCheck = 2710;
 				LastUpgradeCheck = 2600;
 				ORGANIZATIONNAME = Piwigo.org;
 				TargetAttributes = {
+					AD26102600000000000000D6 = {
+						CreatedOnToolsVersion = 26.4.1;
+					};
 					AD30FD3321316DA7009AA30E = {
 						CreatedOnToolsVersion = 9.4.1;
 						LastSwiftMigration = 1020;
@@ -2130,6 +2320,7 @@
 				AD5F5C332FB9A1D600D16523 /* XCLocalSwiftPackageReference "PwgAPIKit" */,
 				ADDD41252FBA0FC7005D8775 /* XCLocalSwiftPackageReference "PwgCacheKit" */,
 				ADE920422FBCC7CD00CAF83A /* XCLocalSwiftPackageReference "PwgUIKit" */,
+				AD26102600000000000000A0 /* XCLocalSwiftPackageReference "PwgMetadataKit" */,
 			);
 			productRefGroup = D82B8CBC1A67820A000E47CA /* Products */;
 			projectDirPath = "";
@@ -2137,6 +2328,7 @@
 			targets = (
 				D82B8CBA1A67820A000E47CA /* piwigo */,
 				ADE2A73B2FAF89F600E5E12A /* shareExtension */,
+				AD26102600000000000000D6 /* metadataExtension */,
 				AD30FD3321316DA7009AA30E /* Screenshots */,
 				AD7F1C002B6675AC008E100E /* AppPreviews */,
 			);
@@ -2144,6 +2336,21 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		AD26102600000000000000D5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AD26102600000000000000C9 /* Localizable.xcstrings in Resources */,
+				AD26102600000000000000CA /* InfoPlist.xcstrings in Resources */,
+				AD26102600000000000000CB /* Images.xcassets in Resources */,
+				AD26102600000000000000C8 /* MetadataViewController.storyboard in Resources */,
+				AD51D1C130B1AD09001A67F6 /* metadataExtensionIcon@1x.png in Resources */,
+				AD51D1C230B1AD09001A67F6 /* metadataExtensionIcon@2x.png in Resources */,
+				AD51D1C330B1AD09001A67F6 /* metadataExtensionIcon@3x.png in Resources */,
+				AD26102600000000000000CC /* piwigo.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AD30FD3221316DA7009AA30E /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -2176,7 +2383,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AD31E7642EB1082500584ECB /* help03-iOS18.png in Resources */,
 				ADA6DA4721B2AD9900F941F1 /* Settings.bundle in Resources */,
 				ADC115DC2DC91E59000EA45B /* DateFormatSelectorViewController.storyboard in Resources */,
 				AD31E7682EB109F400584ECB /* help05-bot-iOS18.png in Resources */,
@@ -2186,6 +2392,7 @@
 				AD61D2FA2571555A00B8DEA0 /* HelpViewController.storyboard in Resources */,
 				ADEFBD632074E19000DFAD26 /* CategoryTableViewCell.xib in Resources */,
 				AD1477CD2A3BA3020010BD78 /* WhatsNewViewController.storyboard in Resources */,
+				AD51D1C930B1E911001A67F6 /* help03.png in Resources */,
 				AD3B2C692A293A860001B8B0 /* DataMigrationViewController.storyboard in Resources */,
 				AD2B0A15243D001A00AF1FEE /* DefaultAlbumThumbnailSizeViewController.storyboard in Resources */,
 				ADF1CC77243D132100D75319 /* SelectCategoryViewController.storyboard in Resources */,
@@ -2194,6 +2401,8 @@
 				ADA24DAF243A68FA00864D1F /* DefaultImageThumbnailSizeViewController.storyboard in Resources */,
 				AD9697DA2BE2536300520614 /* LocalImageCollectionViewCell.xib in Resources */,
 				AD770FD623B4BDB5007DAD50 /* EditImageParamsViewController.storyboard in Resources */,
+				AD2611260000000000000004 /* LocationPanelViewController.storyboard in Resources */,
+				AD2611270000000000000004 /* SyncMetadataViewController.storyboard in Resources */,
 				AD311FFA27CB7B730044AC5A /* LoginViewController.storyboard in Resources */,
 				AD09B7A1303B40DC00E2BC15 /* help09-iOS18.png in Resources */,
 				ADC80E4823BDCBAA003A6960 /* EditImageThumbCollectionViewCell.xib in Resources */,
@@ -2224,14 +2433,16 @@
 				AD27A16F24C44EEC000AD203 /* EditImageThumbTableViewCell.xib in Resources */,
 				ADF3AE5E2803529C009F5931 /* ClearClipboardViewController.storyboard in Resources */,
 				AD6A0E7A2C445C860089A25E /* AlbumCollectionViewCell.xib in Resources */,
+				AD5DC0022ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.xib in Resources */,
+				AD51D1C530B1E6CE001A67F6 /* help03-iOS18.png in Resources */,
 				ADC592682C0333B0002B6F82 /* ImageHeaderReusableView.xib in Resources */,
 				ADD210412440CC7600DD79A6 /* SettingsViewController.storyboard in Resources */,
 				AD563B422603FCE800B6EF93 /* AutoUploadViewController.storyboard in Resources */,
 				ADEAFB8F25F8198800EEDB1D /* ColorPaletteViewController.storyboard in Resources */,
 				AD1AD61E2DFF195700D25EF9 /* AppShortcuts.strings in Resources */,
 				ADD741F82699976100B47056 /* UploadPhotoSizeViewController.storyboard in Resources */,
+				ADF4513D30CF04FA00C9F26F /* SyncMetadataComparisonTableViewCell.xib in Resources */,
 				AD6FD1FA24BEFFAA009AA3B7 /* UploadSwitchViewController.storyboard in Resources */,
-				AD31E7662EB1082D00584ECB /* help03.png in Resources */,
 				ADC019742471A70F00532A81 /* UploadQueueViewController.storyboard in Resources */,
 				AD8F4B8B23F04B8C009483B6 /* TagSelectorViewController.storyboard in Resources */,
 				AD4902E324C2142800A96066 /* TagsViewController.storyboard in Resources */,
@@ -2265,7 +2476,6 @@
 				ADAE3C342E19215200E1D634 /* ReleaseNotes.xcstrings in Resources */,
 				AD089CFF2BC2A52200CE4A3E /* ImageCollectionViewCell.xib in Resources */,
 				ADAF43EF2FAE199700C8085F /* help11.png in Resources */,
-				AD089D052BC2A5FC00CE4A3E /* AlbumTableViewCell.xib in Resources */,
 				ADB2E9442DD5A8DC000F3F7C /* TimeFormatSelectorViewController.storyboard in Resources */,
 				ADAE3C362E1932F200E1D634 /* InfoPlist.xcstrings in Resources */,
 				ADA78AFE2E6B6D100049198A /* piwigo.icon in Resources */,
@@ -2278,6 +2488,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		AD26102600000000000000D3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AD26102600000000000000C1 /* MetadataViewController.swift in Sources */,
+				AD26102600000000000000C2 /* LabelTableViewCell.swift in Sources */,
+				AD26102600000000000000C3 /* LabelTableViewCell4.swift in Sources */,
+				AD26102600000000000000C4 /* MetadataSummaryTableViewCell.swift in Sources */,
+				AD26102600000000000000C5 /* AddressTableViewCell.swift in Sources */,
+				AD26102600000000000000C6 /* MapTableViewCell.swift in Sources */,
+				AD26102600000000000000C7 /* MoreTableViewCell.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AD30FD3021316DA7009AA30E /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -2353,6 +2577,9 @@
 				AD0B62F12DEB2273001E9684 /* CounterFormatSelectorViewController+UITextField.swift in Sources */,
 				ADA24DB1243A692200864D1F /* DefaultImageThumbnailSizeViewController.swift in Sources */,
 				AD13CD712B8E5A79001ACBE8 /* ImageViewController+Rotate.swift in Sources */,
+				AD2611260000000000000006 /* ImageViewController+Location.swift in Sources */,
+				AD2611260000000000000002 /* LocationPanelViewController.swift in Sources */,
+				AD2611270000000000000002 /* SyncMetadataViewController.swift in Sources */,
 				AD6A813C2DE3846100F03151 /* TimeFormatSelectorViewController+UITableViewDataSource.swift in Sources */,
 				AD9F9C332B4B230600943A96 /* LoginViewController+Keyboard.swift in Sources */,
 				ADD511A4285F79C700AD3FEC /* TagsViewController+Add.swift in Sources */,
@@ -2419,14 +2646,15 @@
 				ADFA31692E5216F20019FC4B /* PasteboardImagesViewController+Menus.swift in Sources */,
 				AD0F7024294629BD008F1394 /* SettingsViewController+Images.swift in Sources */,
 				AD3CD63A259DE34C000C26ED /* Help06ViewController.swift in Sources */,
-				AD089D002BC2A5D700CE4A3E /* AlbumCollectionViewCellOld.swift in Sources */,
 				ADF1CC75243D111600D75319 /* SelectCategoryViewController.swift in Sources */,
 				ADDFD45227EF4E7C00DB5081 /* UIView+AppTools.swift in Sources */,
 				AD911272281060D9002FB78F /* UIWindow+AppTools.swift in Sources */,
-				AD54834A2EA3A9F50032A95E /* EditImageParamsViewController+ShiftDatePicker.swift in Sources */,
 				ADD77EF02A19339800F8C779 /* ExternalDisplaySceneDelegate.swift in Sources */,
 				AD6BA1002BA5D2FA00755257 /* PasteboardImagesViewController+HeaderDelegate.swift in Sources */,
 				ADBE0C232BE961E300F16A50 /* AlbumViewController+Edit.swift in Sources */,
+				AD2611290000000000000002 /* AlbumViewController+Location.swift in Sources */,
+				AD2611290000000000000004 /* AlbumViewController+Metadata.swift in Sources */,
+				AD2611290000000000000006 /* AlbumViewController+Map.swift in Sources */,
 				ADBDD9372441AB3800F19DFC /* LabelTableViewCell.swift in Sources */,
 				AD36C0832DEA258400D30C8D /* CounterPrefixSelectorTableViewCell.swift in Sources */,
 				ADEC6B032455A3520011527C /* LocalAlbumsProvider.swift in Sources */,
@@ -2470,6 +2698,8 @@
 				AD6BA0FC2BA5D01800755257 /* PasteboardImagesViewController+UploadSwitchDelegate.swift in Sources */,
 				ADC709C525115943009CA711 /* SceneDelegate.swift in Sources */,
 				ADA1B0022E2A000000000002 /* AppDelegate+AlbumRefresh.swift in Sources */,
+				ADA1B0042E2A000000000004 /* AppDelegate+ImageListing.swift in Sources */,
+				ADA1B0062E2A000000000006 /* AppDelegate+ImageInfos.swift in Sources */,
 				AD82C04C2433DB0E00F774BA /* SelectPrivacyViewController.swift in Sources */,
 				ADA5FA4429A0D9B0004A8A59 /* SettingsViewController+Cache.swift in Sources */,
 				ADB49D8C295B96C400EE377A /* SelectCategoryViewController+Albums.swift in Sources */,
@@ -2495,11 +2725,9 @@
 				AD6BA1042BA5ED1A00755257 /* LocalImagePreviewViewController.swift in Sources */,
 				AD0FE4BB2E01DB30002395CF /* Help09ViewController.swift in Sources */,
 				AD0F4E5F2E74B8F700D05C4C /* LocalAlbumsViewController+Delegate.swift in Sources */,
-				AD7B4E582E9C0EC900E3219E /* EditImageShiftDatePickerTableViewCell.swift in Sources */,
 				AD9F9C2F2B4AF2D700943A96 /* EditImageParamsViewController+Keyboard.swift in Sources */,
 				ADD65C562BE775F9005AC3B8 /* AlbumViewController+Bars.swift in Sources */,
 				AD07CAC426DD701600BEAEFB /* EditImageThumbTableViewCell.swift in Sources */,
-				AD089D042BC2A5F800CE4A3E /* AlbumTableViewCell.swift in Sources */,
 				AD8803552DBE86EE00ECF990 /* CaseSelectorTableViewCell.swift in Sources */,
 				AD2BEF602D25E9B9001FA165 /* UploadQueueViewController+DataSource.swift in Sources */,
 				AD0ED1002441C42200C69178 /* SliderTableViewCell.swift in Sources */,
@@ -2543,6 +2771,17 @@
 				AD97CFBD265D1AF800719ED5 /* AlbumVars.swift in Sources */,
 				AD2BEF642D25EA23001FA165 /* UploadQueueViewController+Delegate.swift in Sources */,
 				AD3DB4152773958A00017542 /* ImageDescriptionView.swift in Sources */,
+				AD261026000000000000001A /* MetadataCardView.swift in Sources */,
+				AD2610260000000000000018 /* AddressTableViewCell.swift in Sources */,
+				AD2610260000000000000034 /* LabelTableViewCell4.swift in Sources */,
+				AD2610260000000000000032 /* VideoSummaryTableViewCell.swift in Sources */,
+				AD2610260000000000000030 /* MetadataSummaryTableViewCell.swift in Sources */,
+				AD2610260000000000000016 /* MapTableViewCell.swift in Sources */,
+				AD2610260000000000000014 /* MetadataPanel.swift in Sources */,
+				AD2612080000000000000002 /* MetadataSwitchViewController.swift in Sources */,
+				AD2612100000000000000002 /* FileNameTableViewCell.swift in Sources */,
+				AD2612130000000000000002 /* SyncMetadataComparisonTableViewCell.swift in Sources */,
+				AD2610260000000000000002 /* ImageMetadataViewController.swift in Sources */,
 				ADEA26A2285F9E2400B6C9A0 /* ImageViewController+CopyMove.swift in Sources */,
 				ADDB2A6F2B416FF500FDC1B1 /* EditImageParamsViewController+UITableViewDataSource.swift in Sources */,
 				ADACD2972C31906E00F8790B /* SettingsUtilities.swift in Sources */,
@@ -2557,12 +2796,11 @@
 				AD6FD1FC24BF0321009AA3B7 /* UploadSwitchViewController.swift in Sources */,
 				ADA3CEDB24BF50E200694922 /* UploadParametersViewController.swift in Sources */,
 				AD06B6E12BEBBCFA00C5F078 /* AlbumViewController+Prefetching.swift in Sources */,
-				AD54834C2EA3CC740032A95E /* EditImageParamsViewController+ShiftTimePicker.swift in Sources */,
 				AD6BA0FE2BA5D15900755257 /* PasteboardImagesViewController+Data.swift in Sources */,
 				ADA3CED924BF50D000694922 /* UploadSettingsViewController.swift in Sources */,
-				AD07CABE26DBE4BA00BEAEFB /* EditImageShiftPickerTableViewCell.swift in Sources */,
 				ADAC548C26170B1200301C1C /* SelectCategoryHeaderView.swift in Sources */,
 				ADB007D72D7B0A5F004A84A7 /* ImageViewController+Bars.swift in Sources */,
+				AD2610260000000000000004 /* ImageViewController+Metadata.swift in Sources */,
 				ADD063B926A04C12002558D2 /* UploadVideoSizeViewController.swift in Sources */,
 				AD7E9AE72A6D7AEA0079BE8F /* PlayerViewControllerCoordinator.swift in Sources */,
 				AD07CAC226DD4B4100BEAEFB /* EditImageThumbCollectionViewCell.swift in Sources */,
@@ -2572,6 +2810,7 @@
 				AD0B62FD2DEB5A5C001E9684 /* UploadParametersViewController+UITextViewDelegate.swift in Sources */,
 				ADB2E9422DD5A864000F3F7C /* TimeFormatSelectorViewController.swift in Sources */,
 				AD6A0E782C445C750089A25E /* AlbumCollectionViewCell.swift in Sources */,
+				AD5DC0012ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.swift in Sources */,
 				AD9698262BE6661D00520614 /* AlbumViewController+Search.swift in Sources */,
 				AD31A73F2C736A9800B37B19 /* ImagePreviewViewController.swift in Sources */,
 				ADDB2A6D2B416F5800FDC1B1 /* EditImageParamsViewController+UITableViewDelegate.swift in Sources */,
@@ -2594,7 +2833,6 @@
 				AD1806FE2A803DA000B3BEF8 /* VideoVars.swift in Sources */,
 				ADD741F62699974800B47056 /* UploadPhotoSizeViewController.swift in Sources */,
 				ADAC5490261793F700301C1C /* CategoryTableViewCell.swift in Sources */,
-				AD7B4E5A2E9C0ED800E3219E /* EditImageShiftTimePickerTableViewCell.swift in Sources */,
 				AD41531527C6D37D00DE01CB /* LoginNavigationController.swift in Sources */,
 				AD8D212626ACC15F0008E907 /* InAppIntents.intentdefinition in Sources */,
 				BF7EDD0C92425F2CD94FC559 /* AlbumEntity.swift in Sources */,
@@ -2606,6 +2844,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		AD26102600000000000000DB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD26102600000000000000D6 /* metadataExtension */;
+			targetProxy = AD26102600000000000000DA /* PBXContainerItemProxy */;
+		};
 		AD30FD3A21316DA8009AA30E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = D82B8CBA1A67820A000E47CA /* piwigo */;
@@ -2736,6 +2979,119 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		AD26102600000000000000D8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = metadataExtension/Resources/debug.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Development: Eddy Lelievre-Berna (QWTTGCZPSN)";
+				CODE_SIGN_STYLE = Manual;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = ZEC3W885H6;
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = ZEC3W885H6;
+				ENABLE_DEBUG_DYLIB = NO;
+				EXCLUDED_ARCHS = "";
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				INFOPLIST_FILE = metadataExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Metadata;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Piwigo.org. All rights reserved.";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 4.5;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "net.lelievre-berna.piwigo.metadataExtension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Dev profile for Piwigo Metadata Extension";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "Dev profile for Piwigo Mac Catalyst Metadata Ext.";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = NO;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG EXTENSION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_OBJC_INTERFACE_HEADER_NAME = "";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_PRECOMPILE_BRIDGING_HEADER = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_STRICT_MEMORY_SAFETY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AD26102600000000000000D9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = metadataExtension/Resources/release.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Distribution";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution: Pierrick Le Gall (ZU5THW8T5W)";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = ZU5THW8T5W;
+				ENABLE_DEBUG_DYLIB = NO;
+				EXCLUDED_ARCHS = "";
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				INFOPLIST_FILE = metadataExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Metadata;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Piwigo.org. All rights reserved.";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 4.5;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = org.piwigo.metadataExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Piwigo Distribution MetadataExtension";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = NO;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "EXTENSION $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+				SWIFT_OBJC_INTERFACE_HEADER_NAME = "";
+				SWIFT_PRECOMPILE_BRIDGING_HEADER = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_STRICT_MEMORY_SAFETY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		AD30FD3C21316DA8009AA30E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -2748,6 +3104,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = ZEC3W885H6;
+				EXCLUDED_ARCHS = "";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				INFOPLIST_FILE = "Supporting Targets/Screenshots/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17;
@@ -2786,6 +3143,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
+				EXCLUDED_ARCHS = "";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				INFOPLIST_FILE = "Supporting Targets/Screenshots/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17;
@@ -2827,6 +3185,7 @@
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = ZEC3W885H6;
+				EXCLUDED_ARCHS = "";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				INFOPLIST_FILE = "Supporting Targets/App Previews/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17;
@@ -2869,6 +3228,7 @@
 				CODE_SIGN_STYLE = Manual;
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = ZEC3W885H6;
+				EXCLUDED_ARCHS = "";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				INFOPLIST_FILE = "Supporting Targets/App Previews/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17;
@@ -2916,6 +3276,7 @@
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = ZEC3W885H6;
 				"DEVELOPMENT_TEAM[sdk=macosx*]" = ZEC3W885H6;
 				ENABLE_DEBUG_DYLIB = NO;
+				EXCLUDED_ARCHS = "";
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				INFOPLIST_FILE = shareExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = shareExtension;
@@ -2927,9 +3288,9 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 4.5;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "net.lelievre-berna.piwigo.shareExtension";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2972,6 +3333,7 @@
 				DEVELOPMENT_TEAM = "";
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = ZU5THW8T5W;
 				ENABLE_DEBUG_DYLIB = NO;
+				EXCLUDED_ARCHS = "";
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				INFOPLIST_FILE = shareExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = shareExtension;
@@ -2983,6 +3345,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 4.5;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = org.piwigo.shareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -3041,14 +3404,13 @@
 				CODE_SIGN_IDENTITY = "Apple Development: Eddy Lelievre-Berna (QWTTGCZPSN)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Development: Eddy Lelievre-Berna (QWTTGCZPSN)";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 708;
+				CURRENT_PROJECT_VERSION = 714;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = ZU5THW8T5W;
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				EXCLUDED_ARCHS = x86_64;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -3065,7 +3427,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
-				MARKETING_VERSION = 4.4.3;
+				MARKETING_VERSION = 4.5;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu99 gnu++11";
 				MTL_ENABLE_DEBUG_INFO = YES;
@@ -3118,14 +3480,13 @@
 				CODE_SIGN_IDENTITY = "Apple Distribution: Pierrick Le Gall (ZU5THW8T5W)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution: Pierrick Le Gall (ZU5THW8T5W)";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 708;
+				CURRENT_PROJECT_VERSION = 714;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = ZU5THW8T5W;
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				EXCLUDED_ARCHS = x86_64;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -3135,7 +3496,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
-				MARKETING_VERSION = 4.4.3;
+				MARKETING_VERSION = 4.5;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu99 gnu++11";
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -3169,6 +3530,7 @@
 				"DEVELOPMENT_TEAM[sdk=macosx*]" = ZEC3W885H6;
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				EXCLUDED_ARCHS = "";
 				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
 				INFOPLIST_FILE = "piwigo/Info-debug.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = Piwigo;
@@ -3180,8 +3542,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 4.5;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu11 gnu++20";
-				ONLY_ACTIVE_ARCH = NO;
 				OTHER_SWIFT_FLAGS = "$(inherited) -Xfrontend -warn-long-function-bodies=300 -Xfrontend -warn-long-expression-type-checking=50";
 				PRODUCT_BUNDLE_IDENTIFIER = "net.lelievre-berna.piwigo";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -3217,6 +3579,7 @@
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = ZU5THW8T5W;
 				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				EXCLUDED_ARCHS = "";
 				INFOPLIST_FILE = piwigo/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Piwigo;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.photography";
@@ -3227,6 +3590,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 4.5;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu11 gnu++20";
 				OTHER_SWIFT_FLAGS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = org.piwigo;
@@ -3250,6 +3614,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		AD26102600000000000000D7 /* Build configuration list for PBXNativeTarget "metadataExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD26102600000000000000D8 /* Debug */,
+				AD26102600000000000000D9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		AD30FD3B21316DA8009AA30E /* Build configuration list for PBXNativeTarget "Screenshots" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -3298,6 +3671,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		AD26102600000000000000A0 /* XCLocalSwiftPackageReference "PwgMetadataKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = PwgMetadataKit;
+		};
 		AD5F5C332FB9A1D600D16523 /* XCLocalSwiftPackageReference "PwgAPIKit" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = PwgAPIKit;
@@ -3324,6 +3701,26 @@
 		AD10AF352FB9E31C000F0AB4 /* PwgCacheKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PwgCacheKit;
+		};
+		AD26102600000000000000A1 /* PwgMetadataKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD26102600000000000000A0 /* XCLocalSwiftPackageReference "PwgMetadataKit" */;
+			productName = PwgMetadataKit;
+		};
+		AD26102600000000000000D0 /* PwgUIKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ADE920422FBCC7CD00CAF83A /* XCLocalSwiftPackageReference "PwgUIKit" */;
+			productName = PwgUIKit;
+		};
+		AD26102600000000000000D1 /* PwgMetadataKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AD26102600000000000000A0 /* XCLocalSwiftPackageReference "PwgMetadataKit" */;
+			productName = PwgMetadataKit;
+		};
+		AD26102600000000000000D2 /* PwgKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ADC82BA12FB8AD7500118FD4 /* XCLocalSwiftPackageReference "PwgKit" */;
+			productName = PwgKit;
 		};
 		AD3D3AA12FB8C7C60022EF50 /* PwgKit */ = {
 			isa = XCSwiftPackageProductDependency;

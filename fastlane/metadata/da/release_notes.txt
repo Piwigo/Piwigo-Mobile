@@ -1,6 +1,6 @@
-• Tilpasser layoutet til vinduer i variabel størrelse og foldbare iPhones
-• Tilpasser tabeller og overskrifter til skærme med afrundede hjørner
-• Retter albummernes bredde og størrelsen på fotominiaturerne
-• Viser Piwigo-logoet, når et link til et album deles
-• Retter etiketterne på fotos og fremskynder importen af dem
+• Viser metadata for fotos, videoer og PDF-filer, også fra andre apps med den nye handling Metadata
+• Tilføjer eller justerer placeringen af fotos, ét ad gangen eller flere på én gang
+• Synkroniserer titel, forfatter, dato, beskrivelse og tags for fotos med metadataene i deres filer
+• Viser fotos på et kort, grupperet efter sted
+• Kræver Piwigo 13 eller nyere
 • Fejlrettelser og forbedringer af brugerfladen

@@ -14,24 +14,35 @@ extension EditImageParamsViewController: SelectPrivacyDelegate
 {
     func didSelectPrivacyLevel(_ privacyLevel: pwgPrivacy) {
         // Check if the user decided to leave the Edit mode
-        if !(navigationController?.visibleViewController is EditImageParamsViewController) {
+        /// The editor of the metadata panel remains on screen when the selector is dismissed
+        if isEmbedded == false, !(navigationController?.visibleViewController is EditImageParamsViewController) {
             // Returned to image
             delegate?.didFinishEditingParameters()
             return
         }
 
-        // Update image parameter?
+        // The list reports its level when it disappears: when the levels differ, the level of the photo shown
+        // is preselected and given to all photos only if the user tapped it
+        let hasTappedLevel = privacyViewController?.hasTappedLevel ?? true
+        if privacyDetail.isPlaceholder, hasTappedLevel == false { return }
+        
+        // Update image parameter? The original level is unknown when the levels differ.
         if privacyLevel.rawValue != commonPrivacyLevel {
-            // Remember to update image info
-            shouldUpdatePrivacyLevel = true
+            // Remember to update image info if the level differs from the original one
+            shouldUpdatePrivacyLevel = privacyLevel.rawValue != originalPrivacyLevel
             commonPrivacyLevel = privacyLevel.rawValue
 
             // Refresh table row
-            var row = EditImageParamsOrder.privacy.rawValue
-            row -= hasDatePicker ? 0 : 1
-            row -= hasTimePicker ? 0 : 1
-            let indexPath = IndexPath(row: row, section: 0)
-            editImageParamsTableView.reloadRows(at: [indexPath], with: .automatic)
+            editImageParamsTableView.reloadRows(at: [privacyIndexPath], with: .automatic)
         }
+    }
+    
+    /// The row of the privacy level, after the tags which only administrators have
+    var privacyIndexPath: IndexPath {
+        var row = EditImageParamsOrder.privacy.rawValue
+        row -= hasDatePicker ? 0 : 1
+        row -= hasTimePicker ? 0 : 1
+        row -= userData.hasAdminRights ? 0 : 1
+        return IndexPath(row: row - rowOffset, section: 0)
     }
 }

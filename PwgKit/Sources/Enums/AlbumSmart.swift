@@ -16,6 +16,7 @@ public enum pwgSmartAlbum: Int32, Sendable {
     case best      = -3         // Best rated
     case recent    = -4         // Recent photos
     case favorites = -5         // Favorites
+    case orphans   = -6         // Photos of the map belonging to no album
     case tagged    = -10        // Tagged photos (offset applied to tag ID)
 }
 
@@ -41,6 +42,9 @@ extension pwgSmartAlbum {
         case .favorites:
             return String(localized: "categoryDiscoverFavorites_title", bundle: .pwgKit,
                           comment: "My Favorites")
+        case .orphans:
+            return String(localized: "categoryDiscoverOrphans_title", bundle: .pwgKit,
+                          comment: "Orphans")
         case .tagged:
             return String(localized: "categoryDiscoverTagged_title", bundle: .pwgKit,
                           comment: "Tagged")

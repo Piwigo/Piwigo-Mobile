@@ -40,13 +40,58 @@ final class ImageDetailViewController: UIViewController
     /// which may belong to another scene of the app (e.g. two windows side by side).
     private lazy var viewSize: CGSize = view.windowBounds.size
     
+    // While the metadata panel shares the screen, the photo fills its area, centred,
+    // and is cropped on one axis if needed, instead of being fitted in the area.
+    private var fillsArea = false
+    
+    // Pages kept in memory are resized when they appear again, not the first time
+    /// (the page view controller has not been laid out yet).
+    private var hasAppeared = false
+    
     // Cached variables
     private lazy var scale = CGFloat.zero
     private lazy var imageSize = CGSize.zero
-    private lazy var previewSize: pwgImageSize = {
+    lazy var previewSize: pwgImageSize = {
         let defaultSize = pwgImageSize(rawValue: ImageVars.shared.defaultImagePreviewSize) ?? .fullRes
-        return imageData.thumbnailSize(ofMaxSize: defaultSize)
+        return usableSize(upTo: defaultSize)
     }()
+    
+    // Derivatives which the server failed to deliver, e.g. truncated files written by a failing image library:
+    /// they are not requested again during the session, the next smaller size being requested instead.
+    private static var failedDerivatives = Set<String>()
+    
+    private func key(of size: pwgImageSize) -> String {
+        return "\(imageData.server?.uuid ?? "")-\(imageData.pwgID)-\(size.rawValue)"
+    }
+    
+    /// Largest size available up to the wanted one which did not fail, down to the size of the thumbnail
+    private func usableSize(upTo size: pwgImageSize) -> pwgImageSize {
+        let thumbSize = pwgImageSize(rawValue: AlbumVars.shared.defaultThumbnailSize) ?? .thumb
+        var candidate = imageData.thumbnailSize(ofMaxSize: size)
+        while Self.failedDerivatives.contains(key(of: candidate)), candidate > thumbSize,
+              let lower = pwgImageSize(rawValue: candidate.rawValue - 1) {
+            candidate = imageData.thumbnailSize(ofMaxSize: lower)
+        }
+        return candidate
+    }
+    
+    /// The server did not deliver the file of the preview: the next smaller size is requested
+    /// A failure of the network is not held against the file: it may be fine the next time.
+    @MainActor
+    private func downloadDidFail(with error: PwgKitError) {
+        switch error {
+        case .unexpectedData, .invalidStatusCode:
+            break
+        default:
+            return
+        }
+        Self.failedDerivatives.insert(key(of: previewSize))
+        progressView.isHidden = true
+        let size = usableSize(upTo: previewSize)
+        guard size != previewSize else { return }
+        previewSize = size
+        loadAndDisplayHighResImage()
+    }
     
     
     // MARK: - View Lifecycle
@@ -74,6 +119,22 @@ final class ImageDetailViewController: UIViewController
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         
+        // A page kept in memory has the size its container had when it last appeared
+        /// and so have the views positioned relative to it, such as the description.
+        if hasAppeared { fitViewToPageContainer() }
+        
+        // The metadata panel may have changed the area available to the photo
+        /// Pages kept in memory while the panel was presented or closed still hold the previous
+        /// size: the photo is placed again if the area changed.
+        let imageVC = parent?.parent as? ImageViewController
+        let newViewSize = imageVC?.photoAreaSize(forWindowSize: view.windowBounds.size) ?? view.windowBounds.size
+        let newFillsArea = imageVC?.photoFillsArea ?? false
+        if viewSize != newViewSize || fillsArea != newFillsArea {
+            viewSize = newViewSize
+            fillsArea = newFillsArea
+            configScrollView()
+        }
+        
         // Load andd display image (resume download if needed)
         loadAndDisplayHighResImage()
         
@@ -89,6 +150,7 @@ final class ImageDetailViewController: UIViewController
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        hasAppeared = true
         
         // Should this image be also displayed on the external screen?
         self.setExternalImageView()
@@ -111,10 +173,19 @@ final class ImageDetailViewController: UIViewController
             //            debugPrint("    Screen: \(view.bounds.width) x \(view.bounds.height)")
             
             // Update scale, insets and offsets
-            self.viewSize = size
+            self.viewSize = (parent?.parent as? ImageViewController)?.photoAreaSize(forWindowSize: size) ?? size
+            self.fillsArea = (parent?.parent as? ImageViewController)?.photoFillsArea ?? false
             configScrollView()
             //            applyImagePositionInScrollView()
         })
+    }
+    
+    /// Called when the area available to the photo changes, e.g. when the metadata panel moves
+    func updateViewSize(_ size: CGSize, fillsArea: Bool) {
+        guard viewSize != size || self.fillsArea != fillsArea else { return }
+        viewSize = size
+        self.fillsArea = fillsArea
+        configScrollView()
     }
     
     override func didReceiveMemoryWarning() {
@@ -124,7 +195,7 @@ final class ImageDetailViewController: UIViewController
         
         // Look for the first available image of lower resolution
         let smallerSize = pwgImageSize(rawValue: max(pwgImageSize.medium.rawValue, previewSize.rawValue - 1)) ?? .medium
-        previewSize = imageData.thumbnailSize(ofMaxSize: smallerSize)
+        previewSize = usableSize(upTo: smallerSize)
         
         // Store for future use
         ImageVars.shared.defaultImagePreviewSize = previewSize.rawValue
@@ -160,21 +231,49 @@ final class ImageDetailViewController: UIViewController
             // Download high-resolution image
             self.imageURL = self.imageData.url(for: previewSize)
             if let imageURL = self.imageURL {
-                Task {
-                    await ImageDownloader.shared.getImage(withID: imageData.pwgID, ofSize: previewSize, type: .image, atURL: imageURL,
-                                                          fromServer: imageData.server?.uuid, fileSize: imageData.fileSize) { [weak self = self] fractionCompleted in
-                        Task { @MainActor in
-                            guard let self else { return }
-                            self.updateProgressView(with: fractionCompleted)
-                        }
-                    }
-                    completion: { [weak self = self] cachedImageURL in
-                        Task { @MainActor in
-                            guard let self else { return }
-                            self.downsampleImage(atURL: cachedImageURL)
-                        }
-                    }
-                    failure: { _ in }
+                requestHighResImage(at: imageURL)
+            }
+        }
+    }
+    
+    /// Downloads the file of the page again if it has disappeared from the cache,
+    /// e.g. when an update of the image data deleted the cached files after the page showed the photo.
+    @MainActor
+    func downloadHighResImageIfMissing() {
+        guard let fileURL = imageData.cacheURL(ofSize: previewSize),
+              FileManager.default.fileExists(atPath: fileURL.path) == false,
+              let imageURL = imageData.url(for: previewSize)
+        else { return }
+        self.imageURL = imageURL
+        Task {
+            guard await ImageDownloader.shared.isDownloading(atURL: imageURL) == false else { return }
+            requestHighResImage(at: imageURL)
+        }
+    }
+    
+    /// A page asking again for its file replaces its own handlers instead of adding others
+    private func requestHighResImage(at imageURL: URL) {
+        let requester = ObjectIdentifier(self)
+        Task {
+            await ImageDownloader.shared.getImage(withID: imageData.pwgID, ofSize: previewSize, type: .image, atURL: imageURL,
+                                                  fromServer: imageData.server?.uuid, fileSize: imageData.fileSize,
+                                                  requestedBy: requester) { [weak self = self] fractionCompleted in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.updateProgressView(with: fractionCompleted)
+                }
+            }
+            completion: { [weak self = self] cachedImageURL in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.downsampleImage(atURL: cachedImageURL)
+                    // The metadata of the file may now be known
+                    (self.parent?.parent as? ImageViewController)?.metadataFilesDidChange(of: self.imageData)
+                }
+            }
+            failure: { [weak self = self] error in
+                Task { @MainActor in
+                    self?.downloadDidFail(with: error)
                 }
             }
         }
@@ -297,7 +396,7 @@ final class ImageDetailViewController: UIViewController
         scrollView.bounds = view.bounds
         let widthScale = viewSize.width / imageSize.width
         let heightScale = viewSize.height / imageSize.height
-        let minScale = min(widthScale, heightScale)
+        let minScale = fillsArea ? max(widthScale, heightScale) : min(widthScale, heightScale)
         let maxScale = max(widthScale, heightScale)
         
         // Calc zoom scale change
@@ -308,7 +407,7 @@ final class ImageDetailViewController: UIViewController
         
         // Set zoom scale range
         scrollView.minimumZoomScale = minScale
-        scrollView.maximumZoomScale = max(maxScale, 1)
+        scrollView.maximumZoomScale = fillsArea ? max(maxScale, 1, 2 * minScale) : max(maxScale, 1)
         //        debugPrint("••> Did reset scrollView scale: ")
         //        debugPrint("    Scale: \(scrollView.minimumZoomScale) to \(scrollView.maximumZoomScale); now: \(scrollView.zoomScale); soon x \(zoomFactor)")
         //        debugPrint("    Offset: \(scrollView.contentOffset)")
@@ -340,6 +439,9 @@ final class ImageDetailViewController: UIViewController
         scrollView.contentInset.right = horizontalSpace
         if horizontalSpace > 0 {
             scrollView.contentOffset.x = -horizontalSpace
+        } else if fillsArea, scrollView.zoomScale <= scrollView.minimumZoomScale * 1.001 {
+            // Photo wider than its area: keep the middle
+            scrollView.contentOffset.x = (imageWidth - viewSize.width) / 2
         } else if didRotateImage {
             scrollView.contentOffset.x = 0.0
         }
@@ -352,8 +454,18 @@ final class ImageDetailViewController: UIViewController
         scrollView.contentInset.bottom = verticalSpace
         if verticalSpace > 0 {
             scrollView.contentOffset.y = -verticalSpace
+        } else if fillsArea, scrollView.zoomScale <= scrollView.minimumZoomScale * 1.001 {
+            // Photo taller than its area: keep the middle
+            scrollView.contentOffset.y = (imageHeight - viewSize.height) / 2
         } else if didRotateImage {
             scrollView.contentOffset.y = 0.0
+        }
+        
+        if fillsArea {
+            scrollView.isScrollEnabled = scrollView.zoomScale > scrollView.minimumZoomScale * 1.001
+        }
+        if isScrollLocked {
+            scrollView.isScrollEnabled = false
         }
         
         // Reset flag
@@ -367,6 +479,18 @@ final class ImageDetailViewController: UIViewController
         
         // Remember position of image
         //        calcImagePositionInScrollView()
+    }
+    
+    /// The photo does not scroll while the metadata are presented
+    private var isScrollLocked: Bool {
+        return (parent?.parent as? ImageViewController)?.isMetadataShown ?? false
+    }
+    
+    /// Called when the metadata are presented or closed
+    @MainActor
+    func updateScrollLock() {
+        scrollView.isScrollEnabled = isScrollLocked == false
+            && scrollView.zoomScale > scrollView.minimumZoomScale * 1.001
     }
     
     func updateImageMetadata(with imageData: Image) {
@@ -467,8 +591,8 @@ extension ImageDetailViewController: UIScrollViewDelegate
     
     // Zooming of the content in the scroll view is about to commence
     func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) {
-        // Allows scrolling zoomed image
-        scrollView.isScrollEnabled = true
+        // Allows scrolling zoomed image, except while the metadata are presented
+        scrollView.isScrollEnabled = isScrollLocked == false
         // Store zoom scale value before starting zooming
         startingZoomScale = scrollView.zoomScale
     }
@@ -484,7 +608,9 @@ extension ImageDetailViewController: UIScrollViewDelegate
         // Hide navigation bar, toolbar and description if needed
         if navigationController?.isNavigationBarHidden == false,
            scrollView.zoomScale > scrollView.minimumZoomScale {
-            if let imageVC = parent?.parent as? ImageViewController {
+            /// The metadata panel keeps the bars: a zoom set by the layout must not close it
+            if let imageVC = parent?.parent as? ImageViewController,
+                   imageVC.metadataPanel.isPresented == false {
                 imageVC.didTapOnce()
             }
         }

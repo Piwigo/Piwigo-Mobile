@@ -21,7 +21,7 @@ extension ImageViewController
         // Check that the rotateImage plugin is installed and available
         guard ServerVars.shared.usesImageRotate else { return nil }
         return UIMenu(title: String(localized: "rotateImage_rotate", comment: "Rotate 90°…"),
-                      image: nil,
+                      image: imageData.rotateMenuImage,
                       identifier: UIMenu.Identifier("org.piwigo.piwigoImage.rotate"),
                       children: [rotateRightAction(), rotateLeftAction()])
     }
@@ -145,5 +145,18 @@ extension ImageViewController
                 setEnableStateOfButtons(true)
             }
         }
+    }
+}
+
+
+// MARK: - Rotate Menu Icon
+extension Image
+{
+    /// Icon of the command Rotate 90°…, a rectangle in the orientation of the photo.
+    /// These symbols appeared in iOS 17: the command has no icon in earlier versions.
+    var rotateMenuImage: UIImage? {
+        guard #available(iOS 17.0, *) else { return nil }
+        let isPortrait = (fullRes?.height ?? 0) > (fullRes?.width ?? 0)
+        return UIImage(systemName: isPortrait ? "rectangle.portrait.rotate" : "rectangle.landscape.rotate")
     }
 }

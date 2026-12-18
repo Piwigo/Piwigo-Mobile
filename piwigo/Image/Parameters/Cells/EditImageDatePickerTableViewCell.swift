@@ -53,6 +53,8 @@ class EditImageDatePickerTableViewCell: UITableViewCell
     }
     private lazy var componentOrder: [DateComponent] = []
     private lazy var pickerTimeInSecs: TimeInterval = 0
+    /// What happens to the photos of a selection, below the buttons
+    private var note: PickerNote?
     
     override func awakeFromNib() {
         // Initialization code
@@ -113,6 +115,11 @@ class EditImageDatePickerTableViewCell: UITableViewCell
         setConfigOfButton(todayDateButton, ofStyle: .filled(),
                           withTitle: String(localized: "editImageDetails_dateToday", comment: "Today"))
         
+        // Note presented below the buttons
+        if let buttons = unsetDateButton.superview {
+            note = PickerNote(in: contentView, below: buttons)
+        }
+        
         // Register palette changes
         NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
                                                name: Notification.Name.pwgPaletteChanged, object: nil)
@@ -146,6 +153,9 @@ class EditImageDatePickerTableViewCell: UITableViewCell
         todayDateButton.configuration = config
 
         unsetDateButton.tintColor = .red
+        
+        // Note
+        note?.applyColorPalette()
     }
     
     override func prepareForReuse() {
@@ -154,6 +164,11 @@ class EditImageDatePickerTableViewCell: UITableViewCell
     
     
     // MARK: - Picker Methods
+    /// Explains what happens to the photos of a selection, empty for a single photo
+    func setNote(_ text: String) {
+        note?.setText(text)
+    }
+    
     func config(withDate date: Date?, animated: Bool) {
         // Adopts current date if provided date is nil
         let pickerDate = date ?? Date()
@@ -364,5 +379,58 @@ extension EditImageDatePickerTableViewCell: UIPickerViewDelegate
                 datePicker.selectRow(dayIndex, inComponent: dayComponentIndex, animated: true)
             }
         }
+    }
+}
+
+
+// MARK: - Note Below a Picker
+/// A note presented below a picker like the footer of a section, explaining e.g. that the photos
+/// of a selection are all time-shifted. It replaces the constraint pinning the view above it
+/// to the bottom of the cell and takes no space when it is empty.
+@MainActor
+final class PickerNote {
+    private let label = UILabel()
+    private let topConstraint: NSLayoutConstraint
+    private let bottomConstraint: NSLayoutConstraint
+    
+    init(in contentView: UIView, below view: UIView) {
+        // The note is now at the bottom of the cell
+        contentView.constraints.filter { constraint in
+            constraint.firstAttribute == .bottom && constraint.secondAttribute == .bottom &&
+            ((constraint.firstItem === contentView && constraint.secondItem === view) ||
+             (constraint.firstItem === view && constraint.secondItem === contentView))
+        }.forEach { $0.isActive = false }
+        
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.numberOfLines = 0
+        label.font = .preferredFont(forTextStyle: .footnote)
+        label.adjustsFontForContentSizeCategory = true
+        label.lineBreakMode = .byWordWrapping
+        label.isHidden = true
+        contentView.addSubview(label)
+        
+        topConstraint = label.topAnchor.constraint(equalTo: view.bottomAnchor)
+        bottomConstraint = contentView.bottomAnchor.constraint(equalTo: label.bottomAnchor)
+        // The table first lays out an inserted picker at the estimated row height before sizing it:
+        // a required constraint would then conflict with the height of the picker
+        bottomConstraint.priority = UILayoutPriority(999)
+        let margins = contentView.layoutMarginsGuide
+        NSLayoutConstraint.activate([
+            topConstraint, bottomConstraint,
+            label.leadingAnchor.constraint(equalTo: margins.leadingAnchor),
+            label.trailingAnchor.constraint(equalTo: margins.trailingAnchor)
+        ])
+        applyColorPalette()
+    }
+    
+    func applyColorPalette() {
+        label.textColor = PwgColor.header
+    }
+    
+    func setText(_ text: String) {
+        label.text = text
+        label.isHidden = text.isEmpty
+        topConstraint.constant = text.isEmpty ? 0 : 4
+        bottomConstraint.constant = text.isEmpty ? 0 : 12
     }
 }

@@ -73,7 +73,8 @@ final class PiwigoHUD: UIView
     @MainActor
     func show(withTitle title: String, detail: String?, minWidth: CGFloat,
               buttonTitle: String? = nil, buttonTarget: UIViewController? = nil, buttonSelector: Selector? = nil,
-              inMode mode: pwgHudMode = .indeterminate, view: UIView)
+              inMode mode: pwgHudMode = .indeterminate, view: UIView,
+              completion: (() -> Void)? = nil)
     {
         // Store wanted minimum width
         self.minWidth = minWidth
@@ -138,6 +139,8 @@ final class PiwigoHUD: UIView
         // Show HUD
         UIView.animate(withDuration: duration) {
             self.alpha = 1
+        } completion: { _ in
+            completion?()
         }
     }
     

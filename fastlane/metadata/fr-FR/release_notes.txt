@@ -1,6 +1,6 @@
-• Adaptation de la mise en page aux fenêtres redimensionnables et aux iPhone pliables
-• Ajustement des tableaux et des en-têtes aux écrans à coins arrondis
-• Correction de la largeur des albums et de la taille des miniatures des photos
-• Présentation du logo Piwigo lors du partage d'un lien vers un album
-• Correction des tags des photos et accélération de leur import
+• Présentation des métadonnées des photos, vidéos et fichiers PDF, également depuis d'autres apps avec la nouvelle action Métadonnées
+• Ajout ou ajustement de la position des photos, une par une ou plusieurs à la fois
+• Synchronisation du titre, de l'auteur, de la date, de la description et des tags des photos avec les métadonnées de leurs fichiers
+• Présentation des photos sur une carte, regroupées par lieu
+• Piwigo 13 ou ultérieur requis
 • Correction de bogues et améliorations de l'interface

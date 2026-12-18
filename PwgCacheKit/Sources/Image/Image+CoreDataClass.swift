@@ -37,7 +37,17 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         guard let newPwgID = imageData.id else {
             throw PwgKitError.missingImageData
         }
-        if uuid.isEmpty {
+        // Identity derived from the server and the image ID
+        /// Two contexts importing the same new image at the same time then collide on the
+        /// uniqueness constraint of uuid, and the merge policy keeps a single image instead
+        /// of creating a duplicate. See ImageConstraintConflictTests and ImageIdentityMigration.
+        if let serverUUID = (server ?? user.server)?.uuid, serverUUID.isEmpty == false {
+            let newUUID = Image.uuid(forImageWithID: newPwgID, ofServerWithUUID: serverUUID)
+            if uuid != newUUID {
+                uuid = newUUID
+            }
+        }
+        else if uuid.isEmpty {
             uuid = UUID().uuidString
         }
         if pwgID != newPwgID {
@@ -105,9 +115,14 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         
         let newMD5 = imageData.md5checksum ?? ""
         if newMD5.isEmpty == false, md5sum != newMD5 {
+            /// A checksum not known yet does not tell that the image changed: the files downloaded
+            /// before the first pwg.images.getInfo, e.g. the file shown by the page, must be kept.
+            let hadChecksum = md5sum.isEmpty == false
             md5sum = newMD5
             // Delete cache files to force a reload
-            self.deleteCachedFiles()
+            if hadChecksum {
+                self.deleteCachedFiles()
+            }
         }
         let newFile = imageData.fileName?.utf8mb4Encoded ?? ""
         if newFile.isEmpty == false {
@@ -198,9 +213,14 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
                                  imageHeight: imageData.fullResHeight ?? 1,
                                  imageURL: NSURL(string: fullResUrl?.absoluteString ?? ""))
         if fullRes == nil || fullRes?.isEqual(newFull) == false {
+            /// A full resolution record without URL, e.g. before the first pwg.images.getInfo,
+            /// does not tell that the image changed: the files in cache must be kept.
+            let hadFullRes = (fullRes?.url?.absoluteString ?? "").isEmpty == false
             fullRes = newFull
             // Delete cached image files (image updated, was probably rotated)
-            deleteCachedFiles()
+            if hadFullRes {
+                deleteCachedFiles()
+            }
         }
         
         // Derivatives
@@ -304,12 +324,16 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         }
         
         // Location
+        /// Only pwg.images.getInfo returns the file size and the location: data returned by
+        /// other methods keeps the cached location, data returned by pwg.images.getInfo
+        /// without location means that the location was removed on the server.
+        let isDetailed = (imageData.fileSize ?? 0) != 0
         let latitude = imageData.latitude?.doubleValue ?? 0.0
-        if latitude != 0, self.latitude != latitude {
+        if latitude != 0 || isDetailed, self.latitude != latitude {
             self.latitude = latitude
         }
         let longitude = imageData.longitude?.doubleValue ?? 0.0
-        if longitude != 0, self.longitude != longitude {
+        if longitude != 0 || isDetailed, self.longitude != longitude {
             self.longitude = longitude
         }
         
@@ -370,7 +394,30 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         return self.url(for: thumbnailSize)
     }
     
+    /// Size of the largest file available for this image up to the wanted size.
+    /// The server makes no derivative larger than the original: when the original is smaller
+    /// than the wanted size, the original is the file to use, e.g. for its metadata
+    /// which the smaller derivatives may have lost.
     public func thumbnailSize(ofMaxSize size: pwgImageSize) -> pwgImageSize {
+        // Largest derivative available
+        let availableSize = largestDerivativeSize(upTo: size)
+        guard availableSize < size, size < .fullRes, hasFullResThumbnail,
+              let original = fullRes, let originalURL = original.url,
+              (originalURL.absoluteString ?? "").isEmpty == false
+        else { return availableSize }
+
+        // Does the original fit inside the box of the wanted size?
+        /// Piwigo scales an image down to fit a box of (width, height) pixels but never enlarges it:
+        /// the widths and heights of its default boxes are the maximum and minimum number of points at scale 1.
+        let boxWidth = Int(size.maxPoints(forScale: 1).rounded())
+        let boxHeight = Int(size.minPoints(forScale: 1).rounded())
+        if original.width <= boxWidth, original.height <= boxHeight {
+            return .fullRes
+        }
+        return availableSize
+    }
+
+    private func largestDerivativeSize(upTo size: pwgImageSize) -> pwgImageSize {
         // ATTENTION: Some URLs may not be available!
         /// - Check available image sizes from the smallest to the highest resolution
         /// - assuming that there exists a thumbnail of the smallest size
@@ -520,6 +567,11 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
 
     // MARK: - Cached Files
     // Delete image files in cache before deleting object
+    /// The uuid of an image, derived from the UUID of its server and its Piwigo ID
+    public static func uuid(forImageWithID pwgID: Int64, ofServerWithUUID serverUUID: String) -> String {
+        return "\(serverUUID)-\(pwgID)"
+    }
+
     public override func prepareForDeletion() {
         super.prepareForDeletion()
         
@@ -537,15 +589,10 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         
         // Loop over image sizes
         pwgImageSize.allCases.forEach { size in
-            // Delete files
+            // Delete files, the optimised one even if the other one is missing
             let dirURL = cacheUrl.appendingPathComponent(size.path)
-            do {
-                try fm.removeItem(at: dirURL.appendingPathComponent(ID))
-                try fm.removeItem(at: dirURL.appendingPathComponent(IDopt))
-                //                debugPrint("••> \(size.name) image: \(self.pwgID) removed from cache.")
-            } catch {
-                //                debugPrint("••> \(size.name) image: \(error.localizedDescription)")
-            }
+            try? fm.removeItem(at: dirURL.appendingPathComponent(ID))
+            try? fm.removeItem(at: dirURL.appendingPathComponent(IDopt))
         }
     }
 

@@ -28,31 +28,67 @@ final class EditImageParamsViewController: UIViewController
     weak var delegate: (any EditImageParamsDelegate)?
     
     @IBOutlet weak var editImageParamsTableView: UITableView!
+
+    /// Edited in the metadata panel of the photo (or its card on iPad) instead of being presented:
+    /// no thumbnail, no navigation bar, and the panel proposes the button saving the changes.
+    var isEmbedded = false
+    /// Called when the properties to update change, so that the panel enables its Save button
+    var onParametersChange: (() -> Void)?
+    /// Called once the changes have been saved on the server
+    var onParametersSaved: (() -> Void)?
+    /// The row of the thumbnails is not presented in the metadata panel
+    var rowOffset: Int { isEmbedded ? 1 : 0 }
+    /// Properties modified by the user and not yet saved
+    var hasChanges: Bool {
+        shouldUpdateTitle || shouldUpdateAuthor || shouldUpdateDateCreated
+            || shouldUpdatePrivacyLevel || shouldUpdateTags || shouldUpdateComment
+    }
     private let kEditImageParamsViewWidth: CGFloat = 512.0
     
-    var shouldUpdateTitle = false
-    var commonTitle = ""
+    /// The panel enables its Save button and the presented view its own when a property differs from the original
+    private func parametersDidChange() {
+        onParametersChange?()
+        if isEmbedded == false {
+            navigationItem.rightBarButtonItem?.isEnabled = hasChanges
+        }
+    }
     
-    var shouldUpdateAuthor = false
+    var shouldUpdateTitle = false { didSet { parametersDidChange() } }
+    var commonTitle = ""
+    /// The values presented when the view appeared, and whether they differed between the photos
+    private(set) var originalTitle = "", titlesDiffer = false
+    /// The first photo fully visible in the collection, whose title, author, description, tags and privacy level
+    /// are presented as placeholders when they differ
+    var shownImageID: Int64?
+    
+    var shouldUpdateAuthor = false { didSet { parametersDidChange() } }
     var commonAuthor = ""
+    private(set) var originalAuthor = "", authorsDiffer = false
     
     var hasDatePicker = false
     var hasTimePicker = false
-    var shouldUpdateDateCreated = false
+    var shouldUpdateDateCreated = false { didSet { parametersDidChange() } }
     var commonDateCreated = DateUtilities.unknownDate
     var oldCreationDate = Date()
     private var timeOffset = TimeInterval.zero
     
-    var shouldUpdatePrivacyLevel = false
+    var shouldUpdatePrivacyLevel = false { didSet { parametersDidChange() } }
     var commonPrivacyLevel = pwgPrivacy.everybody.rawValue
+    /// The unknown level when the levels of the photos differ
+    private(set) var originalPrivacyLevel = pwgPrivacy.everybody.rawValue
+    /// The list of privacy levels, which reports whether the user tapped a level
+    weak var privacyViewController: SelectPrivacyViewController?
     
-    var shouldUpdateTags = false
+    var shouldUpdateTags = false { didSet { parametersDidChange() } }
     var commonTags = Set<Tag>()
+    /// The tags common to all photos when the view appeared, to which the selected tags are compared
+    private(set) var originalTags = Set<Tag>()
     var addedTags = Set<Tag>()
     var removedTags = Set<Tag>()
     
-    var shouldUpdateComment = false
+    var shouldUpdateComment = false { didSet { parametersDidChange() } }
     var commonComment = ""
+    private(set) var originalComment = "", commentsDiffer = false
     
     enum EditImageParamsOrder : Int {
         case thumbnails
@@ -93,17 +129,18 @@ final class EditImageParamsViewController: UIViewController
         // Title
         title = String(localized: "imageDetailsView_title", comment: "Properties")
         
-        // Buttons
-        let cancel = UIBarButtonItem(barButtonSystemItem: .close, target: self, action: #selector(cancelEdit))
-        cancel.accessibilityIdentifier = "cancelEdit"
-        let done = UIBarButtonItem(barButtonSystemItem: .save, target: self, action: #selector(doneEdit))
-        done.accessibilityIdentifier = "Done"
-        
-        // Navigation bar
-        navigationController?.isNavigationBarHidden = false
-        navigationItem.leftBarButtonItem = cancel
-        navigationItem.rightBarButtonItem = done
-        navigationController?.navigationBar.accessibilityIdentifier = "editParams"
+        // Buttons and navigation bar, which the metadata panel does not have
+        if isEmbedded == false {
+            let cancel = UIBarButtonItem(barButtonSystemItem: .close, target: self, action: #selector(cancelEdit))
+            cancel.accessibilityIdentifier = "cancelEdit"
+            let done = UIBarButtonItem(barButtonSystemItem: .save, target: self, action: #selector(doneEdit))
+            done.accessibilityIdentifier = "Done"
+            
+            navigationController?.isNavigationBarHidden = false
+            navigationItem.leftBarButtonItem = cancel
+            navigationItem.rightBarButtonItem = done
+            navigationController?.navigationBar.accessibilityIdentifier = "editParams"
+        }
         
         // Reset common parameters
         hasDatePicker = false
@@ -119,7 +156,9 @@ final class EditImageParamsViewController: UIViewController
         view.backgroundColor = PwgColor.background
         
         // Navigation bar
-        navigationController?.navigationBar.configAppearance(withLargeTitles: false)
+        if isEmbedded == false {
+            navigationController?.navigationBar.configAppearance(withLargeTitles: false)
+        }
         
         // Table view
         editImageParamsTableView?.separatorColor = PwgColor.separator
@@ -161,7 +200,7 @@ final class EditImageParamsViewController: UIViewController
         coordinator.animate(alongsideTransition: { [self] _ in
             
             // On iPad, the form is presented in a popover view
-            if view.layoutTraitCollection.hasRegularWidthAndHeight {
+            if isEmbedded == false, view.layoutTraitCollection.hasRegularWidthAndHeight {
                 let windowBounds = view.windowBounds
                 preferredContentSize = CGSize(width: pwgPadSubViewWidth,
                                               height: ceil(windowBounds.height * 2 / 3))
@@ -177,6 +216,9 @@ final class EditImageParamsViewController: UIViewController
     
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        
+        // The editor of the metadata panel does not disable the buttons of the photo
+        if isEmbedded { return }
         
         // Check if the user is still editing parameters
         if (navigationController?.visibleViewController is SelectPrivacyViewController) || (navigationController?.visibleViewController is TagsViewController) {
@@ -209,42 +251,55 @@ final class EditImageParamsViewController: UIViewController
                 self.editImageParamsTableView?.endUpdates()
                 
                 // Update navigation bar
-                self.navigationController?.navigationBar.configAppearance(withLargeTitles: true)
+                if self.isEmbedded == false {
+                    self.navigationController?.navigationBar.configAppearance(withLargeTitles: true)
+                }
             }
         }
     }
     
     
     // MARK: - Edit image Methods
+    /// Presents the properties of other images, or those of the same images after a change made elsewhere,
+    /// forgetting the changes not saved
+    @MainActor
+    func configure(with images: [Image]) {
+        guard images.isEmpty == false else { return }
+        self.images = images
+        guard isViewLoaded else { return }
+        view.endEditing(true)
+        hasDatePicker = false
+        hasTimePicker = false
+        resetCommonParameters()
+        editImageParamsTableView?.reloadData()
+    }
+
     @MainActor
     private func resetCommonParameters() {
         // Common title?
         shouldUpdateTitle = false
-        if images[0].titleStr == "NSNotFound" {
-            commonTitle = ""
-        } else {
-            commonTitle = images[0].titleStr
-        }
-        if images.contains(where: {$0.titleStr != commonTitle}) {
+        commonTitle = title(of: images[0])
+        titlesDiffer = images.contains(where: { title(of: $0) != commonTitle })
+        if titlesDiffer {
             // Images titles are different
             commonTitle = ""
         }
+        originalTitle = commonTitle
         
         // Common author?
         shouldUpdateAuthor = false
-        commonAuthor = images[0].author
-        if images.contains(where: { $0.author != commonAuthor }) {
+        commonAuthor = author(of: images[0])
+        authorsDiffer = images.contains(where: { author(of: $0) != commonAuthor })
+        if authorsDiffer {
             // Images authors are different
             commonAuthor = ""
         }
-        if commonAuthor == "NSNotFound" {
-            commonAuthor = ""
-        }
+        originalAuthor = commonAuthor
         
-        // Common creation date is date of first image with non-nil value, or nil
+        // Common creation date is the date of the first dated photo, the reference of the time shift
         shouldUpdateDateCreated = false
         timeOffset = TimeInterval.zero
-        commonDateCreated = Date(timeIntervalSinceReferenceDate: images[0].dateCreated)
+        commonDateCreated = referenceCreationDate
         oldCreationDate = commonDateCreated
         
         // Common privacy?
@@ -254,6 +309,7 @@ final class EditImageParamsViewController: UIViewController
             // Images privacy levels are different, display no level
             commonPrivacyLevel = pwgPrivacy.unknown.rawValue
         }
+        originalPrivacyLevel = commonPrivacyLevel
         
         // Common tags?
         shouldUpdateTags = false
@@ -267,14 +323,96 @@ final class EditImageParamsViewController: UIViewController
             // Remove non-common tags
             commonTags.formIntersection(imageTags)
         }
+        originalTags = commonTags
+        addedTags = []
+        removedTags = []
         
         // Common comment?
         shouldUpdateComment = false
         commonComment = images[0].commentStr
-        if images.contains(where: { $0.commentStr != commonComment}) {
+        commentsDiffer = images.contains(where: { $0.commentStr != commonComment })
+        if commentsDiffer {
             // Images comments are different, display no comment
             commonComment = ""
         }
+        originalComment = commonComment
+    }
+    
+    // MARK: - Title, Author and Description
+    /// The title of a photo, empty if it has none
+    func title(of image: Image) -> String {
+        return image.titleStr == "NSNotFound" ? "" : image.titleStr
+    }
+    
+    /// The author of a photo, empty if it has none
+    func author(of image: Image) -> String {
+        return image.author == "NSNotFound" ? "" : image.author
+    }
+    
+    /// The first photo fully visible in the collection
+    private var shownImage: Image {
+        return images.first(where: { $0.pwgID == shownImageID }) ?? images[0]
+    }
+    
+    /// The placeholders of the title, the author and the description: when they differ, those of the first photo fully visible
+    /// in the collection, so that the user does not believe that the photos have none. This holds
+    /// after deselecting all photos but one, the values having differed when the view appeared.
+    var titlePlaceholder: String {
+        let placeholder = String(localized: "editImageDetails_titlePlaceholder", comment: "Title placeholder")
+        guard commonTitle.isEmpty, shouldUpdateTitle == false else { return placeholder }
+        let title = title(of: shownImage)
+        return title.isEmpty ? placeholder : title
+    }
+    
+    var authorPlaceholder: String {
+        let placeholder = String(localized: "settings_defaultAuthorPlaceholder", comment: "Author Name")
+        guard commonAuthor.isEmpty, shouldUpdateAuthor == false else { return placeholder }
+        let author = author(of: shownImage)
+        return author.isEmpty ? placeholder : author
+    }
+    
+    /// Without description, the text view presents no placeholder
+    var descriptionPlaceholder: String {
+        guard commonComment.isEmpty, shouldUpdateComment == false else { return "" }
+        return shownImage.commentStr
+    }
+    
+    /// The tags of the row and whether they are those of the photo shown, presented as a placeholder.
+    /// Until the user selects tags, those of the photo shown are presented when the photos have different tags,
+    /// instead of the tags common to all photos.
+    var tagsDetail: (text: String, isPlaceholder: Bool) {
+        let tagIDs = { (image: Image) in Set((image.tags ?? []).map(\.pwgID)) }
+        let firstTagIDs = tagIDs(images[0])
+        let isPlaceholder = shouldUpdateTags == false && images.contains(where: { tagIDs($0) != firstTagIDs })
+        let tags = isPlaceholder ? (shownImage.tags ?? []) : commonTags
+        let names = tags.map(\.name).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        let text = names.isEmpty ? String(localized: "none", comment: "none") : names.joined(separator: ", ")
+        return (text, isPlaceholder)
+    }
+    
+    /// The privacy level of the row and whether it is the one of the photo shown, presented as a placeholder
+    /// when the photos have different levels and the user has not chosen one
+    var privacyDetail: (text: String, isPlaceholder: Bool) {
+        let isPlaceholder = shouldUpdatePrivacyLevel == false && commonPrivacyLevel == pwgPrivacy.unknown.rawValue
+        let level = isPlaceholder ? shownImagePrivacyLevel : commonPrivacyLevel
+        return ((pwgPrivacy(rawValue: level) ?? .everybody).name, isPlaceholder)
+    }
+    
+    var shownImagePrivacyLevel: Int16 {
+        return shownImage.privacyLevel
+    }
+    
+    /// The date of the first photo having one, or the unknown date if none has one.
+    /// The pickers present it, and all photos are shifted by the change made to it.
+    /// Photos dated before a week after the unknown date are considered undated, see getParameters().
+    var referenceCreationDate: Date {
+        let image = images.first(where: { $0.dateCreated >= DateUtilities.weekAfterInterval }) ?? images[0]
+        return Date(timeIntervalSinceReferenceDate: image.dateCreated)
+    }
+    
+    /// false when no photo has a date: the chosen date is then given to all photos instead of shifting them
+    var hasDatedReference: Bool {
+        oldCreationDate >= DateUtilities.weekAfter
     }
     
     @MainActor
@@ -326,10 +464,27 @@ final class EditImageParamsViewController: UIViewController
                 mainContext.saveIfNeeded()
                 // Close HUD
                 self.hideHUD(afterDelay: pwgDelayHUD) { [self] in
+                    // The metadata panel presents the saved properties
+                    if isEmbedded {
+                        view.endEditing(true)
+                        hasDatePicker = false
+                        hasTimePicker = false
+                        resetCommonParameters()
+                        editImageParamsTableView?.reloadData()
+                        onParametersSaved?()
+                        return
+                    }
                     // Return to image preview or album view
                     self.dismiss(animated: true)
                 }
             }
+            return
+        }
+        
+        // Photos whose properties are unchanged are not sent to the server
+        guard let paramsDict = getParameters(forImage: images[index]) else {
+            updateHUD(withProgress: Float(index + 1) / Float(images.count))
+            updateImageProperties(fromIndex: index + 1)
             return
         }
         
@@ -338,7 +493,6 @@ final class EditImageParamsViewController: UIViewController
         Task {
             do throws(PwgKitError) {
                 // Set image properties
-                let paramsDict = getParameters(forImage: images[index])
                 try await JSONManager.shared.setInfos(with: paramsDict)
                 
                 await MainActor.run {
@@ -357,59 +511,82 @@ final class EditImageParamsViewController: UIViewController
         }
     }
     
-    private func getParameters(forImage imageData: Image) -> [String : Any] {
+    /// The parameters changing the properties of a photo, nil when none of its properties change
+    private func getParameters(forImage imageData: Image) -> [String : Any]? {
         // Image ID
         var paramsDict: [String : Any] = ["image_id" : imageData.pwgID,
                                           "single_value_mode"   : "replace",
                                           "multiple_value_mode" : "replace"]
+        let baseCount = paramsDict.count
+        
         // Update image title?
-        if shouldUpdateTitle {
+        if shouldUpdateTitle, commonTitle != title(of: imageData) {
             paramsDict["name"] = commonTitle.utf8mb3Encoded
         }
         
-        // Update image author? (We should never set NSNotFound in the database)
-        if shouldUpdateAuthor || imageData.author == "NSNotFound" {
+        // Update image author?
+        if shouldUpdateAuthor, commonAuthor != author(of: imageData) {
             paramsDict["author"] = commonAuthor.utf8mb3Encoded
         }
         
         // Update image creation date?
-        if shouldUpdateDateCreated {
-            if imageData.dateCreated < DateUtilities.weekAfterInterval {
-                paramsDict["date_creation"] = ""
-            } else {
-                paramsDict["date_creation"] = DateUtilities.string(from: imageData.dateCreated + timeOffset)
-            }
+        if let dateCreated = newDateCreated(of: imageData) {
+            paramsDict["date_creation"] = DateUtilities.string(from: dateCreated)
         }
         
         // Update image privacy level?
-        if shouldUpdatePrivacyLevel,
-           commonPrivacyLevel != pwgPrivacy.unknown.rawValue {
+        if shouldUpdatePrivacyLevel, commonPrivacyLevel != pwgPrivacy.unknown.rawValue,
+           commonPrivacyLevel != imageData.privacyLevel {
             paramsDict["level"] = commonPrivacyLevel
         }
         
         // Update image tags?
-        if shouldUpdateTags {
-            var tags = imageData.tags ?? Set<Tag>()
-            // Loop over the removed tags
-            for tag in removedTags {
-                tags.remove(tag)
-            }
-            // Loop over the added tags
-            for tag in addedTags {
-                tags.insert(tag)
-            }
-            let tagIDs: String = tags.map({"\($0.pwgID),"}).reduce("", +)
-            paramsDict["tag_ids"] = String(tagIDs.dropLast(1))
+        let tagChanges = tagChanges(of: imageData)
+        if tagChanges.added.isEmpty == false || tagChanges.removed.isEmpty == false {
+            let removedIDs = Set(tagChanges.removed.map(\.pwgID))
+            var tagIDs = (imageData.tags ?? []).map(\.pwgID).filter { removedIDs.contains($0) == false }
+            tagIDs += tagChanges.added.map(\.pwgID)
+            paramsDict["tag_ids"] = tagIDs.map { String($0) }.joined(separator: ",")
         }
         
         // Update image description?
         /// token required for updating HTML in title/comment
-        if shouldUpdateComment {
+        if shouldUpdateComment, commonComment != imageData.commentStr {
             paramsDict["comment"] = commonComment.utf8mb3Encoded
             paramsDict["pwg_token"] = ServerVars.shared.pwgToken
         }
         
+        // Nothing to change?
+        if paramsDict.count == baseCount { return nil }
+        
+        // We should never set NSNotFound in the database
+        if paramsDict["author"] == nil, imageData.author == "NSNotFound" {
+            paramsDict["author"] = commonAuthor.utf8mb3Encoded
+        }
         return paramsDict
+    }
+    
+    /// The new creation date of a photo, nil if it does not change
+    private func newDateCreated(of imageData: Image) -> TimeInterval? {
+        guard shouldUpdateDateCreated else { return nil }
+        let isUndated = imageData.dateCreated < DateUtilities.weekAfterInterval
+        if commonDateCreated == DateUtilities.unknownDate {
+            // Unset: the dates of all photos are unset, not shifted
+            return isUndated ? nil : DateUtilities.unknownDateInterval
+        }
+        if isUndated {
+            // Without any dated photo, all photos take the chosen date. Otherwise, they keep none.
+            return hasDatedReference ? nil : commonDateCreated.timeIntervalSinceReferenceDate
+        }
+        return timeOffset == .zero ? nil : imageData.dateCreated + timeOffset
+    }
+    
+    /// The tags added to and removed from a photo, i.e. those it does not have yet and those it has
+    private func tagChanges(of imageData: Image) -> (added: [Tag], removed: [Tag]) {
+        guard shouldUpdateTags else { return ([], []) }
+        let tagIDs = Set((imageData.tags ?? []).map(\.pwgID))
+        return (addedTags.filter { tagIDs.contains($0.pwgID) == false },
+                removedTags.filter { tagIDs.contains($0.pwgID) })
     }
     
     @MainActor
@@ -422,25 +599,25 @@ final class EditImageParamsViewController: UIViewController
         }
         
         // Update image author? (We should never set NSNotFound in the database)
-        if shouldUpdateAuthor || imageData.author == "NSNotFound" {
+        if paramsDict["author"] != nil {
             imageData.author = commonAuthor
         }
         
         // Update image creation date?
-        if shouldUpdateDateCreated {
-            imageData.dateCreated += timeOffset
+        if let dateCreated = newDateCreated(of: imageData) {
+            imageData.dateCreated = dateCreated
         }
         
         // Update image privacy level?
-        if shouldUpdatePrivacyLevel,
-           commonPrivacyLevel != pwgPrivacy.unknown.rawValue {
-            imageData.privacyLevel = commonPrivacyLevel
+        if let level = paramsDict["level"] as? Int16 {
+            imageData.privacyLevel = level
         }
         
         // Update image tags?
-        if shouldUpdateTags {
-            // Loop over the removed tags
-            for tag in removedTags {
+        let tagChanges = tagChanges(of: imageData)
+        do {
+            // Loop over the removed tags, which the photo had
+            for tag in tagChanges.removed {
                 // Dissociate tag from image
                 imageData.removeFromTags(tag)
                 if tag.numberOfImagesUnderTag != Int64.max,
@@ -458,8 +635,8 @@ final class EditImageParamsViewController: UIViewController
                                                       inContext: mainContext)
                 }
             }
-            // Loop over the added tags
-            for tag in addedTags {
+            // Loop over the added tags, which the photo did not have
+            for tag in tagChanges.added {
                 // Associate tag to image
                 imageData.addToTags(tag)
                 if tag.numberOfImagesUnderTag < (Int64.max - 1) {   // Avoids possible crash
@@ -479,8 +656,7 @@ final class EditImageParamsViewController: UIViewController
         }
         
         // Update image description?
-        if shouldUpdateComment,
-           let newComment = paramsDict["comment"] as? String {
+        if let newComment = paramsDict["comment"] as? String {
             imageData.commentStr = newComment.utf8mb4Encoded
             imageData.commentRaw = imageData.commentStr
             imageData.comment = imageData.commentStr.attributedPlain

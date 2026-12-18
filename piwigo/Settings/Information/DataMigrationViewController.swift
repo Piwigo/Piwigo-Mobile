@@ -24,7 +24,11 @@ class DataMigrationViewController: UIViewController {
     private var migrationBckgTask: UIBackgroundTaskIdentifier = .invalid
 
     // Background queue in which the migration is performed
-    private let queue = OperationQueue()
+    /// Each attempt gets its own queue because the migrator looks for a cancelled operation in it.
+    private var queue: OperationQueue?
+    
+    // Whether the migration was interrupted and must be restarted when the app becomes active
+    private var isMigrationInterrupted = false
     
     
     // MARK: - View Lifecycle
@@ -68,7 +72,7 @@ class DataMigrationViewController: UIViewController {
     
     override func viewDidAppear(_ animated: Bool) {
         // Should this view launch the migration?
-        guard let migrator = self.migrator
+        guard let migrator = self.migrator, queue == nil
         else {
             #if DEBUG
             debugPrint("Migration already running. Display view only...")
@@ -82,29 +86,43 @@ class DataMigrationViewController: UIViewController {
         NotificationCenter.default.addObserver(self, selector: #selector(appDidBecomeActive),
                                                name: UIApplication.didBecomeActiveNotification, object: nil)
 
+        // Launch the migration
+        launchMigration(with: migrator)
+    }
+    
+    
+    // MARK: - Migration
+    @MainActor
+    private func launchMigration(with migrator: DataMigrator) {
+        // Prevent the device from locking itself, and iOS from suspending the app, during the migration
+        UIApplication.shared.isIdleTimerDisabled = true
+        isMigrationInterrupted = false
+        stopEstimatedProgress()
+        progressView.progress = 0
+        
         // Perform migration in background task to prevent triggering watchdog after 10 s
         let migrateOperation = BlockOperation {
             do {
                 // Launch the migration of the database
                 try migrator.migrateStore()
-                
-                // Tell iOS that the background task can be ended
-                self.endBackgroundTaskIfActive()
 
                 // Migration completed
                 CacheVars.shared.isMigrationRunning = false
+            }
+            catch DataMigrationError.timeout {
+                // The store still needs to be migrated: do not present views which would open it
+                DispatchQueue.main.async {
+                    self.migrationWasInterrupted(migrator)
+                }
+                return
             }
             catch {
                 // Report error
                 DispatchQueue.main.async {
                     // Prepare messages
                     let title = String(localized: "CoreData_MigrationError_title", comment: "Migration Failed")
-                    var message = String(localized: "CoreData_MigrationError_generic", comment: "An unexpected error occurred during the migration.")
-                    var errorMsg = error.localizedDescription
-                    if let error = error as? DataMigrationError {
-                        message = error.localizedDescription
-                        errorMsg = ""
-                    }
+                    let message = String(localized: "CoreData_MigrationError_generic", comment: "An unexpected error occurred during the migration.")
+                    let errorMsg = error.localizedDescription
                     
                     let activeScenes = UIApplication.shared.connectedScenes
                         .filter({ $0.activationState == .foregroundActive })
@@ -119,6 +137,10 @@ class DataMigrationViewController: UIViewController {
             
             // Present login and/or album views
             DispatchQueue.main.async {
+                // Migration completed or failed
+                UIApplication.shared.isIdleTimerDisabled = false
+                defer { self.endBackgroundTaskIfActive() }
+                
                 guard let appDelegate = UIApplication.shared.delegate as? AppDelegate
                 else { return }
                 
@@ -207,10 +229,23 @@ class DataMigrationViewController: UIViewController {
         CacheVars.shared.isMigrationRunning = true
 
         // Perform migration in background to prevent triggering watchdog after 10 s
+        let queue = OperationQueue()
+        self.queue = queue
         queue.name = "org.piwigo.dataMigrationQueue"
         queue.maxConcurrentOperationCount = .max
         queue.qualityOfService = .userInteractive
         queue.addOperations([migrateOperation], waitUntilFinished: false)
+    }
+    
+    /// The app was about to be suspended: restart the migration now if it is active again, or when it will be.
+    @MainActor
+    private func migrationWasInterrupted(_ migrator: DataMigrator) {
+        endBackgroundTaskIfActive()
+        if UIApplication.shared.applicationState == .active {
+            launchMigration(with: migrator)
+        } else {
+            isMigrationInterrupted = true
+        }
     }
     
     override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
@@ -221,13 +256,65 @@ class DataMigrationViewController: UIViewController {
     }
     
     @objc func updateProgress(_ notification: Notification) {
-        guard let progressString = notification.userInfo?["progress"] as? Float else { return }
-        progressView.progress = Float(progressString)
+        guard let progress = notification.userInfo?["progress"] as? Float else { return }
+        stopEstimatedProgress()
+        progressView.progress = progress
+        
+        // A step reporting no progress begins: advance the bar according to the time it should take
+        if let storeSize = notification.userInfo?["storeSize"] as? Int64, storeSize > 0 {
+            startEstimatedProgress(lasting: Self.estimatedDuration(ofStepForStoreOfSize: storeSize))
+        }
     }
     
     deinit {
         // Unregister all observers
         NotificationCenter.default.removeObserver(self)
+    }
+    
+    
+    // MARK: - Estimated Progress
+    /// Advances the progress bar during the migration steps which report no progress,
+    /// i.e. those whose mapping model is inferred
+    private var estimatedProgressTimer: Timer?
+    
+    /// The bar advances up to this value at the estimated end of the step, and jumps to 1 when the step completes
+    private static let estimatedProgressMax: Float = 0.9
+    
+    /**
+     Time taken by an inferred migration step, proportional to the size of the store and inversely proportional
+     to the single-core score of the processor. The migration 0P → 0Q of a 411.9 MB store holding 40,000 images took:
+     — 10.0 s for the step (12.1 s in all) on an iPad Pro 11-inch 2018 (A12X, score 1340), i.e. 13,400 score·s,
+     — 4.3 s in all on an iPhone 16 Pro (A18 Pro, score 2890), i.e. about 3.6 s for the step and 10,400 score·s.
+     The average, 11,900 score·s, gives 19 s for the step on an iPhone 6s with the same store.
+     */
+    private static func estimatedDuration(ofStepForStoreOfSize storeSize: Int64) -> TimeInterval {
+        let referenceStoreSize = 411_900_000.0      // bytes
+        let referenceScoreSeconds = 11_900.0        // single-core score × seconds for the reference store
+        let score = Double(max(UIDevice.current.singleCoreScore, 1))
+        return max(referenceScoreSeconds / score * Double(storeSize) / referenceStoreSize, 0.5)
+    }
+    
+    @MainActor
+    private func startEstimatedProgress(lasting duration: TimeInterval) {
+        let startDate = Date()
+        let startProgress = progressView.progress
+        let span = max(Self.estimatedProgressMax - startProgress, 0)
+        estimatedProgressTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { [weak self] timer in
+            MainActor.assumeIsolated {
+                guard let self else { timer.invalidate(); return }
+                // Eases out, so that the bar slows down when approaching the end of the estimated duration
+                let fraction = Float(min(Date().timeIntervalSince(startDate) / duration, 1))
+                self.progressView.progress = startProgress + span * (1 - (1 - fraction) * (1 - fraction))
+                if fraction >= 1 { self.stopEstimatedProgress() }
+            }
+        }
+        RunLoop.main.add(estimatedProgressTimer!, forMode: .common)
+    }
+    
+    @MainActor
+    private func stopEstimatedProgress() {
+        estimatedProgressTimer?.invalidate()
+        estimatedProgressTimer = nil
     }
     
     
@@ -252,12 +339,14 @@ class DataMigrationViewController: UIViewController {
             #endif
             if timeRemaining < 5 {
                 // Stop the migration
+                /// The background task ends when the migration has stopped, or when its time has expired,
+                /// so that iOS does not suspend the app while the migrator cleans up.
                 #if DEBUG
                 debugPrint("Data Migration: Migration halted due to low background time remaining.")
                 #endif
-                self.queue.cancelAllOperations()
-                // End the background task
-                endBackgroundTaskIfActive()
+                self.queue?.cancelAllOperations()
+                self.updateTimer?.invalidate()
+                self.updateTimer = nil
             }
         }
     }
@@ -279,6 +368,9 @@ class DataMigrationViewController: UIViewController {
     }
     
     @objc func appWillResignActive() {
+        // No migration is running when it waits for the app to become active
+        if isMigrationInterrupted { return }
+        
         #if DEBUG
         debugPrint("Data Migration: App is going to background.")
         #endif
@@ -294,5 +386,10 @@ class DataMigrationViewController: UIViewController {
         debugPrint( "Data Migration: App is back in foreground.")
         #endif
         endBackgroundTaskIfActive()
+        
+        // Restart the migration if it was interrupted
+        if isMigrationInterrupted, let migrator {
+            launchMigration(with: migrator)
+        }
     }
 }

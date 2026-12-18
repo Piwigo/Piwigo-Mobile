@@ -35,6 +35,7 @@ extension AlbumViewController
 /// - for presenting most visited images
 /// - for presenting best rated images
 /// - for presenting recent images
+/// - for presenting the map of the photos whose location is known
 extension AlbumViewController
 {
     func discoverMenu() -> UIMenu {
@@ -48,7 +49,7 @@ extension AlbumViewController
     
     func smartAlbumsMenu() -> UIMenu {
         let menuId = UIMenu.Identifier("org.piwigo.discover.smart")
-        var children = [taggedAction(), mostVisitedAction(), bestRatedAction(), recentAction()]
+        var children: [UIMenuElement] = [taggedAction(), mostVisitedAction(), bestRatedAction(), recentAction(), mapAction()]
         if ServerVars.shared.username.isEmpty == false,
            ServerVars.shared.username.lowercased() != "guest" {
             children.insert(favoritesAction(), at: 0)

@@ -15,12 +15,46 @@ class TextViewTableViewCell: UITableViewCell {
     @IBOutlet weak var textView: UITextView!
     @IBOutlet weak var textViewHeight: NSLayoutConstraint!
     
+    /// Text presented in the text view while it is empty, e.g. the description of the photo shown
+    /// when the descriptions of the selected photos differ
+    private let placeholderLabel = UILabel()
+    
     override func awakeFromNib() {
         // Initialization code
         super.awakeFromNib()
 
         label.text = String(localized: "editImageDetails_description", comment: "Description")
         textView.layer.cornerRadius = 8.0
+        
+        // Placeholder, placed where the text begins
+        placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
+        placeholderLabel.numberOfLines = 0
+        placeholderLabel.isUserInteractionEnabled = false
+        placeholderLabel.isHidden = true
+        textView.addSubview(placeholderLabel)
+        let inset = textView.textContainerInset
+        let padding = textView.textContainer.lineFragmentPadding
+        let frame = textView.frameLayoutGuide
+        NSLayoutConstraint.activate([
+            placeholderLabel.topAnchor.constraint(equalTo: frame.topAnchor, constant: inset.top),
+            placeholderLabel.leadingAnchor.constraint(equalTo: frame.leadingAnchor, constant: inset.left + padding),
+            placeholderLabel.trailingAnchor.constraint(equalTo: frame.trailingAnchor, constant: -(inset.right + padding)),
+            placeholderLabel.bottomAnchor.constraint(lessThanOrEqualTo: frame.bottomAnchor, constant: -inset.bottom)
+        ])
+        NotificationCenter.default.addObserver(self, selector: #selector(updatePlaceholderVisibility),
+                                               name: UITextView.textDidChangeNotification, object: textView)
+    }
+    
+    /// - Parameter placeholder: presented while the text view is empty, none if empty
+    func setPlaceholder(_ placeholder: String) {
+        placeholderLabel.text = placeholder
+        placeholderLabel.font = textView.font ?? .preferredFont(forTextStyle: .body)
+        placeholderLabel.textColor = PwgColor.placeHolder
+        updatePlaceholderVisibility()
+    }
+    
+    @objc private func updatePlaceholderVisibility() {
+        placeholderLabel.isHidden = textView.text.isEmpty == false || (placeholderLabel.text ?? "").isEmpty
     }
 
     func config(withText description: String?, inColor color: UIColor?) {
@@ -36,6 +70,7 @@ class TextViewTableViewCell: UITableViewCell {
         textView.backgroundColor = PwgColor.background
         textView.keyboardAppearance = UIVars.shared.isDarkPaletteActive ? .dark : .default
         textViewHeight.constant = UIFont.preferredFont(forTextStyle: .body).lineHeight * 23.0
+        updatePlaceholderVisibility()
     }
 
     override func prepareForReuse() {
@@ -43,5 +78,6 @@ class TextViewTableViewCell: UITableViewCell {
 
         textView.delegate = nil
         textView.text = ""
+        setPlaceholder("")
     }
 }

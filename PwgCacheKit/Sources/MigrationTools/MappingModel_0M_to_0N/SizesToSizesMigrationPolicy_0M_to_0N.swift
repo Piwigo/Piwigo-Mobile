@@ -12,7 +12,7 @@ import Foundation
 
 final class SizesToSizesMigrationPolicy_0M_to_0N: NSEntityMigrationPolicy {
     // Constants
-    let logPrefix = "Sizes 0M ► Sizes 0L"
+    let logPrefix = "Sizes 0M ► Sizes 0N"
     let numberFormatter: NumberFormatter = {
         let numberFormatter = NumberFormatter()
         numberFormatter.numberStyle = NumberFormatter.Style.percent

@@ -37,9 +37,9 @@ extension AlbumViewController {
         var children = [UIMenuElement?]()
         if userData.canDownloadImages() || userData.canManageFavorites() || userData.hasUploadRights(forCatID: categoryId) {
             children = [selectMenu(enabled: albumData.nbImages != 0),
-                        shareAlbumMenu(forAlbumWithID: categoryId), viewOptionsMenu()]
+                        shareAlbumMenu(forAlbumWithID: categoryId), showOnMapMenu(), viewOptionsMenu()]
         } else {
-            children = [shareAlbumMenu(forAlbumWithID: categoryId), viewOptionsMenu()]
+            children = [shareAlbumMenu(forAlbumWithID: categoryId), showOnMapMenu(), viewOptionsMenu()]
         }
         let updatedMenu = selectBarButton?.menu?.replacingChildren(children.compactMap({$0}))
         selectBarButton?.menu = updatedMenu
@@ -64,11 +64,9 @@ extension AlbumViewController {
             // Fallback on previous version
             options = .displayInline
         }
+        let menuId = UIMenu.Identifier("org.piwigo.view.options")
         return UIMenu(title: String(localized: "categoryView_options", comment: "View Options"),
-                      image: nil,
-                      identifier: UIMenu.Identifier("org.piwigo.view.options"),
-                      options: options,
-                      children: [deferred])
+                      image: nil, identifier: menuId, options: options, children: [deferred])
     }
     
     
@@ -81,8 +79,7 @@ extension AlbumViewController {
         let options: UIMenu.Options = [.singleSelection]
         let menuId = UIMenu.Identifier("org.piwigo.images.sort")
         return UIMenu(title: String(localized: "categorySort_sort", comment: "Sort Images By…"),
-                      image: nil, identifier: menuId,
-                      options: options,
+                      image: nil, identifier: menuId, options: options,
                       children: [defaultSortAction(), titleSortAction(),
                                  createdSortAction(), postedSortAction(),
                                  ratingSortAction(), visitsSortAction(),
@@ -515,15 +512,39 @@ extension AlbumViewController {
     
 
     // MARK: - Show Options
-    /// - for choosing whether to show image titles and album descriptions
+    /// - for choosing whether to show the album description, image titles and sub-album descriptions
     func showMenu() -> UIMenu? {
         // Create a menu for selecting what to show
-        let children = [showHideTitlesAction(), showHideDescriptionsAction()].compactMap({$0})
+        let children = [showHideAlbumDescriptionAction(), showHideTitlesAction(),
+                        showHideDescriptionsAction()].compactMap({$0})
         return UIMenu(title: String(localized: "categoryView_show", comment: "Show…"),
                       image: nil,
                       identifier: UIMenu.Identifier("org.piwigo.images.show.main"),
                       options: categoryId == Int32.zero ? .displayInline : [],
                       children: children)
+    }
+
+    func showHideAlbumDescriptionAction() -> UIAction? {
+        // No description at the top of the root album
+        guard categoryId != pwgSmartAlbum.root.rawValue else { return nil }
+        
+        let isActive = AlbumVars.shared.displayAlbumDescriptionHeader
+        let action = UIAction(title: String(localized: "settings_displayAlbumDescription", comment: "Album Description"),
+                              image: isActive ? UIImage(systemName: "checkmark") : nil,
+                              identifier: UIAction.Identifier("org.piwigo.images.show.albumDescription"),
+                              handler: { [weak self] action in
+            guard let self else { return }
+            // Show or hide the album description at the top of all album views
+            AlbumVars.shared.displayAlbumDescriptionHeader = !isActive
+            (navigationController?.viewControllers ?? []).forEach({ viewController in
+                if let albumVC = viewController as? AlbumViewController {
+                    albumVC.collectionView?.collectionViewLayout.invalidateLayout()
+                    albumVC.collectionView?.reloadData()
+                }
+            })
+        })
+        action.accessibilityIdentifier = "showHideAlbumDescription"
+        return action
     }
 
     func showHideTitlesAction() -> UIAction? {
@@ -538,14 +559,7 @@ extension AlbumViewController {
             guard let self else { return }
             // Show or hide image titles
             AlbumVars.shared.displayImageTitles = !isActive
-            // Update menu
-            if categoryId == Int32.zero {
-                let children = [smartAlbumsMenu(), viewOptionsMenu(), settingsMenu()].compactMap({$0})
-                let updatedMenu = discoverBarButton.menu?.replacingChildren(children)
-                discoverBarButton.menu = updatedMenu
-            } else {
-                updateCollectionAndMenu()
-            }
+            // Update collection and menu (this action is not offered in the root album)
             updateCollectionAndMenu()
         })
         action.accessibilityIdentifier = "showHideImageTitles"
@@ -553,8 +567,12 @@ extension AlbumViewController {
     }
 
     func showHideDescriptionsAction() -> UIAction? {
+        // "Album Descriptions" in the root album, "Sub-album Descriptions" in other albums
+        let title = categoryId == pwgSmartAlbum.root.rawValue
+            ? String(localized: "settings_displayDescriptions", comment: "Album Descriptions")
+            : String(localized: "settings_displaySubAlbumDescriptions", comment: "Sub-album Descriptions")
         let isActive = AlbumVars.shared.displayAlbumDescriptions
-        let action = UIAction(title: String(localized: "settings_displayDescriptions", comment: "Album Descriptions"),
+        let action = UIAction(title: title,
                               image: isActive ? UIImage(systemName: "checkmark") : nil,
                               identifier: UIAction.Identifier("org.piwigo.images.show.descriptions"),
                               handler: { [weak self] action in
@@ -606,10 +624,6 @@ extension AlbumViewController: @MainActor ImageHeaderDelegate
             {
                 // Disable user interaction with album cell
                 if let albumCell = cell as? AlbumCollectionViewCell {
-                    albumCell.contentView.alpha = 0.5
-                    albumCell.isUserInteractionEnabled = false
-                }
-                else if let albumCell = cell as? AlbumCollectionViewCellOld {
                     albumCell.contentView.alpha = 0.5
                     albumCell.isUserInteractionEnabled = false
                 }

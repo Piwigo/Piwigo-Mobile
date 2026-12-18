@@ -31,6 +31,23 @@ extension SettingsViewController
         let thumbSize = max(AlbumVars.shared.defaultThumbnailSize, AlbumVars.shared.defaultAlbumThumbnailSize)
         return Set(allSizes.filter({$0.rawValue > thumbSize}))
     }
+
+    // MARK: - Cached Data
+    /// Number of objects in cache, e.g. "12,345 objects"
+    func getDataCacheSize(of server: Server) -> String {
+        let count = server.getObjectCount(inContext: mainContext)
+        return String.localizedStringWithFormat(
+            String(localized: "settings_databaseObjects", comment: "%lld objects"), count)
+    }
+
+    /// Number of upload requests of the current account and size of their files, e.g. "3 | 120 MB".
+    /// The Uploads directory is shared by all servers and accounts: only the files of these requests are measured.
+    func getUploadCacheSize(of server: Server) -> String {
+        let prefixes = UploadProvider().getFilePrefixes(inContext: mainContext)
+        let filesSize = DataDirectories.appUploadsDirectory.folderSize(ofFilesWithPrefixes: prefixes)
+        return server.getUploadCount(inContext: mainContext) + " | "
+            + ByteCountFormatter.string(fromByteCount: Int64(filesSize), countStyle: .file)
+    }
     
     
     // MARK: - Update Cache Cells
@@ -95,7 +112,7 @@ extension SettingsViewController
                         self.mainContext.saveIfNeeded()
 
                         // Refresh Settings cell related with data
-                        self.dataCacheSize = server.getAlbumImageCount(inContext: self.mainContext)
+                        self.dataCacheSize = self.getDataCacheSize(of: server)
                     }
                     
                     // Will fetch all album data recursively when fetching the root album
@@ -184,9 +201,7 @@ extension SettingsViewController
                             self.mainContext.saveIfNeeded()
                             
                             // Refresh upload cache cell
-                            let uploadsDirectory = DataDirectories.appUploadsDirectory
-                            let uploadsDirectorySize = ByteCountFormatter.string(fromByteCount: Int64(uploadsDirectory.folderSize), countStyle: .file)
-                            self.uploadCacheSize = server.getUploadCount(inContext: self.mainContext) + " | " + uploadsDirectorySize
+                            self.uploadCacheSize = self.getUploadCacheSize(of: server)
                         }
                         
                         // Hide HUD on completion
@@ -203,7 +218,7 @@ extension SettingsViewController
             self.navigationController?.showHUD(withTitle: hudTitle)
             
             // Delete whole cache and folders in foreground queue
-            ClearCache.clearData() {
+            ClearCache.clearData(includingLocations: true) {
                 DispatchQueue.main.async {
                     // Get server instance
                     if let server = try? ServerProvider().getCurrentServer(inContext: self.mainContext) {
@@ -214,13 +229,13 @@ extension SettingsViewController
                         server.clearCachedImages(ofSizes: Set(pwgImageSize.allCases), exceptVideos: false)
                         
                         // Refresh variables and cells
-                        self.dataCacheSize = server.getAlbumImageCount(inContext: self.mainContext)
+                        self.dataCacheSize = self.getDataCacheSize(of: server)
                         var sizes = self.getThumbnailSizes()
                         self.thumbCacheSize = server.getCacheSize(forImageSizes: sizes)
                         sizes = self.getPhotoSizes()
                         self.photoCacheSize = server.getCacheSize(forImageSizes: sizes)
                         self.videoCacheSize = server.getCacheSizeOfVideos()
-                        self.uploadCacheSize = server.getUploadCount(inContext: self.mainContext)
+                        self.uploadCacheSize = self.getUploadCacheSize(of: server)
                     }
                     
                     // Will fetch all album data recursively when fetching the root album

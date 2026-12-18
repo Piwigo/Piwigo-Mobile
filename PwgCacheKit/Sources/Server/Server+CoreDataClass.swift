@@ -54,20 +54,15 @@ public final nonisolated class Server: NSManagedObject, Identifiable {
     
     
     // MARK: - Cache Management
-    public func getAlbumImageCount(inContext taskContext: NSManagedObjectContext) -> String {
-        // WAL checkpointing is not controllable ► not an appropriate solution
-//        let dataURL = DataDirectories.appGroupDirectory
-//        let folderSize = dataURL.folderSize
-//        return ByteCountFormatter.string(fromByteCount: Int64(folderSize), countStyle: .file)
-        
-        // Calculate number of objects in background thread
-        var totalCount = LocationProvider().getObjectCount(inContext: taskContext)
-        totalCount += AlbumProvider().getObjectCount(inContext: taskContext)
-        totalCount += ImageProvider().getObjectCount(inContext: taskContext)
-        totalCount += TagProvider().getObjectCount(inContext: taskContext)
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        return formatter.string(from: totalCount as NSNumber) ?? "NaN"
+    /// Number of albums, images and tags of the server in cache, of all its accounts, shown as a number of objects
+    /// in Settings. Locations, i.e. the names of places, are shared by all servers and are not counted.
+    public func getObjectCount(inContext taskContext: NSManagedObjectContext) -> Int64 {
+        // A size in bytes cannot be given: the store holds the data of all servers and accounts.
+        // (It does shrink after deletions: Core Data vacuums and checkpoints it after a save.)
+        var totalCount = AlbumProvider().getObjectCount(ofAllAccounts: true, inContext: taskContext)
+        totalCount += ImageProvider().getObjectCount(of: self, inContext: taskContext)
+        totalCount += TagProvider().getObjectCount(of: self, inContext: taskContext)
+        return totalCount
     }
 
     public func getUploadCount(inContext taskContext: NSManagedObjectContext) -> String {
@@ -90,6 +85,30 @@ public final nonisolated class Server: NSManagedObject, Identifiable {
             }
         })
         return ByteCountFormatter.string(fromByteCount: Int64(folderSize), countStyle: .file)
+    }
+
+    /// Sizes of the cached thumbnails, photos and videos of a server, measured without its managed object
+    /// so that they can be measured off the main thread. The folder of the full resolution images, which also
+    /// holds the videos, is listed once.
+    public static func getCacheSizes(ofServerWithUUID uuid: String, thumbnailSizes: Set<pwgImageSize>,
+                                     photoSizes: Set<pwgImageSize>) -> (thumbnails: String, photos: String, videos: String) {
+        let serverUrl = DataDirectories.cacheDirectory.appendingPathComponent(uuid)
+        var thumbnails = UInt64.zero, photos = UInt64.zero, videos = UInt64.zero
+        for size in thumbnailSizes.union(photoSizes) {
+            let cacheUrl = serverUrl.appendingPathComponent(size.path)
+            var imagesSize = UInt64.zero
+            if size == .fullRes {
+                let sizes = cacheUrl.photoAndVideoFolderSizes
+                imagesSize = sizes.photos
+                videos += sizes.videos
+            } else {
+                imagesSize = cacheUrl.folderSize
+            }
+            if thumbnailSizes.contains(size) { thumbnails += imagesSize }
+            if photoSizes.contains(size) { photos += imagesSize }
+        }
+        let string = { (size: UInt64) in ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file) }
+        return (string(thumbnails), string(photos), string(videos))
     }
 
     public func getCacheSizeOfVideos() -> String {

@@ -1,6 +1,6 @@
-• Az elrendezést átméretezhető ablakokhoz és összecsukható iPhone-okhoz igazítja
-• A táblázatokat és fejléceket lekerekített sarkú képernyőkhöz igazítja
-• Javítja az albumok szélességét és a fotóbélyegképek méretét
-• Megjeleníti a Piwigo logóját album hivatkozásának megosztásakor
-• Javítja a fotók címkéit és gyorsítja azok importálását
+• Megjeleníti a fényképek, videók és PDF-fájlok metaadatait, más alkalmazásokból is az új Metaadatok művelettel
+• Hozzáadja vagy módosítja a fényképek helyét, egyenként vagy többet egyszerre
+• Szinkronizálja a fényképek címét, szerzőjét, dátumát, leírását és címkéit a fájljaik metaadataival
+• Térképen jeleníti meg a fényképeket, hely szerint csoportosítva
+• Piwigo 13 vagy újabb szükséges
 • Hibajavítások és a felület fejlesztése

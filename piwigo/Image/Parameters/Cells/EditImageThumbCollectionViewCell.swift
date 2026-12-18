@@ -38,6 +38,8 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
     @IBOutlet private weak var removeImageButton: UIButton!
 
     private var imageID = Int64.zero
+    /// The creation date, presented in the longest format fitting the width of the label
+    private var dateCreated: Date?
     private var renameFileNameAction: UIAlertAction?
     private var oldFileName: String?
 
@@ -45,13 +47,6 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
 
         // Initialization code
         super.awakeFromNib()
-
-        contentView.layer.cornerRadius = 10
-        imageThumbnailView.layer.cornerRadius = 14
-        imageThumbnail.layer.cornerRadius = 10
-        imageDetails.layer.cornerRadius = 10
-        editButtonView.layer.cornerRadius = 5
-        removeButtonView.layer.cornerRadius = 15
 
         editImageButton.tintColor = PwgColor.orange
 
@@ -90,34 +85,24 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         // Image file name
         if imageData.fileName.isEmpty == false {
             imageFile.text = imageData.fileName
-            editButtonView.isHidden = false     // Show button for renaming file
         }
+        editButtonView.isHidden = imageData.fileName.isEmpty  // Button for renaming file
 
         // Show button for removing image from selection if needed
         removeButtonView.isHidden = !hasRemove
 
         // Image size in pixels, file size
-        self.imageSize?.text = imageData.fullRes?.pixels ?? "?x?"
+        self.imageSize?.text = imageData.fullRes?.pixels ?? "? × ?"
         self.imageFileSize?.text = ByteCountFormatter.string(fromByteCount: imageData.fileSize, countStyle: .file)
         
         // Image date and time
         imageDate.text = ""; imageTime.text = ""
+        dateCreated = nil
         if imageData.dateCreated != DateUtilities.unknownDateInterval {
-            let dateCreated = Date(timeIntervalSinceReferenceDate: imageData.dateCreated)
-            let dateFormatter = DateUtilities.dateFormatter
-            if bounds.size.width > CGFloat(430) {
-                // i.e. larger than iPhone 14 Pro Max screen width
-                dateFormatter.dateStyle = .long
-                dateFormatter.timeStyle = .none
-                imageDate.text = dateFormatter.string(from: dateCreated)
-            } else {
-                dateFormatter.dateStyle = .short
-                dateFormatter.timeStyle = .none
-                imageDate.text = dateFormatter.string(from: dateCreated)
-            }
-            dateFormatter.dateStyle = .none
-            dateFormatter.timeStyle = .medium
-            imageTime.text = dateFormatter.string(from: dateCreated)
+            let date = Date(timeIntervalSinceReferenceDate: imageData.dateCreated)
+            dateCreated = date
+            imageDate.text = dateText(of: date)
+            imageTime.text = ImageDateFormat.time(of: date)
         }
 
         // Get image from cache or download it
@@ -147,6 +132,25 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         }
     }
     
+    /// The date as in the table of the properties if there is enough space, i.e. on all devices
+    /// except those 320 points wide where the month may be abbreviated or presented in digits
+    private func dateText(of date: Date) -> String {
+        let formats = ImageDateFormat.dates(of: date)
+        let width = imageDate.bounds.width
+        guard width > 0, let font = imageDate.font else { return formats[0] }
+        return formats.first(where: { ($0 as NSString).size(withAttributes: [.font: font]).width <= width })
+            ?? formats[formats.count - 1]
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // The width of the label is only known once the cell is laid out
+        guard let dateCreated else { return }
+        contentView.layoutIfNeeded()
+        let text = dateText(of: dateCreated)
+        if imageDate.text != text { imageDate.text = text }
+    }
+
     private func downsampleImage(atURL fileURL: URL, to cellSize: CGSize) {
         // Downsample image
         let cachedImage = ImageUtilities.downsample(imageAt: fileURL, to: cellSize, for: .image)
@@ -166,6 +170,7 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
 
         imageFile.text = ""
         imageSize.text = ""
+        dateCreated = nil
         imageDate.text = ""
         imageTime.text = ""
     }

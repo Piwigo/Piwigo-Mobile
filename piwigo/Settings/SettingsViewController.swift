@@ -120,16 +120,30 @@ final class SettingsViewController: UIViewController {
         // Calculate cache sizes
         guard let server = try? ServerProvider().getCurrentServer(inContext: mainContext)
         else { preconditionFailure("!!! User not provided !!!!") }
-        var sizes = self.getThumbnailSizes()
-        self.thumbCacheSize = server.getCacheSize(forImageSizes: sizes)
-        sizes = self.getPhotoSizes()
-        self.photoCacheSize = server.getCacheSize(forImageSizes: sizes)
-        self.videoCacheSize = server.getCacheSizeOfVideos()
-        self.dataCacheSize = server.getAlbumImageCount(inContext: mainContext)
-        if userData.hasUploadRights {
-            let uploadsDirectory = DataDirectories.appUploadsDirectory
-            let uploadsDirectorySize = ByteCountFormatter.string(fromByteCount: Int64(uploadsDirectory.folderSize), countStyle: .file)
-            self.uploadCacheSize = server.getUploadCount(inContext: mainContext) + " | " + uploadsDirectorySize
+        self.dataCacheSize = getDataCacheSize(of: server)
+        // The folders are measured in the background: listing thousands of cached files
+        // kept the main thread busy for 0.45 s on an iPhone 16 Pro, delaying the opening of the view
+        let serverUUID = server.uuid
+        let thumbnailSizes = self.getThumbnailSizes(), photoSizes = self.getPhotoSizes()
+        // The Uploads directory is shared by all servers and accounts: only the files of the requests
+        // of the current account are measured
+        let uploadCount = userData.hasUploadRights ? server.getUploadCount(inContext: mainContext) : nil
+        let uploadPrefixes = userData.hasUploadRights ? UploadProvider().getFilePrefixes(inContext: mainContext) : []
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let cacheSizes = Server.getCacheSizes(ofServerWithUUID: serverUUID, thumbnailSizes: thumbnailSizes,
+                                                  photoSizes: photoSizes)
+            let uploadsSize = DataDirectories.appUploadsDirectory.folderSize(ofFilesWithPrefixes: uploadPrefixes)
+            let uploadsDirectorySize = uploadCount == nil ? nil :
+                ByteCountFormatter.string(fromByteCount: Int64(uploadsSize), countStyle: .file)
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.thumbCacheSize = cacheSizes.thumbnails
+                self.photoCacheSize = cacheSizes.photos
+                self.videoCacheSize = cacheSizes.videos
+                if let uploadCount, let uploadsDirectorySize {
+                    self.uploadCacheSize = uploadCount + " | " + uploadsDirectorySize
+                }
+            }
         }
         
         // Retrieve data from server in the background

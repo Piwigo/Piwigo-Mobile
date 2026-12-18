@@ -212,16 +212,16 @@ public final class TagProvider {
     
     // MARK: - Clear Tags
     /**
-        Return number of tags stored in cache
+        Return number of tags of a server stored in cache
      */
-    public func getObjectCount(inContext taskContext: NSManagedObjectContext) -> Int64 {
+    public func getObjectCount(of server: Server, inContext taskContext: NSManagedObjectContext) -> Int64 {
 
         // Create a fetch request for the Tag entity
         let fetchRequest = NSFetchRequest<NSNumber>(entityName: "Tag")
         fetchRequest.resultType = .countResultType
         
-        // Select tags of the current server only
-        fetchRequest.predicate = NSPredicate(format: "server.path == %@", ServerVars.shared.serverPath)
+        // Select tags of the server only (see ImageProvider for the choice of the predicate)
+        fetchRequest.predicate = NSPredicate(format: "server == %@", server)
 
         // Fetch number of objects
         do {

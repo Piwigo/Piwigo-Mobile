@@ -319,6 +319,12 @@ public class UploadVars: NSObject, @unchecked Sendable {
     
     /// Tells if the upload continued processing task is active or not
     public var isContinuedProcessingTaskActive = false
+
+    /// Tells if a background task is uploading images, during which the background tasks
+    /// fetching image data pause so that the network and the server serve the uploads first
+    public var isUploadTaskActive: Bool {
+        isProcessingTaskActive || isContinuedProcessingTaskActive
+    }
     
     /// To prevent the background processing upload task from running when the app is active,
     /// stop the network monitoring when ending the background continued processing upload task,

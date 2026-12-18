@@ -14,7 +14,7 @@ import PwgUIKit
 extension EditImageParamsViewController: UITextFieldDelegate
 {
     func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
-        let indexPath = IndexPath(row: textField.tag, section: 0)
+        let indexPath = IndexPath(row: textField.tag - rowOffset, section: 0)
         switch EditImageParamsOrder(rawValue: textField.tag) {
         case .imageName, .author:
             // Will tell onKeyboardDidShow() which cell is being edited
@@ -35,11 +35,11 @@ extension EditImageParamsViewController: UITextFieldDelegate
             if hasTimePicker {
                 hasTimePicker.toggle()
                 let rowIndex = EditImageParamsOrder.timePicker.rawValue - (hasDatePicker ? 0 : 1)
-                removePicker(at: IndexPath(row: rowIndex, section: 0))
+                removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
             }
             
             // Show/hide date picker
-            let indexPath = IndexPath(row: EditImageParamsOrder.datePicker.rawValue, section: 0)
+            let indexPath = IndexPath(row: EditImageParamsOrder.datePicker.rawValue - rowOffset, section: 0)
             hasDatePicker.toggle()
             hasDatePicker ? insertPicker(at: indexPath) : removePicker(at: indexPath)
             
@@ -58,12 +58,12 @@ extension EditImageParamsViewController: UITextFieldDelegate
             if hasDatePicker {
                 hasDatePicker.toggle()
                 let rowIndex = EditImageParamsOrder.datePicker.rawValue
-                removePicker(at: IndexPath(row: rowIndex, section: 0))
+                removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
             }
             
             // Show/hide time picker
             let rowIndex = EditImageParamsOrder.timePicker.rawValue - (hasDatePicker ? 0 : 1)
-            let indexPath = IndexPath(row: rowIndex, section: 0)
+            let indexPath = IndexPath(row: rowIndex - rowOffset, section: 0)
             hasTimePicker.toggle()
             hasTimePicker ? insertPicker(at: indexPath) : removePicker(at: indexPath)
             
@@ -77,21 +77,6 @@ extension EditImageParamsViewController: UITextFieldDelegate
         return true
     }
     
-    func textFieldDidBeginEditing(_ textField: UITextField) {
-        switch EditImageParamsOrder(rawValue: textField.tag) {
-        case .imageName:
-            // Title
-            shouldUpdateTitle = true
-            textField.textColor = PwgColor.orange
-        case .author:
-            // Author
-            shouldUpdateAuthor = true
-            textField.textColor = PwgColor.orange
-        default:
-            break
-        }
-    }
-    
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange,
                    replacementString string: String) -> Bool {
         guard let finalString = (textField.text as NSString?)?.replacingCharacters(in: range, with: string)
@@ -99,11 +84,13 @@ extension EditImageParamsViewController: UITextFieldDelegate
         
         switch EditImageParamsOrder(rawValue: textField.tag) {
         case .imageName:
-            // Title
+            // Title, which all photos adopt once the user has typed it
             commonTitle = finalString
+            didEdit(textField)
         case .author:
-            // Author
+            // Author, which all photos adopt once the user has typed it
             commonAuthor = finalString
+            didEdit(textField)
         default:
             break
         }
@@ -113,11 +100,13 @@ extension EditImageParamsViewController: UITextFieldDelegate
     func textFieldShouldClear(_ textField: UITextField) -> Bool {
         switch EditImageParamsOrder(rawValue: textField.tag) {
         case .imageName:
-            // Title
+            // Title, removed from all photos
             commonTitle = ""
+            didEdit(textField)
         case .author:
-            // Author
+            // Author, removed from all photos
             commonAuthor = ""
+            didEdit(textField)
         default:
             break
         }
@@ -140,6 +129,27 @@ extension EditImageParamsViewController: UITextFieldDelegate
         default:
             break
         }
+    }
+    
+    /// Tapping the title or the author does not change those of the photos, only typing or clearing it does
+    /// When the values differ, any edit is a change. Otherwise, the value must differ from the original one.
+    private func didEdit(_ textField: UITextField) {
+        let wasUpdating: Bool, isUpdating: Bool
+        switch EditImageParamsOrder(rawValue: textField.tag) {
+        case .imageName:
+            wasUpdating = shouldUpdateTitle
+            shouldUpdateTitle = titlesDiffer || commonTitle != originalTitle
+            isUpdating = shouldUpdateTitle
+        case .author:
+            wasUpdating = shouldUpdateAuthor
+            shouldUpdateAuthor = authorsDiffer || commonAuthor != originalAuthor
+            isUpdating = shouldUpdateAuthor
+        default:
+            return
+        }
+        textField.textColor = isUpdating ? PwgColor.orange : PwgColor.rightLabel
+        // The placeholder no longer presents the value of the photo shown
+        if isUpdating != wasUpdating { updatePlaceholders() }
     }
     
     private func checkDateValidity(andReloadRowAt indexPath: IndexPath) {
@@ -176,13 +186,13 @@ extension EditImageParamsViewController: UITextFieldDelegate
             // Found date picker, remove it
             hasDatePicker.toggle()
             let rowIndex = EditImageParamsOrder.datePicker.rawValue
-            removePicker(at: IndexPath(row: rowIndex, section: 0))
+            removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
         }
         if hasTimePicker {
             // Found time picker, remove it
             hasTimePicker.toggle()
             let rowIndex = EditImageParamsOrder.timePicker.rawValue - (hasDatePicker ? 0 : 1)
-            removePicker(at: IndexPath(row: rowIndex, section: 0))
+            removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
         }
     }
 }

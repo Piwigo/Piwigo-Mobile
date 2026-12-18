@@ -29,7 +29,7 @@ import PwgKit
  Then when we create model version 5, we only need to create one additional mapping 4 to 5. This greatly reduces the work
  required when adding a new version.
  */
-public final class DataMigrator: NSObject {
+public final class DataMigrator: NSObject, Sendable {
     
     // SQL database filename
     enum storeExtension: String, CaseIterable {
@@ -39,7 +39,6 @@ public final class DataMigrator: NSObject {
     }
     
     let SQLfileName = "DataModel" + ".\(storeExtension.sqlite.rawValue)"
-    var timeCounter = CFAbsoluteTime.zero
     
     // Logs migration activity
     /// sudo log collect --device --start '2023-04-07 15:00:00' --output piwigo.logarchive
@@ -70,8 +69,27 @@ public final class DataMigrator: NSObject {
             return true
         }
         
+        // Derive the uuid of the images if needed
+        if requiresImageIdentityMigration(at: storeURL) {
+            return true
+        }
+        
         // No migration required
         return false
+    }
+    
+    /// The images of a store created before v4.5 have a random uuid
+    private func requiresImageIdentityMigration(at storeURL: URL) -> Bool {
+        guard CacheVars.shared.didDeriveImageUUIDs == false
+        else { return false }
+
+        // A store created by this version gives images their derived uuid from the start
+        guard FileManager.default.fileExists(atPath: storeURL.path)
+        else {
+            CacheVars.shared.didDeriveImageUUIDs = true
+            return false
+        }
+        return true
     }
     
     private func requiresMigration(at storeURL: URL, toVersion version: DataMigrationVersion) -> Bool {
@@ -91,8 +109,52 @@ public final class DataMigrator: NSObject {
     
     // MARK: - Perform Migration
     public func migrateStore() throws {
+        // Migrate the store to the current data model if needed
+        try migrateModelIfNeeded()
+
+        // Derive the uuid of the images if needed
+        try migrateImageIdentitiesIfNeeded()
+        
+        // The backup is not needed anymore
+        deleteUnusedBackup()
+    }
+    
+    private func migrateImageIdentitiesIfNeeded() throws {
+        guard CacheVars.shared.didDeriveImageUUIDs == false
+        else { return }
+        
+        let startTime = CFAbsoluteTimeGetCurrent()
+        DataMigrator.logger.notice("Migration of image identities started…")
+        updateProgressBar(0)
+        do {
+            let migration = ImageIdentityMigration {
+                DataController.shared.newTaskContext(autoMergingChanges: false)
+            }
+            /// Retrieved beforehand because the progress is reported from the queue of the Core Data context
+            let operation = OperationQueue.current?.operations.first
+            try migration.run { progress in
+                self.updateProgressBar(progress)
+                
+                // Stop migration?
+                if operation?.isCancelled ?? false { throw DataMigrationError.timeout }
+            }
+            
+            // Never run it again
+            CacheVars.shared.didDeriveImageUUIDs = true
+            updateProgressBar(1)
+            let duration = String(format: "%.3f", CFAbsoluteTimeGetCurrent() - startTime)
+            DataMigrator.logger.notice("Migration of image identities completed in \(duration) s")
+        }
+        catch {
+            let duration = String(format: "%.3f", CFAbsoluteTimeGetCurrent() - startTime)
+            DataMigrator.logger.notice("Migration of image identities failed after \(duration) s: \(error.localizedDescription)")
+            throw error
+        }
+    }
+    
+    private func migrateModelIfNeeded() throws {
         // Initialise time counter
-        timeCounter = CFAbsoluteTimeGetCurrent()
+        let timeCounter = CFAbsoluteTimeGetCurrent()
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.maximumFractionDigits = 3
@@ -179,7 +241,7 @@ public final class DataMigrator: NSObject {
         }
     }
     
-    private func migrateStore(at oldStoreURL: URL, toVersion version: DataMigrationVersion, at newStoreURL: URL) throws {
+    func migrateStore(at oldStoreURL: URL, toVersion version: DataMigrationVersion, at newStoreURL: URL) throws {
         // A store which matches no shipped model (written by a newer build, or by a model
         // which was never shipped) cannot be migrated: set it aside, the app creates a new one.
         if let metadata = NSPersistentStoreCoordinator.metadata(at: oldStoreURL),
@@ -215,6 +277,13 @@ public final class DataMigrator: NSObject {
         
         // Loop over the migration steps
         for (index, migrationStep) in migrationSteps.enumerated() {
+            // Stop migration between two steps?
+            /// The policies check it during the steps, but those with an inferred mapping model have none.
+            if index > 0, isMigrationCancelled {
+                NSPersistentStoreCoordinator.destroyStore(at: currentURL)
+                throw DataMigrationError.timeout
+            }
+            
             DataMigrator.logger.notice("Migration step \(index + 1)/\(migrationSteps.count): Starting…")
             do {
                 let manager = NSMigrationManager(sourceModel: migrationStep.sourceModel,
@@ -227,6 +296,11 @@ public final class DataMigrator: NSObject {
                 }
                 
                 // Perform a migration
+                /// A step with an inferred mapping model reports no progress: the progress bar advances
+                /// according to the time this step should take, deduced from the size of the store.
+                if migrationStep.isInferred {
+                    announceStepWithoutProgress(forStoreAt: currentURL)
+                }
                 do {
                     try manager.migrateStore(from: currentURL, type: .sqlite, options: nil,
                                              mapping: migrationStep.mappingModel,
@@ -234,6 +308,12 @@ public final class DataMigrator: NSObject {
                 } catch let error {
                     // Timeout?
                     if let error = error as? DataMigrationError, error == .timeout {
+                        // Delete the incomplete store, so that the next attempt does not add rows to it,
+                        // and the one of the previous step, so that attempts do not fill the disk.
+                        for url in Set([tempStoreURL, currentURL])
+                        where url != oldStoreURL && FileManager.default.fileExists(atPath: url.path) {
+                            NSPersistentStoreCoordinator.destroyStore(at: url)
+                        }
                         restoreStore(storeURL: oldStoreURL)
                         throw error
                     }
@@ -254,6 +334,7 @@ public final class DataMigrator: NSObject {
             }
             
             DataMigrator.logger.notice("Migration step \(index + 1)/\(migrationSteps.count): Completed")
+            updateProgressBar(1)
         }
         
         // Replace original store with new store if old and new URLs are identical
@@ -299,12 +380,7 @@ public final class DataMigrator: NSObject {
         let appBackupStoresDirectory = DataDirectories.appBackupDirectory
         
         // Delete old backup files so that we won't restore files from mixed versions
-        storeExtension.allCases.forEach { ext in
-            let backupURL = appBackupStoresDirectory
-                .appendingPathComponent(storeURL.lastPathComponent)
-                .deletingPathExtension().appendingPathExtension(ext.rawValue)
-            try? fm.removeItem(at: backupURL)
-        }
+        deleteBackup(ofStoreAt: storeURL)
         
         // Loop over all files of the data store
         storeExtension.allCases.forEach { ext in
@@ -323,6 +399,29 @@ public final class DataMigrator: NSObject {
                 }
             }
         }
+    }
+    
+    private func deleteBackup(ofStoreAt storeURL: URL) {
+        storeExtension.allCases.forEach { ext in
+            let backupURL = DataDirectories.appBackupDirectory
+                .appendingPathComponent(storeURL.lastPathComponent)
+                .deletingPathExtension().appendingPathExtension(ext.rawValue)
+            try? FileManager.default.removeItem(at: backupURL)
+        }
+    }
+    
+    /// Deletes the backup made by the last migration, which is as large as the store before that migration.
+    /// To be called by the app only, when no migration is required, because extensions have their own directory.
+    public func deleteUnusedBackup() {
+        deleteUnusedBackup(ofStoreAt: DataDirectories.appGroupDirectory.appendingPathComponent(SQLfileName))
+    }
+    
+    /// The backup is kept as long as the store cannot be read or does not match the current data model.
+    func deleteUnusedBackup(ofStoreAt storeURL: URL) {
+        guard let metadata = NSPersistentStoreCoordinator.metadata(at: storeURL),
+              DataMigrationVersion.shippedVersionForStoreMetadata(metadata) == .current
+        else { return }
+        deleteBackup(ofStoreAt: storeURL)
     }
     
     public func restoreStore(storeURL: URL) {
@@ -415,6 +514,7 @@ public final class DataMigrator: NSObject {
         else { return }
         
         DataMigrator.logger.notice("WAL checkpointing: Starting…")
+        let timeCounter = CFAbsoluteTimeGetCurrent()
         do {
             let persistentStoreCoordinator = NSPersistentStoreCoordinator(managedObjectModel: currentModel)
             let options = [NSSQLitePragmasOption: ["journal_mode": "DELETE"]]
@@ -558,7 +658,11 @@ private extension DataMigrationVersion {
                     DataMigrator.logger.error("\(logPrefix) 4.4")
                     return .version0O
                 }
-                return .version0P
+                else if appVersion.compare("4.5", options: .numeric) == .orderedAscending {
+                    DataMigrator.logger.error("\(logPrefix) 4.5")
+                    return .version0P
+                }
+                return .version0Q
             }
         }
         return compatibleVersion
@@ -568,6 +672,23 @@ private extension DataMigrationVersion {
 
 // MARK: - Utilities
 extension DataMigrator {
+    /// Whether the operation performing the migration was cancelled, i.e. the app is about to be suspended
+    var isMigrationCancelled: Bool {
+        OperationQueue.current?.operations.first?.isCancelled ?? false
+    }
+    
+    /// Tells the DataMigrationViewController that a step reporting no progress begins, with the size of the store
+    /// in bytes, from which it estimates the time the step takes. The progress bar is reset to 0.
+    func announceStepWithoutProgress(forStoreAt storeURL: URL) {
+        let storeSize = (try? storeURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        DispatchQueue.main.async {
+            let userInfo: [String : Any] = ["progress" : NSNumber(value: Float(0)),
+                                            "storeSize" : NSNumber(value: Int64(storeSize))]
+            NotificationCenter.default.post(name: Notification.Name.pwgMigrationProgressUpdated,
+                                            object: nil, userInfo: userInfo)
+        }
+    }
+
     // Updates the progress bar of the DataMigrationViewController
     func updateProgressBar(_ progress: Float) {
         DispatchQueue.main.async {

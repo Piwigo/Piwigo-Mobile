@@ -72,6 +72,19 @@ final class SelectCategoryViewController: UIViewController {
         return andPredicates
     }()
 
+    /// IDs of the albums containing the single input image, keeping only the albums
+    /// of the current user. Image.albums also holds the Album objects of other users
+    /// of the same server (or of other servers) because each user has its own albums.
+    /// They are sorted by globalRank so that the order is stable and matches the web UI.
+    var albumIdsOfInputImage: [Int32] {
+        let serverPath = ServerVars.shared.serverPath
+        let username = ServerVars.shared.username
+        return (inputImages.first?.albums ?? [])
+            .filter({ $0.pwgID > 0 && $0.user?.username == username && $0.user?.server?.path == serverPath })
+            .sorted(by: { $0.globalRank.localizedStandardCompare($1.globalRank) == .orderedAscending })
+            .map({ $0.pwgID })
+    }
+
     lazy var fetchRecentAlbumsRequest: NSFetchRequest = {
         // Sort albums by globalRank i.e. the order in which they are presented in the web UI
         let fetchRequest = Album.fetchRequest()

@@ -24,7 +24,7 @@ extension SelectCategoryViewController: UITableViewDelegate
             if section == 0 {
                 // Title
                 title = String(format: "%@\n", Localized.tabBar_albums)
-                text = inputImages.first?.albums?.count ?? 0 > 1
+                text = albumIdsOfInputImage.count > 1
                     ? String(localized: "categorySelection_one", comment:"Select one of the albums containing this image")
                     : String(localized: "categorySelection_current", comment:"Select the current album for this image")
             } else {
@@ -68,8 +68,8 @@ extension SelectCategoryViewController: UITableViewDelegate
             // Provided album
             if wantedAction == .setAlbumThumbnail {
                 var catId = inputAlbum.pwgID     // This album always exists in cache
-                if let catIds = inputImages.first?.albums?.compactMap({$0.pwgID}).filter({$0 > 0}),
-                   catIds.count > indexPath.row {
+                let catIds = albumIdsOfInputImage
+                if catIds.count > indexPath.row {
                     catId = catIds[indexPath.row]
                 }
                 /// An album the photo belongs to is not necessarily in cache — it may be one the
@@ -154,8 +154,8 @@ extension SelectCategoryViewController: UITableViewDelegate
             // Provided album
             if wantedAction == .setAlbumThumbnail {
                 var catId = inputAlbum.pwgID     // This album always exists in cache
-                if let catIds = inputImages.first?.albums?.compactMap({$0.pwgID}).filter({$0 > 0}),
-                   catIds.count > indexPath.row {
+                let catIds = albumIdsOfInputImage
+                if catIds.count > indexPath.row {
                     catId = catIds[indexPath.row]
                 }
                 /// An album the photo belongs to is not necessarily in cache — it may be one the
