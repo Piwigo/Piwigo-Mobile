@@ -39,6 +39,13 @@
 # To upload screenshots and metadata
 #   bundle exec fastlane deliver --force --skip_binary_upload --skip_app_version_update --overwrite_screenshots
 #
+# App Store search result creative assets ("Assets/App Store Search/Mock-ups/<locale>/Search Asset.png")
+# need an App Store Connect API key (JSON file) and an editable app version.
+# To list the placement groups accepted by Apple for search results
+#   bundle exec ruby -e 'require "spaceship"; Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(ARGV[0]); puts Spaceship::ConnectAPI::AppAssetLibraryRefDatum.all.first.placement_types.find { |t| t["placementTypeId"] == "APP_STORE_SEARCH_RESULTS_ASSET" }["specMappings"]' /path/to/api_key.json
+# To upload search result creative assets only (see Deliverfile)
+#   ASC_SEARCH_PLACEMENT_GROUP=<placementGroupId> bundle exec fastlane deliver --api_key_path /path/to/api_key.json --force --skip_binary_upload --skip_app_version_update --skip_metadata --skip_screenshots
+#
 # To produce snapshots:
 #	bundle exec fastlane snapshot
 #
@@ -49,51 +56,53 @@
 # https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications
 devices([
 #"iPhone Duo",
-"iPhone Air",								# iPhone with Dynamic Island (large display)
+#"iPhone Air",								# iPhone with Dynamic Island (large display)
 "iPhone 14 Plus",							# iPhone with Face ID (large display)
-"iPhone 18 Pro",							# iPhone with Dynamic Island (medium display)
-"iPhone 17e",								# iPhone with Face ID (medium display)
+#"iPhone 18 Pro",							# iPhone with Dynamic Island (medium display)
+#"iPhone 17e",								# iPhone with Face ID (medium display)
 #"iPhone 8 Plus",								# iPhone with Home Button (large display)
-"iPhone SE (3rd generation)",				# iPhone with Home Button (medium display)
+#"iPhone SE (3rd generation)",				# iPhone with Home Button (medium display)
 #"iPhone SE (1st generation)",				# iPhone with Home Button (4" display)
-"iPad Pro 13-inch (M5)",					# 13" display
-"iPad Pro (12.9-inch) (2nd generation)",	# 12.9" display
-"iPad Pro 11-inch (M5)",					# 11" display
-"iPad Pro (10.5-inch)",						# 10.5" display
+#"iPad Pro 13-inch (M5)",					# 13" display
+#"iPad Pro (12.9-inch) (2nd generation)",	# 12.9" display
+#"iPad Pro 11-inch (M5)",					# 11" display
+#"iPad Pro (10.5-inch)",						# 10.5" display
 #"iPad Pro (9.7-inch)",						# 9.7" display
 ])
 
 # List of languages
 languages([
-"ar-SA",
-"zh-Hans",
+#"ar-SA",
+#"zh-Hans",
 "zh-Hant",
-"cs",
-"da",
-"nl-NL",
-"fr-FR",
-"de-DE",
-"hu",
-"it",
-"id",
-"ja",
-"pl",
-"pt-BR",
-"pt-PT",
-"ru",
-"es-ES",
-"sv",
-"uk",
-"en-US"
+#"cs",
+#"da",
+#"nl-NL",
+#"fr-FR",
+#"de-DE",
+#"hu",
+#"it",
+#"id",
+#"ja",
+#"pl",
+#"pt-BR",
+#"pt-PT",
+#"ru",
+#"es-ES",
+#"sv",
+#"uk",
+#"en-US"
 ])
 
 # Parameters
 project("piwigo.xcodeproj")
 scheme("Screenshots")
+#scheme("SearchResults")
 derived_data_path("DerivedData/piwigo")
-test_without_building(false)   # must be false once before launching all languages
+test_without_building(true)   # must be false once before launching all languages
 output_directory("fastlane/screenshots")
-concurrent_simulators(false)
+#output_directory("fastlane/search results")
+concurrent_simulators(true)
 localize_simulator(true)      # sets the simulator system language (e.g. localized date in iPad status bar)
 skip_open_summary(true)
 number_of_retries(0)

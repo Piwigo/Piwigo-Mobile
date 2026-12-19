@@ -217,6 +217,9 @@
 		AD5B498124E5C02300BDF5B4 /* UploadQueueViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5B498024E5C02300BDF5B4 /* UploadQueueViewController.swift */; };
 		AD5DC0012ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5DC0032ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.swift */; };
 		AD5DC0022ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = AD5DC0042ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.xib */; };
+		AD5EA2C00000000000000005 /* PwgSearchResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5EA2C00000000000000002 /* PwgSearchResults.swift */; };
+		AD5EA2C00000000000000006 /* SnapshotHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0FF9B721316ECE0094B907 /* SnapshotHelper.swift */; };
+		AD5EA2C00000000000000007 /* Device+Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF3EC0B2516515500379E53 /* Device+Model.swift */; };
 		AD5F5C352FB9A1D600D16523 /* PwgAPIKit in Frameworks */ = {isa = PBXBuildFile; productRef = AD5F5C342FB9A1D600D16523 /* PwgAPIKit */; };
 		AD5FB3A32D96A49400802895 /* RenameFileViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5FB3A22D96A49400802895 /* RenameFileViewController.swift */; };
 		AD5FB3A52D96A4AB00802895 /* RenameFileViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AD5FB3A42D96A4AB00802895 /* RenameFileViewController.storyboard */; };
@@ -488,6 +491,13 @@
 			remoteInfo = metadataExtension;
 		};
 		AD30FD3921316DA8009AA30E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D82B8CB31A67820A000E47CA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D82B8CBA1A67820A000E47CA;
+			remoteInfo = piwigo;
+		};
+		AD5EA2C0000000000000000C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = D82B8CB31A67820A000E47CA /* Project object */;
 			proxyType = 1;
@@ -788,6 +798,9 @@
 		AD5B498024E5C02300BDF5B4 /* UploadQueueViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UploadQueueViewController.swift; sourceTree = "<group>"; };
 		AD5DC0032ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumDescCollectionViewCell.swift; sourceTree = "<group>"; };
 		AD5DC0042ECF4A1000C0FFEE /* AlbumDescCollectionViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = AlbumDescCollectionViewCell.xib; sourceTree = "<group>"; };
+		AD5EA2C00000000000000001 /* SearchResults.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SearchResults.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD5EA2C00000000000000002 /* PwgSearchResults.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PwgSearchResults.swift; sourceTree = "<group>"; };
+		AD5EA2C00000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AD5FB3A22D96A49400802895 /* RenameFileViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenameFileViewController.swift; sourceTree = "<group>"; };
 		AD5FB3A42D96A4AB00802895 /* RenameFileViewController.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = RenameFileViewController.storyboard; sourceTree = "<group>"; };
 		AD61B7B13032138300E29E00 /* UploadLivePhotoViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = UploadLivePhotoViewController.storyboard; sourceTree = "<group>"; };
@@ -1102,6 +1115,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AD5EA2C0000000000000000A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AD7F1C082B6675AC008E100E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -1197,6 +1217,7 @@
 			children = (
 				AD30FD3521316DA8009AA30E /* Screenshots */,
 				AD7F1C102B6675DE008E100E /* App Previews */,
+				AD5EA2C00000000000000004 /* Search Results */,
 			);
 			path = "Supporting Targets";
 			sourceTree = "<group>";
@@ -1399,6 +1420,15 @@
 				AD6BA0F62BA5C14800755257 /* Extensions */,
 			);
 			path = "Pick Pasteboard Images";
+			sourceTree = "<group>";
+		};
+		AD5EA2C00000000000000004 /* Search Results */ = {
+			isa = PBXGroup;
+			children = (
+				AD5EA2C00000000000000002 /* PwgSearchResults.swift */,
+				AD5EA2C00000000000000003 /* Info.plist */,
+			);
+			path = "Search Results";
 			sourceTree = "<group>";
 		};
 		AD6BA0E92BA5A7F800755257 /* Extensions */ = {
@@ -1967,6 +1997,7 @@
 				D82B8CBB1A67820A000E47CA /* piwigo.app */,
 				AD30FD3421316DA7009AA30E /* Screenshots.xctest */,
 				AD7F1C0E2B6675AC008E100E /* AppPreviews.xctest */,
+				AD5EA2C00000000000000001 /* SearchResults.xctest */,
 				ADE2A73C2FAF89F600E5E12A /* shareExtension.appex */,
 				AD26102600000000000000BE /* metadataExtension.appex */,
 			);
@@ -2177,6 +2208,24 @@
 			productReference = AD30FD3421316DA7009AA30E /* Screenshots.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		AD5EA2C00000000000000008 /* SearchResults */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD5EA2C0000000000000000E /* Build configuration list for PBXNativeTarget "SearchResults" */;
+			buildPhases = (
+				AD5EA2C00000000000000009 /* Sources */,
+				AD5EA2C0000000000000000A /* Frameworks */,
+				AD5EA2C0000000000000000B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AD5EA2C0000000000000000D /* PBXTargetDependency */,
+			);
+			name = SearchResults;
+			productName = Search;
+			productReference = AD5EA2C00000000000000001 /* SearchResults.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		AD7F1C002B6675AC008E100E /* AppPreviews */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AD7F1C0B2B6675AC008E100E /* Build configuration list for PBXNativeTarget "AppPreviews" */;
@@ -2257,6 +2306,9 @@
 						LastSwiftMigration = 1020;
 						TestTargetID = D82B8CBA1A67820A000E47CA;
 					};
+					AD5EA2C00000000000000008 = {
+						TestTargetID = D82B8CBA1A67820A000E47CA;
+					};
 					AD7F1C002B6675AC008E100E = {
 						TestTargetID = D82B8CBA1A67820A000E47CA;
 					};
@@ -2330,6 +2382,7 @@
 				ADE2A73B2FAF89F600E5E12A /* shareExtension */,
 				AD26102600000000000000D6 /* metadataExtension */,
 				AD30FD3321316DA7009AA30E /* Screenshots */,
+				AD5EA2C00000000000000008 /* SearchResults */,
 				AD7F1C002B6675AC008E100E /* AppPreviews */,
 			);
 		};
@@ -2352,6 +2405,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AD30FD3221316DA7009AA30E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AD5EA2C0000000000000000B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -2509,6 +2569,16 @@
 				AD30FD3721316DA8009AA30E /* PwgScreenshots.swift in Sources */,
 				AD0FF9B821316ECE0094B907 /* SnapshotHelper.swift in Sources */,
 				AD13BF5529E9A77B0099DCF5 /* Device+Model.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AD5EA2C00000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AD5EA2C00000000000000005 /* PwgSearchResults.swift in Sources */,
+				AD5EA2C00000000000000006 /* SnapshotHelper.swift in Sources */,
+				AD5EA2C00000000000000007 /* Device+Model.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2854,6 +2924,11 @@
 			target = D82B8CBA1A67820A000E47CA /* piwigo */;
 			targetProxy = AD30FD3921316DA8009AA30E /* PBXContainerItemProxy */;
 		};
+		AD5EA2C0000000000000000D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D82B8CBA1A67820A000E47CA /* piwigo */;
+			targetProxy = AD5EA2C0000000000000000C /* PBXContainerItemProxy */;
+		};
 		AD7F1C012B6675AC008E100E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = D82B8CBA1A67820A000E47CA /* piwigo */;
@@ -3107,7 +3182,7 @@
 				EXCLUDED_ARCHS = "";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				INFOPLIST_FILE = "Supporting Targets/Screenshots/Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 17;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -3146,6 +3221,85 @@
 				EXCLUDED_ARCHS = "";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				INFOPLIST_FILE = "Supporting Targets/Screenshots/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "net.lelievre-berna.piwigo";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = "";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_PRECOMPILE_BRIDGING_HEADER = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = piwigo;
+			};
+			name = Release;
+		};
+		AD5EA2C0000000000000000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = ZEC3W885H6;
+				EXCLUDED_ARCHS = "";
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				INFOPLIST_FILE = "Supporting Targets/Search Results/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "net.lelievre-berna.piwigo";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_PRECOMPILE_BRIDGING_HEADER = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = piwigo;
+			};
+			name = Debug;
+		};
+		AD5EA2C00000000000000010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				DEVELOPMENT_TEAM = "";
+				EXCLUDED_ARCHS = "";
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				INFOPLIST_FILE = "Supporting Targets/Search Results/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 17;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -3628,6 +3782,15 @@
 			buildConfigurations = (
 				AD30FD3C21316DA8009AA30E /* Debug */,
 				AD30FD3D21316DA8009AA30E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AD5EA2C0000000000000000E /* Build configuration list for PBXNativeTarget "SearchResults" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD5EA2C0000000000000000F /* Debug */,
+				AD5EA2C00000000000000010 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

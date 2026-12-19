@@ -1,3 +1,18 @@
 # The Deliverfile allows you to store various App Store Connect metadata
 # For more information, check out the docs
 # https://docs.fastlane.tools/actions/deliver/
+
+# App Store search result creative assets (made by "Assets/App Store Search/mockup.swift")
+# Only uploaded when ASC_SEARCH_PLACEMENT_GROUP is set; see the command in the Snapfile.
+# One entry per language folder of "Assets/App Store Search/Mock-ups", named after its locale.
+if ENV["ASC_SEARCH_PLACEMENT_GROUP"]
+  root = File.basename(Dir.pwd) == "fastlane" ? ".." : "."
+  mockups = File.expand_path("Assets/App Store Search/Mock-ups", root)
+  creative_assets(Dir[File.join(mockups, "*", "Search Asset.png")].sort.map do |path|
+    { locale: File.basename(File.dirname(path)),
+      path: path,
+      placement_type: "APP_STORE_SEARCH_RESULTS_ASSET",
+      placement_group: ENV["ASC_SEARCH_PLACEMENT_GROUP"] }
+  end)
+  overwrite_creative_assets(true)    # replace the search result images already placed
+end
