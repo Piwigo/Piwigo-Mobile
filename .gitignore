@@ -39,3 +39,6 @@ Pods-iRate.xcscheme
 xcschememanagement.plist
 *.DS_Store
 /PwgUploadKit/.build
+fastlane/SnapshotHelper (MacBook Pro 2018).swift
+/fastlane/search results
+/Assets/App Store Search/Mock-ups
