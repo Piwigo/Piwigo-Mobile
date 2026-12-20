@@ -14,7 +14,7 @@ import PwgCacheKit
 import PwgUploadKit
 
 // MARK: - Uploads Provider NSFetchedResultsControllerDelegate
-extension UploadQueueViewController: NSFetchedResultsControllerDelegate
+extension UploadQueueViewController: @MainActor NSFetchedResultsControllerDelegate
 {
     func controller(_ controller: NSFetchedResultsController<any NSFetchRequestResult>,
                     didChangeContentWith snapshot: NSDiffableDataSourceSnapshotReference) {
