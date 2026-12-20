@@ -92,12 +92,12 @@ extension ImageViewController
         // Prepare parameters for removing the image/video from the selected category
         let imageID = imageData.pwgID
         let newImageCategories = catIDs.compactMap({"\($0)"}).joined(separator: ",")
-        let paramsDict: [String : Any] = ["image_id"            : imageID,
-                                          "categories"          : newImageCategories,
-                                          "multiple_value_mode" : "replace"]
         
         // Send requests to Piwigo server
         Task {
+            let paramsDict: [String : Any] = ["image_id"            : imageID,
+                                              "categories"          : newImageCategories,
+                                              "multiple_value_mode" : "replace"]
             do throws(PwgKitError) {
                 // Check session
                 try await LoginUtilities().checkSessionOfCurrentUser()
