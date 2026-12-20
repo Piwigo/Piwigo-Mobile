@@ -50,6 +50,8 @@ extension ImageViewController
             else { continue }
             
             // Create dynamic action
+            let albumID = album.pwgID
+            let albumName = album.name
             let dynamicElement = UIDeferredMenuElement { [weak self] completion in
                 /// The menu is retained by a bar button item, i.e. by this view controller
                 guard let self
@@ -57,10 +59,10 @@ extension ImageViewController
                 /// The capture is explicit so that the weak capture of the action below,
                 /// which is retained by the menu, does not conflict with it.
                 self.albumMenuIcon(album: album) { [self] icon in
-                    let action = UIAction(title: album.name, image: icon,
+                    let action = UIAction(title: albumName, image: icon,
                                           handler: { [weak self] _ in
                         guard let self else { return }
-                        self.goToAlbumWithID(album.pwgID)
+                        self.goToAlbumWithID(albumID)
                     })
                     completion([action])
                 }
@@ -74,7 +76,7 @@ extension ImageViewController
                       children: children)
     }
     
-    func albumMenuIcon(album: Album, completion: @escaping (_ icon: UIImage?) -> Void) {
+    func albumMenuIcon(album: Album, completion: @escaping @MainActor @Sendable (_ icon: UIImage?) -> Void) {
         // Look for an album thumbnail of 40x40 points
         let scale = max(self.view.traitCollection.displayScale, 1.0)
         let cellSize = CGSizeMake(40.0 * scale, 40.0 * scale)
@@ -89,7 +91,7 @@ extension ImageViewController
                 DispatchQueue.main.async {
                     completion(cachedImage.crop(width: cellSize.width, height: cellSize.height))
                 }
-            } failure: { _ in
+            } failure: { @Sendable _ in
                 // No cached image
                 DispatchQueue.main.async {
                     completion(nil)
