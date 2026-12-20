@@ -31,40 +31,39 @@ final class PhotosFetch {
         switch status {
         case .notDetermined:
             // Request authorization to access photos
-            PHPhotoLibrary.requestAuthorization(for: accessLevel) { (status) in
+            Task {
                 // Created "Photos access" in Settings app for Piwigo, returned user's choice
                 // The handlers and the alerts run on the main thread
-                DispatchQueue.main.async {
-                    switch status {
-                    case .restricted:
-                        switch accessLevel {
-                        case .addOnly:
-                            // User wishes to share photos
-                            // => Will not allow to save photos in the Photo Library
-                            doWithoutAccess()
-                        default:
-                            // Inform user that he/she cannot access the Photo library
-                            if viewController != nil {
-                                self.showPhotosLibraryAccessRestricted(in: viewController)
-                            }
-                            doWithoutAccess()
-                        }
-                    case .denied:
-                        switch accessLevel {
-                        case .addOnly:
-                            // User wishes to share photos
-                            // => Will not allow to save photos in the Photo Library
-                            doWithoutAccess()
-                        default:
-                            // Invite user to provide access to the Photo library
-                            if viewController != nil {
-                                self.requestPhotoLibraryAccess(in: viewController)
-                            }
-                        }
+                let status = await PHPhotoLibrary.requestAuthorization(for: accessLevel)
+                switch status {
+                case .restricted:
+                    switch accessLevel {
+                    case .addOnly:
+                        // User wishes to share photos
+                        // => Will not allow to save photos in the Photo Library
+                        doWithoutAccess()
                     default:
-                        // Allowed to read and add photos with limitations or not
-                        doWithAccess()
+                        // Inform user that he/she cannot access the Photo library
+                        if viewController != nil {
+                            self.showPhotosLibraryAccessRestricted(in: viewController)
+                        }
+                        doWithoutAccess()
                     }
+                case .denied:
+                    switch accessLevel {
+                    case .addOnly:
+                        // User wishes to share photos
+                        // => Will not allow to save photos in the Photo Library
+                        doWithoutAccess()
+                    default:
+                        // Invite user to provide access to the Photo library
+                        if viewController != nil {
+                            self.requestPhotoLibraryAccess(in: viewController)
+                        }
+                    }
+                default:
+                    // Allowed to read and add photos with limitations or not
+                    doWithAccess()
                 }
             }
         case .restricted:
@@ -76,9 +75,7 @@ final class PhotosFetch {
             default:
                 // Inform user that he/she cannot access the Photo library
                 if viewController != nil {
-                    DispatchQueue.main.async {
-                        self.showPhotosLibraryAccessRestricted(in: viewController)
-                    }
+                    showPhotosLibraryAccessRestricted(in: viewController)
                 }
                 doWithoutAccess()
             }
@@ -91,9 +88,7 @@ final class PhotosFetch {
             default:
                 // Invite user to provide access to the Photo library
                 if viewController != nil {
-                    DispatchQueue.main.async {
-                        self.requestPhotoLibraryAccess(in: viewController)
-                    }
+                    requestPhotoLibraryAccess(in: viewController)
                 }
             }
         case .limited, .authorized:
