@@ -316,7 +316,7 @@ final class LocationPanelViewController: UIViewController
                                                   fileSize: photo.fileSize) { fileURL in
                 let thumbnail = ImageUtilities.downsample(imageAt: fileURL, to: pixelSize, for: .image)
                 Task { @MainActor in self?.setThumbnail(thumbnail, ofImageWithID: imageID) }
-            } failure: { _ in
+            } failure: { @Sendable [weak self] _ in
                 // A later appearance of its group tries again
                 Task { @MainActor in self?.requestedThumbnailIDs.remove(imageID) }
             }
