@@ -159,7 +159,7 @@ final class ImageCollectionViewCell: UICollectionViewCell {
                     guard let self, self.imageURL == expectedURL else { return }
                     self.configImage(cachedImage, withHiddenLabel: true)
                 }
-            } failure: { [weak self = self] _ in
+            } failure: { @Sendable [weak self = self] _ in
                 Task { @MainActor in
                     // Guard against cell reuse
                     guard let self, self.imageURL == expectedURL else { return }
