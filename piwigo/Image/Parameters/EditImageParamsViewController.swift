@@ -232,7 +232,7 @@ final class EditImageParamsViewController: UIViewController
     
     deinit {
         #if DEBUG
-        debugPrint("EditImageParamsViewController of \(images.count) image(s) is being deinitialized.")
+        debugPrint("EditImageParamsViewController is being deinitialized.")
         #endif
         // Unregister all observers
         NotificationCenter.default.removeObserver(self)
@@ -491,10 +491,12 @@ final class EditImageParamsViewController: UIViewController
         
         // Update image info on server
         /// The cache will be updated by the parent view controller.
+        /// The dictionary only holds strings and numbers, and is not modified after being sent.
+        nonisolated(unsafe) let params = paramsDict
         Task {
             do throws(PwgKitError) {
                 // Set image properties
-                try await JSONManager.shared.setInfos(with: paramsDict)
+                try await JSONManager.shared.setInfos(with: params)
                 
                 await MainActor.run {
                     // Update cache
