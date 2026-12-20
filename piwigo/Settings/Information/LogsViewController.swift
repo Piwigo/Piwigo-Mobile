@@ -12,7 +12,7 @@ import UIKit
 import PwgKit
 import PwgUIKit
 
-class LogsViewController: UIViewController {
+final class LogsViewController: UIViewController {
     
     @IBOutlet weak var category: UILabel!
     @IBOutlet weak var versionLabel: UILabel!
@@ -129,7 +129,7 @@ class LogsViewController: UIViewController {
 
 
 // MARK: - UIActivityItemSource
-extension LogsViewController: UIActivityItemSource
+extension LogsViewController: @MainActor UIActivityItemSource
 {
     func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
         // No needd to put a long string here, only to determine that we want to share a string.
