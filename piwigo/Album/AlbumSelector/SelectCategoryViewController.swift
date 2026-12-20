@@ -46,7 +46,7 @@ final class SelectCategoryViewController: UIViewController {
 
     var wantedAction: pwgCategorySelectAction = .none  // Action to perform after category selection
     var selectedCategoryId = Int32.min
-    var updateOperations = [BlockOperation]()
+    var updateOperations = [@MainActor () -> Void]()
     var userData: UserProperties!
 
 

@@ -100,20 +100,22 @@ extension SelectCategoryViewController: @MainActor NSFetchedResultsControllerDel
         case .insert:
             guard var newIndexPath = newIndexPath else { return }
             if hasAlbumsInSection1 { newIndexPath.section = 1 }
-            updateOperations.append( BlockOperation { [weak self] in
+            let insertIndexPath = newIndexPath
+            updateOperations.append({ [weak self] in
                 #if DEBUG
-                debugPrint("••> Insert category item at \(newIndexPath)")
+                debugPrint("••> Insert category item at \(insertIndexPath)")
                 #endif
-                self?.categoriesTableView?.insertRows(at: [newIndexPath], with: .automatic)
+                self?.categoriesTableView?.insertRows(at: [insertIndexPath], with: .automatic)
             })
         case .update:
             guard var indexPath = indexPath else { return }
             if hasAlbumsInSection1 { indexPath.section = 1 }
-            updateOperations.append( BlockOperation {  [weak self] in
+            let updateIndexPath = indexPath
+            updateOperations.append({ [weak self] in
                 #if DEBUG
-                debugPrint("••> Update category item at \(indexPath)")
+                debugPrint("••> Update category item at \(updateIndexPath)")
                 #endif
-                self?.categoriesTableView?.reloadRows(at: [indexPath], with: .automatic)
+                self?.categoriesTableView?.reloadRows(at: [updateIndexPath], with: .automatic)
             })
         case .move:
             guard var indexPath = indexPath,  var newIndexPath = newIndexPath else { return }
@@ -121,20 +123,22 @@ extension SelectCategoryViewController: @MainActor NSFetchedResultsControllerDel
                 indexPath.section = 1
                 newIndexPath.section = 1
             }
-            updateOperations.append( BlockOperation { [weak self] in
+            let fromIndexPath = indexPath, toIndexPath = newIndexPath
+            updateOperations.append({ [weak self] in
                 #if DEBUG
-                debugPrint("••> Move category item from \(indexPath) to \(newIndexPath)")
+                debugPrint("••> Move category item from \(fromIndexPath) to \(toIndexPath)")
                 #endif
-                self?.categoriesTableView?.moveRow(at: indexPath, to: newIndexPath)
+                self?.categoriesTableView?.moveRow(at: fromIndexPath, to: toIndexPath)
             })
         case .delete:
             guard var indexPath = indexPath else { return }
             if hasAlbumsInSection1 { indexPath.section = 1 }
-            updateOperations.append( BlockOperation { [weak self] in
+            let deleteIndexPath = indexPath
+            updateOperations.append({ [weak self] in
                 #if DEBUG
-                debugPrint("••> Delete category item at \(indexPath)")
+                debugPrint("••> Delete category item at \(deleteIndexPath)")
                 #endif
-                self?.categoriesTableView?.deleteRows(at: [indexPath], with: .automatic)
+                self?.categoriesTableView?.deleteRows(at: [deleteIndexPath], with: .automatic)
             })
         @unknown default:
             #if DEBUG
@@ -152,7 +156,7 @@ extension SelectCategoryViewController: @MainActor NSFetchedResultsControllerDel
 
         // Perform all updates
         categoriesTableView?.performBatchUpdates { [weak self] in
-            self?.updateOperations.forEach { $0.start() }
+            self?.updateOperations.forEach { $0() }
         }
     }
 }
