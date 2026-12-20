@@ -114,7 +114,8 @@ extension LocalImagesViewController: UICollectionViewDataSourcePrefetching
     func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) {
         let indices = indexPaths.map { getImageIndex(for: $0) }
         let assets = PhotoLibraryAssets(fetchedImages)
-        let cache = assetCache
+        /// NSCache is thread-safe.
+        nonisolated(unsafe) let cache = assetCache
         Task.detached(priority: .userInitiated) {
             for index in indices where index < assets.count {
                 autoreleasepool {
