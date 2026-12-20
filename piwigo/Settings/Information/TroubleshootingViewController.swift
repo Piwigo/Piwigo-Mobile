@@ -15,7 +15,7 @@ import PwgCacheKit
 import PwgUploadKit
 import PwgUIKit
 
-class TroubleshootingViewController: UIViewController {
+final class TroubleshootingViewController: UIViewController {
     
     @IBOutlet private weak var piwigoLogo: UIImageView!
     @IBOutlet private weak var versionLabel: UILabel!
@@ -166,7 +166,11 @@ class TroubleshootingViewController: UIViewController {
             let otherCategories = logsByCategory.keys
                 .filter({ orderedCategories.contains($0) == false }).sorted()
             pwgLogs.append(contentsOf: otherCategories.compactMap { logsByCategory[$0] })
-            self.pwgLogs = pwgLogs
+            
+            // The table reads the logs on the main thread, before the completion block reloads it
+            DispatchQueue.main.async { [pwgLogs] in
+                self.pwgLogs = pwgLogs
+            }
         }
         getLogs.completionBlock = {
             DispatchQueue.main.async {
@@ -178,18 +182,24 @@ class TroubleshootingViewController: UIViewController {
         
         // Operation for retrieving invalid JSON data
         let getJSONfiles = BlockOperation {
-            let tmpURL = self.fm.temporaryDirectory
+            let fm = FileManager.default
+            let tmpURL = fm.temporaryDirectory
+            var JSONfiles = [URL]()
             do {
-                let allFiles = try self.fm.contentsOfDirectory(at: tmpURL, includingPropertiesForKeys: [.fileSizeKey],
-                                                               options: .skipsHiddenFiles)
-                self.JSONfiles = allFiles.filter({$0.lastPathComponent.hasPrefix(JSONprefix)})
+                let allFiles = try fm.contentsOfDirectory(at: tmpURL, includingPropertiesForKeys: [.fileSizeKey],
+                                                          options: .skipsHiddenFiles)
+                JSONfiles = allFiles.filter({$0.lastPathComponent.hasPrefix(JSONprefix)})
                     .sorted(by: {$0.lastPathComponent < $1.lastPathComponent})
             }
             catch {
                 #if DEBUG
                 debugPrint("!!! Could not retrieve content of temporary directory. !!!")
                 #endif
-                self.JSONfiles = []
+            }
+            
+            // The table reads the files on the main thread, before the completion block reloads it
+            DispatchQueue.main.async { [JSONfiles] in
+                self.JSONfiles = JSONfiles
             }
         }
         getJSONfiles.completionBlock = {
