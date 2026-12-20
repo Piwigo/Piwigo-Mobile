@@ -28,9 +28,13 @@ final class AlbumDescCollectionViewCell: AlbumCollectionViewCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        // Pages are rounded on their outer corners only
-        leftPage.layer.maskedCorners = [.layerMinXMinYCorner, .layerMinXMaxYCorner]
-        rightPage.layer.maskedCorners = [.layerMaxXMinYCorner, .layerMaxXMaxYCorner]
+        
+        // Nibs are loaded on the main thread, but awakeFromNib() is not isolated
+        MainActor.assumeIsolated {
+            // Pages are rounded on their outer corners only
+            leftPage.layer.maskedCorners = [.layerMinXMinYCorner, .layerMinXMaxYCorner]
+            rightPage.layer.maskedCorners = [.layerMaxXMinYCorner, .layerMaxXMaxYCorner]
+        }
     }
 
     /// The thumbnail adopts the width of AlbumCollectionViewCell cells so that
