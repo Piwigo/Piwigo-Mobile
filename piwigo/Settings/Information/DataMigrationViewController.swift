@@ -141,7 +141,7 @@ final class DataMigrationViewController: UIViewController {
                 UIApplication.shared.isIdleTimerDisabled = false
                 defer { self.endBackgroundTaskIfActive() }
                 
-                guard let appDelegate = UIApplication.shared.delegate as? AppDelegate
+                guard let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate
                 else { return }
                 
                 // Get all scenes
@@ -335,7 +335,7 @@ final class DataMigrationViewController: UIViewController {
             // Scheduled on the main run loop
             MainActor.assumeIsolated {
                 let timeRemaining = UIApplication.shared.backgroundTimeRemaining
-                let secondsRemaining = String(format: "%.1f s remaining", timeRemaining)
+                let secondsRemaining = unsafe String(format: "%.1f s remaining", timeRemaining)
                 #if DEBUG
                 debugPrint("Data Migration: App is backgrounded - \(secondsRemaining)")
                 #endif

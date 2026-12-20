@@ -117,7 +117,7 @@ final class SelectCategoryViewController: UIViewController {
         let albums = NSFetchedResultsController(fetchRequest: fetchRecentAlbumsRequest,
                                                 managedObjectContext: mainContext,
                                                 sectionNameKeyPath: nil, cacheName: nil)
-        albums.delegate = self
+        unsafe albums.delegate = self
         return albums
     }()
 
@@ -156,7 +156,7 @@ final class SelectCategoryViewController: UIViewController {
         let albums = NSFetchedResultsController(fetchRequest: fetchAlbumsRequest,
                                                 managedObjectContext: mainContext,
                                                 sectionNameKeyPath: nil, cacheName: nil)
-        albums.delegate = self
+        unsafe albums.delegate = self
         return albums
     }()
 
@@ -536,12 +536,12 @@ final class SelectCategoryViewController: UIViewController {
                                  text: String(localized: "setDefaultCategory_select", comment: "Please select an album or sub-album which will become the new root album."))
 
         case .moveAlbum:
-            headerView.configure(width: min(tableWidth, pwgPadSubViewWidth),
+            unsafe headerView.configure(width: min(tableWidth, pwgPadSubViewWidth),
                                  text: String(format: String(localized: "moveCategory_select", comment:"Please select an album or sub-album to move album \"%@\" into."), inputAlbum.name))
 
         case .setAlbumThumbnail:
             let title = inputImages.first?.titleStr ?? ""
-            headerView.configure(width: min(tableWidth, pwgPadSubViewWidth),
+            unsafe headerView.configure(width: min(tableWidth, pwgPadSubViewWidth),
                                  text: String(format: String(localized: "categorySelection_setThumbnail", comment:"Please select the album which will use the photo \"%@\" as a thumbnail."), title.isEmpty ? inputImages.first?.fileName ?? "-?-" : title))
 
         case .setAutoUploadAlbum:
@@ -550,12 +550,12 @@ final class SelectCategoryViewController: UIViewController {
             
         case .copyImage:
             let title = inputImages.first?.titleStr ?? ""
-            headerView.configure(width: min(tableWidth, pwgPadSubViewWidth),
+            unsafe headerView.configure(width: min(tableWidth, pwgPadSubViewWidth),
                                  text: String(format: String(localized: "copySingleImage_selectAlbum", comment:"Please, select the album in which you wish to copy the photo \"%@\"."), title.isEmpty ? inputImages.first?.fileName ?? "-?-" : title))
 
         case .moveImage:
             let title = inputImages.first?.titleStr ?? ""
-            headerView.configure(width: min(tableWidth, pwgPadSubViewWidth),
+            unsafe headerView.configure(width: min(tableWidth, pwgPadSubViewWidth),
                                  text: String(format: String(localized: "moveSingleImage_selectAlbum", comment:"Please, select the album in which you wish to move the photo \"%@\"."), title.isEmpty ? inputImages.first?.fileName ?? "-?-" : title))
 
         case .copyImages:

@@ -72,7 +72,7 @@ extension UploadQueueViewController: UITableViewDelegate
         let cancel = UIContextualAction(style: .normal, title: nil,
                                         handler: { action, view, completionHandler in
             // Remove upload request from database
-            let savingContext = upload.managedObjectContext
+            let savingContext = unsafe upload.managedObjectContext
             savingContext?.delete(upload)
             savingContext?.saveIfNeeded()
             

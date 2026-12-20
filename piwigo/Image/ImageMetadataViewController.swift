@@ -500,7 +500,7 @@ final class ImageMetadataViewController: UITableViewController
     private func waitForMap(for coordinate: CLLocationCoordinate2D?) {
         // A map already rendered may not report anything again
         mapGeneration += 1
-        mapKey = coordinate.map { String(format: "%.4f,%.4f", $0.latitude, $0.longitude) }
+        mapKey = coordinate.map { unsafe String(format: "%.4f,%.4f", $0.latitude, $0.longitude) }
         isMapPending = mapKey != nil && Self.renderedMaps.contains(mapKey!) == false
         guard isMapPending else { return }
         let generation = mapGeneration
@@ -537,7 +537,7 @@ final class ImageMetadataViewController: UITableViewController
     /// Coordinates written with a decimal point whatever the language of the user
     private var coordinateString: String {
         guard let coordinate = coordinate else { return "" }
-        return String(format: "%.6f, %.6f", coordinate.latitude, coordinate.longitude)
+        return unsafe String(format: "%.6f, %.6f", coordinate.latitude, coordinate.longitude)
     }
 
     /// Coordinates written for the user, with the number of digits of the GPS precision

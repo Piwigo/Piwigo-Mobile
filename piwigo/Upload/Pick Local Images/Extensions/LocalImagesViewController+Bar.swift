@@ -42,7 +42,7 @@ extension LocalImagesViewController {
             
             // Subtitle
             if hasSelectedImages {
-                let subtitle = nberOfSelectedImages == 1
+                let subtitle = unsafe nberOfSelectedImages == 1
                     ? String(localized: "selectImageSelected", comment: "1 Photo Selected")
                     : String(format:String(localized: "selectImagesSelected", comment: "%@ Photos Selected"), NSNumber(value: nberOfSelectedImages))
                 navigationItem.subtitle = subtitle
@@ -123,7 +123,7 @@ extension LocalImagesViewController {
                     numberFormatter.numberStyle = NumberFormatter.Style.decimal
                     nberPhotosStr = numberFormatter.string(from: NSNumber(value: nberOfSelectedImages)) ?? String(nberOfSelectedImages)
                 }
-                subtitle = String(format: String(localized: "selectImagesSelected", comment: "%@ Photos Selected"), nberPhotosStr)
+                subtitle = unsafe String(format: String(localized: "selectImagesSelected", comment: "%@ Photos Selected"), nberPhotosStr)
             default:
                 subtitle = ""
             }

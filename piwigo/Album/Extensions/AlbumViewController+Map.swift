@@ -300,7 +300,7 @@ final class AlbumMapViewController: UIViewController
         fetchRequest.fetchBatchSize = 200
         images = NSFetchedResultsController(fetchRequest: fetchRequest, managedObjectContext: mainContext,
                                             sectionNameKeyPath: nil, cacheName: nil)
-        images.delegate = self
+        unsafe images.delegate = self
         try? images.performFetch()
         updateAnnotations()
 
@@ -642,8 +642,8 @@ final class AlbumMapViewController: UIViewController
 
         UIView.animate(withDuration: 0.3) { banner.alpha = 1 }
         // VoiceOver users hear the message, and get more time before it disappears
-        UIAccessibility.post(notification: .announcement, argument: message)
-        let delay: TimeInterval = UIAccessibility.isVoiceOverRunning ? 10 : 5
+        unsafe UIAccessibility.post(notification: .announcement, argument: message)
+        let delay: TimeInterval = unsafe UIAccessibility.isVoiceOverRunning ? 10 : 5
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             self?.hideLocatingBanner()
         }

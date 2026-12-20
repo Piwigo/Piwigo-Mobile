@@ -496,7 +496,7 @@ final class EditImageParamsViewController: UIViewController
         Task {
             do throws(PwgKitError) {
                 // Set image properties
-                try await JSONManager.shared.setInfos(with: params)
+                unsafe try await JSONManager.shared.setInfos(with: params)
                 
                 await MainActor.run {
                     // Update cache

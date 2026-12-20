@@ -178,7 +178,7 @@ extension ClearClipboardViewController: UITableViewDelegate {
     
     // MARK: - Header
     private func getContentOfHeader() -> (String, String) {
-        let title = String(format: "%@\n", String(localized: "settings_clearClipboard", comment: "Clear Clipboard"))
+        let title = unsafe String(format: "%@\n", String(localized: "settings_clearClipboard", comment: "Clear Clipboard"))
         let text = String(localized: "settings_clearClipboardInfo", comment: "Please select the delay after which the clipboard will be cleared.")
         return (title, text)
     }

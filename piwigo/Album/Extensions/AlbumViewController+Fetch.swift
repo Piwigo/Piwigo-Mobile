@@ -485,7 +485,7 @@ extension AlbumViewController
             buttonSelector = #selector(hideLoadingAndCloseSession)
         }
         else if detail.isEmpty {
-            detail = String(format: "%ld", (error as NSError?)?.code ?? 0)
+            detail = unsafe String(format: "%ld", (error as NSError?)?.code ?? 0)
         }
         navigationController?.showHUD(
             withTitle: title, detail: detail, minWidth: 240,

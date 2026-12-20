@@ -46,7 +46,7 @@ final class AlbumRenaming: NSObject
     @MainActor
     func displayAlert(completion: @escaping (Bool) -> Void)
     {
-        renameAlert = UIAlertController(
+        renameAlert = unsafe UIAlertController(
             title: String(localized: "renameCategory_title", comment: "Rename Album"),
             message: String(format: "%@ (%@):", String(localized: "renameCategory_message", comment: "Enter a new name for this album"), album.name),
             preferredStyle: .alert)

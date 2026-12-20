@@ -64,7 +64,7 @@ extension AppDelegate
             /// BGTask isn't Sendable, but its expiration handler and completion may be set and called from any thread.
             nonisolated(unsafe) let uncheckedTask = task
             Task(priority: .utility) { @UploadManagerActor in
-                UploadManager.shared.handleNextUpload(task: uncheckedTask)
+                unsafe UploadManager.shared.handleNextUpload(task: uncheckedTask)
             }
         }
     }
@@ -87,7 +87,7 @@ extension AppDelegate
             /// BGTask isn't Sendable, but its expiration handler and completion may be set and called from any thread.
             nonisolated(unsafe) let uncheckedTask = task
             Task(priority: .utility) { @UploadManagerActor in
-                UploadManager.shared.handleContinuedUpload(task: uncheckedTask)
+                unsafe UploadManager.shared.handleContinuedUpload(task: uncheckedTask)
             }
         }
     }

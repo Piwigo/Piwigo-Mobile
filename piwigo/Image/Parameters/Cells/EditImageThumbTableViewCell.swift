@@ -171,7 +171,7 @@ extension EditImageThumbTableViewCell: UIScrollViewDelegate
             page = floor(proposedPage + 1)
         }
 
-        targetContentOffset.pointee = CGPoint(x: cellWidth * page,
+        unsafe targetContentOffset.pointee = unsafe CGPoint(x: cellWidth * page,
                                               y: targetContentOffset.pointee.y)
     }
 }

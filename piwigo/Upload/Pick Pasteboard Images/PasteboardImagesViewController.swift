@@ -47,7 +47,7 @@ final class PasteboardImagesViewController: UIViewController, UIScrollViewDelega
                                                  managedObjectContext: mainContext,
                                                  sectionNameKeyPath: nil,
                                                  cacheName: nil)
-        uploads.delegate = self
+        unsafe uploads.delegate = self
         return uploads
     }()
     

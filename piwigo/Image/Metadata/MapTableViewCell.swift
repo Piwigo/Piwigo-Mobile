@@ -72,7 +72,7 @@ final class MapTableViewCell: UITableViewCell
 
         // Same map as the one shown?
         let isDark = traitCollection.userInterfaceStyle == .dark
-        let key = String(format: "%.5f,%.5f,%.0fx%.0f,%.0f,%d", coordinate.latitude, coordinate.longitude,
+        let key = unsafe String(format: "%.5f,%.5f,%.0fx%.0f,%.0f,%d", coordinate.latitude, coordinate.longitude,
                          size.width, size.height, traitCollection.displayScale, isDark ? 1 : 0)
         guard key != snapshotKey else { return }
         snapshotKey = key

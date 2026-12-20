@@ -370,7 +370,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             do {
                 let tmpDirectory = try fm.contentsOfDirectory(atPath: NSTemporaryDirectory())
                 for file in tmpDirectory {
-                    let path = String(format: "%@%@", NSTemporaryDirectory(), file)
+                    let path = unsafe String(format: "%@%@", NSTemporaryDirectory(), file)
                     let attrs = try fm.attributesOfItem(atPath: path)
                     if let fileCreationDate = attrs[FileAttributeKey.creationDate] as? Date,
                        (fileCreationDate.timeIntervalSinceReferenceDate + k1WeekInDays < Date.timeIntervalSinceReferenceDate) || immediately {
@@ -429,7 +429,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         guard let appBuildString = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String else { return }
         
         // Create the version number
-        let versionNumberInSettings = String(format: "%@ (%@)", appVersionString, appBuildString)
+        let versionNumberInSettings = unsafe String(format: "%@ (%@)", appVersionString, appBuildString)
         
         // Set the build date and version number in the settings bundle reflected in app settings.
         defaults.setValue(versionNumberInSettings, forKey: "version_prefs")
@@ -443,7 +443,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         /// does not request the passcode until it is put into the background.
         if privacyView == nil,
            let frame = window?.frame {
-            if UIAccessibility.isReduceTransparencyEnabled {
+            if unsafe UIAccessibility.isReduceTransparencyEnabled {
                  // Settings ▸ Accessibility ▸ Display & Text Size ▸ Reduce Transparency is enabled
                  let storyboard = UIStoryboard(name: "LaunchScreen", bundle: nil)
                  let initialViewController = storyboard.instantiateInitialViewController()
@@ -489,7 +489,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // First check if we have the needed hardware support
         var error: NSError?
         let policy = LAPolicy.deviceOwnerAuthenticationWithBiometrics
-        if context.canEvaluatePolicy(policy, error: &error) {
+        if unsafe context.canEvaluatePolicy(policy, error: &error) {
             // Exploit TouchID or FaceID
             self.isAuthenticatingWithBiometrics = true
             context.evaluatePolicy(policy, localizedReason: Localized.biometricsReason) { success, error in

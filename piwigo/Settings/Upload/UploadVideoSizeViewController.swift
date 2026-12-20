@@ -119,7 +119,7 @@ extension UploadVideoSizeViewController: UITableViewDataSource
             cell.configure(with: title, detail: "")
         default:
             let maxPixels = pwgVideoMaxSizes(rawValue: Int16(indexPath.row))!.pixels
-            let detail = String(format: "(%ld px)", maxPixels)
+            let detail = unsafe String(format: "(%ld px)", maxPixels)
             cell.configure(with: title, detail: detail)
         }
         return cell
@@ -132,7 +132,7 @@ extension UploadVideoSizeViewController: UITableViewDelegate
 {
     // MARK: - UITableView - Header
     private func getContentOfHeader() -> (String, String) {
-        let title = String(format: "%@\n", String(localized: "UploadVideoSize_title", comment: "Max Video Size"))
+        let title = unsafe String(format: "%@\n", String(localized: "UploadVideoSize_title", comment: "Max Video Size"))
         let text = String(localized: "UploadVideoSize_header", comment: "Please select the maximum size of the videos which will be uploaded.")
         return (title, text)
     }
@@ -167,7 +167,7 @@ extension UploadVideoSizeViewController: UITableViewDelegate
     private func getContentOfFooter() -> String {
         let resolution = UIDevice.current.modelVideoCapabilities
         if resolution.isEmpty { return "" }
-        return String(format: "%@ %@.", String(localized: "UploadVideoSize_resolution", comment: "Built-in cameras maximum specifications:"), resolution)
+        return unsafe String(format: "%@ %@.", String(localized: "UploadVideoSize_resolution", comment: "Built-in cameras maximum specifications:"), resolution)
     }
 
     func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {

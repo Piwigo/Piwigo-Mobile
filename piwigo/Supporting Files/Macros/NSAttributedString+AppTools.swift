@@ -34,7 +34,7 @@ extension NSAttributedString {
         let mutableString = NSMutableAttributedString(attributedString: self)
         let range = NSRange(location: 0, length: mutableString.length)
         
-        mutableString.enumerateAttribute(.foregroundColor, in: range, options: []) { value, range, _ in
+        unsafe mutableString.enumerateAttribute(.foregroundColor, in: range, options: []) { value, range, _ in
             
             if let originalColor = value as? UIColor {
                 // Adjust the original color for better contrast

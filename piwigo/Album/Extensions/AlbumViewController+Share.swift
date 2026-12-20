@@ -286,7 +286,7 @@ extension AlbumViewController: ShareImageActivityItemProviderDelegate
                                                         withTitle title: String) {
         // Show HUD to let the user know the image is being downloaded in the background.
         let total = presentedViewController?.view.tag ?? 1
-        let detail = total > 1 ? String(format: "%d / %d", total - selectedImages.count + 1, total) : nil
+        let detail = unsafe total > 1 ? String(format: "%d / %d", total - selectedImages.count + 1, total) : nil
         if presentedViewController?.isShowingHUD() ?? false {
             presentedViewController?.updateHUD(title: title, detail: detail)
         } else {

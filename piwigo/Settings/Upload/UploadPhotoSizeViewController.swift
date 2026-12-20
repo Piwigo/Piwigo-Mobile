@@ -118,7 +118,7 @@ extension UploadPhotoSizeViewController: UITableViewDataSource
             cell.configure(with: title, detail: "")
         default:
             let maxPixels = pwgPhotoMaxSizes(rawValue: Int16(indexPath.row))!.pixels
-            let detail = String(format: "(%ld px)", maxPixels)
+            let detail = unsafe String(format: "(%ld px)", maxPixels)
             cell.configure(with: title, detail: detail)
         }
         return cell
@@ -131,7 +131,7 @@ extension UploadPhotoSizeViewController: UITableViewDelegate
 {
     // MARK: - Header
     private func getContentOfHeader() -> (String, String) {
-        let title = String(format: "%@\n", String(localized: "UploadPhotoSize_title", comment: "Max Photo Size"))
+        let title = unsafe String(format: "%@\n", String(localized: "UploadPhotoSize_title", comment: "Max Photo Size"))
         let text = String(localized: "UploadPhotoSize_header", comment: "Please select the maximum size of the photos which will be uploaded.")
         return (title, text)
     }
@@ -166,7 +166,7 @@ extension UploadPhotoSizeViewController: UITableViewDelegate
     private func getContentOfFooter() -> String {
         let resolution = UIDevice.current.modelPhotoResolution
         if resolution.isEmpty { return "" }
-        return String(format: "%@ %@.", String(localized: "UploadPhotoSize_resolution", comment: "Built-in cameras maximum resolution:"), resolution)
+        return unsafe String(format: "%@ %@.", String(localized: "UploadPhotoSize_resolution", comment: "Built-in cameras maximum resolution:"), resolution)
     }
 
     func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {

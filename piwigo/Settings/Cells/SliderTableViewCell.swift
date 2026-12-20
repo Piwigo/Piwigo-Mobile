@@ -76,7 +76,7 @@ final class SliderTableViewCell: UITableViewCell {
             indexOfPeriod = min(indexOfPeriod, ServerVars.shared.recentPeriodList.count - 1)
             indexOfPeriod = max(0, indexOfPeriod)
             slider.value = Float(indexOfPeriod)
-            sliderValue.text = String(format: (valueSuffix ?? ""), String(ServerVars.shared.recentPeriodList[indexOfPeriod]))
+            sliderValue.text = unsafe String(format: (valueSuffix ?? ""), String(ServerVars.shared.recentPeriodList[indexOfPeriod]))
         }
         else {
             let quotient = (value / incrementSliderBy).rounded(.towardZero) * incrementSliderBy

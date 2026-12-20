@@ -381,7 +381,7 @@ final class ShareUtilities {
     static func dimensions(of size: CGSize?) -> String {
         guard let size = size, size.width > 1, size.height > 1
         else { return "" }
-        return String(format: "%d × %d", Int(size.width), Int(size.height))
+        return unsafe String(format: "%d × %d", Int(size.width), Int(size.height))
     }
     
     // Returns the URL of the image/video/PDF file stored in /tmp before sharing

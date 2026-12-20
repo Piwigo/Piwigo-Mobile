@@ -62,7 +62,7 @@ final class UploadQueueViewController: UIViewController {
                                                  managedObjectContext: self.mainContext,
                                                  sectionNameKeyPath: "requestSectionKey",
                                                  cacheName: "org.piwigo.frgd.pendingUploads")
-        uploads.delegate = self
+        unsafe uploads.delegate = self
         return uploads
     }()
     
@@ -259,7 +259,7 @@ final class UploadQueueViewController: UIViewController {
         // Title
         var nberOfImagesInQueue = 0
         nberOfImagesInQueue = diffableDataSource.snapshot().numberOfItems
-        title = nberOfImagesInQueue > 1
+        title = unsafe nberOfImagesInQueue > 1
         ? String(format: "%ld %@", nberOfImagesInQueue, String(localized: "severalImages", comment: "Photos"))
         : String(format: "%ld %@", nberOfImagesInQueue, String(localized: "singleImage", comment: "Photo"))
         
@@ -294,7 +294,7 @@ final class UploadQueueViewController: UIViewController {
         if let _ = diffableDataSource.snapshot().indexOfSection(SectionKeys.Section2.rawValue) {
             let failedUploads = diffableDataSource.snapshot().numberOfItems(inSection: SectionKeys.Section2.rawValue)
             if failedUploads > 0 {
-                let titleResume = failedUploads > 1 ? String(format: String(localized: "imageUploadResumeSeveral", comment: "Resume %@ Failed Uploads"), NumberFormatter.localizedString(from: NSNumber(value: failedUploads), number: .decimal)) : String(localized: "imageUploadResumeSingle", comment: "Resume Failed Upload")
+                let titleResume = unsafe failedUploads > 1 ? String(format: String(localized: "imageUploadResumeSeveral", comment: "Resume %@ Failed Uploads"), NumberFormatter.localizedString(from: NSNumber(value: failedUploads), number: .decimal)) : String(localized: "imageUploadResumeSingle", comment: "Resume Failed Upload")
                 let resumeAction = UIAlertAction(title: titleResume, style: .default, handler: { action in
                     Task(priority: .utility) { @UploadManagerActor in
                         // Get Upload URI strings of active transfers
@@ -313,7 +313,7 @@ final class UploadQueueViewController: UIViewController {
         if let _ = diffableDataSource.snapshot().indexOfSection(SectionKeys.Section1.rawValue) {
             let impossibleUploads = diffableDataSource.snapshot().numberOfItems(inSection: SectionKeys.Section1.rawValue)
             if impossibleUploads > 0 {
-                let titleClear = impossibleUploads > 1 ? String(format: String(localized: "imageUploadClearFailedSeveral", comment: "Clear %@ Failed"), NumberFormatter.localizedString(from: NSNumber(value: impossibleUploads), number: .decimal)) : String(localized: "imageUploadClearFailedSingle", comment: "Clear 1 Failed")
+                let titleClear = unsafe impossibleUploads > 1 ? String(format: String(localized: "imageUploadClearFailedSeveral", comment: "Clear %@ Failed"), NumberFormatter.localizedString(from: NSNumber(value: impossibleUploads), number: .decimal)) : String(localized: "imageUploadClearFailedSingle", comment: "Clear 1 Failed")
                 let clearAction = UIAlertAction(title: titleClear, style: .default, handler: { [weak self] action in
                     guard let self else { return }
                     // Delete uploads

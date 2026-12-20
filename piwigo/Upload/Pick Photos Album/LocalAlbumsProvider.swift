@@ -351,7 +351,7 @@ struct LocalAlbumsFetch: Sendable {
         fetchOptions.fetchLimit = 1
         for fetchResult in fetchedAssetCollections {
             // Keep only non-empty albums
-            fetchResult.enumerateObjects { (collection, _, _) in
+            unsafe fetchResult.enumerateObjects { (collection, _, _) in
                 if includingEmptyAlbums ||
                     PHAsset.fetchAssets(in: collection, options: fetchOptions).count > 0 {
                     collections.append(collection)

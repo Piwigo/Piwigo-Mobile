@@ -24,7 +24,7 @@ extension UIViewController {
             } else if let navController = topViewController as? UINavigationController {
                 topViewController = navController.topViewController
             } else if let tabBarController = topViewController as? UITabBarController {
-                topViewController = tabBarController.selectedViewController
+                topViewController = unsafe tabBarController.selectedViewController
             } else {
                 // Handle any other third party container in `else if` if required
                 break

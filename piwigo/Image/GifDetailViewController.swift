@@ -222,13 +222,13 @@ final class GifDetailViewController: UIViewController
 
         // Animate the GIF image, frame by frame
         shouldStopAnimation = false
-        let status = CGAnimateImageAtURLWithBlock(fileURL as CFURL, nil) { [weak self] _, cgImage, stop in
+        let status = unsafe CGAnimateImageAtURLWithBlock(fileURL as CFURL, nil) { [weak self] _, cgImage, stop in
             guard let self else {
-                stop.pointee = true
+                unsafe stop.pointee = true
                 return
             }
             if self.shouldStopAnimation {
-                stop.pointee = true
+                unsafe stop.pointee = true
                 self.isAnimating = false
                 return
             }

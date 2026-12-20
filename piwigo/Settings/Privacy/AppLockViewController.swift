@@ -452,7 +452,7 @@ final class AppLockViewController: UIViewController {
             dismiss(animated: true) {
                 #if !EXTENSION
                 // Re-enable biometry for the next time
-                let appDelegate = UIApplication.shared.delegate as? AppDelegate
+                let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate
                 appDelegate?.didCancelBiometricsAuthentication = false
                 #endif
                 

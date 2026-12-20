@@ -642,9 +642,9 @@ extension ImageViewController {
         // The photo container is pinned to the edges of the view by the storyboard
         if let container = pageViewController?.view.superview {
             panel.containerBottom = view.constraints.first {
-                $0.firstItem === container && $0.firstAttribute == .bottom && $0.secondItem === view }
+                unsafe $0.firstItem === container && $0.firstAttribute == .bottom && $0.secondItem === view }
             panel.containerTrailing = view.constraints.first {
-                $0.firstItem === container && $0.firstAttribute == .trailing && $0.secondItem === view }
+                unsafe $0.firstItem === container && $0.firstAttribute == .trailing && $0.secondItem === view }
         }
 
         // Table presenting the metadata

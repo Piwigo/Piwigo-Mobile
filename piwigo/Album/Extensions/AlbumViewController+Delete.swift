@@ -172,7 +172,7 @@ extension AlbumViewController
 
         // Prepare parameters for removing the images/videos from the category
         let newImageCategories = categoryIds.map({"\($0)"}).joined(separator: ";")
-        let paramsDict = [
+        let paramsDict = unsafe [
             "image_id": String(format: "%d", imageData.pwgID),
             "categories": newImageCategories,
             "multiple_value_mode": "replace"

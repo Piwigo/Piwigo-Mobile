@@ -387,7 +387,7 @@ final class ShareVideoActivityItemProvider: UIActivityItemProvider, @unchecked S
         /// The progress and the status of an export session are meant to be read from any thread.
         nonisolated(unsafe) let polledSession = session
         progressPoller.setEventHandler { [weak self] in
-            self?.progressFraction = 0.75 + 0.25 * polledSession.progress
+            self?.progressFraction = unsafe 0.75 + 0.25 * polledSession.progress
         }
         progressPoller.resume()
 
@@ -399,7 +399,7 @@ final class ShareVideoActivityItemProvider: UIActivityItemProvider, @unchecked S
             // Handle export results
             /// The handler is called once the export is over, i.e. the status is never
             /// .exporting nor .waiting here.
-            switch polledSession.status {
+            switch unsafe polledSession.status {
             case .completed:
                 self.progressFraction = 1.0
 
@@ -411,7 +411,7 @@ final class ShareVideoActivityItemProvider: UIActivityItemProvider, @unchecked S
             default:
                 // Deletes temporary video files
                 do {
-                    try FileManager.default.removeItem(at: polledSession.outputURL!)
+                    unsafe try FileManager.default.removeItem(at: polledSession.outputURL!)
                 } catch {
                 }
 

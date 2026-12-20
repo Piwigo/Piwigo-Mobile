@@ -119,8 +119,8 @@ extension LocalImagesViewController: UICollectionViewDataSourcePrefetching
         Task.detached(priority: .userInitiated) {
             for index in indices where index < assets.count {
                 autoreleasepool {
-                    if cache.object(forKey: index as NSNumber) == nil {
-                        cache.setObject(assets.result.object(at: index), forKey: index as NSNumber)
+                    if unsafe cache.object(forKey: index as NSNumber) == nil {
+                        unsafe cache.setObject(assets.result.object(at: index), forKey: index as NSNumber)
                     }
                 }
             }

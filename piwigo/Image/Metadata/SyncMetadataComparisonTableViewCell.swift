@@ -167,7 +167,7 @@ extension SyncMetadataComparisonTableViewCell: UICollectionViewDelegateFlowLayou
         let snapDelta: CGFloat = offset > startingScrollingOffset.x ? 0.9 : 0.1
         let page = floor(proposedPage + snapDelta) == floor(proposedPage) ? floor(proposedPage) : floor(proposedPage + 1)
         let maxOffset = max(0, scrollView.contentSize.width - scrollView.bounds.width)
-        targetContentOffset.pointee = CGPoint(x: min(pageWidth * page, maxOffset), y: targetContentOffset.pointee.y)
+        unsafe targetContentOffset.pointee = unsafe CGPoint(x: min(pageWidth * page, maxOffset), y: targetContentOffset.pointee.y)
     }
 }
 

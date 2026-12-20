@@ -94,7 +94,7 @@ final class AutoUploadIntentHandler: NSObject, AutoUploadIntentHandling {
                 if uploadIDs.isEmpty {
                     // Inform user that the shortcut was executed with error
                     AutoUploadIntentHandler.logger.notice("No upload requests to process")
-                    completion(AutoUploadIntentResponse.success(photos: NSNumber(value: 0)))
+                    unsafe completion(AutoUploadIntentResponse.success(photos: NSNumber(value: 0)))
                     return
                 }
                 
@@ -116,14 +116,14 @@ final class AutoUploadIntentHandler: NSObject, AutoUploadIntentHandling {
 
                 // Inform user that the shortcut was executed with success
                 AutoUploadIntentHandler.logger.notice("\(uploadIDs.count) upload requests added")
-                completion(AutoUploadIntentResponse.success(photos: NSNumber(value: uploadIDs.count)))
+                unsafe completion(AutoUploadIntentResponse.success(photos: NSNumber(value: uploadIDs.count)))
             }
             catch {
                 // Inform user that the shortcut was executed with error
                 AutoUploadIntentHandler.logger.notice("Import of upload requests failed: \(error.localizedDescription)")
                 let msg = PwgKitError.uploadCreationError.localizedDescription
-                let errorMsg = String(format: "%@: %@", msg, error.localizedDescription)
-                completion(AutoUploadIntentResponse.failure(error: errorMsg))
+                let errorMsg = unsafe String(format: "%@: %@", msg, error.localizedDescription)
+                unsafe completion(AutoUploadIntentResponse.failure(error: errorMsg))
             }
         }
     }

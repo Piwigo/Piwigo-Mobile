@@ -343,9 +343,9 @@ extension EditImageDatePickerTableViewCell: UIPickerViewDelegate
         default:
             // Setup month numbers as two-digit strings based on calendar
             let monthCount = calendar.monthSymbols.count
-            let monthTwoDigits = (1...monthCount).map { String(format: "%02d", $0) }
+            let monthTwoDigits = (1...monthCount).map { unsafe String(format: "%02d", $0) }
             months = monthTwoDigits
-            years = yearNumbers.map { $0 % 100 }.map { String(format: "%02d", $0) }
+            years = yearNumbers.map { $0 % 100 }.map { unsafe String(format: "%02d", $0) }
         }
     }
     
@@ -400,7 +400,7 @@ final class PickerNote {
     init(in contentView: UIView, below view: UIView) {
         // The note is now at the bottom of the cell
         contentView.constraints.filter { constraint in
-            constraint.firstAttribute == .bottom && constraint.secondAttribute == .bottom &&
+            unsafe constraint.firstAttribute == .bottom && constraint.secondAttribute == .bottom &&
             ((constraint.firstItem === contentView && constraint.secondItem === view) ||
              (constraint.firstItem === view && constraint.secondItem === contentView))
         }.forEach { $0.isActive = false }

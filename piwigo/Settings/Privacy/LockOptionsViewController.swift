@@ -40,7 +40,7 @@ class LockOptionsViewController: UIViewController {
 
         // Evaluate biometrics policy
         var error: NSError?
-        _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+        _ = unsafe context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
         contextErrorMsg = error?.localizedDescription ?? ""
     }
     

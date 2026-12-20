@@ -183,11 +183,11 @@ extension AppDelegate
                 // Inform that the task is completed with success
                 success = true
                 let duration = Date.timeIntervalSinceReferenceDate - startTime
-                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' completed with success (\(nberOfImages) images of \(nberOfAlbums) albums in \(String(format: "%.1f", duration)) s).")
+                AppDelegate.logger.notice(unsafe "Background task '\(pwgBackgroundImageListingTask)' completed with success (\(nberOfImages) images of \(nberOfAlbums) albums in \(String(format: "%.1f", duration)) s).")
             }
             catch {
                 let duration = Date.timeIntervalSinceReferenceDate - startTime
-                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageListingTask)' failed after listing \(nberOfImages) images of \(nberOfAlbums) albums in \(String(format: "%.1f", duration)) s: \(error.localizedDescription)")
+                AppDelegate.logger.notice(unsafe "Background task '\(pwgBackgroundImageListingTask)' failed after listing \(nberOfImages) images of \(nberOfAlbums) albums in \(String(format: "%.1f", duration)) s: \(error.localizedDescription)")
             }
         }
     }

@@ -104,9 +104,9 @@ extension AlbumViewController {
             
             // Change image sorting
             sortOption = .albumDefault
-            images.delegate = nil
+            unsafe images.delegate = nil
             images = data.images(sortedBy: .albumDefault)
-            images.delegate = self
+            unsafe images.delegate = self
             updateCollectionAndMenu()
         })
         action.accessibilityIdentifier = "DefaultSort"
@@ -129,9 +129,9 @@ extension AlbumViewController {
                               state: .on, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .nameDescending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .nameDescending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         case .nameDescending:
@@ -140,9 +140,9 @@ extension AlbumViewController {
                               state: .on, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .nameAscending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .nameAscending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         default:
@@ -150,9 +150,9 @@ extension AlbumViewController {
                               identifier: actionId, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .nameAscending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .nameAscending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         }
@@ -177,9 +177,9 @@ extension AlbumViewController {
                               state: .on, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .dateCreatedDescending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .dateCreatedDescending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         case .dateCreatedDescending:
@@ -188,9 +188,9 @@ extension AlbumViewController {
                               state: .on, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .dateCreatedAscending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .dateCreatedAscending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         default:
@@ -198,9 +198,9 @@ extension AlbumViewController {
                               identifier: actionId, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .dateCreatedDescending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .dateCreatedDescending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         }
@@ -225,9 +225,9 @@ extension AlbumViewController {
                               state: .on, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .datePostedDescending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .datePostedDescending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         case .datePostedDescending:
@@ -236,9 +236,9 @@ extension AlbumViewController {
                               state: .on, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .datePostedAscending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .datePostedAscending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         default:
@@ -246,9 +246,9 @@ extension AlbumViewController {
                               identifier: actionId, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .datePostedDescending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .datePostedDescending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         }
@@ -273,9 +273,9 @@ extension AlbumViewController {
                               state: .on, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .ratingScoreDescending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .ratingScoreDescending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         case .ratingScoreDescending:
@@ -284,9 +284,9 @@ extension AlbumViewController {
                               state: .on, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .ratingScoreAscending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .ratingScoreAscending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         default:
@@ -294,9 +294,9 @@ extension AlbumViewController {
                               identifier: actionId, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .ratingScoreDescending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .ratingScoreDescending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         }
@@ -321,9 +321,9 @@ extension AlbumViewController {
                               state: .on, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .visitsDescending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .visitsDescending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         case .visitsDescending:
@@ -332,9 +332,9 @@ extension AlbumViewController {
                               state: .on, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .visitsAscending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .visitsAscending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         default:
@@ -342,9 +342,9 @@ extension AlbumViewController {
                               identifier: actionId, handler: { [weak self] action in
                 guard let self else { return }
                 sortOption = .visitsDescending
-                images.delegate = nil
+                unsafe images.delegate = nil
                 images = data.images(sortedBy: .visitsDescending)
-                images.delegate = self
+                unsafe images.delegate = self
                 updateCollectionAndMenu()
             })
         }
@@ -370,9 +370,9 @@ extension AlbumViewController {
             
             // Change image sorting
             sortOption = .rankAscending
-            images.delegate = nil
+            unsafe images.delegate = nil
             images = data.images(sortedBy: .rankAscending)
-            images.delegate = self
+            unsafe images.delegate = self
             let shouldFetch = images.fetchedObjects?.first(where: {$0.rankManual == Int64.min}) != nil
             updateCollectionAndMenu(afterFetchingRanks: shouldFetch)
         })
@@ -398,9 +398,9 @@ extension AlbumViewController {
             
             // Change image sorting
             sortOption = .random
-            images.delegate = nil
+            unsafe images.delegate = nil
             images = data.images(sortedBy: .random)
-            images.delegate = self
+            unsafe images.delegate = self
             let shouldFetch = images.fetchedObjects?.first(where: {$0.rankRandom == Int64.min}) != nil
             updateCollectionAndMenu(afterFetchingRanks: shouldFetch)
         })
@@ -441,9 +441,9 @@ extension AlbumViewController {
             if isActive { return }
             
             // Change image grouping
-            images.delegate = nil
+            unsafe images.delegate = nil
             images = data.images(groupedBy: .day)
-            images.delegate = self
+            unsafe images.delegate = self
             updateCollectionAndMenu()
         })
         action.accessibilityIdentifier = "groupByDay"
@@ -461,9 +461,9 @@ extension AlbumViewController {
             if isActive { return }
             
             // Change image grouping
-            images.delegate = nil
+            unsafe images.delegate = nil
             images = data.images(groupedBy: .week)
-            images.delegate = self
+            unsafe images.delegate = self
             updateCollectionAndMenu()
         })
         action.accessibilityIdentifier = "groupByWeek"
@@ -481,9 +481,9 @@ extension AlbumViewController {
             if isActive { return }
             
             // Should image grouping be changed?
-            images.delegate = nil
+            unsafe images.delegate = nil
             images = data.images(groupedBy: .month)
-            images.delegate = self
+            unsafe images.delegate = self
             updateCollectionAndMenu()
         })
         action.accessibilityIdentifier = "groupByMonth"
@@ -501,9 +501,9 @@ extension AlbumViewController {
             if isActive { return }
             
             // Change image grouping
-            images.delegate = nil
+            unsafe images.delegate = nil
             images = data.images(groupedBy: .none)
-            images.delegate = self
+            unsafe images.delegate = self
             updateCollectionAndMenu()
         })
         action.accessibilityIdentifier = "groupByNone"
@@ -604,9 +604,9 @@ extension AlbumViewController: @MainActor ImageHeaderDelegate
 {
     func changeImageGrouping(for group: pwgImageGroup) {
         // User changed segmented control choice
-        images.delegate = nil
+        unsafe images.delegate = nil
         images = data.images(groupedBy: group)
-        images.delegate = self
+        unsafe images.delegate = self
         updateImageCollection()
     }
     

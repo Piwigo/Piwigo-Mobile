@@ -98,7 +98,7 @@ extension SettingsViewController
         let alert = UIAlertController(title: "", message: String(localized: "settings_cacheClearMsg", comment: "Are you sure you want to clear the cache? This will make albums and images take a while to load again."), preferredStyle: .actionSheet)
         let hudTitle = String(localized: "settings_cacheClearing", comment: "Clearing Cache")
         
-        var title = String(format: "%@ (%@)", String(localized: "settings_database", comment: "Data"), dataCacheSize)
+        var title = unsafe String(format: "%@ (%@)", String(localized: "settings_database", comment: "Data"), dataCacheSize)
         let clearDataAction = UIAlertAction(title: title, style: .default, handler: { action in
             // Display HUD during deletion
             self.navigationController?.showHUD(withTitle: hudTitle)
@@ -130,7 +130,7 @@ extension SettingsViewController
         })
         alert.addAction(clearDataAction)
         
-        title = String(format: "%@ (%@)", String(localized: "settingsHeader_thumbnails", comment: "Thumbnails"), thumbCacheSize)
+        title = unsafe String(format: "%@ (%@)", String(localized: "settingsHeader_thumbnails", comment: "Thumbnails"), thumbCacheSize)
         let clearThumbCacheAction = UIAlertAction(title: title, style: .default, handler: { action in
             // Display HUD during deletion
             self.navigationController?.showHUD(withTitle: hudTitle)
@@ -149,7 +149,7 @@ extension SettingsViewController
         })
         alert.addAction(clearThumbCacheAction)
         
-        title = String(format: "%@ (%@)", String(localized: "severalImages", comment: "Photos"), photoCacheSize)
+        title = unsafe String(format: "%@ (%@)", String(localized: "severalImages", comment: "Photos"), photoCacheSize)
         let clearPhotoCacheAction = UIAlertAction(title: title, style: .default, handler: { action in
             // Display HUD during deletion
             self.navigationController?.showHUD(withTitle: hudTitle)
@@ -168,7 +168,7 @@ extension SettingsViewController
         })
         alert.addAction(clearPhotoCacheAction)
         
-        title = String(format: "%@ (%@)", String(localized: "severalVideos", comment: "Videos"), videoCacheSize)
+        title = unsafe String(format: "%@ (%@)", String(localized: "severalVideos", comment: "Videos"), videoCacheSize)
         let clearVideoCacheAction = UIAlertAction(title: title, style: .default, handler: { action in
             // Display HUD during deletion
             self.navigationController?.showHUD(withTitle: hudTitle)
@@ -187,7 +187,7 @@ extension SettingsViewController
         alert.addAction(clearVideoCacheAction)
         
         if userData.hasUploadRights {
-            title = String(format: "%@ (%@)", String(localized: "UploadRequests_cache", comment: "Uploads"), uploadCacheSize)
+            title = unsafe String(format: "%@ (%@)", String(localized: "UploadRequests_cache", comment: "Uploads"), uploadCacheSize)
             let clearUploadCacheAction = UIAlertAction(title: title, style: .default, handler: { action in
                 // Display HUD during deletion
                 self.navigationController?.showHUD(withTitle: hudTitle)

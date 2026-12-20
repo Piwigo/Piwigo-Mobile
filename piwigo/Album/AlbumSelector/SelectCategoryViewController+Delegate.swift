@@ -23,7 +23,7 @@ extension SelectCategoryViewController: UITableViewDelegate
             // 1st section —> Albums containing image
             if section == 0 {
                 // Title
-                title = String(format: "%@\n", Localized.tabBar_albums)
+                title = unsafe String(format: "%@\n", Localized.tabBar_albums)
                 text = albumIdsOfInputImage.count > 1
                     ? String(localized: "categorySelection_one", comment:"Select one of the albums containing this image")
                     : String(localized: "categorySelection_current", comment:"Select the current album for this image")
@@ -188,9 +188,9 @@ extension SelectCategoryViewController: UITableViewDelegate
             let title = String(localized: "setDefaultCategory_title", comment: "Default Album")
             let message:String
             if albumData.pwgID == 0 {
-                message = String(format: String(localized: "setDefaultCategory_message", comment: "Are you sure you want to set the album %@ as default album?"),   pwgSmartAlbum.root.name)
+                message = unsafe String(format: String(localized: "setDefaultCategory_message", comment: "Are you sure you want to set the album %@ as default album?"),   pwgSmartAlbum.root.name)
             } else {
-                message = String(format: String(localized: "setDefaultCategory_message", comment: "Are you sure you want to set the album %@ as default album?"), albumData.name)
+                message = unsafe String(format: String(localized: "setDefaultCategory_message", comment: "Are you sure you want to set the album %@ as default album?"), albumData.name)
             }
             Task { @MainActor in
                 let confirmed = await requestConfirmation(withTitle: title, message: message,
@@ -222,7 +222,7 @@ extension SelectCategoryViewController: UITableViewDelegate
 
             // Ask user to confirm
             let title = String(localized: "moveCategory", comment: "Move Album")
-            let message = String(format: String(localized: "moveCategory_message", comment: "Are you sure you want to move \"%@\" into the album \"%@\"?"), inputAlbum.name, albumData.name)
+            let message = unsafe String(format: String(localized: "moveCategory_message", comment: "Are you sure you want to move \"%@\" into the album \"%@\"?"), inputAlbum.name, albumData.name)
             Task { @MainActor in
                 let confirmed = await requestConfirmation(withTitle: title, message: message,
                                                           forCategory: albumData, at: indexPath)
@@ -235,7 +235,7 @@ extension SelectCategoryViewController: UITableViewDelegate
         case .setAlbumThumbnail:
             // Ask user to confirm
             let title = String(localized: "categoryImageSet_title", comment:"Album Thumbnail")
-            let message = String(format: String(localized: "categoryImageSet_message", comment:"Are you sure you want to set this image for the album \"%@\"?"), albumData.name)
+            let message = unsafe String(format: String(localized: "categoryImageSet_message", comment:"Are you sure you want to set this image for the album \"%@\"?"), albumData.name)
             Task { @MainActor in
                 let confirmed = await requestConfirmation(withTitle: title, message: message,
                                                           forCategory: albumData, at: indexPath)
@@ -262,7 +262,7 @@ extension SelectCategoryViewController: UITableViewDelegate
             // Ask user to confirm
             let title = String(localized: "copyImage_title", comment:"Copy to Album")
             let imageTitle = inputImages.first?.titleStr ?? inputImages.first?.fileName ?? ""
-            let message = String(format: String(localized: "copySingleImage_message", comment:"Are you sure you want to copy the photo \"%@\" to the album \"%@\"?"), imageTitle.isEmpty ? inputImages.first?.fileName ?? "-?-" : imageTitle, albumData.name)
+            let message = unsafe String(format: String(localized: "copySingleImage_message", comment:"Are you sure you want to copy the photo \"%@\" to the album \"%@\"?"), imageTitle.isEmpty ? inputImages.first?.fileName ?? "-?-" : imageTitle, albumData.name)
             Task { @MainActor in
                 let confirmed = await requestConfirmation(withTitle: title, message: message,
                                                           forCategory: albumData, at: indexPath)
@@ -288,7 +288,7 @@ extension SelectCategoryViewController: UITableViewDelegate
             // Ask user to confirm
             let title = String(localized: "moveImage_title", comment:"Move to Album")
             let imageTitle = inputImages.first?.titleStr ?? inputImages.first?.fileName ?? ""
-            let message = String(format: String(localized: "moveSingleImage_message", comment:"Are you sure you want to move the photo \"%@\" to the album \"%@\"?"), imageTitle.isEmpty ? inputImages.first?.fileName ?? "-?-" : imageTitle, albumData.name)
+            let message = unsafe String(format: String(localized: "moveSingleImage_message", comment:"Are you sure you want to move the photo \"%@\" to the album \"%@\"?"), imageTitle.isEmpty ? inputImages.first?.fileName ?? "-?-" : imageTitle, albumData.name)
             Task { @MainActor in
                 let confirmed = await requestConfirmation(withTitle: title, message: message,
                                                           forCategory: albumData, at: indexPath)
@@ -313,7 +313,7 @@ extension SelectCategoryViewController: UITableViewDelegate
 
             // Ask user to confirm
             let title = String(localized: "copyImage_title", comment:"Copy to Album")
-            let message = String(format: String(localized: "copySeveralImages_message", comment:"Are you sure you want to copy the photos to the album \"%@\"?"), albumData.name)
+            let message = unsafe String(format: String(localized: "copySeveralImages_message", comment:"Are you sure you want to copy the photos to the album \"%@\"?"), albumData.name)
             Task { @MainActor in
                 let confirmed = await requestConfirmation(withTitle: title, message: message,
                                                           forCategory: albumData, at: indexPath)
@@ -339,7 +339,7 @@ extension SelectCategoryViewController: UITableViewDelegate
 
             // Ask user to confirm
             let title = String(localized: "moveImage_title", comment:"Move to Album")
-            let message = String(format: String(localized: "moveSeveralImages_message", comment:"Are you sure you want to move the photos to the album \"%@\"?"), albumData.name)
+            let message = unsafe String(format: String(localized: "moveSeveralImages_message", comment:"Are you sure you want to move the photos to the album \"%@\"?"), albumData.name)
             Task { @MainActor in
                 let confirmed = await requestConfirmation(withTitle: title, message: message,
                                                           forCategory: albumData, at: indexPath)

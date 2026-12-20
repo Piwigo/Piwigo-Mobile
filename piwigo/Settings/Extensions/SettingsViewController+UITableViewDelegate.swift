@@ -20,7 +20,7 @@ extension SettingsViewController: UITableViewDelegate
         var title = "", text = ""
         switch activeSection(section) {
         case .server:
-            title = String(format: "%@ %@",
+            title = unsafe String(format: "%@ %@",
                            String(localized: "settingsHeader_server", comment: "Piwigo Server"),
                            ServerVars.shared.pwgVersion)
             if (ServerVars.shared.serverProtocol == "http://") {
@@ -198,14 +198,14 @@ extension SettingsViewController: UITableViewDelegate
         case .albums:
             // Only an admin user can install the ShareAlbum plugin on the server
             if userData.hasAdminRights, ServerVars.shared.usesShareAlbum == false {
-                footer = String(format: String(localized: "settingsFooter_shareAlbum",
+                footer = unsafe String(format: String(localized: "settingsFooter_shareAlbum",
                                                comment: "Install the ShareAlbum plugin…"),
                                 pwgShareAlbumPluginName)
             }
         case .images:
             // Only an admin user can install the rotateImage plugin on the server
             if userData.hasAdminRights, ServerVars.shared.usesImageRotate == false {
-                footer = String(format: String(localized: "settingsFooter_rotateImage",
+                footer = unsafe String(format: String(localized: "settingsFooter_rotateImage",
                                                comment: "Install the rotateImage plugin…"),
                                 pwgRotateImagePluginName)
             }

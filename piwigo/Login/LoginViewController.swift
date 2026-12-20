@@ -559,7 +559,7 @@ final class LoginViewController: UIViewController {
         
         // Present Album/Images view and resume uploads
         guard let window = self.view.window,
-              let appDelegate = UIApplication.shared.delegate as? AppDelegate
+              let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate
         else { return }
         hideHUD() {
             // Present Album/Images view and resume uploads
@@ -604,7 +604,7 @@ final class LoginViewController: UIViewController {
             detail = String.localizedStringWithFormat(PwgKitError.incompatiblePwgVersion.localizedDescription, ServerVars.shared.pwgVersion, pwgMinVersion)
         }
         else if detail.isEmpty {
-                detail = String(format: "%ld", (error as NSError?)?.code ?? 0)
+                detail = unsafe String(format: "%ld", (error as NSError?)?.code ?? 0)
         }
         updateHUD(title: title, detail: detail,
                   buttonTitle: Localized.dismiss,

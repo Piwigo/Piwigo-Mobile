@@ -73,7 +73,7 @@ final class TagSelectorViewController: UIViewController {
         let tags = NSFetchedResultsController(fetchRequest: fetchRequest,
                                               managedObjectContext: mainContext,
                                               sectionNameKeyPath: nil, cacheName: nil)
-        tags.delegate = self
+        unsafe tags.delegate = self
         return tags
     }()
     

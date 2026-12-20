@@ -473,7 +473,7 @@ extension SettingsViewController: UITableViewDataSource
                 let value = Float(UploadVars.shared.photoQuality)
 
                 // Slider configuration
-                let title = String(format: "… %@", String(localized: "settings_photoQuality", comment: "Quality"))
+                let title = unsafe String(format: "… %@", String(localized: "settings_photoQuality", comment: "Quality"))
                 cell.configure(with: title, value: value, increment: 1, minValue: 50, maxValue: 98, prefix: "", suffix: "%")
                 cell.cellSliderBlock = { newValue in
                     // Update settings

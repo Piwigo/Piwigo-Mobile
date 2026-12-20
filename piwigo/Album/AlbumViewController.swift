@@ -257,12 +257,12 @@ final class AlbumViewController: UIViewController
     lazy var data = AlbumViewData(withData: albumData)
     lazy var albums: NSFetchedResultsController<Album> = {
         let albums: NSFetchedResultsController<Album> = data.albums
-        albums.delegate = self
+        unsafe albums.delegate = self
         return albums
     }()
     lazy var images: NSFetchedResultsController<Image> = {
         let images: NSFetchedResultsController<Image> = data.images(sortedBy: sortOption)
-        images.delegate = self
+        unsafe images.delegate = self
         return images
     }()
     
@@ -1318,9 +1318,9 @@ final class AlbumViewController: UIViewController
             }
             let laterAction = UIAlertAction(title: String(localized: "appUpdate_later", comment: "Later"),
                                             style: .cancel)
-            presentPiwigoAlert(withTitle: String(localized: "appUpdate_title", comment: "New Version Available"),
-                               message: String(format: String(localized: "appUpdate_message", comment: "Piwigo %@ is available on the App Store. Would you like to update now?"), update.version),
-                               actions: [laterAction, updateAction])
+            unsafe presentPiwigoAlert(withTitle: String(localized: "appUpdate_title", comment: "New Version Available"),
+                                      message: String(format: String(localized: "appUpdate_message", comment: "Piwigo %@ is available on the App Store. Would you like to update now?"), update.version),
+                                      actions: [laterAction, updateAction])
         }
     }
 }

@@ -201,7 +201,7 @@ extension AdvancedOptionsViewController: UITableViewDelegate
         case .chunkSize:
             let advice = (1000 * 1000).formatted(sizeStyle)
             let max = (5000 * 1000).formatted(sizeStyle)
-            text = String(format: String(localized: "settings_advancedChunkSizeDesc", comment: "A value of %@ is generally a good starting point. Fast connections will have better performances with high values, such as %@."), advice, max)
+            text = unsafe String(format: String(localized: "settings_advancedChunkSizeDesc", comment: "A value of %@ is generally a good starting point. Fast connections will have better performances with high values, such as %@."), advice, max)
         default:
             break
         }

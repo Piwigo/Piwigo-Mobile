@@ -166,7 +166,7 @@ final class UploadImageTableViewCell: UITableViewCell {
             let imageGenerator = AVAssetImageGenerator(asset: asset)
             imageGenerator.appliesPreferredTrackTransform = true
             do {
-                image = UIImage(cgImage: try imageGenerator.copyCGImage(at: CMTimeMake(value: 0, timescale: 1), actualTime: nil))
+                image = unsafe UIImage(cgImage: try imageGenerator.copyCGImage(at: CMTimeMake(value: 0, timescale: 1), actualTime: nil))
             } catch {
                 image = pwgImageType.image.placeHolder
             }
@@ -319,7 +319,7 @@ final class UploadImageTableViewCell: UITableViewCell {
                            pixelWidth: Float, pixelHeight: Float, creationDate: Date?) -> String {
         // Check date
         guard let creationDate = creationDate else {
-            return String(format: "%.0fx%.0f", pixelWidth, pixelHeight)
+            return unsafe String(format: "%.0fx%.0f", pixelWidth, pixelHeight)
         }
         
         // Info depends on content size
@@ -353,7 +353,7 @@ final class UploadImageTableViewCell: UITableViewCell {
         default:
             break
         }
-        return String(format: "%.0fx%.0f • %@", pixelWidth, pixelHeight, dateString)
+        return unsafe String(format: "%.0fx%.0f • %@", pixelWidth, pixelHeight, dateString)
     }
     
     private func videoInfo(for availableWidth:Int,
@@ -367,7 +367,7 @@ final class UploadImageTableViewCell: UITableViewCell {
 
         // Check date
         guard let creationDate = creationDate else {
-            return String(format: "%.0fx%.0f • %@", pixelWidth, pixelHeight, formattedDuration)
+            return unsafe String(format: "%.0fx%.0f • %@", pixelWidth, pixelHeight, formattedDuration)
         }
 
         // Info depends on content size
@@ -401,6 +401,6 @@ final class UploadImageTableViewCell: UITableViewCell {
         default:
             break
         }
-        return String(format: "%.0fx%.0f • %@ • %@", pixelWidth, pixelHeight, formattedDuration, dateString)
+        return unsafe String(format: "%.0fx%.0f • %@ • %@", pixelWidth, pixelHeight, formattedDuration, dateString)
     }
 }

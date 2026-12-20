@@ -70,7 +70,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #if DEBUG
         debugPrint("••> \(session.persistentIdentifier): Scene will connect to session.")
         #endif
-        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
+        guard let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate,
               let windowScene = (scene as? UIWindowScene) else { return }
         let window = UIWindow(windowScene: windowScene)
         
@@ -214,7 +214,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Check the user activity type to know which part of the app to restore.
         if activity.activityType == ActivityType.album.rawValue {
             // The activity type is for restoring AlbumViewController.
-            guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
+            guard let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate,
                   let window = window
             else { return false }
             appDelegate.loadNavigation(in: window)
@@ -246,7 +246,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         
         // Start network monitoring
         Task { @MainActor in
-            let appDelegate = UIApplication.shared.delegate as? AppDelegate
+            let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate
             await appDelegate?.networkMonitor?.startMonitoring()
         }
         
@@ -276,7 +276,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 //        }
         
         // Called during biometric authentication or data migration?
-        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else { return }
+        guard let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate else { return }
         let isMigratingData = (scene as? UIWindowScene)?.topMostViewController() is DataMigrationViewController
         if appDelegate.isAuthenticatingWithBiometrics || isMigratingData || CacheVars.shared.isMigrationRunning { return }
         
@@ -337,7 +337,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // This may occur due to temporary interruptions (ex. an incoming phone call).
         
         // Called during biometric authentication?
-        guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else { return }
+        guard let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate else { return }
         if appDelegate.isAuthenticatingWithBiometrics { return }
         
         // Blur views if the App Lock is enabled
@@ -450,7 +450,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #endif
         
         // Schedule the daily refresh of the album data exploited by the share extension
-        let appDelegate = UIApplication.shared.delegate as? AppDelegate
+        let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate
         #if !targetEnvironment(simulator)
         appDelegate?.scheduleAlbumRefresh()
         #endif
@@ -480,7 +480,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Stop network monitoring if possible
         if UploadVars.shared.isContinuedProcessingTaskActive { return }
         Task { @MainActor in
-            let appDelegate = UIApplication.shared.delegate as? AppDelegate
+            let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate
             await appDelegate?.networkMonitor?.stopMonitoring()
         }
     }
@@ -495,7 +495,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         /// The passcode window is not presented now so that the app
         /// does not request the passcode until it is put into the background.
         if privacyView == nil, let frame = window?.frame {
-            if UIAccessibility.isReduceTransparencyEnabled {
+            if unsafe UIAccessibility.isReduceTransparencyEnabled {
                 // Settings ▸ Accessibility ▸ Display & Text Size ▸ Reduce Transparency is enabled
                 let storyboard = UIStoryboard(name: "LaunchScreen", bundle: nil)
                 let initialViewController = storyboard.instantiateInitialViewController()
@@ -929,7 +929,7 @@ fileprivate enum ShareExtensionAssetMatcher {
         // Compare file names WITHOUT extension because
         // only the base name is preserved ("IMG_1234.heic" → "IMG_1234.jpeg").
         let sharedBaseName = (originalFileName as NSString).deletingPathExtension
-        assets.enumerateObjects { asset, _, stop in
+        unsafe assets.enumerateObjects { asset, _, stop in
             guard let name = PHAssetResource.assetResources(for: asset).first?.originalFilename else { return }
             let assetBaseName = (name as NSString).deletingPathExtension
             guard assetBaseName.caseInsensitiveCompare(sharedBaseName) == .orderedSame else { return }
@@ -937,7 +937,7 @@ fileprivate enum ShareExtensionAssetMatcher {
                 matchedIdentifier = asset.localIdentifier
             } else {
                 isAmbiguous = true
-                stop.pointee = true
+                unsafe stop.pointee = true
             }
         }
         return isAmbiguous ? nil : matchedIdentifier

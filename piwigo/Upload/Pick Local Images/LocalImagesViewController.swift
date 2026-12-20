@@ -57,7 +57,7 @@ final class LocalImagesViewController: UIViewController
                                                  managedObjectContext: self.mainContext,
                                                  sectionNameKeyPath: nil,
                                                  cacheName: nil)
-        uploads.delegate = self
+        unsafe uploads.delegate = self
         return uploads
     }()
     

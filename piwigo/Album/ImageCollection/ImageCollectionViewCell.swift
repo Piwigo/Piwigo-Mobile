@@ -174,13 +174,13 @@ final class ImageCollectionViewCell: UICollectionViewCell {
         switch sortOption {
         case .visitsAscending, .visitsDescending:
             let hits = String(localized: "categoryDiscoverVisits_legend", comment: "hits")
-            let text = String(format: "%ld %@", Int(imageData.visits), hits)
+            let text = unsafe String(format: "%ld %@", Int(imageData.visits), hits)
             return attributedTitle(NSAttributedString(string: text))
         
         case .ratingScoreAscending, .ratingScoreDescending:
             // Rate score unknown until pwg.images.getInfo is called
             if imageData.ratingScore > 0.0 {
-                let rate = NSMutableAttributedString(string: String(format: "(%.2f) ", imageData.ratingScore))
+                let rate = unsafe NSMutableAttributedString(string: String(format: "(%.2f) ", imageData.ratingScore))
                 if imageData.title.string.isEmpty {
                     rate.append(NSMutableAttributedString(string: imageData.fileName))
                 } else {

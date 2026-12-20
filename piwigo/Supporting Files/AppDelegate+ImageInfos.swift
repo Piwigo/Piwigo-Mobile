@@ -226,11 +226,11 @@ extension AppDelegate
                 success = Task.isCancelled == false && isPausedForUploads == false
                 let duration = Date.timeIntervalSinceReferenceDate - startTime
                 let outcome = success ? "completed with success" : isPausedForUploads ? "paused because images are being uploaded" : "interrupted"
-                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' \(outcome) (\(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s).")
+                AppDelegate.logger.notice(unsafe "Background task '\(pwgBackgroundImageInfosTask)' \(outcome) (\(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s).")
             }
             catch {
                 let duration = Date.timeIntervalSinceReferenceDate - startTime
-                AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' failed after \(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s: \(error.localizedDescription)")
+                AppDelegate.logger.notice(unsafe "Background task '\(pwgBackgroundImageInfosTask)' failed after \(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s: \(error.localizedDescription)")
             }
         }
     }

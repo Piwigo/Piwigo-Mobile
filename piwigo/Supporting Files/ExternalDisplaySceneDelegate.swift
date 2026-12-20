@@ -198,7 +198,7 @@ final class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
         /// The passcode window is not presented now so that the app
         /// does not request the passcode until it is put into the background.
         if privacyView == nil {
-            if UIAccessibility.isReduceTransparencyEnabled {
+            if unsafe UIAccessibility.isReduceTransparencyEnabled {
                 // Settings ▸ Accessibility ▸ Display & Text Size ▸ Reduce Transparency is enabled
                 let storyboard = UIStoryboard(name: "LaunchScreen", bundle: nil)
                 let initialViewController = storyboard.instantiateInitialViewController()

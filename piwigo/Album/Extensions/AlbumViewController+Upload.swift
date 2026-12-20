@@ -51,7 +51,7 @@ extension AlbumViewController
             }
         } else {
             // Set number of uploads
-            let nber = String(format: "%lu", UInt(nberOfUploads))
+            let nber = unsafe String(format: "%lu", UInt(nberOfUploads))
             if uploadQueueBarButton == nil {
                 uploadQueueBarButton = getUploadQueueBarButton(withTitle: nber)!
             }

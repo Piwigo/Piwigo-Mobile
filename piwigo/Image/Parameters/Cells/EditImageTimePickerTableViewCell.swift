@@ -203,13 +203,13 @@ extension EditImageTimePickerTableViewCell: UIPickerViewDelegate
         }
         switch PickerComponents(rawValue: component) {
         case .hour:
-            label?.text = String(format: "%02ld", row % (is24hFormat ? picker24Hours : picker12Hours))
+            label?.text = unsafe String(format: "%02ld", row % (is24hFormat ? picker24Hours : picker12Hours))
             label?.textAlignment = .center
         case .sepHM, .sepMS:
                 label?.text = ":"
                 label?.textAlignment = .center
         case .minute, .second:
-            label?.text = String(format: "%02ld", row)
+            label?.text = unsafe String(format: "%02ld", row)
             label?.textAlignment = .center
         case .AMPM:
             label?.text = pickerAmPmSymbols[row]

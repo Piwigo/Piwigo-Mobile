@@ -133,7 +133,7 @@ extension AppDelegate
                 /// 1.7 s to retrieve the data of 582 albums with the Piwigo 16.4 test server
                 success = true
                 let duration = Date.timeIntervalSinceReferenceDate - startTime
-                AppDelegate.logger.notice("Background task '\(pwgBackgroundAlbumRefreshTask)' completed with success (\(pwgData.count) albums in \(String(format: "%.1f", duration)) s).")
+                AppDelegate.logger.notice(unsafe "Background task '\(pwgBackgroundAlbumRefreshTask)' completed with success (\(pwgData.count) albums in \(String(format: "%.1f", duration)) s).")
             }
             catch {
                 AppDelegate.logger.notice("Background task '\(pwgBackgroundAlbumRefreshTask)' failed: \(error.localizedDescription)")

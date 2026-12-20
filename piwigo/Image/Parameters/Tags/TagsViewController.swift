@@ -68,7 +68,7 @@ final class TagsViewController: UITableViewController {
         let tags = NSFetchedResultsController(fetchRequest: fetchSelectedTagsRequest,
                                               managedObjectContext: mainContext,
                                               sectionNameKeyPath: nil, cacheName: nil)
-        tags.delegate = self
+        unsafe tags.delegate = self
         return tags
     }()
     
@@ -99,7 +99,7 @@ final class TagsViewController: UITableViewController {
         let tags = NSFetchedResultsController(fetchRequest: fetchNonSelectedTagsRequest,
                                               managedObjectContext: mainContext,
                                               sectionNameKeyPath: nil, cacheName: nil)
-        tags.delegate = self
+        unsafe tags.delegate = self
         return tags
     }()
     

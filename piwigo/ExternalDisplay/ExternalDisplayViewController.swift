@@ -324,12 +324,12 @@ final class ExternalDisplayViewController: UIViewController {
         let generation = animationGeneration
         let gifID = imageData?.pwgID
         var isFirstFrame = true
-        let status = CGAnimateImageAtURLWithBlock(fileURL as CFURL, nil) { [weak self] _, cgImage, stop in
+        let status = unsafe CGAnimateImageAtURLWithBlock(fileURL as CFURL, nil) { [weak self] _, cgImage, stop in
             // Stop the animation when another image, video or PDF file is presented
             guard let self, self.animationGeneration == generation,
                   self.imageData?.pwgID == gifID
             else {
-                stop.pointee = true
+                unsafe stop.pointee = true
                 return
             }
 

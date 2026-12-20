@@ -568,7 +568,7 @@ extension AlbumViewController
                 subTitle = String(localized: "selectImageSelected", comment: "1 Photo Selected")
             default:
                 let nberPhotosStr = nberPhotos.formatted(.number)
-                subTitle = String(format: String(localized: "selectImagesSelected", comment: "%@ Photos Selected"), nberPhotosStr)
+                subTitle = unsafe String(format: String(localized: "selectImagesSelected", comment: "%@ Photos Selected"), nberPhotosStr)
             }
         }
         else if albumData.dateGetImages > TimeInterval(86400) { // i.e. a day after minimum date
@@ -583,12 +583,12 @@ extension AlbumViewController
                     // Album data updated today
                     let time = DateFormatter.localizedString(from: dateGetImages,
                                                              dateStyle: .none, timeStyle: .short)
-                    subTitle = String(format: String(localized: "categoryUpdatedAt", comment: "Updated at…"), time)
+                    subTitle = unsafe String(format: String(localized: "categoryUpdatedAt", comment: "Updated at…"), time)
                 } else {
                     // Album data updated yesterday or before
                     let date = DateFormatter.localizedString(from: dateGetImages,
                                                              dateStyle: .short, timeStyle: .none)
-                    subTitle = String(format: String(localized: "categoryUpdatedOn", comment: "Updated on…"), date)
+                    subTitle = unsafe String(format: String(localized: "categoryUpdatedOn", comment: "Updated on…"), date)
                 }
             }
         }
@@ -649,7 +649,7 @@ extension AlbumViewController
                         numberFormatter.numberStyle = NumberFormatter.Style.decimal
                         nberPhotosStr = numberFormatter.string(from: NSNumber(value: nberPhotos)) ?? String(nberPhotos)
                     }
-                    subtitle = String(format: String(localized: "selectImagesSelected", comment: "%@ Photos Selected"), nberPhotosStr)
+                    subtitle = unsafe String(format: String(localized: "selectImagesSelected", comment: "%@ Photos Selected"), nberPhotosStr)
                 default:
                     subtitle = ""
                 }
@@ -666,12 +666,12 @@ extension AlbumViewController
                         // Album data updated today
                         let time = DateFormatter.localizedString(from: dateGetImages,
                                                                  dateStyle: .none, timeStyle: .short)
-                        subtitle = String(format: String(localized: "categoryUpdatedAt", comment: "Updated at…"), time)
+                        subtitle = unsafe String(format: String(localized: "categoryUpdatedAt", comment: "Updated at…"), time)
                     } else {
                         // Album data updated yesterday or before
                         let date = DateFormatter.localizedString(from: dateGetImages,
                                                                  dateStyle: .short, timeStyle: .none)
-                        subtitle = String(format: String(localized: "categoryUpdatedOn", comment: "Updated on…"), date)
+                        subtitle = unsafe String(format: String(localized: "categoryUpdatedOn", comment: "Updated on…"), date)
                     }
                 }
             }

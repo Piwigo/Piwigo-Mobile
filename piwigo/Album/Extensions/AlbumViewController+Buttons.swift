@@ -441,14 +441,14 @@ extension AlbumViewController
             }
             else {
                 // Set number of uploads
-                let nber = String(format: "%lu", UInt(nberOfUploads))
+                let nber = unsafe String(format: "%lu", UInt(nberOfUploads))
                 if nber.compare(nberOfUploadsLabel.text ?? "") == .orderedSame,
                    !uploadQueueButton.isHidden,
                    uploadQueueButton.frame != addButton.frame {
                     // Nothing changed ► NOP
                     return
                 }
-                nberOfUploadsLabel.text = String(format: "%lu", UInt(nberOfUploads))
+                nberOfUploadsLabel.text = unsafe String(format: "%lu", UInt(nberOfUploads))
             }
             
             // Resize and show button if needed

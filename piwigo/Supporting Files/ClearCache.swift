@@ -122,7 +122,7 @@ final class ClearCache
                 if let window = (connectedScenes.first?.delegate as? SceneDelegate)?.window,
                    let topMostVC = window.windowScene?.topMostViewController() {
                     topMostVC.dismiss(animated: true) {
-                        let appDelegate = UIApplication.shared.delegate as? AppDelegate
+                        let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate
                         appDelegate?.loadLoginView(in: window)
                     }
                 }
@@ -207,7 +207,7 @@ final class ClearCache
         
         // Clean up /tmp directory in the background in parallel
         DispatchQueue.main.async {
-            let appDelegate = UIApplication.shared.delegate as? AppDelegate
+            let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate
             appDelegate?.cleanUpTemporaryDirectory(immediately: true)
         }
     }

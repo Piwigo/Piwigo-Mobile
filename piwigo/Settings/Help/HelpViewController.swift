@@ -36,7 +36,7 @@ final class HelpViewController: UIViewController {
         for i in displayHelpPagesWithID {
             if i == 2 { continue }
             // Loop over the storyboards
-            let pageIDstr = String(format: "help%02ld", i)
+            let pageIDstr = unsafe String(format: "help%02ld", i)
             if let page = storyboard?.instantiateViewController(withIdentifier: pageIDstr) {
                 pages.append(page)
             }

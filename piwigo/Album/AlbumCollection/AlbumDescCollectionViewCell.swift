@@ -258,7 +258,7 @@ final class RuledPaperView: UIView {
         var lines = [(rect: CGRect, usedRect: CGRect, baseline: CGFloat)]()
         let manager = layoutManager
         let glyphRange = manager.glyphRange(for: textContainer)
-        manager.enumerateLineFragments(forGlyphRange: glyphRange) { rect, usedRect, _, lineGlyphs, _ in
+        unsafe manager.enumerateLineFragments(forGlyphRange: glyphRange) { rect, usedRect, _, lineGlyphs, _ in
             let baseline = manager.location(forGlyphAt: lineGlyphs.location).y
             lines.append((rect, usedRect, baseline))
         }
