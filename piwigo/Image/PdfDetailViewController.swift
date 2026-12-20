@@ -138,7 +138,7 @@ final class PdfDetailViewController: UIViewController
     
     deinit {
         // Unregister all observers
-        imageData = nil
+        /// The image data is released with the view controller.
         NotificationCenter.default.removeObserver(self)
         #if DEBUG
         debugPrint("••> PdfDetailViewController released memory")
@@ -179,7 +179,7 @@ final class PdfDetailViewController: UIViewController
             if let imageURL = self.imageURL {
                 Task {
                     await ImageDownloader.shared.getImage(withID: imageData.pwgID, ofSize: .fullRes, type: .image, atURL: imageURL,
-                                                          fromServer: imageData.server?.uuid, fileSize: imageData.fileSize) { [weak self = self] fractionCompleted in
+                                                          fromServer: imageData.server?.uuid, fileSize: imageData.fileSize) { @Sendable [weak self = self] fractionCompleted in
                         // Show download progress
                         Task { @MainActor in
                             guard let self else { return }
@@ -202,7 +202,7 @@ final class PdfDetailViewController: UIViewController
                             self.pdfDetailDelegate?.setPdfView(with: document)
                         }
                     }
-                    failure: { _ in }
+                    failure: { @Sendable _ in }
                 }
             }
         }
