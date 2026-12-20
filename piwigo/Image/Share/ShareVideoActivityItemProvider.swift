@@ -19,7 +19,7 @@ import PwgCacheKit
 import PwgUploadKit
 
 // Warning: class must restate inherited '@unchecked Sendable' conformance
-class ShareVideoActivityItemProvider: UIActivityItemProvider, @unchecked Sendable {
+final class ShareVideoActivityItemProvider: UIActivityItemProvider, @unchecked Sendable {
 
     // MARK: - Initialisation
     weak var delegate: (any ShareImageActivityItemProviderDelegate)?
@@ -384,8 +384,10 @@ class ShareVideoActivityItemProvider: UIActivityItemProvider, @unchecked Sendabl
         let progressPoller = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .default))
         progressPoller.schedule(deadline: .now() + progressPollingInterval,
                                 repeating: progressPollingInterval)
+        /// The progress and the status of an export session are meant to be read from any thread.
+        nonisolated(unsafe) let polledSession = session
         progressPoller.setEventHandler { [weak self] in
-            self?.progressFraction = 0.75 + 0.25 * session.progress
+            self?.progressFraction = 0.75 + 0.25 * polledSession.progress
         }
         progressPoller.resume()
 
@@ -397,7 +399,7 @@ class ShareVideoActivityItemProvider: UIActivityItemProvider, @unchecked Sendabl
             // Handle export results
             /// The handler is called once the export is over, i.e. the status is never
             /// .exporting nor .waiting here.
-            switch session.status {
+            switch polledSession.status {
             case .completed:
                 self.progressFraction = 1.0
 
@@ -409,7 +411,7 @@ class ShareVideoActivityItemProvider: UIActivityItemProvider, @unchecked Sendabl
             default:
                 // Deletes temporary video files
                 do {
-                    try FileManager.default.removeItem(at: session.outputURL!)
+                    try FileManager.default.removeItem(at: polledSession.outputURL!)
                 } catch {
                 }
 
