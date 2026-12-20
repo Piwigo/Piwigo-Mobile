@@ -18,18 +18,158 @@ enum LocalAlbumType {
     case otherAlbums
 }
 
+@MainActor
 @objc protocol LocalAlbumsProviderDelegate: NSObjectProtocol {
     func didChangePhotoLibrary()
 }
 
+/// Provides the albums of the Photo Library on the main actor.
+/// The albums are fetched and filtered away from the main thread, one update after the other,
+/// and the results replace those read by the table view once they are ready.
+@MainActor
 final class LocalAlbumsProvider: NSObject, PHPhotoLibraryChangeObserver {
 
     // Singleton
     static let shared = LocalAlbumsProvider()
     
     // MARK: Properties
-    var didFetchAssetCollections: Bool = false
+    private(set) var didFetchAssetCollections: Bool = false
     var includingEmptyAlbums = false
+    private var albums = LocalAlbumsFetch()
+    private var lastUpdate: Task<Void, Never>?
+
+    var localAlbums: [PHAssetCollection]  { albums.localAlbums }
+    var eventsAlbums: [PHAssetCollection] { albums.eventsAlbums }
+    var syncedAlbums: [PHAssetCollection] { albums.syncedAlbums }
+    var facesAlbums: [PHAssetCollection]  { albums.facesAlbums }
+    var sharedAlbums: [PHAssetCollection] { albums.sharedAlbums }
+    var mediaTypes: [PHAssetCollection]   { albums.mediaTypes }
+    var otherAlbums: [PHAssetCollection]  { albums.otherAlbums }
+    
+    /**
+     A delegate to give consumers a chance to update
+     the user interface when content changes.
+     */
+    @objc weak var fetchedLocalAlbumsDelegate: (any LocalAlbumsProviderDelegate)?
+    
+    
+    // MARK: - Fetch Local Albums
+    /// Fetches and filters the albums of the Photo Library in the background
+    func fetchAssetCollections() async {
+        let includingEmptyAlbums = self.includingEmptyAlbums
+        await update { _ in
+            var albums = LocalAlbumsFetch.fetched()
+            albums.filter(includingEmptyAlbums: includingEmptyAlbums)
+            return albums
+        }.value
+        
+        // Register Photo Library changes once albums were fetched
+        if didFetchAssetCollections == false {
+            didFetchAssetCollections = true
+            PHPhotoLibrary.shared().register(self)
+        }
+    }
+    
+    /// Computes new albums from the current ones in the background, after the previous update
+    /// is over so that changes of the Photo Library apply to the fetch results they refer to.
+    @discardableResult
+    private func update(_ work: @escaping @Sendable (LocalAlbumsFetch) -> LocalAlbumsFetch) -> Task<Void, Never> {
+        let previousUpdate = lastUpdate
+        let task = Task {
+            await previousUpdate?.value
+            let current = albums
+            albums = await Task.detached(priority: .userInitiated) {
+                work(current)
+            }.value
+        }
+        lastUpdate = task
+        return task
+    }
+    
+    deinit {
+        // Unregister Photo Library changes
+        PHPhotoLibrary.shared().unregisterChangeObserver(self)
+    }
+
+    
+    // MARK: - Changes occured in the Photo library
+    /// PhotoKit calls this method on a background queue, in the order of the changes.
+    /// The main queue keeps this order when the updates are queued.
+    nonisolated func photoLibraryDidChange(_ changeInstance: PHChange) {
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                let includingEmptyAlbums = self.includingEmptyAlbums
+                let task = self.update { current in
+                    var albums = current
+                    albums.apply(changeInstance)
+                    albums.filter(includingEmptyAlbums: includingEmptyAlbums)
+                    return albums
+                }
+                Task {
+                    // Reload LocalAlbumsTableView
+                    await task.value
+                    self.fetchedLocalAlbumsDelegate?.didChangePhotoLibrary()
+                }
+            }
+        }
+    }
+
+    
+    
+    // MARK: - Data Source Utilities
+    func titleForHeaderInSectionOf(albumType: LocalAlbumType) -> String {
+        var title: String
+        switch albumType {
+        case .pasteboard:
+            return ""
+        case .localAlbums:
+            title = String(localized: "categoryUpload_LocalAlbums", comment: "Local Albums")
+        case .eventsAlbums:
+            title = String(localized: "categoryUpload_syncedEvents", comment: "iPhoto Events")
+        case .syncedAlbums:
+            title = String(localized: "categoryUpload_syncedAlbums", comment: "iPhoto Albums")
+        case .facesAlbums:
+            title = String(localized: "categoryUpload_syncedFaces", comment: "iPhoto Faces")
+        case .sharedAlbums:
+            title = String(localized: "categoryUpload_sharedAlbums", comment: "Shared Albums")
+        case .mediaTypes:
+            title = String(localized: "categoryUpload_mediaTypes", comment: "Media Types")
+        case .otherAlbums:
+            title = String(localized: "categoryUpload_otherAlbums", comment: "Other Albums")
+        }
+        return title
+    }
+
+    func titleForFooterInSectionOf(albumType: LocalAlbumType) -> String {
+        // Set footer
+        var count = 0
+        switch albumType {
+        case .pasteboard:
+            return ""
+        case .localAlbums:
+            count = localAlbums.count
+        case .eventsAlbums:
+            count = eventsAlbums.count
+        case .syncedAlbums:
+            count = syncedAlbums.count
+        case .facesAlbums:
+            count = facesAlbums.count
+        case .sharedAlbums:
+            count = sharedAlbums.count
+        case .mediaTypes:
+            count = mediaTypes.count
+        case .otherAlbums:
+            count = otherAlbums.count
+        }
+        return Localized.albumCount(count)
+    }
+}
+
+
+// MARK: - Fetch Results
+/// Fetch results of the Photo Library and the albums presented, computed away from the main thread
+struct LocalAlbumsFetch: Sendable {
+    // Albums presented
     var localAlbums  = [PHAssetCollection]()
     var eventsAlbums = [PHAssetCollection]()
     var syncedAlbums = [PHAssetCollection]()
@@ -69,9 +209,10 @@ final class LocalAlbumsProvider: NSObject, PHPhotoLibraryChangeObserver {
     private var CloudShared: PHFetchResult<PHAssetCollection> = .init()
     
     
-    // Initialisation
-    /// Fetches Photo Library albums on background thread
-    func fetchAssetCollections() {
+    // MARK: - Fetch
+    /// Fetches Photo Library albums (slow, not to be called on the main thread)
+    static func fetched() -> LocalAlbumsFetch {
+        var albums = LocalAlbumsFetch()
         /**
          Smart Album Types
         */
@@ -79,52 +220,52 @@ final class LocalAlbumsProvider: NSObject, PHPhotoLibraryChangeObserver {
 //        genericAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumGeneric, options: nil)
         
         // Smart album that groups all panorama photos in the photo library
-        panoramasAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumPanoramas, options: nil)
+        albums.panoramasAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumPanoramas, options: nil)
         
         // Smart album that groups all video assets in the photo library
-        videosAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumVideos, options: nil)
+        albums.videosAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumVideos, options: nil)
         
         // Smart album that groups all assets that the user has marked as favorites
-        favoritesAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumFavorites, options: nil)
+        albums.favoritesAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumFavorites, options: nil)
         
         // Smart album that groups all time-lapse videos in the photo library
-        timeLapsesAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumTimelapses, options: nil)
+        albums.timeLapsesAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumTimelapses, options: nil)
         
         // Smart album that groups all assets hidden from the Moments view in the Photos app
-        allHiddenAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumAllHidden, options: nil)
+        albums.allHiddenAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumAllHidden, options: nil)
         
         // Smart album that groups assets that were recently added to the photo library
 //        recentlyAddedAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumRecentlyAdded, options: nil)
         
         // Smart album that groups all burst photo sequences in the photo library
-        burstsAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumBursts, options: nil)
+        albums.burstsAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumBursts, options: nil)
         
         // Smart album that groups all Slow-Mo videos in the photo library
-        slowmoAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumSlomoVideos, options: nil)
+        albums.slowmoAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumSlomoVideos, options: nil)
         
         // Smart album that groups all assets that originate in the user’s own library
-        userLibraryAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumUserLibrary, options: nil)
+        albums.userLibraryAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumUserLibrary, options: nil)
         
         // Smart album that groups all photos and videos captured using the device’s front-facing camera
-        selfPortraitsAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumSelfPortraits, options: nil)
+        albums.selfPortraitsAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumSelfPortraits, options: nil)
         
         // Smart album that groups all images captured using the device’s screenshot function
-        screenshotsAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumScreenshots, options: nil)
+        albums.screenshotsAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumScreenshots, options: nil)
         
         // Smart album that groups all images captured using the Depth Effect camera mode on compatible devices
-        depthEffectAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumDepthEffect, options: nil)
+        albums.depthEffectAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumDepthEffect, options: nil)
         
         // Smart album that groups all Live Photo assets
-        livePhotosAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumLivePhotos, options: nil)
+        albums.livePhotosAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumLivePhotos, options: nil)
         
         // Smart album that groups all image animation assets
-        animatedAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumAnimated, options: nil)
+        albums.animatedAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumAnimated, options: nil)
 
         // Smart album that groups all Live Photo assets where the Long Exposure variation is enabled
-        longExposuresAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumLongExposures, options: nil)
+        albums.longExposuresAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumLongExposures, options: nil)
         
         // A Smart Album that groups all cinematic photo assets
-        cinematicAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumCinematic, options: nil)
+        albums.cinematicAlbum = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumCinematic, options: nil)
         
         /**
          User Album Types
@@ -132,19 +273,19 @@ final class LocalAlbumsProvider: NSObject, PHPhotoLibraryChangeObserver {
         // Albums created in Photos
         let fetchOptions = PHFetchOptions()
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: #keyPath(PHAssetCollection.localizedTitle), ascending: true)]
-        regularAlbums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: fetchOptions)
+        albums.regularAlbums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumRegular, options: fetchOptions)
         
         // Events synced to the device from iPhoto
-        syncedEvent = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumSyncedEvent, options: fetchOptions)
+        albums.syncedEvent = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumSyncedEvent, options: fetchOptions)
 
         // Faces group synced to the device from iPhoto
-        syncedFaces = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumSyncedFaces, options: fetchOptions)
+        albums.syncedFaces = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumSyncedFaces, options: fetchOptions)
 
         // Albums synced to the device from iPhoto
-        syncedAlbum = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumSyncedAlbum, options: fetchOptions)
+        albums.syncedAlbum = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumSyncedAlbum, options: fetchOptions)
 
         // Albums imported from a camera or external storage
-        importedAlbums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumImported, options: fetchOptions)
+        albums.importedAlbums = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumImported, options: fetchOptions)
 
         /**
          Cloud Album Types
@@ -154,59 +295,52 @@ final class LocalAlbumsProvider: NSObject, PHPhotoLibraryChangeObserver {
 //        CloudMyPhotoStream = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumMyPhotoStream, options: nil)
 
         // iCloud Shared Photo Stream albums.
-        CloudShared = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumCloudShared, options: fetchOptions)
+        albums.CloudShared = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .albumCloudShared, options: fetchOptions)
 
-        // Remember that asset collections were fetched
-        didFetchAssetCollections = true
-        
-        // Register Photo Library changes
-        PHPhotoLibrary.shared().register(self)
+        return albums
     }
+
     
-    deinit {
-        // Unregister Photo Library changes
-        PHPhotoLibrary.shared().unregisterChangeObserver(self)
-    }
-
-    // MARK: - Fetch Local Albums
+    // MARK: - Filter
     /**
      Filters the local albums from the Photo Library
      Empty albums are not presented, left albums are sorted by localized title
     */
-    func filterLocalAlbums() {
+    mutating func filter(includingEmptyAlbums: Bool) {
         // Local albums
         // Library, photo stream and favorites at the top
-//        var localAlbums = filter(fetchedAssetCollections: [userLibraryAlbum, CloudMyPhotoStream, favoritesAlbum].compactMap { $0 })
-        let regular = filter(fetchedAssetCollections: [regularAlbums].compactMap { $0 })
-        localAlbums = filter(fetchedAssetCollections: [userLibraryAlbum, favoritesAlbum].compactMap { $0 })
+//        var localAlbums = collections(in: [userLibraryAlbum, CloudMyPhotoStream, favoritesAlbum].compactMap { $0 }, includingEmptyAlbums: includingEmptyAlbums)
+        let regular = collections(in: [regularAlbums].compactMap { $0 }, includingEmptyAlbums: includingEmptyAlbums)
+        localAlbums = collections(in: [userLibraryAlbum, favoritesAlbum].compactMap { $0 }, includingEmptyAlbums: includingEmptyAlbums)
         // Followed by albums created in Photos
         if regular.count > 0 { localAlbums.append(contentsOf: regular) }
         
         // Synced events
-        eventsAlbums = filter(fetchedAssetCollections: [syncedEvent].compactMap { $0 })
+        eventsAlbums = collections(in: [syncedEvent].compactMap { $0 }, includingEmptyAlbums: includingEmptyAlbums)
 
         // Synced albums
-        syncedAlbums = filter(fetchedAssetCollections: [syncedAlbum].compactMap { $0 })
+        syncedAlbums = collections(in: [syncedAlbum].compactMap { $0 }, includingEmptyAlbums: includingEmptyAlbums)
 
         // Synced faces
-        facesAlbums = filter(fetchedAssetCollections: [syncedFaces].compactMap { $0 })
+        facesAlbums = collections(in: [syncedFaces].compactMap { $0 }, includingEmptyAlbums: includingEmptyAlbums)
 
         // Shared albums
-        sharedAlbums = filter(fetchedAssetCollections: [CloudShared].compactMap { $0 })
+        sharedAlbums = collections(in: [CloudShared].compactMap { $0 }, includingEmptyAlbums: includingEmptyAlbums)
 
         // Media types (selection of smart albums)
-        mediaTypes = filter(fetchedAssetCollections: [videosAlbum, selfPortraitsAlbum,
+        mediaTypes = collections(in: [videosAlbum, selfPortraitsAlbum,
                                                       livePhotosAlbum, depthEffectAlbum,
                                                       panoramasAlbum, timeLapsesAlbum,
                                                       slowmoAlbum, burstsAlbum, cinematicAlbum,
                                                       longExposuresAlbum, screenshotsAlbum,
-                                                      animatedAlbum].compactMap { $0 })
+                                                      animatedAlbum].compactMap { $0 }, includingEmptyAlbums: includingEmptyAlbums)
 
         // Other albums
-        otherAlbums = filter(fetchedAssetCollections: [allHiddenAlbum, importedAlbums].compactMap { $0 })
+        otherAlbums = collections(in: [allHiddenAlbum, importedAlbums].compactMap { $0 }, includingEmptyAlbums: includingEmptyAlbums)
     }
     
-    private func filter(fetchedAssetCollections: [PHFetchResult<PHAssetCollection>]) -> [PHAssetCollection] {
+    private func collections(in fetchedAssetCollections: [PHFetchResult<PHAssetCollection>],
+                             includingEmptyAlbums: Bool) -> [PHAssetCollection] {
         // Fetch assets to determine non-empty collections
 //        let start = CFAbsoluteTimeGetCurrent()
         var collections = [PHAssetCollection]()
@@ -218,7 +352,7 @@ final class LocalAlbumsProvider: NSObject, PHPhotoLibraryChangeObserver {
         for fetchResult in fetchedAssetCollections {
             // Keep only non-empty albums
             fetchResult.enumerateObjects { (collection, _, _) in
-                if self.includingEmptyAlbums ||
+                if includingEmptyAlbums ||
                     PHAsset.fetchAssets(in: collection, options: fetchOptions).count > 0 {
                     collections.append(collection)
                 }
@@ -230,14 +364,10 @@ final class LocalAlbumsProvider: NSObject, PHPhotoLibraryChangeObserver {
         return collections
     }
 
-    // MARK: - Changes occured in the Photo library
-    /**
-     A delegate to give consumers a chance to update
-     the user interface when content changes.
-     */
-    @objc weak var fetchedLocalAlbumsDelegate: (any LocalAlbumsProviderDelegate)?
     
-    func photoLibraryDidChange(_ changeInstance: PHChange) {
+    // MARK: - Changes
+    /// Replaces the fetch results modified by a change of the Photo Library
+    mutating func apply(_ changeInstance: PHChange) {
         // Check each of the fetches for changes,
         // and update the cached fetch results, and reload the table sections to match.
 //        if let changeDetails = changeInstance.changeDetails(for: genericAlbum) {
@@ -335,59 +465,5 @@ final class LocalAlbumsProvider: NSObject, PHPhotoLibraryChangeObserver {
         if let changeDetails = changeInstance.changeDetails(for: CloudShared) {
             CloudShared = changeDetails.fetchResultAfterChanges
         }
-
-        // Update data and reload LocalAlbumsTableView
-        filterLocalAlbums()
-        fetchedLocalAlbumsDelegate?.didChangePhotoLibrary()
-    }
-    
-    
-    // MARK: - Data Source Utilities
-    func titleForHeaderInSectionOf(albumType: LocalAlbumType) -> String {
-        var title: String
-        switch albumType {
-        case .pasteboard:
-            return ""
-        case .localAlbums:
-            title = String(localized: "categoryUpload_LocalAlbums", comment: "Local Albums")
-        case .eventsAlbums:
-            title = String(localized: "categoryUpload_syncedEvents", comment: "iPhoto Events")
-        case .syncedAlbums:
-            title = String(localized: "categoryUpload_syncedAlbums", comment: "iPhoto Albums")
-        case .facesAlbums:
-            title = String(localized: "categoryUpload_syncedFaces", comment: "iPhoto Faces")
-        case .sharedAlbums:
-            title = String(localized: "categoryUpload_sharedAlbums", comment: "Shared Albums")
-        case .mediaTypes:
-            title = String(localized: "categoryUpload_mediaTypes", comment: "Media Types")
-        case .otherAlbums:
-            title = String(localized: "categoryUpload_otherAlbums", comment: "Other Albums")
-        }
-        return title
-    }
-
-    func titleForFooterInSectionOf(albumType: LocalAlbumType) -> String {
-        // Set footer
-        var count = 0
-        switch albumType {
-        case .pasteboard:
-            return ""
-        case .localAlbums:
-            count = localAlbums.count
-        case .eventsAlbums:
-            count = eventsAlbums.count
-        case .syncedAlbums:
-            count = syncedAlbums.count
-        case .facesAlbums:
-            count = facesAlbums.count
-        case .sharedAlbums:
-            count = sharedAlbums.count
-        case .mediaTypes:
-            count = mediaTypes.count
-        case .otherAlbums:
-            count = otherAlbums.count
-        }
-        return Localized.albumCount(count)
     }
 }
-
