@@ -17977,7 +17977,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تعذر حذف الصورة\n%@"
+            "value" : "تعذر حذف الصورة."
           }
         },
         "cs" : {
@@ -17989,7 +17989,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Billede kunne ikke slettes\n%@"
+            "value" : "Billede kunne ikke slettes."
           }
         },
         "de" : {
@@ -18007,13 +18007,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La foto no se ha podido suprimir\n%@"
+            "value" : "La foto no se ha podido suprimir."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La photo n’a pas pu être effacée\n%@"
+            "value" : "La photo n’a pas pu être effacée."
           }
         },
         "hu" : {
@@ -18025,31 +18025,31 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gambar tidak dapat dihapus\n%@"
+            "value" : "Gambar tidak dapat dihapus."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'immagine non può essere eliminata\n%@"
+            "value" : "L'immagine non può essere eliminata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真が削除できませんでした\n%@"
+            "value" : "写真が削除できませんでした。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foto kon niet worden verwijderd.\n%@"
+            "value" : "Foto kon niet worden verwijderd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zdjęcie nie może zostać usunięte\n%@"
+            "value" : "Zdjęcie nie może zostać usunięte."
           }
         },
         "pt-BR" : {
@@ -18067,13 +18067,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фото не может быть удалено\n%@"
+            "value" : "Фото не может быть удалено."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bild kunde inte raderas\n%@"
+            "value" : "Bild kunde inte raderas."
           }
         },
         "uk" : {
@@ -18085,7 +18085,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法删除照片 %@"
+            "value" : "无法删除照片。"
           }
         },
         "zh-Hant" : {
