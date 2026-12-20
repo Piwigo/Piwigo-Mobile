@@ -329,10 +329,9 @@ extension AlbumViewController
             } else if selectedImages.count > 200 {
                 navigationController?.showHUD(withTitle: Localized.loading, inMode: .indeterminate)
             }
-            // Prepare items to share in background queue
-            DispatchQueue(label: "org.piwigo.share", qos: .userInitiated).async { [self] in
-                self.checkPhotoLibraryAccessBeforeSharing(imagesWithID: imageIDs, contextually: contextually)
-            }
+            // Check access to the Photo Library
+            /// The images are prepared on a later pass of the main queue, so the HUD shows first.
+            checkPhotoLibraryAccessBeforeSharing(imagesWithID: imageIDs, contextually: contextually)
         case .copyImages    /* Copy images to Album */:
             copyToAlbum(imagesWithID: imageIDs)
         case .moveImages    /* Move images to album */:
