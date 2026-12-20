@@ -23,7 +23,7 @@ protocol TagsViewControllerDelegate: NSObjectProtocol {
 final class TagsViewController: UITableViewController {
     
     weak var delegate: (any TagsViewControllerDelegate)?
-    private var updateOperations = [BlockOperation]()
+    private var updateOperations = [@MainActor () -> Void]()
     
     // Called before uploading images (Tag class)
     private var selectedTagIds = Set<Int32>()
@@ -384,7 +384,7 @@ final class TagsViewController: UITableViewController {
 
 
 // MARK: - NSFetchedResultsControllerDelegate
-extension TagsViewController: NSFetchedResultsControllerDelegate
+extension TagsViewController: @MainActor NSFetchedResultsControllerDelegate
 {    
     func controllerWillChangeContent(_ controller: NSFetchedResultsController<any NSFetchRequestResult>) {
         // Initialise update operations
@@ -405,20 +405,22 @@ extension TagsViewController: NSFetchedResultsControllerDelegate
             // Insert tag into the right list of tags
             guard var newIndexPath = newIndexPath else { return }
             if hasTagsInSection1 { newIndexPath.section = 1 }
-            updateOperations.append( BlockOperation { [weak self] in
+            let insertIndexPath = newIndexPath
+            updateOperations.append({ [weak self] in
                 #if DEBUG
-                debugPrint("••> Insert tag item at \(newIndexPath)")
+                debugPrint("••> Insert tag item at \(insertIndexPath)")
                 #endif
-                self?.tagsTableView?.insertRows(at: [newIndexPath], with: .automatic)
+                self?.tagsTableView?.insertRows(at: [insertIndexPath], with: .automatic)
             })
         case .update:
             guard var indexPath = indexPath else { return }
             if hasTagsInSection1 { indexPath.section = 1 }
-            updateOperations.append( BlockOperation { [weak self] in
+            let updateIndexPath = indexPath
+            updateOperations.append({ [weak self] in
                 #if DEBUG
-                debugPrint("••> Update tag item at \(indexPath)")
+                debugPrint("••> Update tag item at \(updateIndexPath)")
                 #endif
-                self?.tagsTableView?.reloadRows(at: [indexPath], with: .automatic)
+                self?.tagsTableView?.reloadRows(at: [updateIndexPath], with: .automatic)
             })
         case .move:
             guard var indexPath = indexPath,  var newIndexPath = newIndexPath else { return }
@@ -426,20 +428,22 @@ extension TagsViewController: NSFetchedResultsControllerDelegate
                 indexPath.section = 1
                 newIndexPath.section = 1
             }
-            updateOperations.append( BlockOperation { [weak self] in
+            let fromIndexPath = indexPath, toIndexPath = newIndexPath
+            updateOperations.append({ [weak self] in
                 #if DEBUG
-                debugPrint("••> Move tag item from \(indexPath) to \(newIndexPath)")
+                debugPrint("••> Move tag item from \(fromIndexPath) to \(toIndexPath)")
                 #endif
-                self?.tagsTableView?.moveRow(at: indexPath, to: newIndexPath)
+                self?.tagsTableView?.moveRow(at: fromIndexPath, to: toIndexPath)
             })
         case .delete:
             guard var indexPath = indexPath else { return }
             if hasTagsInSection1 { indexPath.section = 1 }
-            updateOperations.append( BlockOperation { [weak self] in
+            let deleteIndexPath = indexPath
+            updateOperations.append({ [weak self] in
                 #if DEBUG
-                debugPrint("••> Delete tag item at \(indexPath)")
+                debugPrint("••> Delete tag item at \(deleteIndexPath)")
                 #endif
-                self?.tagsTableView?.deleteRows(at: [indexPath], with: .automatic)
+                self?.tagsTableView?.deleteRows(at: [deleteIndexPath], with: .automatic)
             })
         @unknown default:
             fatalError("TagsViewController: unknown NSFetchedResultsChangeType")
@@ -449,7 +453,7 @@ extension TagsViewController: NSFetchedResultsControllerDelegate
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<any NSFetchRequestResult>) {
         // Perform all updates
         tagsTableView?.performBatchUpdates { [weak self] in
-            self?.updateOperations.forEach { $0.start() }
+            self?.updateOperations.forEach { $0() }
         }
     }
 }
