@@ -125,7 +125,7 @@ final class JsonViewController: UIViewController {
 
 
 // MARK: - UIActivityItemSource
-extension JsonViewController: UIActivityItemSource
+extension JsonViewController: @MainActor UIActivityItemSource
 {
     func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
         // No needd to put a long string here, only to determine that we want to share a string.
