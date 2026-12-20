@@ -191,9 +191,19 @@ final class VideoDetailViewController: UIViewController
     }
     
     deinit {
-        // Release memory
+        // Release memory. View controllers are deallocated on the main thread,
+        // but deinit is not isolated: delete at once there, dispatch otherwise.
         if let video = video {
-            playbackController.delete(video: video)
+            let playbackController = playbackController
+            if Thread.isMainThread {
+                MainActor.assumeIsolated {
+                    playbackController.delete(video: video)
+                }
+            } else {
+                DispatchQueue.main.async {
+                    playbackController.delete(video: video)
+                }
+            }
         }
         
         // Unregister all observers

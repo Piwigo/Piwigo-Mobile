@@ -10,6 +10,7 @@ import AVKit
 import PwgKit
 
 // See WWDC 2019 session 503: Delivering Intuitive Media Playback with AVKit
+@MainActor
 final class PlaybackController {
     
     // Singleton
@@ -31,10 +32,6 @@ final class PlaybackController {
         }
     }
     
-    deinit {
-        playbackItems = [Int64: PlayerViewControllerCoordinator]()
-    }
-        
     func coordinator(for video: Video) -> PlayerViewControllerCoordinator {
         if let playbackItem = playbackItems[video.pwgID] {
             return playbackItem
@@ -72,7 +69,6 @@ final class PlaybackController {
         coordinator(for: video).presentFullScreen(from: presentingViewController)
     }
     
-    @MainActor
     func play(contentOfVideo video: Video) {
         coordinator(for: video).playOrReplay()
     }
@@ -101,7 +97,6 @@ final class PlaybackController {
         }
     }
     
-    @MainActor
     func dismissActivePlayerViewController(animated: Bool, completion: @escaping () -> Void) {
         let fullScreenItems = playbackItems.filter({ $0.value.status.contains(.fullScreenActive) }).map({ $0.value })
         assert(fullScreenItems.count <= 1, "Never should be more than one thing full screen!")

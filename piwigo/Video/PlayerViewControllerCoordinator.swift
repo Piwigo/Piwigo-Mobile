@@ -6,6 +6,7 @@
 //  Copyright © 2023 Piwigo.org. All rights reserved.
 //
 
+@preconcurrency import AVFoundation
 import AVKit
 import PwgKit
 import PwgAPIKit
@@ -17,6 +18,7 @@ protocol PlayerViewControllerCoordinatorDelegate: AnyObject {
 }
 
 // See WWDC 2019 session 503: Delivering Intuitive Media Playback with AVKit
+@MainActor
 final class PlayerViewControllerCoordinator: NSObject {
     
     static let logger = PwgLogger(subsystem: "org.piwigo", category: String(describing: PlayerViewControllerCoordinator.self))
@@ -26,7 +28,7 @@ final class PlayerViewControllerCoordinator: NSObject {
     
     var video: Video
     private let timeScale = CMTimeScale(USEC_PER_SEC)
-    private lazy var videoHud = VideoHUD()
+    private let videoHud = VideoHUD()
     private(set) var status: Status = [] {
         didSet {
             videoHud.status = status
@@ -169,16 +171,20 @@ final class PlayerViewControllerCoordinator: NSObject {
                     // Complete player controller settings
                     let start = CMTime(seconds: video.resumeTime, preferredTimescale: timeScale)
                     player.seek(to: start) { _ in
-                        playerViewController.player = player
-                        playerViewController.videoGravity = .resizeAspect
-                        playerViewController.view.backgroundColor = .clear
-                        playerViewController.view.tintColor = .white
+                        Self.onMain {
+                            playerViewController.player = player
+                            playerViewController.videoGravity = .resizeAspect
+                            playerViewController.view.backgroundColor = .clear
+                            playerViewController.view.tintColor = .white
+                        }
                     }
                     
                     // In case the cached video file is not playable, delete it and replace item
                     playerStatusObservation = playerItem.observe(\.status,
                                                                   changeHandler: { [weak self] item, _ in
-                        guard let self, item.status == .failed else { return }
+                        guard item.status == .failed else { return }
+                        Self.onMain { [weak self] in
+                        guard let self else { return }
                         
                         // Report the failure: the AVError which the system logs while
                         // looking for its localised description carries no detail.
@@ -202,26 +208,34 @@ final class PlayerViewControllerCoordinator: NSObject {
                         // and the stream is not replaced in turn: there is nothing left to try.
                         self.playerRetryStatusObservation = playerItem.observe(\.status,
                                                                               changeHandler: { [weak self] item, _ in
-                            guard let self, item.status == .failed else { return }
-                            PlayerViewControllerCoordinator.logger.error(self.playbackFailure(of: item, ofAsset: pwgAsset))
+                            guard item.status == .failed else { return }
+                            Self.onMain { [weak self] in
+                                guard let self else { return }
+                                PlayerViewControllerCoordinator.logger.error(self.playbackFailure(of: item, ofAsset: pwgAsset))
+                            }
                         })
+                        }
                     })
                     
                     // Observe video duration (the player may be ready before knowing the duration)
                     playerDurationObservation = playerItem.observe(\.duration, changeHandler: { [weak self] item, _ in
 //                        debugPrint("••> Player item duration: \(item.duration.seconds)")
                         let duration = item.duration.seconds
-                        guard duration.isFinite, let self, duration != self.video.duration
+                        guard duration.isFinite else { return }
+                        Self.onMain { [weak self] in
+                        guard let self, duration != self.video.duration
                         else { return }
                         // Store video duration, configure slider and play video if possible
 //                        debugPrint("updatePlayerViewController.duration: \(duration), was \(self.video.duration)")
                         self.video.duration = duration
                         self.postVideoDuration()
                         self.updatePlayerViewController(duration: duration)
+                        }
                     })
                     
                     // Observe video size (the player may be ready before knowing the duration
                     playerSizeObservation = playerViewController.observe(\.videoBounds, changeHandler: { [weak self] controller, _ in
+                        Self.onMain { [weak self] in
 //                        debugPrint("••> Player item size: \(controller.videoBounds.size)")
                         guard controller.videoBounds.size != .zero, let self,
                               controller.videoBounds.size != self.video.frameSize
@@ -230,6 +244,7 @@ final class PlayerViewControllerCoordinator: NSObject {
 //                        debugPrint("updatePlayerViewController.size: \(controller.videoBounds.size), was \(String(describing: self.video.frameSize))")
                         self.video.frameSize = controller.videoBounds.size
                         self.updatePlayerViewController(frameSize: controller.videoBounds.size)
+                        }
                     })
                     
                     // Observe playback status
@@ -238,6 +253,7 @@ final class PlayerViewControllerCoordinator: NSObject {
                     /// the first frame is presented. timeControlStatus tells them apart.
                     playerTimeControlObservation = player.observe(\.timeControlStatus,
                                                                   changeHandler: { [weak self] player, _ in
+                        Self.onMain { [weak self] in
                         guard let self else { return }
                         
                         // Explain a wait which the user sees but nothing else reports
@@ -251,10 +267,12 @@ final class PlayerViewControllerCoordinator: NSObject {
                                         "buffering" : player.timeControlStatus == .waitingToPlayAtSpecifiedRate] as [String : Any]
                         NotificationCenter.default.post(name: .pwgVideoPlaybackStatus,
                                                         object: nil, userInfo: userInfo)
+                        }
                     })
                     
                     // Observe playback mute option
                     playerMuteObservation = player.observe(\.isMuted, changeHandler: { [weak self] player, _ in
+                        Self.onMain { [weak self] in
                         guard let self else { return }
                         // Store user preference for next use
                         if playerViewController.parent is VideoDetailViewController {
@@ -265,19 +283,18 @@ final class PlayerViewControllerCoordinator: NSObject {
                                         "muted" : player.isMuted]  as [String : Any]
                         NotificationCenter.default.post(name: .pwgVideoMutedOrNot,
                                                         object: nil, userInfo: userInfo)
+                        }
                     })
                     
                     // Add time observer. Invoke closure on the main queue every 0.1 s.
                     let interval = CMTime(seconds: 0.1, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
                     timeObserverToken = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { time in
                         // Update player transport UI
-                        if let parent = playerViewController.parent as? VideoDetailViewController {
-                            DispatchQueue.main.async { [weak parent] in
-                                parent?.videoControls.setCurrentTime(time.seconds)
-                            }
-                        } else if let parent = playerViewController.parent as? ExternalDisplayViewController {
-                            DispatchQueue.main.async { [weak parent] in
-                                parent?.setCurrentTime(time.seconds)
+                        MainActor.assumeIsolated {
+                            if let parent = playerViewController.parent as? VideoDetailViewController {
+                                parent.videoControls.setCurrentTime(time.seconds)
+                            } else if let parent = playerViewController.parent as? ExternalDisplayViewController {
+                                parent.setCurrentTime(time.seconds)
                             }
                         }
                     }
@@ -292,6 +309,7 @@ final class PlayerViewControllerCoordinator: NSObject {
                 }
                 
                 playbackReadyObservation = playerViewController.observe(\.isReadyForDisplay, changeHandler: { [weak self] observed, _ in
+                    Self.onMain { [weak self] in
                     guard let self else { return }
                     if observed.isReadyForDisplay {
                         // Remember status and hides HUD if needed
@@ -305,6 +323,7 @@ final class PlayerViewControllerCoordinator: NSObject {
                     } else {
                         // Remember status and shows HUD if needed
                         self.status.remove(.readyForDisplay)
+                    }
                     }
                 })
                 
@@ -323,6 +342,16 @@ final class PlayerViewControllerCoordinator: NSObject {
         // Observe system notifications for storing videos in cache
         NotificationCenter.default.addObserver(self, selector: #selector(didFinishPlaying(_:)),
                                                name: AVPlayerItem.didPlayToEndTimeNotification, object: nil)
+    }
+    
+    // AVFoundation and KVO call back on the thread of their choosing, usually the main one.
+    // Runs the body at once on the main thread, or dispatches it there otherwise.
+    nonisolated private static func onMain(_ body: @escaping @MainActor @Sendable () -> Void) {
+        if Thread.isMainThread {
+            MainActor.assumeIsolated(body)
+        } else {
+            DispatchQueue.main.async(execute: body)
+        }
     }
     
     // Create AVPlayerController only if necessary
@@ -493,22 +522,28 @@ final class PlayerViewControllerCoordinator: NSObject {
         }
     }
     
-    @objc func didFinishPlaying(_ notification: Notification?) {
+    @objc nonisolated func didFinishPlaying(_ notification: Notification?) {
         guard notification?.name == AVPlayerItem.didPlayToEndTimeNotification,
               let playerItem = notification?.object as? AVPlayerItem
         else  { return }
 
+        // The notification may be posted on any thread
+        Self.onMain { [weak self] in
+            self?.didFinishPlaying(asset: playerItem.asset)
+        }
+    }
+    
+    private func didFinishPlaying(asset: AVAsset) {
         // User did watch video until the end -> replay it?
         if VideoVars.shared.loopVideosOnDevice {
-            DispatchQueue.main.async { [self] in
-                self.playOrReplay()
-            }
+            playOrReplay()
         }
         
         // Store the video in cache if possible
-        if let urlAsset = playerItem.asset as? AVURLAsset, urlAsset.url == video.pwgURL,
-           let videoAsset = playerItem.asset.copy() as? AVAsset, videoAsset.isExportable {
-            DispatchQueue.global(qos: .background).async {
+        let cacheURL = video.cacheURL
+        if let urlAsset = asset as? AVURLAsset, urlAsset.url == video.pwgURL,
+           let videoAsset = asset.copy() as? AVAsset, videoAsset.isExportable {
+            Task.detached(priority: .background) { [weak self] in
                 // Get export session
 //               let presets = AVAssetExportSession.exportPresets(compatibleWith: videoAsset)
                 guard let exportSession = AVAssetExportSession(asset: videoAsset,
@@ -518,11 +553,11 @@ final class PlayerViewControllerCoordinator: NSObject {
                 exportSession.shouldOptimizeForNetworkUse = true
                 exportSession.timeRange = CMTimeRangeMake(start: .zero, duration: .positiveInfinity)
                 exportSession.metadata = videoAsset.metadata
-                exportSession.outputURL = self.video.cacheURL
+                exportSession.outputURL = cacheURL
  
                 // Create intermediate directories if needed
                 let fm = FileManager.default
-                let dirURL = self.video.cacheURL.deletingLastPathComponent()
+                let dirURL = cacheURL.deletingLastPathComponent()
                 if fm.fileExists(atPath: dirURL.path) == false {
                     #if DEBUG
                     debugPrint("••> Create directory \(dirURL.path)")
@@ -532,50 +567,51 @@ final class PlayerViewControllerCoordinator: NSObject {
                 }
                 
                 // Delete existing file if it exists (incomplete previous attempt?)
-                try? fm.removeItem(at: self.video.cacheURL)
+                try? fm.removeItem(at: cacheURL)
  
                 // Store video file in cache for reuse
-                exportSession.exportAsynchronously { [self] in
-                    switch exportSession.status {
-                    case .waiting:
-                        #if DEBUG
-                        debugPrint("••> Video waiting to export more data… ;-)")
-                        #endif
-                        break
-                    case .exporting:
-                        #if DEBUG
-                        debugPrint("••> Video export is in progress… ;-)")
-                        #endif
-                        break
-                    case .completed:
-                        #if DEBUG
-                        debugPrint("••> Video stored in cache ;-)")
-                        #endif
-                        // Replace player item
-                        DispatchQueue.main.async {
-                            if let playerViewController = self.playerViewControllerIfLoaded {
-                                let asset = AVURLAsset(url: self.video.cacheURL, options: nil)
-                                let playerItem = AVPlayerItem(asset: asset)
-                                if let resumeTime = playerViewController.player?.currentTime() {
-                                    playerItem.seek(to: resumeTime) {_ in
+                await exportSession.export()
+                switch exportSession.status {
+                case .waiting:
+                    #if DEBUG
+                    debugPrint("••> Video waiting to export more data… ;-)")
+                    #endif
+                    break
+                case .exporting:
+                    #if DEBUG
+                    debugPrint("••> Video export is in progress… ;-)")
+                    #endif
+                    break
+                case .completed:
+                    #if DEBUG
+                    debugPrint("••> Video stored in cache ;-)")
+                    #endif
+                    // Replace player item
+                    Self.onMain { [weak self] in
+                        if let playerViewController = self?.playerViewControllerIfLoaded {
+                            let asset = AVURLAsset(url: cacheURL, options: nil)
+                            let playerItem = AVPlayerItem(asset: asset)
+                            if let resumeTime = playerViewController.player?.currentTime() {
+                                playerItem.seek(to: resumeTime) {_ in
+                                    Self.onMain {
                                         playerViewController.player?.replaceCurrentItem(with: playerItem)
                                     }
-                                } else {
-                                    playerViewController.player?.replaceCurrentItem(with: playerItem)
                                 }
+                            } else {
+                                playerViewController.player?.replaceCurrentItem(with: playerItem)
                             }
                         }
-                    case .unknown, .failed, .cancelled:
-                        #if DEBUG
-                        debugPrint("••> Video not stored in cache: \(String(describing: exportSession.error)) — \(exportSession.outputURL?.absoluteString ?? "—?—")")
-                        #endif
-                    @unknown default:
-                        #if DEBUG
-                        debugPrint("••> Video not stored in cache: Unknown error")
-                        #endif
                     }
+                case .unknown, .failed, .cancelled:
+                    #if DEBUG
+                    debugPrint("••> Video not stored in cache: \(String(describing: exportSession.error)) — \(exportSession.outputURL?.absoluteString ?? "—?—")")
+                    #endif
+                @unknown default:
+                    #if DEBUG
+                    debugPrint("••> Video not stored in cache: Unknown error")
+                    #endif
                 }
-           }
+            }
         }
     }
     
@@ -586,7 +622,10 @@ final class PlayerViewControllerCoordinator: NSObject {
     }
     
     deinit {
-        videoHud.removeFromSuperview()
+        let videoHud = videoHud
+        Self.onMain {
+            videoHud.removeFromSuperview()
+        }
     }
     
 
@@ -644,7 +683,6 @@ final class PlayerViewControllerCoordinator: NSObject {
     }
     
     // Play or replay the video if the end is reached
-    @MainActor
     func playOrReplay() {
         guard let player = playerViewControllerIfLoaded?.player,
               let duration = player.currentItem?.duration.seconds,
@@ -692,7 +730,9 @@ final class PlayerViewControllerCoordinator: NSObject {
             if successs == false {
                 return
             }
-            self?.playerViewControllerIfLoaded?.player = player
+            Self.onMain { [weak self] in
+                self?.playerViewControllerIfLoaded?.player = player
+            }
         }
     }
     
@@ -768,7 +808,7 @@ private extension AVPlayerViewController {
 
 
 // MARK: - AVPlayerViewController Delegate
-extension PlayerViewControllerCoordinator: AVPlayerViewControllerDelegate {
+extension PlayerViewControllerCoordinator: @preconcurrency AVPlayerViewControllerDelegate {
     
     // Update the status when Picture in Picture playback is about to start.
     func playerViewControllerWillStartPictureInPicture(_ playerViewController: AVPlayerViewController) {
@@ -834,7 +874,6 @@ extension PlayerViewControllerCoordinator: AVPlayerViewControllerDelegate {
     // The most important delegate method for Picture in Picture--restoring the user interface.
     // This implementation sends the callback to its own delegate view controller because the coordinator
     // doesn't have enough global context to perform the restore operation.
-    @MainActor
     func playerViewController(_ playerViewController: AVPlayerViewController,
         restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void)
     {
@@ -850,7 +889,7 @@ extension PlayerViewControllerCoordinator: AVPlayerViewControllerDelegate {
 // MARK: - AVAssetResourceLoader Methods
 extension PlayerViewControllerCoordinator: AVAssetResourceLoaderDelegate
 {
-    func resourceLoader(_ resourceLoader: AVAssetResourceLoader,
+    nonisolated func resourceLoader(_ resourceLoader: AVAssetResourceLoader,
                         shouldWaitForResponseTo authenticationChallenge: URLAuthenticationChallenge
     ) -> Bool {
         let protectionSpace = authenticationChallenge.protectionSpace
