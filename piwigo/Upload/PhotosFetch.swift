@@ -14,24 +14,28 @@ import UIKit
 import PwgKit
 import PwgUIKit
 
-class PhotosFetch {
+@MainActor
+final class PhotosFetch {
     
     // Singleton
     static let shared = PhotosFetch()
     
     // MARK: - Photo Library Access
     /// Called before saving photos to the Photo Library or uploading photo of the Library
+    /// The handlers are called on the main thread.
     func checkPhotoLibraryAuthorizationStatus(for accessLevel: PHAccessLevel,
                                               for viewController: UIViewController?,
-                                              onAccess doWithAccess: @escaping () -> Void,
-                                              onDeniedAccess doWithoutAccess: @escaping () -> Void) {
+                                              onAccess doWithAccess: @escaping @MainActor @Sendable () -> Void,
+                                              onDeniedAccess doWithoutAccess: @escaping @MainActor @Sendable () -> Void) {
         let status = PHPhotoLibrary.authorizationStatus(for: accessLevel)
         switch status {
         case .notDetermined:
             // Request authorization to access photos
             PHPhotoLibrary.requestAuthorization(for: accessLevel) { (status) in
                 // Created "Photos access" in Settings app for Piwigo, returned user's choice
-                switch status {
+                // The handlers and the alerts run on the main thread
+                DispatchQueue.main.async {
+                    switch status {
                     case .restricted:
                         switch accessLevel {
                         case .addOnly:
@@ -41,9 +45,7 @@ class PhotosFetch {
                         default:
                             // Inform user that he/she cannot access the Photo library
                             if viewController != nil {
-                                DispatchQueue.main.async {
-                                    self.showPhotosLibraryAccessRestricted(in: viewController)
-                                }
+                                self.showPhotosLibraryAccessRestricted(in: viewController)
                             }
                             doWithoutAccess()
                         }
@@ -56,15 +58,14 @@ class PhotosFetch {
                         default:
                             // Invite user to provide access to the Photo library
                             if viewController != nil {
-                                DispatchQueue.main.async {
-                                    self.requestPhotoLibraryAccess(in: viewController)
-                                }
+                                self.requestPhotoLibraryAccess(in: viewController)
                             }
                         }
                     default:
                         // Allowed to read and add photos with limitations or not
                         doWithAccess()
                     }
+                }
             }
         case .restricted:
             switch accessLevel {
