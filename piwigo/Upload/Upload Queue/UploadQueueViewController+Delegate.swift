@@ -54,11 +54,12 @@ extension UploadQueueViewController: UITableViewDelegate
         }
         
         // Create retry upload action
+        let uploadID = upload.objectID
         let retry = UIContextualAction(style: .normal, title: nil,
                                        handler: { action, view, completionHandler in
             Task(priority: .utility) { @UploadManagerActor in
                 // Clear upload request error
-                let cleared = await UploadManager.shared.clearFailedUpload(withID: upload.objectID)
+                let cleared = await UploadManager.shared.clearFailedUpload(withID: uploadID)
                 // Resume cleared upload
                 await UploadManager.shared.resumeUploads(toTransfer: cleared.toTransfer, andToPrepare: cleared.toPrepare)
             }
@@ -77,7 +78,7 @@ extension UploadQueueViewController: UITableViewDelegate
             
             Task(priority: .utility) { @UploadManagerActor in
                 // Remove upload request from queue
-                await UploadManagerActor.shared.removeUploads(withIDs: [upload.objectID])
+                await UploadManagerActor.shared.removeUploads(withIDs: [uploadID])
                 
                 // Update badge and default album view button
                 UploadManager.shared.updateNberOfUploadsToComplete()
