@@ -46,24 +46,27 @@ final class EditImageTimePickerTableViewCell: UITableViewCell {
         // Initialization code
         super.awakeFromNib()
         
-        // A time is a run of digits, which the bidirectional algorithm always lays
-        // out from left to right. Hours must therefore remain on the left in
-        // right-to-left languages, as in the cell presenting that time.
-        timePicker.semanticContentAttribute = .forceLeftToRight
-        
-        // Date picker: determine current time format: 12 or 24h
-        let formatter = DateFormatter()
-        formatter.locale = NSLocale.current
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        let dateString = formatter.string(from: Date())
-        pickerAmPmSymbols = [formatter.amSymbol, formatter.pmSymbol]
-        let amRange = (dateString as NSString).range(of: formatter.amSymbol)
-        let pmRange = (dateString as NSString).range(of: formatter.pmSymbol)
-        is24hFormat = amRange.location == NSNotFound && pmRange.location == NSNotFound
-        
-        // Note presented below the picker
-        note = PickerNote(in: contentView, below: timePicker)
+        // Nibs are loaded on the main thread, but awakeFromNib() is not isolated
+        MainActor.assumeIsolated {
+            // A time is a run of digits, which the bidirectional algorithm always lays
+            // out from left to right. Hours must therefore remain on the left in
+            // right-to-left languages, as in the cell presenting that time.
+            timePicker.semanticContentAttribute = .forceLeftToRight
+            
+            // Date picker: determine current time format: 12 or 24h
+            let formatter = DateFormatter()
+            formatter.locale = NSLocale.current
+            formatter.dateStyle = .none
+            formatter.timeStyle = .short
+            let dateString = formatter.string(from: Date())
+            pickerAmPmSymbols = [formatter.amSymbol, formatter.pmSymbol]
+            let amRange = (dateString as NSString).range(of: formatter.amSymbol)
+            let pmRange = (dateString as NSString).range(of: formatter.pmSymbol)
+            is24hFormat = amRange.location == NSNotFound && pmRange.location == NSNotFound
+            
+            // Note presented below the picker
+            note = PickerNote(in: contentView, below: timePicker)
+        }
         
         // Register palette changes
         NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
