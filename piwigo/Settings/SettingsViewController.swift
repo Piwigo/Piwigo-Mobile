@@ -136,7 +136,7 @@ final class SettingsViewController: UIViewController {
             let uploadsSize = DataDirectories.appUploadsDirectory.folderSize(ofFilesWithPrefixes: uploadPrefixes)
             let uploadsDirectorySize = uploadCount == nil ? nil :
                 ByteCountFormatter.string(fromByteCount: Int64(uploadsSize), countStyle: .file)
-            DispatchQueue.main.async {
+            DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.thumbCacheSize = cacheSizes.thumbnails
                 self.photoCacheSize = cacheSizes.photos
@@ -457,7 +457,7 @@ final class SettingsViewController: UIViewController {
 
 
 // MARK: - MFMailComposeViewControllerDelegate
-extension SettingsViewController: MFMailComposeViewControllerDelegate {
+extension SettingsViewController: @MainActor MFMailComposeViewControllerDelegate {
     func mailComposeController(_ controller: MFMailComposeViewController, didFinishWith result: MFMailComposeResult, error: (any Error)?) {
         // Check the result or perform other tasks.
 
