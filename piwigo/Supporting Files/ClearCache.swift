@@ -132,7 +132,7 @@ final class ClearCache
 
     /// Clears the data of the current server, for all its accounts, and the upload requests of the current account.
     /// Locations, i.e. the names of places shared by all servers, are only cleared with the whole cache.
-    static func clearData(includingLocations: Bool = false, completion: @escaping () -> Void) {
+    static func clearData(includingLocations: Bool = false, completion: @escaping @Sendable () -> Void) {
         // Cancel tasks
         cancelTasks {
             // Erase data
@@ -152,7 +152,7 @@ final class ClearCache
         }
     }
 
-    static func clearUploads(completion: @escaping () -> Void) {
+    static func clearUploads(completion: @escaping @Sendable () -> Void) {
         // Cancel tasks
         cancelTasks {
             // Erase Upload database
@@ -168,7 +168,7 @@ final class ClearCache
     
     /// Cancels the uploads of the current account, whose requests are about to be cleared, and the other tasks.
     /// The uploads of the other accounts keep their requests, so their tasks are left running.
-    static func cancelTasks(completion: @escaping () -> Void) {
+    static func cancelTasks(completion: @escaping @Sendable () -> Void) {
         Task(priority: .utility) { @UploadManagerActor in
             UploadVars.shared.isPaused = true
             /// Completed requests are neither queued nor transferred: only pending ones are cancelled
@@ -193,7 +193,7 @@ final class ClearCache
         }
     }
     
-    static func cleanDirectories(completion: @escaping () -> Void) {
+    static func cleanDirectories(completion: @escaping @Sendable () -> Void) {
         // Clean up Uploads directory (if any left), keeping the files of the uploads of other accounts
         Task { @UploadManagerActor in
             UploadManager.shared.deleteFilesOfNoUploadRequest()
