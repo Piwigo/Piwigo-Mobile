@@ -121,7 +121,7 @@ extension UploadManager {
         let userURIstr = userData.URIstr
         try await PwgSessionChecker.shared.check {
             do throws(PwgKitError) {
-                try await UploadManager.shared.performSessionCheck(ofUserWithURIstr: userURIstr)
+                try await UploadManager.performSessionCheck(ofUserWithURIstr: userURIstr)
                 return .success(())
             }
             catch {
@@ -141,7 +141,12 @@ extension UploadManager {
         }
     }
     
-    fileprivate func performSessionCheck(ofUserWithURIstr userURIstr: String) async throws(PwgKitError) {
+    /// Not isolated to the UploadManager actor: the check is joined by callers of any priority,
+    /// e.g. the album view on the main thread, and a joining caller escalates the priority of
+    /// the check. Were the check isolated to the actor, it would also escalate the job the actor
+    /// is running at that moment, e.g. a utility Core Data fetch which then waits on another
+    /// utility thread, i.e. a priority inversion.
+    nonisolated fileprivate static func performSessionCheck(ofUserWithURIstr userURIstr: String) async throws(PwgKitError) {
         // Retrieve the properties of the user owning the upload requests
         let bckgContext = DataController.shared.newTaskContext()
         var userData = try UserProvider().getPropertiesOfUser(withURIstr: userURIstr, inContext: bckgContext)
@@ -195,7 +200,7 @@ extension UploadManager {
         try UserProvider().updateUser(withProperties: userData, inContext: bckgContext)
     }
             
-    fileprivate func getPiwigoStatusForUser(_ userData: inout UserProperties) async throws(PwgKitError)
+    nonisolated fileprivate static func getPiwigoStatusForUser(_ userData: inout UserProperties) async throws(PwgKitError)
     {
         // Retrieve the username
         try await JSONManager.shared.sessionGetStatus(&userData)
