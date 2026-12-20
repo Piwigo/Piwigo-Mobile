@@ -54,8 +54,9 @@ final class ImagesMissingDetailsTests: XCTestCase {
     }
 
     /// Inserts an object whose required attributes without default value get a placeholder
-    private func insert(_ entityName: String, into context: NSManagedObjectContext) -> NSManagedObject {
-        let entity = container.managedObjectModel.entitiesByName[entityName]!
+    private static func insert(_ entityName: String, into context: NSManagedObjectContext) -> NSManagedObject {
+        /// Static, with the model of the context, so that the perform blocks calling it do not capture the test case
+        let entity = context.persistentStoreCoordinator!.managedObjectModel.entitiesByName[entityName]!
         let object = NSManagedObject(entity: entity, insertInto: context)
         for (name, attribute) in entity.attributesByName
         where attribute.isOptional == false && attribute.defaultValue == nil {
@@ -83,16 +84,16 @@ final class ImagesMissingDetailsTests: XCTestCase {
     private func storeImages(_ fileSizes: [Int64: Int64], ofUser username: String, onServer path: String) throws {
         let context = container.newBackgroundContext()
         try context.performAndWait {
-            let server = insert("Server", into: context)
+            let server = Self.insert("Server", into: context)
             server.setValue(path, forKey: "path")
-            let user = insert("User", into: context)
+            let user = Self.insert("User", into: context)
             user.setValue(username, forKey: "username")
             user.setValue(server, forKey: "server")
             for (imageID, fileSize) in fileSizes {
-                let image = insert("Image", into: context)
+                let image = Self.insert("Image", into: context)
                 image.setValue(imageID, forKey: "pwgID")
                 image.setValue(fileSize, forKey: "fileSize")
-                image.setValue(insert("Sizes", into: context), forKey: "sizes")
+                image.setValue(Self.insert("Sizes", into: context), forKey: "sizes")
                 image.setValue(server, forKey: "server")
                 image.mutableSetValue(forKey: "users").add(user)
             }

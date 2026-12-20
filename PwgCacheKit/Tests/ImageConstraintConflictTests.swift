@@ -59,7 +59,7 @@ final class ImageConstraintConflictTests: XCTestCase {
         let context = newTaskContext()
         try context.performAndWait {
             for name in ["A", "B", "C"] {
-                let album = insert("Album", into: context)
+                let album = Self.insert("Album", into: context)
                 album.setValue("album-\(name)", forKey: "uuid")
             }
             try context.save()
@@ -93,9 +93,12 @@ final class ImageConstraintConflictTests: XCTestCase {
         return context
     }
 
+    /// The helpers below are static so that the perform blocks calling them do not capture the test case,
+    /// and the tests pass object IDs to those blocks rather than managed objects.
+
     /// Inserts an object whose required attributes without default value get a placeholder
-    private func insert(_ entityName: String, into context: NSManagedObjectContext) -> NSManagedObject {
-        let entity = container.managedObjectModel.entitiesByName[entityName]!
+    private static func insert(_ entityName: String, into context: NSManagedObjectContext) -> NSManagedObject {
+        let entity = context.persistentStoreCoordinator!.managedObjectModel.entitiesByName[entityName]!
         let object = NSManagedObject(entity: entity, insertInto: context)
         for (name, attribute) in entity.attributesByName
         where attribute.isOptional == false && attribute.defaultValue == nil {
@@ -113,20 +116,20 @@ final class ImageConstraintConflictTests: XCTestCase {
         return object
     }
 
-    private func album(_ name: String, in context: NSManagedObjectContext) throws -> NSManagedObject {
+    private static func album(_ name: String, in context: NSManagedObjectContext) throws -> NSManagedObject {
         let request = NSFetchRequest<NSManagedObject>(entityName: "Album")
         request.predicate = NSPredicate(format: "uuid == %@", "album-\(name)")
         return try XCTUnwrap(context.fetch(request).first)
     }
 
-    private func images(in context: NSManagedObjectContext) throws -> [NSManagedObject] {
+    private static func images(in context: NSManagedObjectContext) throws -> [NSManagedObject] {
         try context.fetch(NSFetchRequest<NSManagedObject>(entityName: "Image"))
     }
 
     /// Inserts image 1 of the server with its Sizes, linked to the given album
     @discardableResult
-    private func insertImage(linkedTo albumName: String, title: String,
-                             in context: NSManagedObjectContext) throws -> NSManagedObject {
+    private static func insertImage(linkedTo albumName: String, title: String,
+                                    in context: NSManagedObjectContext) throws -> NSManagedObject {
         let image = insert("Image", into: context)
         image.setValue(Self.imageUUID, forKey: "uuid")
         image.setValue(Int64(1), forKey: "pwgID")
@@ -143,7 +146,7 @@ final class ImageConstraintConflictTests: XCTestCase {
     private func storeImageLinkedToAlbumA() throws {
         let context = newTaskContext()
         try context.performAndWait {
-            try insertImage(linkedTo: "A", title: "first", in: context)
+            try Self.insertImage(linkedTo: "A", title: "first", in: context)
             try context.save()
         }
     }
@@ -154,7 +157,7 @@ final class ImageConstraintConflictTests: XCTestCase {
                                           hasSizes: Bool) {
         let context = newTaskContext()
         return try context.performAndWait {
-            let images = try images(in: context)
+            let images = try Self.images(in: context)
             let sizes = try context.count(for: NSFetchRequest<NSManagedObject>(entityName: "Sizes"))
             let image = try XCTUnwrap(images.first)
             let albums = (image.value(forKey: "albums") as? Set<NSManagedObject> ?? [])
@@ -180,17 +183,17 @@ final class ImageConstraintConflictTests: XCTestCase {
         let context2 = newTaskContext()
 
         // Both contexts look for the image before either saves
-        try context1.performAndWait { XCTAssertTrue(try images(in: context1).isEmpty) }
-        try context2.performAndWait { XCTAssertTrue(try images(in: context2).isEmpty) }
+        try context1.performAndWait { XCTAssertTrue(try Self.images(in: context1).isEmpty) }
+        try context2.performAndWait { XCTAssertTrue(try Self.images(in: context2).isEmpty) }
 
         try context1.performAndWait {
-            let image = try insertImage(linkedTo: "A", title: "first", in: context1)
+            let image = try Self.insertImage(linkedTo: "A", title: "first", in: context1)
             image.setValue(Int64(1_024_000), forKey: "fileSize")
             image.setValue(45.0, forKey: "latitude")
             try context1.save()
         }
         try context2.performAndWait {
-            try insertImage(linkedTo: "B", title: "second", in: context2)
+            try Self.insertImage(linkedTo: "B", title: "second", in: context2)
             try context2.save()
         }
     }
@@ -235,27 +238,32 @@ final class ImageConstraintConflictTests: XCTestCase {
     // MARK: - Two Contexts Updating a Stored Image
 
     /// Both contexts fetch the stored image before either of them saves
-    private func fetchImageInTwoContexts() throws -> (NSManagedObjectContext, NSManagedObject,
-                                                      NSManagedObjectContext, NSManagedObject) {
+    /// Each context keeps its instance registered, which object(with:) returns in the tests.
+    private func fetchImageInTwoContexts() throws -> (NSManagedObjectContext, NSManagedObjectID,
+                                                      NSManagedObjectContext, NSManagedObjectID) {
         try storeImageLinkedToAlbumA()
         let context1 = newTaskContext()
         let context2 = newTaskContext()
-        let image1 = try context1.performAndWait { try XCTUnwrap(try images(in: context1).first) }
-        let image2 = try context2.performAndWait { try XCTUnwrap(try images(in: context2).first) }
-        // Fire the faults so that both contexts hold the stored snapshot
-        context1.performAndWait { _ = image1.value(forKey: "albums") as? Set<NSManagedObject> }
-        context2.performAndWait { _ = image2.value(forKey: "albums") as? Set<NSManagedObject> }
+        let image1 = try context1.performAndWait { try Self.fetchImageFiringFaults(in: context1) }
+        let image2 = try context2.performAndWait { try Self.fetchImageFiringFaults(in: context2) }
         return (context1, image1, context2, image2)
+    }
+
+    /// Fetches the stored image and fires its faults so that the context holds the stored snapshot
+    private static func fetchImageFiringFaults(in context: NSManagedObjectContext) throws -> NSManagedObjectID {
+        let image = try XCTUnwrap(try images(in: context).first)
+        _ = image.value(forKey: "albums") as? Set<NSManagedObject>
+        return image.objectID
     }
 
     func testConcurrentUpdatesKeepTheAlbumLinksAddedByBothContexts() throws {
         let (context1, image1, context2, image2) = try fetchImageInTwoContexts()
         try context1.performAndWait {
-            image1.mutableSetValue(forKey: "albums").add(try album("B", in: context1))
+            context1.object(with: image1).mutableSetValue(forKey: "albums").add(try Self.album("B", in: context1))
             try context1.save()
         }
         try context2.performAndWait {
-            image2.mutableSetValue(forKey: "albums").add(try album("C", in: context2))
+            context2.object(with: image2).mutableSetValue(forKey: "albums").add(try Self.album("C", in: context2))
             XCTAssertNoThrow(try context2.save())
         }
         XCTAssertEqual(try storedState().albums, ["album-A", "album-B", "album-C"])
@@ -265,12 +273,12 @@ final class ImageConstraintConflictTests: XCTestCase {
         let (context1, image1, context2, image2) = try fetchImageInTwoContexts()
         // The album view unlinks the image from album A…
         try context1.performAndWait {
-            image1.mutableSetValue(forKey: "albums").remove(try album("A", in: context1))
+            context1.object(with: image1).mutableSetValue(forKey: "albums").remove(try Self.album("A", in: context1))
             try context1.save()
         }
         // …while another import links it to album B
         try context2.performAndWait {
-            image2.mutableSetValue(forKey: "albums").add(try album("B", in: context2))
+            context2.object(with: image2).mutableSetValue(forKey: "albums").add(try Self.album("B", in: context2))
             XCTAssertNoThrow(try context2.save())
         }
         XCTAssertEqual(try storedState().albums, ["album-B"])
@@ -279,11 +287,11 @@ final class ImageConstraintConflictTests: XCTestCase {
     func testConcurrentUpdatesKeepPropertiesChangedByEachContext() throws {
         let (context1, image1, context2, image2) = try fetchImageInTwoContexts()
         try context1.performAndWait {
-            image1.setValue(Int64(1_024_000), forKey: "fileSize")
+            context1.object(with: image1).setValue(Int64(1_024_000), forKey: "fileSize")
             try context1.save()
         }
         try context2.performAndWait {
-            image2.setValue("second", forKey: "titleStr")
+            context2.object(with: image2).setValue("second", forKey: "titleStr")
             XCTAssertNoThrow(try context2.save())
         }
         let state = try storedState()

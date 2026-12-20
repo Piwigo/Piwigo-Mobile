@@ -43,10 +43,10 @@ final class ImageIdentityMigrationTests: XCTestCase {
         let context = newTaskContext()
         try context.performAndWait {
             for name in ["S1", "S2"] {
-                insert("Server", into: context).setValue(name, forKey: "uuid")
+                Self.insert("Server", into: context).setValue(name, forKey: "uuid")
             }
             for name in ["A", "B"] {
-                insert("Album", into: context).setValue("album-\(name)", forKey: "uuid")
+                Self.insert("Album", into: context).setValue("album-\(name)", forKey: "uuid")
             }
             try context.save()
         }
@@ -90,8 +90,9 @@ final class ImageIdentityMigrationTests: XCTestCase {
 
     /// Inserts an object whose required attributes without default value get a placeholder
     @discardableResult
-    private func insert(_ entityName: String, into context: NSManagedObjectContext) -> NSManagedObject {
-        let entity = container.managedObjectModel.entitiesByName[entityName]!
+    private static func insert(_ entityName: String, into context: NSManagedObjectContext) -> NSManagedObject {
+        /// Static, with the model of the context, so that the perform blocks calling it do not capture the test case
+        let entity = context.persistentStoreCoordinator!.managedObjectModel.entitiesByName[entityName]!
         let object = NSManagedObject(entity: entity, insertInto: context)
         for (name, attribute) in entity.attributesByName
         where attribute.isOptional == false && attribute.defaultValue == nil {
@@ -109,7 +110,7 @@ final class ImageIdentityMigrationTests: XCTestCase {
         return object
     }
 
-    private func object(_ entityName: String, withUUID uuid: String,
+    private static func object(_ entityName: String, withUUID uuid: String,
                         in context: NSManagedObjectContext) throws -> NSManagedObject {
         let request = NSFetchRequest<NSManagedObject>(entityName: entityName)
         request.predicate = NSPredicate(format: "uuid == %@", uuid)
@@ -124,7 +125,7 @@ final class ImageIdentityMigrationTests: XCTestCase {
                             latitude: Double = 0, longitude: Double = 0) throws -> String {
         let context = newTaskContext()
         try context.performAndWait {
-            let image = insert("Image", into: context)
+            let image = Self.insert("Image", into: context)
             image.setValue(uuid, forKey: "uuid")
             image.setValue(pwgID, forKey: "pwgID")
             image.setValue(fileSize, forKey: "fileSize")
@@ -132,12 +133,12 @@ final class ImageIdentityMigrationTests: XCTestCase {
             try XCTUnwrap(image as? Image).dateGetInfos = dateGetInfos
             image.setValue(latitude, forKey: "latitude")
             image.setValue(longitude, forKey: "longitude")
-            image.setValue(insert("Sizes", into: context), forKey: "sizes")
+            image.setValue(Self.insert("Sizes", into: context), forKey: "sizes")
             if let serverUUID {
-                image.setValue(try object("Server", withUUID: serverUUID, in: context), forKey: "server")
+                image.setValue(try Self.object("Server", withUUID: serverUUID, in: context), forKey: "server")
             }
             for name in albums {
-                image.mutableSetValue(forKey: "albums").add(try object("Album", withUUID: "album-\(name)", in: context))
+                image.mutableSetValue(forKey: "albums").add(try Self.object("Album", withUUID: "album-\(name)", in: context))
             }
             try context.save()
         }

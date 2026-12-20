@@ -127,11 +127,11 @@ final class MigrationFixtureTests: XCTestCase {
     private static let sizeNames = ["square", "thumb", "xxsmall", "xsmall", "small",
                                     "medium", "large", "xlarge", "xxlarge"]
 
-    private let uploadCount = 3
-    private let imageCount = 3
-    private let albumCount = 3
-    private let tagCount = 3
-    private let sizesCount = 3
+    private static let uploadCount = 3
+    private static let imageCount = 3
+    private static let albumCount = 3
+    private static let tagCount = 3
+    private static let sizesCount = 3
 
     // MARK: - Helpers
 
@@ -144,10 +144,10 @@ final class MigrationFixtureTests: XCTestCase {
      keeps it, one without gets a placeholder of the right type.
      */
     private func makeStore(version: DataMigrationVersion, uploads: Int,
-                          extraValues: [String: Any] = [:]) throws -> URL {
+                          extraValues: [String: any Sendable] = [:]) throws -> URL {
         try makeStore(version: version, entityName: "Upload", rows: uploads) { upload, index in
             upload.setValue("asset-\(index)/L0/001", forKey: "localIdentifier")
-            upload.setValue(fileName(index), forKey: "fileName")
+            upload.setValue(Self.fileName(index), forKey: "fileName")
             upload.setValue(pwgUploadState.waiting.rawValue, forKey: "requestState")
             for (name, value) in extraValues {
                 upload.setValue(value, forKey: name)
@@ -165,22 +165,24 @@ final class MigrationFixtureTests: XCTestCase {
      policy filling a newly required attribute has to cope with.
      */
     private func makeStore(version: DataMigrationVersion, entityName: String, rows: Int,
-                           configure: (NSManagedObject, Int) -> Void) throws -> URL {
+                           configure: @escaping @Sendable (NSManagedObject, Int) -> Void) throws -> URL {
         let model = NSManagedObjectModel.managedObjectModel(forVersion: version)
-        let entity = try XCTUnwrap(model.entitiesByName[entityName])
+        _ = try XCTUnwrap(model.entitiesByName[entityName])
         let url = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
             .appendingPathComponent("\(UUID().uuidString).sqlite")
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: model)
-        try coordinator.addPersistentStore(type: .sqlite, at: url)
+        _ = try coordinator.addPersistentStore(type: .sqlite, at: url)
         let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         context.persistentStoreCoordinator = coordinator
 
+        /// The entity is looked up on the queue of the context: NSEntityDescription is not Sendable.
         try context.performAndWait {
+            let entity = context.persistentStoreCoordinator!.managedObjectModel.entitiesByName[entityName]!
             for index in 0..<rows {
                 let object = NSManagedObject(entity: entity, insertInto: context)
                 for (name, attribute) in entity.attributesByName
                 where !attribute.isOptional && attribute.defaultValue == nil {
-                    object.setValue(placeholder(for: attribute, index: index), forKey: name)
+                    object.setValue(Self.placeholder(for: attribute, index: index), forKey: name)
                 }
                 configure(object, index)
             }
@@ -198,7 +200,7 @@ final class MigrationFixtureTests: XCTestCase {
         try makeStore(version: version, entityName: "Image", rows: images) { image, index in
             image.setValue("image-\(index)", forKey: "uuid")
             image.setValue(Int64(index), forKey: "pwgID")
-            image.setValue(fileName(index), forKey: "fileName")
+            image.setValue(Self.fileName(index), forKey: "fileName")
         }
     }
 
@@ -287,10 +289,10 @@ final class MigrationFixtureTests: XCTestCase {
 
     /// Opens a store and hands the instances of an entity to `body`.
     private func withRows<T>(at url: URL, version: DataMigrationVersion, entityName: String,
-                             _ body: ([NSManagedObject]) throws -> T) throws -> T {
+                             _ body: @Sendable ([NSManagedObject]) throws -> T) throws -> T {
         let model = NSManagedObjectModel.managedObjectModel(forVersion: version)
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: model)
-        try coordinator.addPersistentStore(type: .sqlite, at: url)
+        _ = try coordinator.addPersistentStore(type: .sqlite, at: url)
         let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         context.persistentStoreCoordinator = coordinator
         return try context.performAndWait {
@@ -299,11 +301,11 @@ final class MigrationFixtureTests: XCTestCase {
     }
 
     /// The last request of the fixture is a video, the others are photos.
-    private func fileName(_ index: Int) -> String {
-        index == uploadCount - 1 ? "MVI_000\(index).MP4" : "IMG_000\(index).JPG"
+    private static func fileName(_ index: Int) -> String {
+        index == Self.uploadCount - 1 ? "MVI_000\(index).MP4" : "IMG_000\(index).JPG"
     }
 
-    private func placeholder(for attribute: NSAttributeDescription, index: Int) -> Any? {
+    private static func placeholder(for attribute: NSAttributeDescription, index: Int) -> Any? {
         switch attribute.attributeType {
         case .stringAttributeType:
             return "\(attribute.name)-\(index)"
@@ -337,7 +339,7 @@ final class MigrationFixtureTests: XCTestCase {
     private func uploadedAssets(at url: URL, version: DataMigrationVersion) throws -> [String] {
         let model = NSManagedObjectModel.managedObjectModel(forVersion: version)
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: model)
-        try coordinator.addPersistentStore(type: .sqlite, at: url)
+        _ = try coordinator.addPersistentStore(type: .sqlite, at: url)
         let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         context.persistentStoreCoordinator = coordinator
         return try context.performAndWait {
@@ -371,10 +373,10 @@ final class MigrationFixtureTests: XCTestCase {
     /// No step carrying an Upload policy adds or drops upload requests.
     func testUploadRequestsSurviveEachStepUnchanged() throws {
         for (source, destination) in Self.uploadSteps {
-            let sourceURL = try makeStore(version: source, uploads: uploadCount)
+            let sourceURL = try makeStore(version: source, uploads: Self.uploadCount)
             let destinationURL = try migrate(sourceURL, from: source, to: destination)
             XCTAssertEqual(try uploadedAssets(at: destinationURL, version: destination),
-                           expectedAssets(uploadCount),
+                           expectedAssets(Self.uploadCount),
                            """
                            \(source.rawValue) ► \(destination.rawValue) changed the \
                            number of upload requests. A policy creating its own \
@@ -393,7 +395,7 @@ final class MigrationFixtureTests: XCTestCase {
      */
     func testFileNamePrefixIsConvertedBy0HTo0J() throws {
         let prefix = "Pwg-"
-        let sourceURL = try makeStore(version: .version0H, uploads: uploadCount,
+        let sourceURL = try makeStore(version: .version0H, uploads: Self.uploadCount,
                                       extraValues: ["prefixFileNameBeforeUpload": true,
                                                     "defaultPrefix": prefix])
         let destinationURL = try migrate(sourceURL, from: .version0H, to: .version0J)
@@ -401,12 +403,12 @@ final class MigrationFixtureTests: XCTestCase {
         let expected = "\(RenameAction.ActionType.addText.rawValue):\(try XCTUnwrap(prefix.base64Encoded))"
         let model = NSManagedObjectModel.managedObjectModel(forVersion: .version0J)
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: model)
-        try coordinator.addPersistentStore(type: .sqlite, at: destinationURL)
+        _ = try coordinator.addPersistentStore(type: .sqlite, at: destinationURL)
         let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         context.persistentStoreCoordinator = coordinator
         try context.performAndWait {
             let uploads = try context.fetch(NSFetchRequest<NSManagedObject>(entityName: "Upload"))
-            XCTAssertEqual(uploads.count, uploadCount)
+            XCTAssertEqual(uploads.count, Self.uploadCount)
             for upload in uploads {
                 XCTAssertEqual(upload.value(forKey: "fileNamePrefixEncodedActions") as? String, expected)
             }
@@ -421,17 +423,17 @@ final class MigrationFixtureTests: XCTestCase {
      has to land on the migrated request.
      */
     func testFileTypeIsDerivedBy0JTo0L() throws {
-        let sourceURL = try makeStore(version: .version0J, uploads: uploadCount)
+        let sourceURL = try makeStore(version: .version0J, uploads: Self.uploadCount)
         let destinationURL = try migrate(sourceURL, from: .version0J, to: .version0L)
 
         let model = NSManagedObjectModel.managedObjectModel(forVersion: .version0L)
         let coordinator = NSPersistentStoreCoordinator(managedObjectModel: model)
-        try coordinator.addPersistentStore(type: .sqlite, at: destinationURL)
+        _ = try coordinator.addPersistentStore(type: .sqlite, at: destinationURL)
         let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         context.persistentStoreCoordinator = coordinator
         try context.performAndWait {
             let uploads = try context.fetch(NSFetchRequest<NSManagedObject>(entityName: "Upload"))
-            XCTAssertEqual(uploads.count, uploadCount)
+            XCTAssertEqual(uploads.count, Self.uploadCount)
             for upload in uploads {
                 let name = try XCTUnwrap(upload.value(forKey: "fileName") as? String)
                 let expected: pwgImageFileType = name.hasSuffix(".MP4") ? .video : .image
@@ -446,11 +448,11 @@ final class MigrationFixtureTests: XCTestCase {
 
     /// The two steps an upgrader from v4.2.4 to v4.4 runs, back to back.
     func testUploadRequestsSurviveTheUpgradeFrom0N() throws {
-        let sourceURL = try makeStore(version: .version0N, uploads: uploadCount)
+        let sourceURL = try makeStore(version: .version0N, uploads: Self.uploadCount)
         let intermediateURL = try migrate(sourceURL, from: .version0N, to: .version0O)
         let destinationURL = try migrate(intermediateURL, from: .version0O, to: .version0P)
         XCTAssertEqual(try uploadedAssets(at: destinationURL, version: .version0P),
-                       expectedAssets(uploadCount))
+                       expectedAssets(Self.uploadCount))
         for url in [sourceURL, intermediateURL, destinationURL] {
             NSPersistentStoreCoordinator.destroyStore(at: url)
         }
@@ -461,10 +463,10 @@ final class MigrationFixtureTests: XCTestCase {
     /// No step carrying an Image policy adds or drops images.
     func testImagesSurviveEachStepUnchanged() throws {
         for (source, destination) in Self.imageSteps {
-            let sourceURL = try makeImageStore(version: source, images: imageCount)
+            let sourceURL = try makeImageStore(version: source, images: Self.imageCount)
             let destinationURL = try migrate(sourceURL, from: source, to: destination)
             XCTAssertEqual(try cachedUUIDs(at: destinationURL, version: destination, entityName: "Image"),
-                           expectedUUIDs("image", imageCount),
+                           expectedUUIDs("image", Self.imageCount),
                            """
                            \(source.rawValue) ► \(destination.rawValue) changed the \
                            number of images. A policy creating its own destination \
@@ -483,11 +485,11 @@ final class MigrationFixtureTests: XCTestCase {
      */
     func testTitleAndCommentAreFilledOnTheStepsReaching0H() throws {
         for source in [DataMigrationVersion.version0F, .version0G] {
-            let sourceURL = try makeImageStore(version: source, images: imageCount)
+            let sourceURL = try makeImageStore(version: source, images: Self.imageCount)
             let destinationURL = try migrate(sourceURL, from: source, to: .version0H)
 
             try withRows(at: destinationURL, version: .version0H, entityName: "Image") { images in
-                XCTAssertEqual(images.count, imageCount)
+                XCTAssertEqual(images.count, Self.imageCount)
                 for image in images {
                     XCTAssertNotNil(image.value(forKey: "title") as? NSAttributedString,
                                     "\(source.rawValue) ► 0H left title nil, which 0H forbids")
@@ -514,11 +516,11 @@ final class MigrationFixtureTests: XCTestCase {
      */
     func testDownloadUrlIsNilOnTheStepsReaching0H() throws {
         for source in [DataMigrationVersion.version0F, .version0G] {
-            let sourceURL = try makeImageStore(version: source, images: imageCount)
+            let sourceURL = try makeImageStore(version: source, images: Self.imageCount)
             let destinationURL = try migrate(sourceURL, from: source, to: .version0H)
 
             try withRows(at: destinationURL, version: .version0H, entityName: "Image") { images in
-                XCTAssertEqual(images.count, imageCount)
+                XCTAssertEqual(images.count, Self.imageCount)
                 for image in images {
                     XCTAssertNil(image.value(forKey: "downloadUrl"),
                                  "\(source.rawValue) ► 0H invented a downloadUrl")
@@ -533,7 +535,7 @@ final class MigrationFixtureTests: XCTestCase {
     /// The whole chain a v3.2 upgrader runs, `0F` to the current model, step after step.
     func testImagesSurviveTheUpgradeFrom0F() throws {
         var version = DataMigrationVersion.version0F
-        var urls = [try makeImageStore(version: version, images: imageCount)]
+        var urls = [try makeImageStore(version: version, images: Self.imageCount)]
 
         while let next = version.nextVersion() {
             urls.append(try migrate(urls[urls.count - 1], from: version, to: next))
@@ -543,7 +545,7 @@ final class MigrationFixtureTests: XCTestCase {
         XCTAssertEqual(version, DataMigrationVersion.current,
                        "nextVersion() stopped before the current model")
         XCTAssertEqual(try cachedUUIDs(at: urls[urls.count - 1], version: version, entityName: "Image"),
-                       expectedUUIDs("image", imageCount),
+                       expectedUUIDs("image", Self.imageCount),
                        "the upgrade from 0F did not carry every image to \(version.rawValue)")
 
         for url in urls {
@@ -556,10 +558,10 @@ final class MigrationFixtureTests: XCTestCase {
     /// No step carrying an Album policy adds or drops albums.
     func testAlbumsSurviveEachStepUnchanged() throws {
         for (source, destination) in Self.albumSteps {
-            let sourceURL = try makeAlbumStore(version: source, albums: albumCount)
+            let sourceURL = try makeAlbumStore(version: source, albums: Self.albumCount)
             let destinationURL = try migrate(sourceURL, from: source, to: destination)
             XCTAssertEqual(try cachedUUIDs(at: destinationURL, version: destination, entityName: "Album"),
-                           expectedUUIDs("album", albumCount),
+                           expectedUUIDs("album", Self.albumCount),
                            """
                            \(source.rawValue) ► \(destination.rawValue) changed the \
                            number of albums. A policy creating its own destination \
@@ -577,11 +579,11 @@ final class MigrationFixtureTests: XCTestCase {
      does for its own `title` and `comment`.
      */
     func testCommentIsFilledOnTheStepReaching0H() throws {
-        let sourceURL = try makeAlbumStore(version: .version0F, albums: albumCount)
+        let sourceURL = try makeAlbumStore(version: .version0F, albums: Self.albumCount)
         let destinationURL = try migrate(sourceURL, from: .version0F, to: .version0H)
 
         try withRows(at: destinationURL, version: .version0H, entityName: "Album") { albums in
-            XCTAssertEqual(albums.count, albumCount)
+            XCTAssertEqual(albums.count, Self.albumCount)
             for album in albums {
                 XCTAssertNotNil(album.value(forKey: "comment") as? NSAttributedString,
                                 "0F ► 0H left comment nil, which 0H forbids")
@@ -599,11 +601,11 @@ final class MigrationFixtureTests: XCTestCase {
      */
     func testCommentStringsAreDerivedByTheStepsReaching0L() throws {
         for source in [DataMigrationVersion.version0J, .version0K] {
-            let sourceURL = try makeAlbumStore(version: source, albums: albumCount)
+            let sourceURL = try makeAlbumStore(version: source, albums: Self.albumCount)
             let destinationURL = try migrate(sourceURL, from: source, to: .version0L)
 
             try withRows(at: destinationURL, version: .version0L, entityName: "Album") { albums in
-                XCTAssertEqual(albums.count, albumCount)
+                XCTAssertEqual(albums.count, Self.albumCount)
                 for album in albums {
                     let comment = try XCTUnwrap(album.value(forKey: "comment") as? NSAttributedString)
                     XCTAssertEqual(album.value(forKey: "commentStr") as? String, comment.string,
@@ -620,11 +622,11 @@ final class MigrationFixtureTests: XCTestCase {
 
     /// `commentRaw` arrives with `0N`, is required, and is filled by the server later.
     func testCommentRawIsInitialisedByTheStepReaching0N() throws {
-        let sourceURL = try makeAlbumStore(version: .version0L, albums: albumCount)
+        let sourceURL = try makeAlbumStore(version: .version0L, albums: Self.albumCount)
         let destinationURL = try migrate(sourceURL, from: .version0L, to: .version0N)
 
         try withRows(at: destinationURL, version: .version0N, entityName: "Album") { albums in
-            XCTAssertEqual(albums.count, albumCount)
+            XCTAssertEqual(albums.count, Self.albumCount)
             for album in albums {
                 XCTAssertEqual(album.value(forKey: "commentRaw") as? String, "",
                                "0L ► 0N left commentRaw unset, which 0N forbids")
@@ -638,7 +640,7 @@ final class MigrationFixtureTests: XCTestCase {
     /// The whole chain a v3.2 upgrader runs, `0F` to the current model, step after step.
     func testAlbumsSurviveTheUpgradeFrom0F() throws {
         var version = DataMigrationVersion.version0F
-        var urls = [try makeAlbumStore(version: version, albums: albumCount)]
+        var urls = [try makeAlbumStore(version: version, albums: Self.albumCount)]
 
         while let next = version.nextVersion() {
             urls.append(try migrate(urls[urls.count - 1], from: version, to: next))
@@ -648,7 +650,7 @@ final class MigrationFixtureTests: XCTestCase {
         XCTAssertEqual(version, DataMigrationVersion.current,
                        "nextVersion() stopped before the current model")
         XCTAssertEqual(try cachedUUIDs(at: urls[urls.count - 1], version: version, entityName: "Album"),
-                       expectedUUIDs("album", albumCount),
+                       expectedUUIDs("album", Self.albumCount),
                        "the upgrade from 0F did not carry every album to \(version.rawValue)")
 
         for url in urls {
@@ -661,10 +663,10 @@ final class MigrationFixtureTests: XCTestCase {
     /// No step carrying a Tag policy adds or drops tags.
     func testTagsSurviveEachStepUnchanged() throws {
         for (source, destination) in Self.tagSteps {
-            let sourceURL = try makeTagStore(version: source, tags: tagCount)
+            let sourceURL = try makeTagStore(version: source, tags: Self.tagCount)
             let destinationURL = try migrate(sourceURL, from: source, to: destination)
             XCTAssertEqual(try cachedTagNames(at: destinationURL, version: destination),
-                           expectedTagNames(tagCount),
+                           expectedTagNames(Self.tagCount),
                            """
                            \(source.rawValue) ► \(destination.rawValue) changed the \
                            number of tags, or lost the name of one.
@@ -685,15 +687,15 @@ final class MigrationFixtureTests: XCTestCase {
      define; this catches a key path which exists but holds the wrong value.
      */
     func testTagIdentifiersAreRenamedBy0OTo0P() throws {
-        let sourceURL = try makeTagStore(version: .version0O, tags: tagCount)
+        let sourceURL = try makeTagStore(version: .version0O, tags: Self.tagCount)
         let destinationURL = try migrate(sourceURL, from: .version0O, to: .version0P)
 
         try withRows(at: destinationURL, version: .version0P, entityName: "Tag") { tags in
-            XCTAssertEqual(tags.count, tagCount)
+            XCTAssertEqual(tags.count, Self.tagCount)
             let byName = Dictionary(uniqueKeysWithValues: try tags.map {
                 (try XCTUnwrap($0.value(forKey: "name") as? String), $0)
             })
-            for index in 0..<tagCount {
+            for index in 0..<Self.tagCount {
                 let tag = try XCTUnwrap(byName["tag-\(index)"],
                                        "0O ► 0P lost the tagName of tag \(index)")
                 XCTAssertEqual(tag.value(forKey: "pwgID") as? Int32, Int32(index + 100),
@@ -708,7 +710,7 @@ final class MigrationFixtureTests: XCTestCase {
     /// The whole chain from `09`, the oldest model holding tags, to the current one.
     func testTagsSurviveTheUpgradeFrom09() throws {
         var version = DataMigrationVersion.version09
-        var urls = [try makeTagStore(version: version, tags: tagCount)]
+        var urls = [try makeTagStore(version: version, tags: Self.tagCount)]
 
         while let next = version.nextVersion() {
             urls.append(try migrate(urls[urls.count - 1], from: version, to: next))
@@ -718,7 +720,7 @@ final class MigrationFixtureTests: XCTestCase {
         XCTAssertEqual(version, DataMigrationVersion.current,
                        "nextVersion() stopped before the current model")
         XCTAssertEqual(try cachedTagNames(at: urls[urls.count - 1], version: version),
-                       expectedTagNames(tagCount),
+                       expectedTagNames(Self.tagCount),
                        "the upgrade from 09 did not carry every tag to \(version.rawValue)")
 
         for url in urls {
@@ -731,10 +733,10 @@ final class MigrationFixtureTests: XCTestCase {
     /// No step carrying a Sizes policy adds or drops a set of sizes.
     func testSizesSurviveEachStepUnchanged() throws {
         for (source, destination) in Self.sizesSteps {
-            let sourceURL = try makeSizesStore(version: source, sizes: sizesCount)
+            let sourceURL = try makeSizesStore(version: source, sizes: Self.sizesCount)
             let destinationURL = try migrate(sourceURL, from: source, to: destination)
             XCTAssertEqual(try cachedSquareWidths(at: destinationURL, version: destination),
-                           expectedSquareWidths(sizesCount),
+                           expectedSquareWidths(Self.sizesCount),
                            """
                            \(source.rawValue) ► \(destination.rawValue) changed the \
                            number of cached sizes, or lost the square of one.
@@ -755,11 +757,11 @@ final class MigrationFixtureTests: XCTestCase {
      */
     func testResolutionsKeepTheirPixelsThroughEveryStep() throws {
         for (source, destination) in Self.sizesSteps {
-            let sourceURL = try makeSizesStore(version: source, sizes: sizesCount)
+            let sourceURL = try makeSizesStore(version: source, sizes: Self.sizesCount)
             let destinationURL = try migrate(sourceURL, from: source, to: destination)
 
             try withRows(at: destinationURL, version: destination, entityName: "Sizes") { rows in
-                XCTAssertEqual(rows.count, sizesCount)
+                XCTAssertEqual(rows.count, Self.sizesCount)
                 for row in rows {
                     let square = try XCTUnwrap(row.value(forKey: "square") as? Resolution,
                                               "\(source.rawValue) ► \(destination.rawValue) lost the square")
@@ -783,11 +785,11 @@ final class MigrationFixtureTests: XCTestCase {
     /// `0N` adds two larger sizes, which the steps reaching it seed with a 1×1 resolution.
     func testLargerSizesAreInitialisedByTheStepsReaching0N() throws {
         for source in [DataMigrationVersion.version0L, .version0M] {
-            let sourceURL = try makeSizesStore(version: source, sizes: sizesCount)
+            let sourceURL = try makeSizesStore(version: source, sizes: Self.sizesCount)
             let destinationURL = try migrate(sourceURL, from: source, to: .version0N)
 
             try withRows(at: destinationURL, version: .version0N, entityName: "Sizes") { rows in
-                XCTAssertEqual(rows.count, sizesCount)
+                XCTAssertEqual(rows.count, Self.sizesCount)
                 for row in rows {
                     for name in ["xxxlarge", "xxxxlarge"] {
                         let resolution = try XCTUnwrap(row.value(forKey: name) as? Resolution,
@@ -806,7 +808,7 @@ final class MigrationFixtureTests: XCTestCase {
     /// The whole chain from `0C`, the oldest model holding a Sizes, to the current one.
     func testSizesSurviveTheUpgradeFrom0C() throws {
         var version = DataMigrationVersion.version0C
-        var urls = [try makeSizesStore(version: version, sizes: sizesCount)]
+        var urls = [try makeSizesStore(version: version, sizes: Self.sizesCount)]
 
         while let next = version.nextVersion() {
             urls.append(try migrate(urls[urls.count - 1], from: version, to: next))
@@ -816,7 +818,7 @@ final class MigrationFixtureTests: XCTestCase {
         XCTAssertEqual(version, DataMigrationVersion.current,
                        "nextVersion() stopped before the current model")
         XCTAssertEqual(try cachedSquareWidths(at: urls[urls.count - 1], version: version),
-                       expectedSquareWidths(sizesCount),
+                       expectedSquareWidths(Self.sizesCount),
                        "the upgrade from 0C did not carry every set of sizes to \(version.rawValue)")
 
         for url in urls {
@@ -834,9 +836,9 @@ final class MigrationFixtureTests: XCTestCase {
     func testIndexesAreAddedBy0PTo0QWithoutChangingObjectURIs() throws {
         let expectedIndexes: Set<String> = ["Z_Album_byPwgIDIndex", "Z_Image_byPwgIDIndex",
                                             "Z_Image_byFileSizeIndex"]
-        let stores = [("Upload", try makeStore(version: .version0P, uploads: uploadCount)),
-                      ("Image", try makeImageStore(version: .version0P, images: imageCount)),
-                      ("Album", try makeAlbumStore(version: .version0P, albums: albumCount))]
+        let stores = [("Upload", try makeStore(version: .version0P, uploads: Self.uploadCount)),
+                      ("Image", try makeImageStore(version: .version0P, images: Self.imageCount)),
+                      ("Album", try makeAlbumStore(version: .version0P, albums: Self.albumCount))]
 
         for (entityName, sourceURL) in stores {
             XCTAssertTrue(try indexNames(at: sourceURL).isDisjoint(with: expectedIndexes))
@@ -859,7 +861,7 @@ final class MigrationFixtureTests: XCTestCase {
      leave the store as it was and no temporary store behind, so that it can be restarted.
      */
     func testInterruptedMigrationCanBeRestarted() throws {
-        let storeURL = try makeImageStore(version: .version0O, images: imageCount)
+        let storeURL = try makeImageStore(version: .version0O, images: Self.imageCount)
         let filesBefore = try temporaryStores()
 
         // Interrupted attempt
@@ -871,19 +873,19 @@ final class MigrationFixtureTests: XCTestCase {
         let uuids = try autoreleasepool {
             try cachedUUIDs(at: storeURL, version: .version0O, entityName: "Image")
         }
-        XCTAssertEqual(uuids, expectedUUIDs("image", imageCount))
+        XCTAssertEqual(uuids, expectedUUIDs("image", Self.imageCount))
 
         // Next attempt
         try migrateInOperation(storeURL, cancelled: false)
         XCTAssertEqual(try cachedUUIDs(at: storeURL, version: .current, entityName: "Image"),
-                       expectedUUIDs("image", imageCount))
+                       expectedUUIDs("image", Self.imageCount))
 
         NSPersistentStoreCoordinator.destroyStore(at: storeURL)
     }
 
     /// The backup must remain available until the store is migrated, and not fill the disk afterwards.
     func testBackupIsDeletedOnceTheStoreIsMigrated() throws {
-        let storeURL = try makeImageStore(version: .version0O, images: imageCount)
+        let storeURL = try makeImageStore(version: .version0O, images: Self.imageCount)
         let backupURL = DataDirectories.appBackupDirectory.appendingPathComponent(storeURL.lastPathComponent)
 
         // Interrupted attempt
@@ -904,15 +906,21 @@ final class MigrationFixtureTests: XCTestCase {
 
     /// Migrates a store to the current version as the app does, i.e. in an operation which may be cancelled.
     private func migrateInOperation(_ storeURL: URL, cancelled: Bool) throws {
-        var result: Result<Void, any Error> = .success(())
+        let outcome = Outcome()
         let queue = OperationQueue()
         let operation = BlockOperation()
         operation.addExecutionBlock { [unowned operation] in
             if cancelled { operation.cancel() }
-            result = Result { try DataMigrator().migrateStore(at: storeURL, toVersion: .current, at: storeURL) }
+            outcome.result = Result { try DataMigrator().migrateStore(at: storeURL, toVersion: .current, at: storeURL) }
         }
         queue.addOperations([operation], waitUntilFinished: true)
-        try result.get()
+        try outcome.result.get()
+    }
+
+    /// Carries the result of the migration out of the operation.
+    /// Unchecked because it is written by the operation and read only once the queue has waited for it.
+    private final class Outcome: @unchecked Sendable {
+        var result: Result<Void, any Error> = .success(())
     }
 
     /// The stores created by the migrator for its steps, which are named after a UUID without extension.
