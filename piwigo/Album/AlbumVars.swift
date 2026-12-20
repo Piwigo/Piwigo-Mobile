@@ -89,7 +89,9 @@ final class AlbumVars: @unchecked Sendable {
     var defaultThumbnailSize: Int16
 
     /// - Number of images per row in portrait mode
-    @UserDefault("thumbnailsPerRowInPortrait", defaultValue: UIDevice.current.userInterfaceIdiom == .phone ? 4 : 6)
+    /// UIDevice.current is main-actor isolated: the hardware model tells iPhones apart instead.
+    @UserDefault("thumbnailsPerRowInPortrait",
+                 defaultValue: ["iPhone", "iPod"].contains(where: UIDevice.machineIdentifier.hasPrefix) ? 4 : 6)
     var thumbnailsPerRowInPortrait: Int
 
     /// - Seconds taken by this device to prepare the map for one photo, measured at the last opening (0 if unknown)
