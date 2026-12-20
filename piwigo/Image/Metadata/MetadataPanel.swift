@@ -20,6 +20,7 @@ enum MetadataPanelState {
 }
 
 /// Everything the panel needs to remember
+@MainActor
 final class MetadataPanel {
     var state: MetadataPanelState = .closed
     var isPresented: Bool { return state != .closed }
