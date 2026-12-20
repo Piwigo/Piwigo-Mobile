@@ -9,6 +9,7 @@
 import UIKit
 import PwgUIKit
 
+@MainActor
 @objc protocol PasteboardImagesHeaderDelegate: NSObjectProtocol {
     func didSelectImagesOfSection()
 }

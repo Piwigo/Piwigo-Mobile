@@ -13,6 +13,7 @@ import PwgCacheKit
 import PwgUploadKit
 import PwgUIKit
 
+@MainActor
 protocol UploadLivePhotoAsDelegate: NSObjectProtocol {
     func didSelectUploadLivePhotoAs(_ option: pwgUploadLivePhotoAs)
 }

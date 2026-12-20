@@ -9,6 +9,7 @@
 import UIKit
 import PwgUIKit
 
+@MainActor
 protocol VideoControlsDelegate: NSObjectProtocol {
     func didChangeTime(value: Double)
     func didTapPlayPause()

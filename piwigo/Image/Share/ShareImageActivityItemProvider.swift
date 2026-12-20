@@ -18,6 +18,7 @@ import PwgAPIKit
 import PwgCacheKit
 import PwgUploadKit
 
+@MainActor
 @objc
 protocol ShareImageActivityItemProviderDelegate: NSObjectProtocol {
     func imageActivityItemProviderPreprocessingDidBegin(_ imageActivityItemProvider: UIActivityItemProvider?,
@@ -397,7 +398,7 @@ class ShareImageActivityItemProvider: UIActivityItemProvider, @unchecked Sendabl
         Task { await ImageDownloader.shared.cancelDownload(atURL: pwgImageURL) }
     }
 
-    @objc func didFinishSharingImage() {
+    @MainActor @objc func didFinishSharingImage() {
         // Unregister all observers
         NotificationCenter.default.removeObserver(self)
 

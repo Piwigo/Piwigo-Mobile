@@ -12,6 +12,7 @@ import PwgKit
 import PwgCacheKit
 import PwgUIKit
 
+@MainActor
 protocol SelectTimeFormatDelegate: NSObjectProtocol {
     func didSelectTimeFormat(_ format: String)
 }

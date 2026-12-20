@@ -13,6 +13,7 @@ import PwgKit
 import PwgCacheKit
 import PwgUIKit
 
+@MainActor
 protocol ImageHeaderDelegate: NSObjectProtocol {
     func changeImageGrouping(for group: pwgImageGroup)
     func didSelectImagesOfSection(_ section: Int)

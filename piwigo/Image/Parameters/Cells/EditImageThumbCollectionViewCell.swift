@@ -15,6 +15,7 @@ import PwgAPIKit
 import PwgCacheKit
 import PwgUIKit
 
+@MainActor
 @objc protocol EditImageThumbnailDelegate: NSObjectProtocol {
     func didDeselectImage(withID imageID: Int64)
     func didRenameFileOfImage(withId imageID: Int64, andFilename fileName: String)

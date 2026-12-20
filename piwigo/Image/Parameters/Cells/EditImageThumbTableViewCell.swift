@@ -13,6 +13,7 @@ import PwgKit
 import PwgCacheKit
 import PwgUIKit
 
+@MainActor
 @objc protocol EditImageThumbnailCellDelegate: NSObjectProtocol {
     func didDeselectImage(withID imageID: Int64)
     func didRenameFileOfImage(_ imageData: Image)

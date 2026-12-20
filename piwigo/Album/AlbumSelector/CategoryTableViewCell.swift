@@ -18,6 +18,7 @@ enum pwgCategoryCellButtonState : Int {
     case hideSubAlbum
 }
 
+@MainActor
 protocol CategoryCellDelegate: NSObjectProtocol {
     func tappedDisclosure(of categoryTapped: Album)
 }

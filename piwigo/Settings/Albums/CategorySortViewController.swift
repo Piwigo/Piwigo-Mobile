@@ -12,6 +12,7 @@ import UIKit
 import PwgKit
 import PwgUIKit
 
+@MainActor
 protocol CategorySortDelegate: NSObjectProtocol {
     func didSelectCategorySortType(_ sortType: pwgImageSort)
 }

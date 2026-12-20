@@ -18,6 +18,7 @@ import PwgCacheKit
 import PwgUIKit
 import PwgUploadKit
 
+@MainActor
 protocol LocalAlbumsSelectorDelegate: NSObjectProtocol {
     func didSelectPhotoAlbum(withId: String)
 }

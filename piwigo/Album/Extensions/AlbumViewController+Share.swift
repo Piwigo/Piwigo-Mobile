@@ -279,7 +279,7 @@ extension AlbumViewController
 
 
 // MARK: - ShareImageActivityItemProviderDelegate Methods
-extension AlbumViewController: @preconcurrency ShareImageActivityItemProviderDelegate
+extension AlbumViewController: ShareImageActivityItemProviderDelegate
 {
     @MainActor
     func imageActivityItemProviderPreprocessingDidBegin(_ imageActivityItemProvider: UIActivityItemProvider?,

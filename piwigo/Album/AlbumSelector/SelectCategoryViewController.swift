@@ -23,14 +23,17 @@ enum pwgCategorySelectAction {
     case copyImage, moveImage, copyImages, moveImages
 }
 
+@MainActor
 protocol SelectCategoryDelegate: NSObjectProtocol {
     func didSelectCategory(withId category: Int32)
 }
 
+@MainActor
 protocol SelectCategoryImageCopiedDelegate: NSObjectProtocol {
     func didCopyImage()
 }
 
+@MainActor
 protocol SelectCategoryImageRemovedDelegate: NSObjectProtocol {
     func didRemoveImage()
 }

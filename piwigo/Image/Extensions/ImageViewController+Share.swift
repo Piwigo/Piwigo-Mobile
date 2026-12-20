@@ -265,7 +265,7 @@ extension ImageViewController
 
 
 // MARK: - ShareImageActivityItemProviderDelegate Methods
-extension ImageViewController: @preconcurrency ShareImageActivityItemProviderDelegate
+extension ImageViewController: ShareImageActivityItemProviderDelegate
 {
     @MainActor
     func imageActivityItemProviderPreprocessingDidBegin(_ imageActivityItemProvider: UIActivityItemProvider?, withTitle title: String) {

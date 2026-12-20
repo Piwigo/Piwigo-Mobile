@@ -15,6 +15,7 @@ import PwgAPIKit
 import PwgCacheKit
 import PwgUIKit
 
+@MainActor
 protocol TagSelectorViewDelegate: NSObjectProtocol {
     func pushTaggedImagesView(_ viewController: UIViewController)
 }

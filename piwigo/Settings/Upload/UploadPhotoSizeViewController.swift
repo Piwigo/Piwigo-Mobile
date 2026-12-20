@@ -12,6 +12,7 @@ import PwgKit
 import PwgUploadKit
 import PwgUIKit
 
+@MainActor
 protocol UploadPhotoSizeDelegate: NSObjectProtocol {
     func didSelectUploadPhotoSize(_ imageSize: Int16)
 }

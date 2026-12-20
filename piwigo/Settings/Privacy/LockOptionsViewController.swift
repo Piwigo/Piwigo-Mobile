@@ -11,6 +11,7 @@ import UIKit
 import PwgKit
 import PwgUIKit
 
+@MainActor
 protocol LockOptionsDelegate: NSObjectProtocol {
     func didSetAppLock(toState isLocked: Bool)
 }

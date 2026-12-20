@@ -15,6 +15,7 @@ import PwgAPIKit
 import PwgCacheKit
 import PwgUIKit
 
+@MainActor
 @objc protocol EditImageParamsDelegate: NSObjectProtocol {
     func didDeselectImage(withID imageID: Int64)
     func didChangeImageParameters(_ imageData: Image)

@@ -13,6 +13,7 @@ import PwgCacheKit
 import PwgUIKit
 import PwgUploadKit
 
+@MainActor
 protocol MofifyFilenameDelegate: NSObjectProtocol {
     func didChangeRenameFileSettings(prefix: Bool, prefixActions: RenameActionList,
                                      replace: Bool, replaceActions: RenameActionList,

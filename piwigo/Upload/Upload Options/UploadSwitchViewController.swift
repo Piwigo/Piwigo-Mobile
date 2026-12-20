@@ -15,6 +15,7 @@ import PwgUploadKit
 
 /// Not @objc: pwgUploadLivePhotoAs is a Swift enum. Nothing in Objective-C adopts this
 /// protocol, and NSObjectProtocol still makes it class-bound for a weak reference.
+@MainActor
 protocol UploadSwitchDelegate: NSObjectProtocol {
     func didSelectCurrentCounter(value: Int64)
     func didSelectUploadLivePhotoAs(_ option: pwgUploadLivePhotoAs)

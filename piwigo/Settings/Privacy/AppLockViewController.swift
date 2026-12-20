@@ -18,6 +18,7 @@ enum AppLockAction {
     case unlockApp
 }
 
+@MainActor
 protocol AppLockDelegate: NSObjectProtocol {
     func loginOrReloginAndResumeUploads()
     #if EXTENSION

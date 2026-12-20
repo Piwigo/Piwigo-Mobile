@@ -233,7 +233,7 @@ class SharePdfActivityItemProvider: UIActivityItemProvider, @unchecked Sendable 
         Task { await ImageDownloader.shared.cancelDownload(atURL: pwgImageURL) }
     }
     
-    @objc func didFinishSharingImage() {
+    @MainActor @objc func didFinishSharingImage() {
         // Unregister all observers
         NotificationCenter.default.removeObserver(self)
 

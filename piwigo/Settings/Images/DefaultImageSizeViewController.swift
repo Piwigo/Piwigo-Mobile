@@ -12,6 +12,7 @@ import UIKit
 import PwgKit
 import PwgUIKit
 
+@MainActor
 protocol DefaultImageSizeDelegate: NSObjectProtocol {
     func didSelectImageDefaultSize(_ imageSize: pwgImageSize)
 }

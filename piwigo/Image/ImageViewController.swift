@@ -14,6 +14,7 @@ import PwgAPIKit
 import PwgCacheKit
 import PwgUIKit
 
+@MainActor
 protocol ImageDetailDelegate: NSObjectProtocol {
     func didSelectImage(atIndexPath indexPath: IndexPath)
 }

@@ -13,6 +13,7 @@ import PwgKit
 import PwgCacheKit
 import PwgUIKit
 
+@MainActor
 protocol DefaultAlbumThumbnailSizeDelegate: NSObjectProtocol {
     func didSelectAlbumDefaultThumbnailSize(_ thumbnailSize: pwgImageSize)
 }

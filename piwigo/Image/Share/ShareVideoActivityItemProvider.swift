@@ -440,7 +440,7 @@ class ShareVideoActivityItemProvider: UIActivityItemProvider, @unchecked Sendabl
         exportSession?.cancelExport()
     }
 
-    @objc func didFinishSharingVideo() {
+    @MainActor @objc func didFinishSharingVideo() {
         // Unregister all observers
         NotificationCenter.default.removeObserver(self)
 

@@ -14,6 +14,7 @@ import PwgKit
 import PwgCacheKit
 import PwgUIKit
 
+@MainActor
 @objc protocol LocalImagesHeaderDelegate: NSObjectProtocol {
     func didSelectImagesOfSection(_ section: Int)
 }

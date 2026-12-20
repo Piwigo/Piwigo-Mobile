@@ -12,6 +12,7 @@ import UIKit
 import PwgKit
 import PwgUIKit
 
+@MainActor
 protocol SelectPrivacyDelegate: NSObjectProtocol {
     func didSelectPrivacyLevel(_ privacy: pwgPrivacy)
 }

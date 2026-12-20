@@ -11,6 +11,7 @@ import UIKit
 import PwgKit
 import PwgUIKit
 
+@MainActor
 @objc protocol EditImageTimePickerDelegate: NSObjectProtocol {
     func didSelectTime(withPicker date: Date)
 }

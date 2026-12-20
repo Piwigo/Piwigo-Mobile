@@ -13,6 +13,7 @@ import PwgKit
 import PwgAPIKit
 import PwgCacheKit
 
+@MainActor
 protocol VideoDetailDelegate: NSObjectProtocol {
     @MainActor
     func config(currentTime: TimeInterval, duration: TimeInterval)
@@ -421,7 +422,7 @@ class ExternalDisplayViewController: UIViewController {
 
 
 // MARK: - PdfDisplayDetailDelegate Methods
-extension ExternalDisplayViewController: @preconcurrency PdfDetailDelegate
+extension ExternalDisplayViewController: PdfDetailDelegate
 {
     @MainActor
     func updateProgressView(with fractionCompleted: Float) {

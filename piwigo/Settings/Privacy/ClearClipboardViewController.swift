@@ -79,6 +79,7 @@ extension pwgClearClipboard {
     }
 }
 
+@MainActor
 protocol ClearClipboardDelegate: NSObjectProtocol {
     func didSelectClearClipboardDelay(_ delay: pwgClearClipboard)
 }

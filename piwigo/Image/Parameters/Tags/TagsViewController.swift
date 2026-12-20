@@ -15,6 +15,7 @@ import PwgAPIKit
 import PwgCacheKit
 import PwgUIKit
 
+@MainActor
 protocol TagsViewControllerDelegate: NSObjectProtocol {
     func didSelectTags(_ selectedTags: Set<Tag>)
 }

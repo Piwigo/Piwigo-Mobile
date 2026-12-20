@@ -10,6 +10,7 @@ import AVKit
 import PwgKit
 import PwgAPIKit
 
+@MainActor
 protocol PlayerViewControllerCoordinatorDelegate: AnyObject {
     func playerViewControllerCoordinator(_ coordinator: PlayerViewControllerCoordinator,
                                          restoreUIForPIPStop completion: @escaping (Bool) -> Void)
@@ -833,6 +834,7 @@ extension PlayerViewControllerCoordinator: AVPlayerViewControllerDelegate {
     // The most important delegate method for Picture in Picture--restoring the user interface.
     // This implementation sends the callback to its own delegate view controller because the coordinator
     // doesn't have enough global context to perform the restore operation.
+    @MainActor
     func playerViewController(_ playerViewController: AVPlayerViewController,
         restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void)
     {

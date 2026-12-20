@@ -37,6 +37,7 @@ enum SettingsSection: Int {
 let kHelpUsTitle: String = "Help Us!"
 let kHelpUsTranslatePiwigo: String = "Piwigo is only partially translated in your language. Could you please help us complete or improve the translation?"
 
+@MainActor
 @objc protocol ChangedSettingsDelegate: NSObjectProtocol {
     func didChangeDefaultAlbum()
     func didChangeRecentPeriod()

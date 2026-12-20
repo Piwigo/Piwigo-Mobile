@@ -13,6 +13,7 @@ import PwgKit
 import PwgAPIKit
 import PwgCacheKit
 
+@MainActor
 protocol PdfDetailDelegate: NSObjectProtocol {
     func updateProgressView(with fractionCompleted: Float)
     func setPdfView(with document: PDFDocument)

@@ -23,6 +23,7 @@ enum pwgImageAction {
     case rotateImagesLeft, rotateImagesRight
 }
 
+@MainActor
 protocol AlbumViewControllerDelegate: NSObjectProtocol {
     func didSelectCurrentCounter(value: Int64)
 }
