@@ -15,6 +15,11 @@ extension UIDevice {
     
     // MARK: - Identifier
     var identifier: String {
+        return Self.machineIdentifier
+    }
+
+    /// Hardware model, readable from any thread, e.g. "iPhone17,1"
+    nonisolated static var machineIdentifier: String {
 #if targetEnvironment(simulator)
         let identifier = ProcessInfo().environment["SIMULATOR_MODEL_IDENTIFIER"]!
 #else
