@@ -115,11 +115,11 @@ extension ImageViewController
                 let cachedURL: URL = try await withCheckedThrowingContinuation { continuation in
                     Task {
                         await ImageDownloader.shared.getImage(withID: imageID, ofSize: imageSize, type: .album, atURL: imageURL,
-                                                              fromServer: serverID, fileSize: fileSize) { fraction in
+                                                              fromServer: serverID, fileSize: fileSize) { @Sendable fraction in
                             Task { @MainActor in self.updateHUD(withProgress: 0.4 * fraction) }
                         } completion: { fileURL in
                             continuation.resume(returning: fileURL)
-                        } failure: { error in
+                        } failure: { @Sendable error in
                             continuation.resume(throwing: error)
                         }
                     }
