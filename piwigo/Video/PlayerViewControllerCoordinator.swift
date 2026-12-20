@@ -6,7 +6,7 @@
 //  Copyright © 2023 Piwigo.org. All rights reserved.
 //
 
-@preconcurrency import AVFoundation
+import AVFoundation
 import AVKit
 import PwgKit
 import PwgAPIKit
@@ -542,17 +542,19 @@ final class PlayerViewControllerCoordinator: NSObject {
         // Store the video in cache if possible
         let cacheURL = video.cacheURL
         if let urlAsset = asset as? AVURLAsset, urlAsset.url == video.pwgURL,
-           let videoAsset = asset.copy() as? AVAsset, videoAsset.isExportable {
+           let assetCopy = asset.copy() as? AVAsset, assetCopy.isExportable {
+            /// AVAsset isn't Sendable, but this copy is only used by the export task.
+            nonisolated(unsafe) let videoAsset = assetCopy
             Task.detached(priority: .background) { [weak self] in
                 // Get export session
 //               let presets = AVAssetExportSession.exportPresets(compatibleWith: videoAsset)
-                guard let exportSession = AVAssetExportSession(asset: videoAsset,
+                guard let exportSession = unsafe AVAssetExportSession(asset: videoAsset,
                                              presetName: AVAssetExportPresetHighestQuality) else { return }
                 // Set parameters
                 exportSession.outputFileType = .mov
                 exportSession.shouldOptimizeForNetworkUse = true
                 exportSession.timeRange = CMTimeRangeMake(start: .zero, duration: .positiveInfinity)
-                exportSession.metadata = videoAsset.metadata
+                exportSession.metadata = unsafe videoAsset.metadata
                 exportSession.outputURL = cacheURL
  
                 // Create intermediate directories if needed
