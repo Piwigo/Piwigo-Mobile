@@ -154,8 +154,7 @@ final class GifDetailViewController: UIViewController
         shouldStopAnimation = true
 
         // Unregister all observers
-        imageData = nil
-        imageView.image = nil
+        /// The image data and the image of the view are released with the view controller.
         NotificationCenter.default.removeObserver(self)
         #if DEBUG
         debugPrint("••> GifDetailViewController released memory")
@@ -184,7 +183,7 @@ final class GifDetailViewController: UIViewController
             if let imageURL = self.imageURL {
                 Task {
                     await ImageDownloader.shared.getImage(withID: imageData.pwgID, ofSize: .fullRes, type: .image, atURL: imageURL,
-                                                          fromServer: imageData.server?.uuid, fileSize: imageData.fileSize) { [weak self = self] fractionCompleted in
+                                                          fromServer: imageData.server?.uuid, fileSize: imageData.fileSize) { @Sendable [weak self = self] fractionCompleted in
                         Task { @MainActor in
                             guard let self else { return }
                             self.updateProgressView(with: fractionCompleted)
@@ -201,7 +200,7 @@ final class GifDetailViewController: UIViewController
                             (self.parent?.parent as? ImageViewController)?.metadataFilesDidChange(of: self.imageData)
                         }
                     }
-                    failure: { _ in }
+                    failure: { @Sendable _ in }
                 }
             }
         }
