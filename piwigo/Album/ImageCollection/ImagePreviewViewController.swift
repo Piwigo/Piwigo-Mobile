@@ -51,7 +51,7 @@ final class ImagePreviewViewController: UIViewController
                             guard let self else { return }
                             self.setImageView(with: cachedImage)
                         }
-                    } failure: { _ in }
+                    } failure: { @Sendable _ in }
                 }
             }
         }
