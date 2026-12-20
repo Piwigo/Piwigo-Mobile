@@ -482,7 +482,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         })
     }
     
-    func performBiometricAuthentication(completion: @escaping (Bool) -> Void) {
+    func performBiometricAuthentication(completion: @escaping @MainActor @Sendable (Bool) -> Void) {
         // Get a fresh context
         let context = LAContext()
         context.localizedFallbackTitle = ""
@@ -495,33 +495,32 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             // Exploit TouchID or FaceID
             self.isAuthenticatingWithBiometrics = true
             context.evaluatePolicy(policy, localizedReason: Localized.biometricsReason) { success, error in
-                // Biometric authentication completed
-                self.isAuthenticatingWithBiometrics = false
-                // Did user authenticate successfully?
-                if success {
-                    // User allowed to access app
-                    AppVars.shared.isAppUnlocked = true
-                    // Dismiss passcode view
-                    DispatchQueue.main.async {
+                // LocalAuthentication replies on a private queue: the flags are read on the main thread
+                DispatchQueue.main.async {
+                    // Biometric authentication completed
+                    self.isAuthenticatingWithBiometrics = false
+                    // Did user authenticate successfully?
+                    if success {
+                        // User allowed to access app
+                        AppVars.shared.isAppUnlocked = true
+                        // Dismiss passcode view
                         completion(true)
                     }
-                }
-                else {
-                    // Fall back to a asking for passcode
-                    if let error = error as? LAError {
-                        switch error.code {
-                        case .userCancel, .userFallback, .invalidContext, .notInteractive:
-                            self.didCancelBiometricsAuthentication = true
-                        case .authenticationFailed, .systemCancel, .appCancel, .passcodeNotSet:
-                            fallthrough
-                        default:
-                            #if DEBUG
-                            debugPrint(error.localizedDescription)
-                            #endif
-                            break
+                    else {
+                        // Fall back to a asking for passcode
+                        if let error = error as? LAError {
+                            switch error.code {
+                            case .userCancel, .userFallback, .invalidContext, .notInteractive:
+                                self.didCancelBiometricsAuthentication = true
+                            case .authenticationFailed, .systemCancel, .appCancel, .passcodeNotSet:
+                                fallthrough
+                            default:
+                                #if DEBUG
+                                debugPrint(error.localizedDescription)
+                                #endif
+                                break
+                            }
                         }
-                    }
-                    DispatchQueue.main.async {
                         completion(false)
                     }
                 }
