@@ -25,6 +25,7 @@ struct SettingsUtilities
     }
     
     // Return mail composer
+    @MainActor
     static func getMailComposer() -> MFMailComposeViewController? {
         // Check that one can send mails
         if !MFMailComposeViewController.canSendMail() {
