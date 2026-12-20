@@ -142,6 +142,10 @@ extension PasteboardImagesViewController {
             // Job done if operation was cancelled
             if preparer.isCancelled { return }
 
+            // The preparation has completed: its results are handed to the main queue
+            let state = pbObject.state
+            let md5Sum = pbObject.md5Sum
+            let image = pbObject.image
             DispatchQueue.main.async {
                 // Ignore the objects of a previous retrieve: their positions mean nothing now
                 guard generation == self.generation else { return }
@@ -150,17 +154,17 @@ extension PasteboardImagesViewController {
                 self.pendingOperations.preparationsInProgress.removeValue(forKey: position)
 
                 // Update cell image if operation was successful
-                if pbObject.state == .stored {
+                if state == .stored {
                     // The upload request of this image, if any, is known by its MD5 checksum
                     self.refreshQueuedPositions()
                     
                     // Refresh the thumbnail of the cell
                     let indexPath = IndexPath(item: position, section: 0)
                     if let cell = self.localImagesCollection.cellForItem(at: indexPath) as? LocalImageCollectionViewCell {
-                        cell.md5sum = pbObject.md5Sum
+                        cell.md5sum = md5Sum
                         let uploadState = self.getUploadStateOfImage(at: position, for: cell)
                         cell.update(selected: self.selection.contains(position), state: uploadState)
-                        cell.cellImage.image = pbObject.image
+                        cell.cellImage.image = image
                     }
                 }
 
@@ -323,7 +327,7 @@ extension PasteboardImagesViewController {
 
 
 // MARK: - Uploads Provider NSFetchedResultsControllerDelegate
-extension PasteboardImagesViewController: NSFetchedResultsControllerDelegate
+extension PasteboardImagesViewController: @MainActor NSFetchedResultsControllerDelegate
 {
     func controller(_ controller: NSFetchedResultsController<any NSFetchRequestResult>, didChange anObject: Any, at indexPath: IndexPath?, for type: NSFetchedResultsChangeType, newIndexPath: IndexPath?) {
 
