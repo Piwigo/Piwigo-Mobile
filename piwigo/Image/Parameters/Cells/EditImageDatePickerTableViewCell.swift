@@ -18,7 +18,7 @@ import PwgUIKit
     func didUnsetImageCreationDate()
 }
 
-class EditImageDatePickerTableViewCell: UITableViewCell
+final class EditImageDatePickerTableViewCell: UITableViewCell
 {
     weak var delegate: (any EditImageDatePickerDelegate)?
     

@@ -23,7 +23,7 @@ protocol CategoryCellDelegate: NSObjectProtocol {
     func tappedDisclosure(of categoryTapped: Album)
 }
 
-class CategoryTableViewCell: UITableViewCell, CAAnimationDelegate {
+final class CategoryTableViewCell: UITableViewCell, CAAnimationDelegate {
     
     weak var delegate: (any CategoryCellDelegate)?
     

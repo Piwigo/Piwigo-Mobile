@@ -14,7 +14,7 @@ import PwgUIKit
 
 typealias cellPrefixSelectorBlock = (pwgCounterFormat.Prefix) -> Void
 
-class CounterPrefixSelectorTableViewCell: UITableViewCell {
+final class CounterPrefixSelectorTableViewCell: UITableViewCell {
     
     var cellPrefixSelectorBlock: cellPrefixSelectorBlock?
 

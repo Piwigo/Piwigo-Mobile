@@ -14,7 +14,7 @@ import PwgUIKit
 
 typealias cellSuffixSelectorBlock = (pwgCounterFormat.Suffix) -> Void
 
-class CounterSuffixSelectorTableViewCell: UITableViewCell {
+final class CounterSuffixSelectorTableViewCell: UITableViewCell {
     
     var cellSuffixSelectorBlock: cellSuffixSelectorBlock?
 

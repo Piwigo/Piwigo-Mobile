@@ -13,7 +13,7 @@ import PwgUIKit
 
 typealias CellSwitchBlock = (Bool) -> Void
 
-class SwitchTableViewCell: UITableViewCell {
+final class SwitchTableViewCell: UITableViewCell {
 
     @IBOutlet weak var switchName: UILabel!
     @IBOutlet weak var cellSwitch: UISwitch!

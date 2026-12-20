@@ -16,7 +16,7 @@ import PwgUIKit
     func didSelectTime(withPicker date: Date)
 }
 
-class EditImageTimePickerTableViewCell: UITableViewCell {
+final class EditImageTimePickerTableViewCell: UITableViewCell {
     
     weak var delegate: (any EditImageTimePickerDelegate)?
     

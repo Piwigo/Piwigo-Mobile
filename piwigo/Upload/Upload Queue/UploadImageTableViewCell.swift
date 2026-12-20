@@ -15,7 +15,7 @@ import PwgCacheKit
 import PwgUIKit
 import PwgUploadKit
 
-class UploadImageTableViewCell: UITableViewCell {
+final class UploadImageTableViewCell: UITableViewCell {
     
     // MARK: - Variables
     var fileKey = ""

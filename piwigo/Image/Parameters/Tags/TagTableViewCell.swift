@@ -20,7 +20,7 @@ enum pwgEditOption : Int {
     case remove
 }
 
-class TagTableViewCell: UITableViewCell {
+final class TagTableViewCell: UITableViewCell {
     
     @IBOutlet weak var leftLabel: UILabel!
     @IBOutlet weak var rightAddImage: UIImageView!

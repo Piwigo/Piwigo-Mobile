@@ -9,7 +9,7 @@
 import UIKit
 import PwgUIKit
 
-class LocalAlbumsMoreTableViewCell: UITableViewCell {
+final class LocalAlbumsMoreTableViewCell: UITableViewCell {
 
     @IBOutlet weak var moreImage: UIImageView!
     

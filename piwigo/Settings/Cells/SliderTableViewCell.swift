@@ -14,7 +14,7 @@ import PwgUIKit
 
 typealias CellSliderBlock = (Float) -> Void
 
-class SliderTableViewCell: UITableViewCell {
+final class SliderTableViewCell: UITableViewCell {
 
     @IBOutlet weak var sliderName: UILabel!
     @IBOutlet weak var slider: UISlider!

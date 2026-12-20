@@ -11,7 +11,7 @@
 import UIKit
 import PwgUIKit
 
-class TextFieldTableViewCell: UITableViewCell {
+final class TextFieldTableViewCell: UITableViewCell {
 
     @IBOutlet weak var leftLabel: UILabel!
     @IBOutlet weak var rightTextField: UITextField!

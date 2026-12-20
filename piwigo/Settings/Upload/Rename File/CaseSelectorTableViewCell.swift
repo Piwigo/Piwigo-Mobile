@@ -14,7 +14,7 @@ import PwgUIKit
 
 typealias cellCaseSelectorBlock = (FileExtCase) -> Void
 
-class CaseSelectorTableViewCell: UITableViewCell {
+final class CaseSelectorTableViewCell: UITableViewCell {
     
     var cellCaseSelectorBlock: cellCaseSelectorBlock?
 

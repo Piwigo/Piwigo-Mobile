@@ -14,7 +14,7 @@ import PwgUIKit
 
 typealias cellSeparatorSelectorBlock = (pwgSeparator) -> Void
 
-class SeparatorSelectorTableViewCell: UITableViewCell {
+final class SeparatorSelectorTableViewCell: UITableViewCell {
     
     var cellSeparatorSelectorBlock: cellSeparatorSelectorBlock?
 

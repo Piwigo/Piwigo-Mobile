@@ -9,7 +9,7 @@
 import UIKit
 import PwgUIKit
 
-class LocalAlbumsTableViewCell: UITableViewCell {
+final class LocalAlbumsTableViewCell: UITableViewCell {
     
     @IBOutlet weak var titleLabel: UILabel!
     @IBOutlet weak var subtitleLabel: UILabel!

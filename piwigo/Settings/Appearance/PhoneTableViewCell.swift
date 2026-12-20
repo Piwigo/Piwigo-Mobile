@@ -9,7 +9,7 @@
 import UIKit
 import PwgUIKit
 
-class PhoneTableViewCell: UITableViewCell {
+final class PhoneTableViewCell: UITableViewCell {
     
     @IBOutlet weak var lightImage: UIButton!
     @IBOutlet weak var lightLabel: UIButton!

@@ -11,7 +11,7 @@
 import UIKit
 import PwgUIKit
 
-class ButtonTableViewCell: UITableViewCell {
+final class ButtonTableViewCell: UITableViewCell {
 
     @IBOutlet weak var buttonLabel: UILabel!
     @IBOutlet weak var topMargin: NSLayoutConstraint!

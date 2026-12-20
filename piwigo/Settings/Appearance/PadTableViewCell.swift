@@ -9,7 +9,7 @@
 import UIKit
 import PwgUIKit
 
-class PadTableViewCell: UITableViewCell {
+final class PadTableViewCell: UITableViewCell {
     
     @IBOutlet weak var lightImage: UIButton!
     @IBOutlet weak var lightLabel: UIButton!
