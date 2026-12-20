@@ -209,39 +209,34 @@ final class LocalAlbumsViewController: UIViewController {
         }
         
         // Fetch local albums in background thread
+        // LocalAlbumsProvider is not Sendable yet: its shared instance is still used from this
+        // background queue, as before, until the provider itself is made concurrency-safe.
+        nonisolated(unsafe) let provider = localAlbumsProvider
+        let maxNberOfAlbums = maxNberOfAlbumsInSection
         DispatchQueue.global(qos: .userInteractive).async { [weak self] in
-            guard let self else { return }
-            
+            guard self != nil else { return }
+
             // Fetch and filter asset collections
-            self.localAlbumsProvider.fetchAssetCollections()
-            self.localAlbumsProvider.filterLocalAlbums()
+            provider.fetchAssetCollections()
+            provider.filterLocalAlbums()
             
-            // Set limiters
-            if self.localAlbumsProvider.localAlbums.count > self.maxNberOfAlbumsInSection {
-                self.hasLimitedNberOfAlbums[.localAlbums] = true
-            }
-            if self.localAlbumsProvider.eventsAlbums.count > self.maxNberOfAlbumsInSection {
-                self.hasLimitedNberOfAlbums[.eventsAlbums] = true
-            }
-            if self.localAlbumsProvider.syncedAlbums.count > self.maxNberOfAlbumsInSection {
-                self.hasLimitedNberOfAlbums[.syncedAlbums] = true
-            }
-            if self.localAlbumsProvider.facesAlbums.count > self.maxNberOfAlbumsInSection {
-                self.hasLimitedNberOfAlbums[.facesAlbums] = true
-            }
-            if self.localAlbumsProvider.sharedAlbums.count > self.maxNberOfAlbumsInSection {
-                self.hasLimitedNberOfAlbums[.sharedAlbums] = true
-            }
-            if self.localAlbumsProvider.mediaTypes.count > self.maxNberOfAlbumsInSection {
-                self.hasLimitedNberOfAlbums[.mediaTypes] = true
-            }
-            if self.localAlbumsProvider.otherAlbums.count > self.maxNberOfAlbumsInSection {
-                self.hasLimitedNberOfAlbums[.otherAlbums] = true
-            }
+            // Determine limiters, applied on the main thread
+            let albumCounts: [LocalAlbumType : Int] = [.localAlbums  : provider.localAlbums.count,
+                                                       .eventsAlbums : provider.eventsAlbums.count,
+                                                       .syncedAlbums : provider.syncedAlbums.count,
+                                                       .facesAlbums  : provider.facesAlbums.count,
+                                                       .sharedAlbums : provider.sharedAlbums.count,
+                                                       .mediaTypes   : provider.mediaTypes.count,
+                                                       .otherAlbums  : provider.otherAlbums.count]
+            let limitedTypes = albumCounts.filter({ $0.value > maxNberOfAlbums }).map({ $0.key })
             
-            // Reload data
+            // Set limiters and reload data
             DispatchQueue.main.async { [weak self] in
-                self?.navigationController?.hideHUD {
+                guard let self else { return }
+                for type in limitedTypes {
+                    self.hasLimitedNberOfAlbums[type] = true
+                }
+                self.navigationController?.hideHUD { [weak self] in
                     self?.localAlbumsTableView?.reloadData()
                 }
             }
@@ -280,7 +275,10 @@ final class LocalAlbumsViewController: UIViewController {
     private func startPasteboardTimer() {
         pasteboardTimer?.invalidate()
         pasteboardTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
-            self?.checkPasteboard()
+            // Scheduled on the main run loop
+            MainActor.assumeIsolated {
+                self?.checkPasteboard()
+            }
         }
     }
     
@@ -390,11 +388,13 @@ final class LocalAlbumsViewController: UIViewController {
 // MARK: - LocalAlbumsProviderDelegate Methods
 extension LocalAlbumsViewController: LocalAlbumsProviderDelegate
 {
-    func didChangePhotoLibrary() {
+    nonisolated func didChangePhotoLibrary() {
         // Change notifications may be made on a background queue. Re-dispatch to the
         // main queue before updating the UI.
         DispatchQueue.main.sync {
-            localAlbumsTableView.reloadData()
+            MainActor.assumeIsolated {
+                localAlbumsTableView.reloadData()
+            }
         }
     }
 }
