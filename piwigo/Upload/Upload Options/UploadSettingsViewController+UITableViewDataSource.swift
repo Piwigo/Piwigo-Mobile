@@ -135,7 +135,7 @@ extension UploadSettingsViewController {
             let value = Float(photoQuality)
 
             // Slider configuration
-            let title = unsafe String(format: "… %@", String(localized: "settings_photoQuality", comment: "Quality"))
+            let title = "… \(String(localized: "settings_photoQuality", comment: "Quality"))"
             cell.configure(with: title, value: value, increment: 1, minValue: 50, maxValue: 98, prefix: "", suffix: "%")
             cell.cellSliderBlock = { newValue in
                 // Update settings

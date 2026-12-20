@@ -370,7 +370,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             do {
                 let tmpDirectory = try fm.contentsOfDirectory(atPath: NSTemporaryDirectory())
                 for file in tmpDirectory {
-                    let path = unsafe String(format: "%@%@", NSTemporaryDirectory(), file)
+                    let path = "\(NSTemporaryDirectory())\(file)"
                     let attrs = try fm.attributesOfItem(atPath: path)
                     if let fileCreationDate = attrs[FileAttributeKey.creationDate] as? Date,
                        (fileCreationDate.timeIntervalSinceReferenceDate + k1WeekInDays < Date.timeIntervalSinceReferenceDate) || immediately {
@@ -429,7 +429,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         guard let appBuildString = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String else { return }
         
         // Create the version number
-        let versionNumberInSettings = unsafe String(format: "%@ (%@)", appVersionString, appBuildString)
+        let versionNumberInSettings = "\(appVersionString) (\(appBuildString))"
         
         // Set the build date and version number in the settings bundle reflected in app settings.
         defaults.setValue(versionNumberInSettings, forKey: "version_prefs")

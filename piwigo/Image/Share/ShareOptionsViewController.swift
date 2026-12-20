@@ -242,13 +242,13 @@ extension ShareOptionsViewController: UITableViewDelegate
     private func getContentOfHeader(inSection section: Int) -> (String, String) {
         switch sections[section] {
         case .format:
-            return unsafe (String(format: "%@\n", String(localized: "shareOptions_format", comment: "Header of the section proposing to share files in their original or most compatible format — noun with which 'Original' and 'Most Compatible' agree")),
+            return ("\(String(localized: "shareOptions_format", comment: "Header of the section proposing to share files in their original or most compatible format — noun with which 'Original' and 'Most Compatible' agree"))\n",
                     String(localized: "shareOptions_formatInfo", comment: "The most compatible format can be read by any app."))
         case .metadata:
-            return unsafe (String(format: "%@\n", String(localized: "shareOptions_metadata", comment: "Header of the section proposing to share or drop the location and the author's contact info stored in the files")),
+            return ("\(String(localized: "shareOptions_metadata", comment: "Header of the section proposing to share or drop the location and the author's contact info stored in the files"))\n",
                     String(localized: "shareOptions_metadataInfo", comment: "Camera and lens serial numbers are always removed."))
         case .size:
-            return unsafe (String(format: "%@\n", String(localized: "shareOptions_size", comment: "Header of the section proposing to share files in their original or optimised size — noun with which 'Original' and 'Optimised' agree")),
+            return ("\(String(localized: "shareOptions_size", comment: "Header of the section proposing to share files in their original or optimised size — noun with which 'Original' and 'Optimised' agree"))\n",
                     String(localized: "shareOptions_sizeInfo", comment: "The optimised size is downloaded faster."))
         }
     }

@@ -16,7 +16,7 @@ extension UploadParametersViewController {
     
     // MARK: - Header
     private func getContentOfHeader() -> (String, String) {
-        let title = unsafe String(format: "%@\n", String(localized: "imageDetailsView_title", comment: "Properties"))
+        let title = "\(String(localized: "imageDetailsView_title", comment: "Properties"))\n"
         let text = String(localized: "imageUploadHeaderText_images", comment: "Please set the parameters to apply to the selection of photos/videos")
         return (title, text)
     }

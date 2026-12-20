@@ -156,7 +156,7 @@ extension DefaultImageThumbnailSizeViewController: UITableViewDelegate {
     
     // MARK: - Header
     private func getContentOfHeader() -> (String, String) {
-        let title = unsafe String(format: "%@\n", String(localized: "defaultThumbnailFileLong", comment: "Images Thumbnail File"))
+        let title = "\(String(localized: "defaultThumbnailFileLong", comment: "Images Thumbnail File"))\n"
         let text = String(localized: "defaultThumbnailSizeHeader", comment: "Please select an image thumbnail size")
         return (title, text)
     }

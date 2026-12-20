@@ -70,7 +70,7 @@ class LocalImagesHeaderReusableView: UICollectionReusableView {
                 } else if streetName.isEmpty {
                     self.detailLabel?.text = placeName
                 } else {
-                    self.detailLabel?.text = unsafe String(format: "%@ • %@", placeName, streetName)
+                    self.detailLabel?.text = "\(placeName) • \(streetName)"
                 }
             } pending: { hash in
                 // Show date details until place name availability
@@ -102,7 +102,7 @@ class LocalImagesHeaderReusableView: UICollectionReusableView {
         if streetName.isEmpty {
             self.detailLabel.text = placeName
         } else {
-            self.detailLabel.text = unsafe String(format: "%@ • %@", placeName, streetName)
+            self.detailLabel.text = "\(placeName) • \(streetName)"
         }
         NotificationCenter.default.removeObserver(self, name: Notification.Name.pwgPlaceNamesAvailable, object: nil)
     }

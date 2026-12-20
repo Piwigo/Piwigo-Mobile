@@ -22,10 +22,10 @@ extension UIButton
         let title: String, bckgColor: UIColor
         switch state {
         case .select:
-            title = unsafe String(format: "  %@  ", String(localized: "selectAll", comment: "Select All"))
+            title = "  \(String(localized: "selectAll", comment: "Select All"))  "
             bckgColor = PwgColor.cellBackground
         case .deselect:
-            title = unsafe String(format: "  %@  ", String(localized: "categoryImageList_deselectButton", comment: "Deselect"))
+            title = "  \(String(localized: "categoryImageList_deselectButton", comment: "Deselect"))  "
             bckgColor = PwgColor.cellBackground
         case .none:
             title = ""

@@ -118,7 +118,7 @@ extension CategorySortViewController: UITableViewDelegate {
     
     // MARK: - Header
     private func getContentOfHeader() -> (String, String) {
-        let title = unsafe String(format: "%@\n", String(localized: "defaultImageSortLong", comment: "Default Sort of Images"))
+        let title = "\(String(localized: "defaultImageSortLong", comment: "Default Sort of Images"))\n"
         let text = String(localized: "imageSortMessage", comment: "Please select how you wish to sort images")
         return (title, text)
     }

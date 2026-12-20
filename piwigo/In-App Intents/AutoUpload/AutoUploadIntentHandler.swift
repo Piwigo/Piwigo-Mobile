@@ -122,7 +122,7 @@ final class AutoUploadIntentHandler: NSObject, AutoUploadIntentHandling {
                 // Inform user that the shortcut was executed with error
                 AutoUploadIntentHandler.logger.notice("Import of upload requests failed: \(error.localizedDescription)")
                 let msg = PwgKitError.uploadCreationError.localizedDescription
-                let errorMsg = unsafe String(format: "%@: %@", msg, error.localizedDescription)
+                let errorMsg = "\(msg): \(error.localizedDescription)"
                 unsafe completion(AutoUploadIntentResponse.failure(error: errorMsg))
             }
         }

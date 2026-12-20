@@ -158,7 +158,7 @@ extension DefaultAlbumThumbnailSizeViewController: UITableViewDelegate {
     
     // MARK: - Header
     private func getContentOfHeader() -> (String, String) {
-        let title = unsafe String(format: "%@\n", String(localized: "defaultAlbumThumbnailFile>414px", comment: "Albums Thumbnail File"))
+        let title = "\(String(localized: "defaultAlbumThumbnailFile>414px", comment: "Albums Thumbnail File"))\n"
         let text = String(localized: "defaultAlbumThumbnailSizeHeader", comment: "Please select an album thumbnail size")
         return (title, text)
     }

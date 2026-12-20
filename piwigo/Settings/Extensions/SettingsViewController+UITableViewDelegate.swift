@@ -20,9 +20,7 @@ extension SettingsViewController: UITableViewDelegate
         var title = "", text = ""
         switch activeSection(section) {
         case .server:
-            title = unsafe String(format: "%@ %@",
-                           String(localized: "settingsHeader_server", comment: "Piwigo Server"),
-                           ServerVars.shared.pwgVersion)
+            title = "\(String(localized: "settingsHeader_server", comment: "Piwigo Server")) \(ServerVars.shared.pwgVersion)"
             if (ServerVars.shared.serverProtocol == "http://") {
                 title += "\n"
                 text = String(localized: "settingsHeader_notSecure", comment: "Website Not Secure!")

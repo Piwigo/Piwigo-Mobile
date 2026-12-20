@@ -154,7 +154,7 @@ extension DefaultImageSizeViewController: UITableViewDelegate {
     
     // MARK: - Header
     private func getContentOfHeader() -> (String, String) {
-        let title = unsafe String(format: "%@\n", String(localized: "defaultPreviewFileLong", comment: "Preview Image File"))
+        let title = "\(String(localized: "defaultPreviewFileLong", comment: "Preview Image File"))\n"
         let text = String(localized: "defaultImageSizeHeader", comment: "Please select an image size")
         return (title, text)
     }

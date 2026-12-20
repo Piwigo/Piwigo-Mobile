@@ -119,7 +119,7 @@ extension SelectPrivacyViewController: UITableViewDelegate
 {
     // MARK: - Header
     private func getContentOfHeader() -> (String, String) {
-        let title = unsafe String(format: "%@\n", String(localized: "privacyLevel", comment: "Privacy Level"))
+        let title = "\(String(localized: "privacyLevel", comment: "Privacy Level"))\n"
         let text = String(localized: "settings_defaultPrivacy>414px", comment: "Please select who will be able to see images")
         return (title, text)
     }

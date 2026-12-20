@@ -23,7 +23,7 @@ extension SelectCategoryViewController: UITableViewDelegate
             // 1st section —> Albums containing image
             if section == 0 {
                 // Title
-                title = unsafe String(format: "%@\n", Localized.tabBar_albums)
+                title = "\(Localized.tabBar_albums)\n"
                 text = albumIdsOfInputImage.count > 1
                     ? String(localized: "categorySelection_one", comment:"Select one of the albums containing this image")
                     : String(localized: "categorySelection_current", comment:"Select the current album for this image")

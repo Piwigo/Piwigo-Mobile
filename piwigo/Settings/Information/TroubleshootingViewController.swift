@@ -337,7 +337,7 @@ extension TroubleshootingViewController: UITableViewDelegate
         var title = "", text = ""
         switch section {
         case 0 /* Logs */:
-            title = unsafe String(format: "%@\n", String(localized: "settings_logs", comment: "Logs"))
+            title = "\(String(localized: "settings_logs", comment: "Logs"))\n"
             text = String(localized: "settings_logsPeriod", comment: "Entries recorded during the last 24 hours")
         case 1 /* Invalid JSON data */:
             title = String(localized: "settings_JSONinvalid", comment: "Invalid JSON data")
