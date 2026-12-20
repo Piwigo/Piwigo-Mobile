@@ -11,7 +11,7 @@ import PwgKit
 import PwgCacheKit
 import PwgUIKit
 
-class DataMigrationViewController: UIViewController {
+final class DataMigrationViewController: UIViewController {
     
     @IBOutlet var piwigoLogo: UIImageView!
     @IBOutlet var migrationLabel: UILabel!
@@ -300,8 +300,8 @@ class DataMigrationViewController: UIViewController {
         let startProgress = progressView.progress
         let span = max(Self.estimatedProgressMax - startProgress, 0)
         estimatedProgressTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { [weak self] timer in
+            guard let self else { timer.invalidate(); return }
             MainActor.assumeIsolated {
-                guard let self else { timer.invalidate(); return }
                 // Eases out, so that the bar slows down when approaching the end of the estimated duration
                 let fraction = Float(min(Date().timeIntervalSince(startDate) / duration, 1))
                 self.progressView.progress = startProgress + span * (1 - (1 - fraction) * (1 - fraction))
@@ -332,21 +332,24 @@ class DataMigrationViewController: UIViewController {
 
         // Count down and halt the migration if needed
         updateTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [self] _ in
-            let timeRemaining = UIApplication.shared.backgroundTimeRemaining
-            let secondsRemaining = String(format: "%.1f s remaining", timeRemaining)
-            #if DEBUG
-            debugPrint("Data Migration: App is backgrounded - \(secondsRemaining)")
-            #endif
-            if timeRemaining < 5 {
-                // Stop the migration
-                /// The background task ends when the migration has stopped, or when its time has expired,
-                /// so that iOS does not suspend the app while the migrator cleans up.
+            // Scheduled on the main run loop
+            MainActor.assumeIsolated {
+                let timeRemaining = UIApplication.shared.backgroundTimeRemaining
+                let secondsRemaining = String(format: "%.1f s remaining", timeRemaining)
                 #if DEBUG
-                debugPrint("Data Migration: Migration halted due to low background time remaining.")
+                debugPrint("Data Migration: App is backgrounded - \(secondsRemaining)")
                 #endif
-                self.queue?.cancelAllOperations()
-                self.updateTimer?.invalidate()
-                self.updateTimer = nil
+                if timeRemaining < 5 {
+                    // Stop the migration
+                    /// The background task ends when the migration has stopped, or when its time has expired,
+                    /// so that iOS does not suspend the app while the migrator cleans up.
+                    #if DEBUG
+                    debugPrint("Data Migration: Migration halted due to low background time remaining.")
+                    #endif
+                    self.queue?.cancelAllOperations()
+                    self.updateTimer?.invalidate()
+                    self.updateTimer = nil
+                }
             }
         }
     }
