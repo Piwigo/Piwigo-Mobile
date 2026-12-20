@@ -15,6 +15,7 @@ import PwgCacheKit
 import PwgUIKit
 import PwgUploadKit
 
+@MainActor
 final class AlbumDeletion: NSObject
 {
     // Initialisation
@@ -195,82 +196,86 @@ final class AlbumDeletion: NSObject
     private func deleteAlbum(withDeletionMode deletionMode: pwgAlbumDeletionMode,
                              completion: @escaping (Bool) -> Void) {
         // Prepare set of parent IDs before deleting album (including root album)
+        let albumID = album.pwgID
         let parentIDs = Set(album.upperIds.components(separatedBy: ",")
-            .compactMap({Int32($0)})).filter({$0 != album.pwgID}).union(Set([pwgSmartAlbum.root.rawValue]))
+            .compactMap({Int32($0)})).filter({$0 != albumID}).union(Set([pwgSmartAlbum.root.rawValue]))
+        let hasAdminRights = userData.hasAdminRights
         
         // Delete the category
         Task {
             do throws(PwgKitError) {
-                // Collect the IDs of the albums which the server will delete, i.e. this album
-                // and its sub-albums, before the cache is updated below
-                let deletedIDs = AlbumProvider().getIDsOfAlbumAndSubAlbums(withID: album.pwgID,
-                                                                           inContext: DataController.shared.newTaskContext())
-                
-                // Check session
-                try await LoginUtilities().checkSessionOfCurrentUser()
-                
-                // Delete album
-                _ = try await JSONManager.shared.deleteCategory(withID: album.pwgID, inMode: deletionMode)
-                
-                // Auto-upload already disabled by AlbumProvider if necessary
-                // Also remove this album, or one of its sub-albums, from the auto-upload destination
-                if deletedIDs.contains(UploadVars.shared.autoUploadCategoryId) {
-                    UploadVars.shared.autoUploadCategoryId = Int32.min
-                }
-                
-                // Delete the upload requests whose destination album was deleted.
-                // Completed requests are only deleted when every photo of the album was deleted
-                // from the server: in the other modes a photo may still belong to another album,
-                // and the app would then propose it for upload again.
-                await UploadManager.shared.deleteUploads(ofDeletedAlbumsWithIDs: deletedIDs,
-                                                         photosDeleted: deletionMode == .all)
-                
-                // Update parent album data
-                let thumnailSize = pwgImageSize(rawValue: AlbumVars.shared.defaultAlbumThumbnailSize) ?? .medium
-                for parentID in parentIDs {
-                    // Don't fetch an album already being fetched
-                    if AlbumVars.shared.isFetchingAlbumData.contains(parentID) { continue }
-                    
-                    // Remember that the app is fetching all album data
-                    // until the fetch completes or the fetch or the import below throws an error
-                    AlbumVars.shared.isFetchingAlbumData.insert(parentID)
-                    defer { AlbumVars.shared.isFetchingAlbumData.remove(parentID) }
-                    
-                    // Fetch album data
-                    let pwgData = try await JSONManager.shared.fetchAlbums(forUserWithAdminRights: userData.hasAdminRights,
-                                                                           inParentWithId: parentID,
-                                                                           thumbnailSize: thumnailSize)
-                    // Update cache
-                    try await AlbumProvider().importAlbums(pwgData, inParent: parentID)
-                }
+                try await Self.deleteAlbum(withID: albumID, deletionMode: deletionMode,
+                                           parentIDs: parentIDs, hasAdminRights: hasAdminRights)
                 
                 // Work completed ► Hide HUD, update UI
-                await MainActor.run { [self] in
-                    self.topViewController.updateHUDwithSuccess() { [self] in
-                        self.topViewController.hideHUD(afterDelay: pwgDelayHUD) { [self] in
-                            // Album successfully deleted ▶ Remove category ID from list of recently used albums
-                            let userInfo = ["categoryId" : NSNumber.init(value: album.pwgID)]
-                            NotificationCenter.default.post(name: Notification.Name.pwgRemoveRecentAlbum,
-                                                            object: nil, userInfo: userInfo)
-                            // Hide swipe buttons
-                            completion(true)
-                        }
+                self.topViewController.updateHUDwithSuccess() { [self] in
+                    self.topViewController.hideHUD(afterDelay: pwgDelayHUD) {
+                        // Album successfully deleted ▶ Remove category ID from list of recently used albums
+                        let userInfo = ["categoryId" : NSNumber.init(value: albumID)]
+                        NotificationCenter.default.post(name: Notification.Name.pwgRemoveRecentAlbum,
+                                                        object: nil, userInfo: userInfo)
+                        // Hide swipe buttons
+                        completion(true)
                     }
                 }
             }
             catch {
-                await MainActor.run { [self] in
-                    self.topViewController.hideHUD { [self] in
-                        // Display error alert after fetching album data
-                        let title = String(localized: "deleteCategoryError_title", comment: "Delete Fail")
-                        let message = String(localized: "deleteCategoryError_message", comment: "Failed to delete your album")
-                        self.deleteAlbumError(error, title: title, message: message)
-                    }
-                }
+                await self.topViewController.hideHUD()
+                // Display error alert after fetching album data
+                let title = String(localized: "deleteCategoryError_title", comment: "Delete Fail")
+                let message = String(localized: "deleteCategoryError_message", comment: "Failed to delete your album")
+                self.deleteAlbumError(error, title: title, message: message)
             }
         }
     }
+    
+    /// Deletes the album on the server and updates the cache, off the main thread
+    nonisolated private static func deleteAlbum(withID albumID: Int32, deletionMode: pwgAlbumDeletionMode,
+                                                parentIDs: Set<Int32>, hasAdminRights: Bool) async throws(PwgKitError) {
+        // Collect the IDs of the albums which the server will delete, i.e. this album
+        // and its sub-albums, before the cache is updated below
+        let deletedIDs = AlbumProvider().getIDsOfAlbumAndSubAlbums(withID: albumID,
+                                                                   inContext: DataController.shared.newTaskContext())
         
+        // Check session
+        try await LoginUtilities().checkSessionOfCurrentUser()
+        
+        // Delete album
+        _ = try await JSONManager.shared.deleteCategory(withID: albumID, inMode: deletionMode)
+        
+        // Auto-upload already disabled by AlbumProvider if necessary
+        // Also remove this album, or one of its sub-albums, from the auto-upload destination
+        if deletedIDs.contains(UploadVars.shared.autoUploadCategoryId) {
+            UploadVars.shared.autoUploadCategoryId = Int32.min
+        }
+        
+        // Delete the upload requests whose destination album was deleted.
+        // Completed requests are only deleted when every photo of the album was deleted
+        // from the server: in the other modes a photo may still belong to another album,
+        // and the app would then propose it for upload again.
+        await UploadManager.shared.deleteUploads(ofDeletedAlbumsWithIDs: deletedIDs,
+                                                 photosDeleted: deletionMode == .all)
+        
+        // Update parent album data
+        let thumnailSize = pwgImageSize(rawValue: AlbumVars.shared.defaultAlbumThumbnailSize) ?? .medium
+        for parentID in parentIDs {
+            // Don't fetch an album already being fetched
+            if AlbumVars.shared.isFetchingAlbumData.contains(parentID) { continue }
+            
+            // Remember that the app is fetching all album data
+            // until the fetch completes or the fetch or the import below throws an error
+            AlbumVars.shared.isFetchingAlbumData.insert(parentID)
+            defer { AlbumVars.shared.isFetchingAlbumData.remove(parentID) }
+            
+            // Fetch album data
+            let pwgData = try await JSONManager.shared.fetchAlbums(forUserWithAdminRights: hasAdminRights,
+                                                                   inParentWithId: parentID,
+                                                                   thumbnailSize: thumnailSize)
+            // Update cache
+            try await AlbumProvider().importAlbums(pwgData, inParent: parentID)
+        }
+    }
+    
     @MainActor
     private func deleteAlbumError(_ error: PwgKitError, title: String, message: String) {
         // Session logout required?
