@@ -81,6 +81,8 @@ final class AutoUploadIntentHandler: NSObject, AutoUploadIntentHandling {
         }
         
         // Get new local images to be uploaded
+        /// The completion handler of an intent may be called from any thread.
+        nonisolated(unsafe) let completion = completion
         Task(priority: .utility) { @UploadManagerActor in
             let uploadRequestsToAppend = UploadManager.shared.getNewRequests(inCollection: collection,
                                                                              toBeUploadedIn: categoryId)
