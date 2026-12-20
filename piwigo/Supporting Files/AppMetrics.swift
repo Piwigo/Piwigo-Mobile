@@ -12,7 +12,7 @@ import MetricKit
 import PwgKit
 import PwgAPIKit
 
-final class AppMetrics: NSObject, MXMetricManagerSubscriber {
+final class AppMetrics: NSObject, MXMetricManagerSubscriber, Sendable {
     
     static let shared = AppMetrics()
     
