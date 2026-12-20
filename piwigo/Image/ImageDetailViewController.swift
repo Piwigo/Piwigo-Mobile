@@ -206,8 +206,7 @@ final class ImageDetailViewController: UIViewController
     
     deinit {
         // Unregister all observers
-        imageData = nil
-        imageView.image = nil
+        /// The image data and the image of the view are released with the view controller.
         NotificationCenter.default.removeObserver(self)
         #if DEBUG
         debugPrint("••> ImageDetailViewController released memory")
@@ -257,7 +256,7 @@ final class ImageDetailViewController: UIViewController
         Task {
             await ImageDownloader.shared.getImage(withID: imageData.pwgID, ofSize: previewSize, type: .image, atURL: imageURL,
                                                   fromServer: imageData.server?.uuid, fileSize: imageData.fileSize,
-                                                  requestedBy: requester) { [weak self = self] fractionCompleted in
+                                                  requestedBy: requester) { @Sendable [weak self = self] fractionCompleted in
                 Task { @MainActor in
                     guard let self else { return }
                     self.updateProgressView(with: fractionCompleted)
@@ -271,7 +270,7 @@ final class ImageDetailViewController: UIViewController
                     (self.parent?.parent as? ImageViewController)?.metadataFilesDidChange(of: self.imageData)
                 }
             }
-            failure: { [weak self = self] error in
+            failure: { @Sendable [weak self = self] error in
                 Task { @MainActor in
                     self?.downloadDidFail(with: error)
                 }
