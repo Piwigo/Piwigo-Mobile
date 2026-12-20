@@ -11,7 +11,7 @@ import Foundation
 import CoreData
 import PwgKit
 
-public final class DataController {
+public final class DataController: Sendable {
 
     // MARK: - Singleton
     public static let shared = DataController()

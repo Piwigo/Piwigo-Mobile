@@ -10,7 +10,7 @@ import CoreData
 import Foundation
 import PwgKit
 
-public final class AlbumProvider {
+public final class AlbumProvider: Sendable {
         
     public init() {}    // To make this class public
 
@@ -323,14 +323,6 @@ public final class AlbumProvider {
      */
     private func importOneBatch(_ albumsBatch: [CategoryGetInfo], recursively: Bool = false,
                                 inParent parentId: Int32, albumUUIDs: Set<String>?) async throws(PwgKitError) -> (Set<String>, UserProperties) {
-        // For remembering which albums to delete
-        var albumToDeleteUUIDs = Set<String>()
-        
-        // The import is the only writer of the album IDs in which the user may upload.
-        // Its properties are collected once saved, so that views
-        // adopt them instead of a snapshot taken before this import.
-        var importedUserProperties: UserProperties? = nil
-        
         // Get background context
         /// This context is dropped when the import returns: it has no reason to merge the saves
         /// of the other imports running at the same time.
@@ -343,9 +335,13 @@ public final class AlbumProvider {
         // blocking the thread it runs on. performAndWait() would park a thread of
         // the cooperative pool for the whole import, starving the other tasks and
         // actors (e.g. the ImageDownloader would not serve any thumbnail).
+        /// The UUIDs of albums to delete and the user's properties are returned by the closure
+        /// rather than collected in variables captured by it, which it could not mutate safely.
         do {
-            try await bckgContext.perform { () throws -> Void in
-                
+            return try await bckgContext.perform { () throws -> (Set<String>, UserProperties) in
+                // For remembering which albums to delete
+                var albumToDeleteUUIDs = Set<String>()
+
                 // Retrieve albums in persistent store
                 let fetchRequest = Album.fetchRequest()
                 fetchRequest.sortDescriptors = [NSSortDescriptor(key: #keyPath(Album.globalRank), ascending: true)]
@@ -480,9 +476,10 @@ public final class AlbumProvider {
                 // Save all insertions from the context to the store.
                 bckgContext.saveIfNeeded()
 
-                // Collect the user's rights as stored, i.e. after the save and
-                // before reset() turns the User instance into a fault.
-                importedUserProperties = user.getProperties()
+                // The import is the only writer of the album IDs in which the user may upload.
+                // Its properties are collected once saved, so that views adopt them instead of
+                // a snapshot taken before this import, and before reset() turns the User instance into a fault.
+                let importedUserProperties = user.getProperties()
 
                 // Reset the taskContext to free the cache and lower the memory footprint.
                 bckgContext.reset()
@@ -491,15 +488,13 @@ public final class AlbumProvider {
                 Task { @MainActor in
                     DataController.shared.mainContext.saveIfNeeded()
                 }
+
+                return (albumToDeleteUUIDs, importedUserProperties)
             }
         }
         catch let error as PwgKitError { throw error }
         catch let error as NSError { throw PwgKitError.CoreDataError(innerError: error)}
         catch let error { throw PwgKitError.otherError(innerError: error) }
-
-        guard let importedUserProperties
-        else { throw PwgKitError.userNotFound }
-        return (albumToDeleteUUIDs, importedUserProperties)
     }
     
     /// Returns whether the auto-upload destination album is one of the albums deleted on the

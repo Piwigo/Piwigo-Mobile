@@ -10,7 +10,7 @@ import CoreData
 import CoreMedia
 import PwgKit
 
-public final class TagProvider {
+public final class TagProvider: Sendable {
         
     public init() {}    // To make this class public
     
@@ -74,8 +74,6 @@ public final class TagProvider {
     public func importOneBatch(_ tagsBatch: [TagGetInfo], tagIDs: Set<Int32>?,
                                inContext taskContext: NSManagedObjectContext? = nil) throws(PwgKitError) -> Set<Int32> {
 
-        var tagToDeleteIDs = Set<Int32>()
-
         // A caller which is already importing objects referring to these tags lends its own
         // context, so that both imports are performed by the same context: a tag created here
         // is then seen immediately by the caller, and the two reach the store as a single save
@@ -89,16 +87,19 @@ public final class TagProvider {
         // so it won’t block the main thread.
         /// performAndWait() is reentrant, so a caller already running on the queue of the lent
         /// context may call this method from inside its own perform block.
+        /// The IDs of tags to delete are returned by the closure rather than collected
+        /// in a variable captured by it, which the closure could not mutate safely.
         do {
-            try bckgContext.performAndWait {
-                
+            return try bckgContext.performAndWait { () throws -> Set<Int32> in
+                var tagToDeleteIDs = Set<Int32>()
+
                 // Get current server object
                 guard let server = try? ServerProvider().getCurrentServer(inContext: bckgContext)
                 else {
                     #if DEBUG
                     debugPrint(PwgKitError.tagCreationError.localizedDescription)
                     #endif
-                    return
+                    return tagToDeleteIDs
                 }
                 
                 // Retrieve tags in persistent store
@@ -172,13 +173,13 @@ public final class TagProvider {
                     // Reset the taskContext to free the cache and lower the memory footprint.
                     bckgContext.reset()
                 }
+
+                return tagToDeleteIDs
             }
         }
         catch let error as PwgKitError { throw error }
         catch let error as NSError { throw PwgKitError.CoreDataError(innerError: error)}
         catch let error { throw PwgKitError.otherError(innerError: error) }
-        
-        return tagToDeleteIDs
     }
     
     
@@ -186,11 +187,9 @@ public final class TagProvider {
     /**
      Get all Tag instances of the current server matching the list of tag IDs
     */
+    /// The tags returned belong to taskContext: they may only be used on its queue.
     public func getTags(withIDs tagIds: String, taskContext: NSManagedObjectContext) throws -> Set<Tag> {
-        // Initialisation
-        var tagList = Set<Tag>()
-        
-        try taskContext.performAndWait {
+        return try taskContext.performAndWait {
             // Retrieve tags in persistent store
             let fetchRequest = Tag.fetchRequest()
             fetchRequest.sortDescriptors = [NSSortDescriptor(key: #keyPath(Tag.name), ascending: true)]
@@ -203,10 +202,8 @@ public final class TagProvider {
             // Tag selection
             let cachedTags:[Tag] = try taskContext.fetch(fetchRequest)
             let listOfIds = tagIds.components(separatedBy: ",").compactMap({ Int32($0) })
-            tagList = Set(cachedTags.filter({ listOfIds.contains($0.pwgID)}))
+            return Set(cachedTags.filter({ listOfIds.contains($0.pwgID)}))
         }
-
-        return tagList
     }
     
     

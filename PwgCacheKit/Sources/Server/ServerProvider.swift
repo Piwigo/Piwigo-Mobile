@@ -9,7 +9,7 @@
 import CoreData
 import PwgKit
 
-public final class ServerProvider {
+public final class ServerProvider: Sendable {
     
     public init() {}    // To make this class public
     

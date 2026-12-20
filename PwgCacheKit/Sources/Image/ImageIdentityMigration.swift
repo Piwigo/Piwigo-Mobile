@@ -34,82 +34,96 @@ import PwgKit
  of image IDs combined with the server is searched with the index of the server only: every
  batch would read all the images of the server (more than 60 MB for 50,000 images).
  */
-public struct ImageIdentityMigration {
+public struct ImageIdentityMigration: Sendable {
 
     // Logs the migration
     /// sudo log collect --device --start '2023-04-07 15:00:00' --output piwigo.logarchive
     static let logger = PwgLogger(subsystem: "org.piwigo.cacheKit", category: "ImageIdentityMigration")
 
     /// What the migration did
-    public struct Report: Equatable {
+    public struct Report: Equatable, Sendable {
         public var images = 0           // Number of images kept
         public var duplicates = 0       // Number of duplicates deleted
         public var orphans = 0          // Number of images without server deleted
     }
 
     private let batchSize: Int
-    private let makeContext: () -> NSManagedObjectContext
+    private let makeContext: @Sendable () -> NSManagedObjectContext
 
     /// - Parameters:
     ///   - batchSize: Minimum number of images processed before each save
     ///   - makeContext: Returns the private queue context performing the migration
-    public init(batchSize: Int = 1000, makeContext: @escaping () -> NSManagedObjectContext) {
+    public init(batchSize: Int = 1000, makeContext: @escaping @Sendable () -> NSManagedObjectContext) {
         self.batchSize = max(1, batchSize)
         self.makeContext = makeContext
     }
 
     /// Performs the migration and reports the progress between 0 and 1
     /// The batches are saved before reporting the progress, so `progress` may throw to interrupt the migration.
+    /// Each step is performed on the queue of the context, and the progress is reported from the calling thread
+    /// between two steps, so that `progress` needs not be Sendable.
     @discardableResult
     public func run(progress: (Float) throws -> Void = { _ in }) throws -> Report {
         let context = makeContext()
-        return try context.performAndWait {
-            var report = Report()
-            let total = try context.count(for: Image.fetchRequest())
-            guard total > 0 else { return report }
-            var processed = 0
+        var report = Report()
+        let total = try context.performAndWait {
+            try context.count(for: Image.fetchRequest())
+        }
+        guard total > 0 else { return report }
+        var processed = 0
 
-            // Delete the images which belong to no server
-            report.orphans = try deleteOrphans(in: context)
-            processed += report.orphans
-            try progress(Float(processed) / Float(total))
+        // Delete the images which belong to no server
+        report.orphans = try context.performAndWait {
+            try deleteOrphans(in: context)
+        }
+        processed += report.orphans
+        try progress(Float(processed) / Float(total))
 
-            // Process the images server after server
+        // Process the images server after server
+        let serverIDs = try context.performAndWait {
             let serverRequest = NSFetchRequest<NSManagedObjectID>(entityName: "Server")
             serverRequest.resultType = .managedObjectIDResultType
-            let serverIDs = try context.fetch(serverRequest)
-            for serverID in serverIDs {
+            return try context.fetch(serverRequest)
+        }
+        for serverID in serverIDs {
+            // List the images, then separate those which are stored once from the others
+            let listing = try context.performAndWait { () throws -> (String, [NSManagedObjectID], [[NSManagedObjectID]])? in
                 guard let serverUUID = (try context.existingObject(with: serverID) as? Server)?.uuid,
                       serverUUID.isEmpty == false
-                else { continue }
-
-                // List the images, then separate those which are stored once from the others
+                else { return nil }
                 let (uniqueIDs, duplicateIDs) = try images(ofServer: serverID, in: context)
+                return (serverUUID, uniqueIDs, duplicateIDs)
+            }
+            guard let (serverUUID, uniqueIDs, duplicateIDs) = listing
+            else { continue }
 
-                // Merge the duplicates, then save before assigning the uuids
-                /// A deleted duplicate might hold the derived uuid already (e.g. created by the share extension).
-                var survivorIDs = [NSManagedObjectID]()
-                for batch in batches(of: duplicateIDs) {
-                    let (survivors, deleted) = try mergeDuplicates(batch, in: context)
-                    survivorIDs += survivors
-                    report.duplicates += deleted
-                    processed += deleted
-                    try progress(min(1, Float(processed) / Float(total)))
+            // Merge the duplicates, then save before assigning the uuids
+            /// A deleted duplicate might hold the derived uuid already (e.g. created by the share extension).
+            var survivorIDs = [NSManagedObjectID]()
+            for batch in batches(of: duplicateIDs) {
+                let (survivors, deleted) = try context.performAndWait {
+                    try mergeDuplicates(batch, in: context)
                 }
-
-                // Assign the derived uuids
-                let imageIDs = uniqueIDs + survivorIDs
-                for start in stride(from: 0, to: imageIDs.count, by: batchSize) {
-                    let batch = Array(imageIDs[start..<min(start + batchSize, imageIDs.count)])
-                    report.images += try deriveUUIDs(ofImages: batch, ofServerWithUUID: serverUUID, in: context)
-                    processed += batch.count
-                    try progress(min(1, Float(processed) / Float(total)))
-                }
+                survivorIDs += survivors
+                report.duplicates += deleted
+                processed += deleted
+                try progress(min(1, Float(processed) / Float(total)))
             }
 
-            ImageIdentityMigration.logger.notice("\(report.images) images migrated, \(report.duplicates) duplicates and \(report.orphans) orphans deleted.")
-            return report
+            // Assign the derived uuids
+            let imageIDs = uniqueIDs + survivorIDs
+            for start in stride(from: 0, to: imageIDs.count, by: batchSize) {
+                let batch = Array(imageIDs[start..<min(start + batchSize, imageIDs.count)])
+                report.images += try context.performAndWait {
+                    try deriveUUIDs(ofImages: batch, ofServerWithUUID: serverUUID, in: context)
+                }
+                processed += batch.count
+                try progress(min(1, Float(processed) / Float(total)))
+            }
         }
+
+        ImageIdentityMigration.logger.notice("\(report.images) images migrated, \(report.duplicates) duplicates and \(report.orphans) orphans deleted.")
+        return report
     }
 
     

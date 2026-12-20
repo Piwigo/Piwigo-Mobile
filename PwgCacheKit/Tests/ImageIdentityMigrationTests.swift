@@ -72,6 +72,10 @@ final class ImageIdentityMigrationTests: XCTestCase {
 
     /// Same settings as DataController.newTaskContext(autoMergingChanges: false)
     private func newTaskContext() -> NSManagedObjectContext {
+        Self.newTaskContext(of: container)
+    }
+
+    private static func newTaskContext(of container: NSPersistentContainer) -> NSManagedObjectContext {
         let context = container.newBackgroundContext()
         context.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
         context.automaticallyMergesChangesFromParent = false
@@ -80,7 +84,8 @@ final class ImageIdentityMigrationTests: XCTestCase {
     }
 
     private func migration(batchSize: Int) -> ImageIdentityMigration {
-        ImageIdentityMigration(batchSize: batchSize) { [unowned self] in self.newTaskContext() }
+        let container = self.container!
+        return ImageIdentityMigration(batchSize: batchSize) { Self.newTaskContext(of: container) }
     }
 
     /// Inserts an object whose required attributes without default value get a placeholder

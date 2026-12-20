@@ -7,14 +7,14 @@
 //
 
 import CoreData
-import CoreLocation
+@preconcurrency import CoreLocation
 import PwgKit
 
 let pwgMaxNberOfLocationsToDecode: Int = 10
 let a: Double = 6378137.0               // Equatorial radius in meters
 let e2: Double = 0.00669437999014       // Earth eccentricity squared
 
-public final class LocationProvider: NSObject {
+public final class LocationProvider: NSObject, Sendable {
         
     // MARK: - Initialisation
     public override init() {
@@ -25,9 +25,11 @@ public final class LocationProvider: NSObject {
         queuedLocations = Set<LocationProperties>()
     }
     
-    private var geocoder = CLGeocoder()
-    private var queue = OperationQueue()
-    private var queuedLocations: Set<LocationProperties>
+    /// The geocoder is only used by the operations of the serial queue.
+    private let geocoder = CLGeocoder()
+    private let queue = OperationQueue()
+    /// Only read and modified on the main thread.
+    @MainActor private var queuedLocations: Set<LocationProperties>
 
         
     // MARK: - Fetch Place Names
@@ -150,17 +152,18 @@ public final class LocationProvider: NSObject {
                     // Log placemarks[0]
 //                    debugPrint("\n===>> name:\(placeMark?.name ?? ""), country:\(country), administrativeArea:\(administrativeArea), subAdministrativeArea:\(subAdministrativeArea), locality:\(locality), subLocality:\(subLocality), thoroughfare:\(thoroughfare), subThoroughfare:\(placeMark?.subThoroughfare ?? ""), region:\(region), areasOfInterest:\(placeMark?.areasOfInterest?[0] ?? ""), inlandWater:\(inlandWater), ocean:\(ocean)\n")
 
-                    DispatchQueue.global(qos: .background).async { [self] in
+                    let radius = region.radius
+                    DispatchQueue.global(qos: .background).async { [self, placeName, streetName] in
                         // Add new location to CoreData store
                         let newLocation = LocationProperties(latitude: location.latitude,
                                                              longitude: location.longitude,
-                                                             radius: region.radius,
+                                                             radius: radius,
                                                              placeName: placeName, streetName: streetName)
                         self.importOneLocation(newLocation, taskContext: bckgContext) {
-                            // Remove location from queue
-                            self.queuedLocations.remove(location)
-                            // Update corresponding headers
                             DispatchQueue.main.async {
+                                // Remove location from queue
+                                self.queuedLocations.remove(location)
+                                // Update corresponding headers
                                 let userInfo = ["hash" : location.hashValue,
                                                 "placeName" : placeName,
                                                 "streetName" : streetName]

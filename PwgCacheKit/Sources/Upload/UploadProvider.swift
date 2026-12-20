@@ -10,12 +10,14 @@ import CoreData
 import Photos
 import PwgKit
 
-public final class UploadProvider {
+public final class UploadProvider: Sendable {
     
     public init() {}    // To make this class public
     
     // MARK: - Sort Descriptors & Predicates
-    private lazy var sortDescriptors: [NSSortDescriptor] = {
+    /// Computed rather than lazy: a lazy var is mutable state, which a Sendable class cannot hold,
+    /// and NSPredicate/NSSortDescriptor are not Sendable, which rules out static constants.
+    private var sortDescriptors: [NSSortDescriptor] {
         // Priority to uploads requested manually, oldest ones first
         var sortDescriptors = [NSSortDescriptor(key: #keyPath(Upload.markedForAutoUpload), ascending: true)]
         sortDescriptors.append(NSSortDescriptor(key: #keyPath(Upload.requestDate), ascending: true))
@@ -23,29 +25,29 @@ public final class UploadProvider {
         // the photo (.original) is uploaded before its video (.pairedVideo).
         sortDescriptors.append(NSSortDescriptor(key: #keyPath(Upload.assetPart), ascending: true))
         return sortDescriptors
-    }()
+    }
     
-    private lazy var accountPredicates: [NSPredicate] = {
+    private var accountPredicates: [NSPredicate] {
         var andPredicates = [NSPredicate]()
         andPredicates.append(NSPredicate(format: "user.server.path == $serverPath"))
         andPredicates.append(NSPredicate(format: "user.username == $userName"))
         return andPredicates
-    }()
+    }
         
-    private lazy var pendingPredicate: NSPredicate = {
+    private var pendingPredicate: NSPredicate {
         // Retrieves only non-completed upload requests
         var andPredicates = accountPredicates
         let unwantedStates: [pwgUploadState] = [.finished, .moderated]
         andPredicates.append(NSPredicate(format: "NOT (requestState IN %@)", unwantedStates.map({$0.rawValue})))
         return NSCompoundPredicate(andPredicateWithSubpredicates: andPredicates)
-    }()
+    }
     
-    lazy var completedPredicate: NSPredicate = {
+    var completedPredicate: NSPredicate {
         var andPredicates = accountPredicates
         let states: [pwgUploadState] = [.finished, .moderated]
         andPredicates.append(NSPredicate(format: "requestState IN %@", states.map({$0.rawValue})))
         return NSCompoundPredicate(andPredicateWithSubpredicates: andPredicates)
-    }()
+    }
 
     
     // MARK: - Add/Update Upload Requests

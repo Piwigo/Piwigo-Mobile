@@ -9,7 +9,7 @@
 import CoreData
 import PwgKit
 
-public final class UserProvider {
+public final class UserProvider: Sendable {
     
     public init() {}    // To make this class public
     
@@ -235,15 +235,14 @@ public final class UserProvider {
 
         // Do {} below is used to allow typed throws
         do {
-            var didChangeID = false
-            try taskContext.performAndWait {
+            let didChangeID = try taskContext.performAndWait { () throws -> Bool in
                 let user = try getUser(withURIstr: userURIstr, inContext: taskContext)
                 /// Setting an attribute always marks the object as updated,
                 /// even when the value is unchanged ► do it only if needed
-                guard user.pwgID == Int16.zero else { return }
+                guard user.pwgID == Int16.zero else { return false }
                 user.pwgID = ID
-                didChangeID = true
                 taskContext.saveIfNeeded()
+                return true
             }
             
             // Tell the loaded views to review the rights granted to that user

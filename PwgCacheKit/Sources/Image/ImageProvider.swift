@@ -10,7 +10,8 @@ import CoreData
 import Foundation
 import PwgKit
 
-public final class ImageProvider {
+/// Unchecked because of userDidCancelSearch, whose storage is guarded by a lock.
+public final class ImageProvider: @unchecked Sendable {
     
     public init() {}    // To make this class public
     
@@ -157,7 +158,19 @@ public final class ImageProvider {
      Imports a JSON dictionary into the Core Data store on a private queue,
      processing the record in batches to avoid a high memory footprint.
      */
-    public var userDidCancelSearch = false
+    /// Set from the main thread while a search is imported in the background.
+    public var userDidCancelSearch: Bool {
+        get {
+            cancelLock.lock(); defer { cancelLock.unlock() }
+            return _userDidCancelSearch
+        }
+        set {
+            cancelLock.lock(); defer { cancelLock.unlock() }
+            _userDidCancelSearch = newValue
+        }
+    }
+    private let cancelLock = NSLock()
+    private var _userDidCancelSearch = false
     private let batchSize = 25
     public func importImages(_ imageArray: [ImageGetInfo], inAlbum albumId: Int32,
                              sort: pwgImageSort, fromRank rank: Int64 = Int64.min) async throws(PwgKitError) {
