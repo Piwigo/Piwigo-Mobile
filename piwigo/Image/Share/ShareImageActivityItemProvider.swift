@@ -31,7 +31,7 @@ protocol ShareImageActivityItemProviderDelegate: NSObjectProtocol {
 }
 
 // Warning: class must restate inherited '@unchecked Sendable' conformance
-class ShareImageActivityItemProvider: UIActivityItemProvider, @unchecked Sendable {
+final class ShareImageActivityItemProvider: UIActivityItemProvider, @unchecked Sendable {
     
     // MARK: - Initialisation
     weak var delegate: (any ShareImageActivityItemProviderDelegate)?
