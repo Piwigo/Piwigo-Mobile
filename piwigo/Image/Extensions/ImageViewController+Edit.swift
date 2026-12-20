@@ -61,19 +61,18 @@ extension ImageViewController
         guard fileName != imageData.fileName else { return }
 
         showHUD(withTitle: String(localized: "renameImageHUD_label", comment: "Renaming Original File…"))
-        let paramsDict: [String : Any] = ["image_id" : imageID,
-                                          "file" : fileName,
-                                          "single_value_mode" : "replace"]
         Task { [weak self] in
-            await self?.renameOriginalFile(ofImageWithID: imageID, as: fileName, with: paramsDict)
+            await self?.renameOriginalFile(ofImageWithID: imageID, as: fileName)
         }
     }
 
     /// Sends the new name to the server, then updates the cache and the views
     @MainActor
-    private func renameOriginalFile(ofImageWithID imageID: Int64, as fileName: String,
-                                    with paramsDict: [String : Any]) async {
+    private func renameOriginalFile(ofImageWithID imageID: Int64, as fileName: String) async {
         do throws(PwgKitError) {
+            let paramsDict: [String : Any] = ["image_id" : imageID,
+                                              "file" : fileName,
+                                              "single_value_mode" : "replace"]
             try await JSONManager.shared.setInfos(with: paramsDict)
 
             // Update the cache, the title and the metadata of the image if it is still the same
