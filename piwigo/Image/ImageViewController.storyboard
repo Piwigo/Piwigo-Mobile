@@ -825,7 +825,7 @@
                                         <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="mC1-Mp-vw1">
                                             <rect key="frame" x="0.0" y="0.0" width="353" height="155"/>
                                             <constraints>
-                                                <constraint firstAttribute="height" constant="155" id="mC1-Hg-t01"/>
+                                                <constraint firstAttribute="height" priority="999" constant="155" id="mC1-Hg-t01"/>
                                             </constraints>
                                         </imageView>
                                     </subviews>

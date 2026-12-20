@@ -340,12 +340,14 @@ extension ImageViewController {
         else { preconditionFailure("Could not load ImageMetadataViewController") }
         let switchVC = MetadataSwitchViewController(metadataViewController: metadataVC)
         addChild(switchVC)
-        let card = MetadataCardView(contentView: switchVC.view)
-        configureMetadata(of: metadataVC)
+        /// Estimated frame until the table is configured, see below
+        let card = MetadataCardView(contentView: switchVC.view, frame: metadataCardFrame(for: panel.cardCorner))
         card.onClose = { [weak self] in self?.dismissMetadataCard() }
         card.panGesture.addTarget(self, action: #selector(didPanMetadataCard(_:)))
         view.addSubview(card)
         switchVC.didMove(toParent: self)
+        /// Configured once in the window: the table lays itself out when configured
+        configureMetadata(of: metadataVC)
         panel.card = card
         panel.cardViewController = metadataVC
         panel.cardSwitchViewController = switchVC

@@ -42,8 +42,10 @@ final class MetadataCardView: UIView, UIGestureRecognizerDelegate
     }
     
     // MARK: - Initialisation
-    init(contentView: UIView) {
-        super.init(frame: .zero)
+    /// The card is created with its frame: its constraints cannot be satisfied at a zero size,
+    /// and the table lays itself out as soon as it is configured, before the card is presented.
+    init(contentView: UIView, frame: CGRect) {
+        super.init(frame: frame)
         
         // Shadow, around a view clipping its content to rounded corners
         layer.shadowColor = UIColor.black.cgColor
