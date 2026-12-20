@@ -13,7 +13,7 @@ public let pwgTagsGetList = "pwg.tags.getList"
 public let pwgTagsGetAdminList = "pwg.tags.getAdminList"
 
 // MARK: Piwigo JSON Structures
-public struct TagJSON: Decodable {
+public struct TagJSON: Decodable, Sendable {
 
     public var status: String?
     public var data = [TagGetInfo]()

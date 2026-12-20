@@ -13,7 +13,7 @@ public let kCommunitySessionGetStatus = "community.session.getStatus"
 public let kCommunitySessionGetStatusBytes: Int64 = 2400
 
 // MARK: Piwigo JSON Structures
-public struct CommunitySessionGetStatusJSON: Decodable
+public struct CommunitySessionGetStatusJSON: Decodable, Sendable
 {    
     public var status: String?
     public var realUser = ""                // "webmaster"

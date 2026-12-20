@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 //
 //  Package.swift
 //  PwgAPIKit
@@ -50,5 +50,5 @@ let package = Package(
             ]
         )
     ],
-//    swiftLanguageModes: [.v5],
+    swiftLanguageModes: [.v6],
 )

@@ -12,7 +12,7 @@ import PwgKit
 public let pwgCategoriesGetImages = "pwg.categories.getImages"
 
 // MARK: Piwigo JSON Structures
-public struct CategoriesGetImagesJSON: Decodable {
+public struct CategoriesGetImagesJSON: Decodable, Sendable {
 
     public var status: String?
     public var paging: PageData?
@@ -66,7 +66,7 @@ public struct CategoriesGetImagesJSON: Decodable {
     }
 }
 
-public struct PageData: Decodable
+public struct PageData: Decodable, Sendable
 {
     // The following data is returned by pwg.categories.getImages
     public let page: Int16                  // 0

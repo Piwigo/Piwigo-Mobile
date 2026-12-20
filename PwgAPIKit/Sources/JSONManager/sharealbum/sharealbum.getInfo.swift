@@ -11,7 +11,7 @@ import PwgKit
 public let kShareAlbumgetInfo = "sharealbum.getInfo"
 
 // MARK: Piwigo JSON Structures
-public struct ShareAlbumGetInfoJSON: Decodable {
+public struct ShareAlbumGetInfoJSON: Decodable, Sendable {
 
     public var status: String?
     public var isShared = false

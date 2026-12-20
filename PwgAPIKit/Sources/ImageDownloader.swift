@@ -61,7 +61,7 @@ public actor ImageDownloader {
                          atURL imageURL: URL?, fromServer serverID: String?, fileSize: Int64 = NSURLSessionTransferSizeUnknown,
                          isPrefetch: Bool = false, requestedBy requester: ObjectIdentifier? = nil,
                          progress: ((Float) -> Void)? = nil,
-                         completion: @escaping (URL) -> Void,
+                         completion: @escaping @Sendable (URL) -> Void,
                          failure: @escaping (PwgKitError) -> Void) {
         // Check arguments
         guard let imageID, imageID != 0,
@@ -477,7 +477,7 @@ public actor ImageDownloader {
         queue.maxConcurrentOperationCount = max(2, min(ProcessInfo.processInfo.activeProcessorCount, 4))
         return queue
     }()
-    private nonisolated func complete(with completionHandler: ((URL) -> Void)?, fileURL: URL) {
+    private nonisolated func complete(with completionHandler: (@Sendable (URL) -> Void)?, fileURL: URL) {
         guard let completionHandler else { return }
         ImageDownloader.decodingQueue.addOperation {
             completionHandler(fileURL)

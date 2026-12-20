@@ -19,7 +19,7 @@ public enum pwgImagesSetCategoryAction: String, Sendable {
 }
 
 // MARK: Piwigo JSON Structures
-public struct ImagesSetCategoryJSON: Decodable {
+public struct ImagesSetCategoryJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

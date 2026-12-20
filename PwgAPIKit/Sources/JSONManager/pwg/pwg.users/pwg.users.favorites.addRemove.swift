@@ -13,7 +13,7 @@ public let pwgUsersFavoritesAdd = "pwg.users.favorites.add"
 public let pwgUsersFavoritesRemove = "pwg.users.favorites.remove"
 
 // MARK: Piwigo JSON Structures
-public struct FavoritesAddRemoveJSON: Decodable {
+public struct FavoritesAddRemoveJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

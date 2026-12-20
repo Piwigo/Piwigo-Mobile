@@ -12,7 +12,7 @@ import PwgKit
 public let pwgCategoriesSetRepresentative = "pwg.categories.setRepresentative"
 
 // MARK: Piwigo JSON Structures
-public struct CategoriesSetRepresentativeJSON: Decodable {
+public struct CategoriesSetRepresentativeJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

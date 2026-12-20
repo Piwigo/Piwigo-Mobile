@@ -12,7 +12,7 @@ import PwgKit
 public let pwgCategoriesCalcOrphans = "pwg.categories.calculateOrphans"
 
 // MARK: Piwigo JSON Structures
-public struct CategoriesCalcOrphansJSON: Decodable {
+public struct CategoriesCalcOrphansJSON: Decodable, Sendable {
 
     public var status: String?
     public var data: [CategoriesCalcOrphans]?
@@ -56,7 +56,7 @@ public struct CategoriesCalcOrphansJSON: Decodable {
     }
 }
 
-public struct CategoriesCalcOrphans: Decodable {
+public struct CategoriesCalcOrphans: Decodable, Sendable {
     public let nbImagesAssociatedOutside,
                nbImagesBecomingOrphan,
                nbImagesRecursive: Int64

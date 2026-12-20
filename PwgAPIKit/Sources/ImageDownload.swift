@@ -48,7 +48,7 @@ final class ImageDownload: @unchecked Sendable {
     
     private struct Handlers {
         let progress: ((Float) -> Void)?
-        let completion: ((URL) -> Void)?
+        let completion: (@Sendable (URL) -> Void)?
         let failure: ((PwgKitError) -> Void)?
     }
     
@@ -57,13 +57,13 @@ final class ImageDownload: @unchecked Sendable {
     var requesterCount: Int { handlers.count }
     var progressHandlers: [(Float) -> Void] { handlers.values.compactMap(\.progress) }
     var failureHandlers: [(PwgKitError) -> Void] { handlers.values.compactMap(\.failure) }
-    var completionHandlers: [(URL) -> Void] { handlers.values.compactMap(\.completion) }
+    var completionHandlers: [@Sendable (URL) -> Void] { handlers.values.compactMap(\.completion) }
 
 
     // MARK: - Initialization
     init(type: pwgImageType, atURL imageURL: URL, fileSize: Int64 = .zero, toCacheAt fileURL: URL,
          requestedBy requester: ObjectIdentifier? = nil,
-         progress: ((Float) -> Void)? = nil, completion: ((URL) -> Void)? = nil, failure: ((PwgKitError) -> Void)? = nil) {
+         progress: ((Float) -> Void)? = nil, completion: (@Sendable (URL) -> Void)? = nil, failure: ((PwgKitError) -> Void)? = nil) {
 
         // Store place holder according to image type
         self.placeHolder = type.placeHolder
@@ -82,7 +82,7 @@ final class ImageDownload: @unchecked Sendable {
     // Adds the handlers of another view requesting this image,
     // or replaces those which this view provided for a previous request.
     func addHandlers(requestedBy requester: ObjectIdentifier?,
-                     progress: ((Float) -> Void)?, completion: ((URL) -> Void)?, failure: ((PwgKitError) -> Void)?) {
+                     progress: ((Float) -> Void)?, completion: (@Sendable (URL) -> Void)?, failure: ((PwgKitError) -> Void)?) {
         // Anything to store?
         if progress == nil, completion == nil, failure == nil { return }
         

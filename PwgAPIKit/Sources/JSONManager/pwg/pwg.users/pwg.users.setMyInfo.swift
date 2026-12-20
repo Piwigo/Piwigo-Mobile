@@ -12,7 +12,7 @@ import PwgKit
 public let pwgUsersSetMyInfo = "pwg.users.setMyInfo"
 
 // MARK: Piwigo JSON Structures
-public struct MyInfoJSON: Decodable {
+public struct MyInfoJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

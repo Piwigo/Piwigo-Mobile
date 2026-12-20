@@ -12,7 +12,7 @@ import PwgKit
 public let pwgImagesGetInfo = "pwg.images.getInfo"
 
 // MARK: Piwigo JSON Structures
-public struct ImagesGetInfoJSON: Decodable {
+public struct ImagesGetInfoJSON: Decodable, Sendable {
 
     public var status: String?
     public var data: ImageGetInfo!

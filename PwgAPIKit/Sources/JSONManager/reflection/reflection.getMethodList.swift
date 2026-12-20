@@ -13,7 +13,7 @@ public let kReflectionGetMethodList = "reflection.getMethodList"
 public let kReflectionGetMethodListBytes: Int64 = 34528
 
 // MARK: Piwigo JSON Structures
-public struct ReflectionGetMethodListJSON: Decodable {
+public struct ReflectionGetMethodListJSON: Decodable, Sendable {
     
     public var status: String?
     public var data = [String]()

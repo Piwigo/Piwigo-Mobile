@@ -13,7 +13,7 @@ public let pwgSessionGetStatus = "pwg.session.getStatus"
 public let pwgSessionGetStatusBytes: Int64 = 7430
 
 // MARK: Piwigo JSON Structures
-public struct SessionGetStatusJSON: Decodable {
+public struct SessionGetStatusJSON: Decodable, Sendable {
 
     public var status: String?
     public var data: StatusInfo?
@@ -65,7 +65,7 @@ public struct SessionGetStatusJSON: Decodable {
     }
 }
 
-public struct StatusInfo: Decodable
+public struct StatusInfo: Decodable, Sendable
 {
     public let version: String?             // "12.2.0"
     public let charset: String?             // "utf-8"

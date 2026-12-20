@@ -12,7 +12,7 @@ import PwgKit
 public let pwgImageRotate = "pwg.image.rotate"
 
 // MARK: Piwigo JSON Structures
-public struct ImageRotateJSON: Decodable {
+public struct ImageRotateJSON: Decodable, Sendable {
 
     public var status: String?
     public var result = false

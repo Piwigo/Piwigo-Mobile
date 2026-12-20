@@ -12,7 +12,7 @@ import PwgKit
 public let pwgTagsAdd = "pwg.tags.add"
 
 // MARK: Piwigo JSON Structures
-public struct TagAddJSON: Decodable {
+public struct TagAddJSON: Decodable, Sendable {
 
     public var status: String?
     public var data = TagPropertiesAdd(id: 0, info: "")
@@ -62,7 +62,7 @@ public struct TagAddJSON: Decodable {
  A struct for decoding JSON returned by pwgTagsAdd:
  All members are optional in case they are missing from the data.
 */
-public struct TagPropertiesAdd: Decodable
+public struct TagPropertiesAdd: Decodable, Sendable
 {
     public let id: Int32?                  // 1
     

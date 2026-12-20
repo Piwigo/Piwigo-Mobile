@@ -12,7 +12,7 @@ import PwgKit
 public let kShareAlbumGetShareable = "sharealbum.getShareableAlbums"
 
 // MARK: Piwigo JSON Structures
-public struct ShareAlbumGetShareableJSON: Decodable {
+public struct ShareAlbumGetShareableJSON: Decodable, Sendable {
 
     public var status: String?
     public var data = [ShareAlbumGetShareable]()

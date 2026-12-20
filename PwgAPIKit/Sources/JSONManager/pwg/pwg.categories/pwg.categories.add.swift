@@ -12,7 +12,7 @@ import PwgKit
 public let pwgCategoriesAdd = "pwg.categories.add"
 
 // MARK: Piwigo JSON Structures
-public struct CategoriesAddJSON: Decodable {
+public struct CategoriesAddJSON: Decodable, Sendable {
 
     public var status: String?
     public var data = CategoriesAdd(id: Int32.min, info: "")
@@ -56,7 +56,7 @@ public struct CategoriesAddJSON: Decodable {
     }
 }
 
-public struct CategoriesAdd: Decodable
+public struct CategoriesAdd: Decodable, Sendable
 {
     public let id: Int32?            // 1042
     public let info: String?         // "Album added"

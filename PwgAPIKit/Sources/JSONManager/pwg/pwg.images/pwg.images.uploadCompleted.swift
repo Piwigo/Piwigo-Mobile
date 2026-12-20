@@ -12,7 +12,7 @@ import PwgKit
 public let pwgImagesUploadCompleted = "pwg.images.uploadCompleted"
 
 // MARK: Piwigo JSON Structures
-public struct ImagesUploadCompletedJSON: Decodable {
+public struct ImagesUploadCompletedJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

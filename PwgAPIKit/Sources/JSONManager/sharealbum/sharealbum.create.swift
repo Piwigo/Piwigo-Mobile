@@ -11,7 +11,7 @@ import PwgKit
 public let kShareAlbumCreate = "sharealbum.create"
 
 // MARK: Piwigo JSON Structures
-public struct ShareAlbumCreateJSON: Decodable {
+public struct ShareAlbumCreateJSON: Decodable, Sendable {
 
     public var status: String?
     public var isAlreadyShared = false

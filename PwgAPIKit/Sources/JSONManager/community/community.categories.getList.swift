@@ -12,7 +12,7 @@ import PwgKit
 public let kCommunityCategoriesGetList = "community.categories.getList"
 
 // MARK: Piwigo JSON Structures
-public struct CommunityCategoriesGetListJSON: Decodable {
+public struct CommunityCategoriesGetListJSON: Decodable, Sendable {
 
     public var status: String?
     public var data = [CategoryGetInfo]()

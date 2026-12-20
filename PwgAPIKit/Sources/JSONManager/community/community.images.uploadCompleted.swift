@@ -12,7 +12,7 @@ import PwgKit
 public let kCommunityImagesUploadCompleted = "community.images.uploadCompleted"
 
 // MARK: Piwigo JSON Structures
-public struct CommunityImagesUploadCompletedJSON: Decodable {
+public struct CommunityImagesUploadCompletedJSON: Decodable, Sendable {
     
     public var status: String?
     public var data = [ComImageProperties]()
@@ -83,7 +83,7 @@ public struct CommunityImagesUploadCompletedJSON: Decodable {
  A struct for decoding JSON returned by kCommunityImagesUploadCompleted:
  All members are optional in case they are missing from the data.
 */
-public struct ComImageProperties: Decodable
+public struct ComImageProperties: Decodable, Sendable
 {
     public let id: String?                  // 1
     public let state: String?               // "moderation_pending" or "validated"

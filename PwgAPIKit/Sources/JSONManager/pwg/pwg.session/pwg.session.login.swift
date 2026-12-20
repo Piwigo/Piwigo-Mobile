@@ -13,7 +13,7 @@ public let pwgSessionLogin = "pwg.session.login"
 public let pwgSessionLoginBytes: Int64 = 620
 
 // MARK: Piwigo JSON Structures
-public struct SessionLoginJSON: Decodable {
+public struct SessionLoginJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

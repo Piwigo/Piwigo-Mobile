@@ -13,7 +13,7 @@ public let pwgHistoryLog = "pwg.history.log"
 public let pwgHistoryLogBytes: Int64 = 560
 
 // MARK: Piwigo JSON Structures
-public struct HistoryLogJSON: Decodable {
+public struct HistoryLogJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

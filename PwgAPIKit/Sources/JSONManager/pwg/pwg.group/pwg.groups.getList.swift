@@ -12,7 +12,7 @@ import PwgKit
 public let pwgGroupsGetList = "pwg.groups.getList"
 
 // MARK: Piwigo JSON Structures
-public struct GroupsGetListJSON: Decodable {
+public struct GroupsGetListJSON: Decodable, Sendable {
 
     public var status: String?
     public var paging: PageData?
@@ -67,7 +67,7 @@ public struct GroupsGetListJSON: Decodable {
     }
 }
 
-public struct GroupGetInfo: Decodable
+public struct GroupGetInfo: Decodable, Sendable
 {
     public let id: StringOrInt?                     // 1
     public let name: String?                        // "Group"

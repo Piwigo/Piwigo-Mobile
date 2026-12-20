@@ -12,7 +12,7 @@ import PwgKit
 public let pwgCategoriesDelete = "pwg.categories.delete"
 
 // MARK: Piwigo JSON Structures
-public struct CategoriesDeleteJSON: Decodable {
+public struct CategoriesDeleteJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

@@ -11,7 +11,7 @@ import PwgKit
 public let kShareAlbumCancel = "sharealbum.cancel"
 
 // MARK: Piwigo JSON Structures
-public struct ShareAlbumCancelJSON: Decodable {
+public struct ShareAlbumCancelJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

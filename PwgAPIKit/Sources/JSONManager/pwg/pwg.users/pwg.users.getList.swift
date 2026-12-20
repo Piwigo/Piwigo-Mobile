@@ -12,7 +12,7 @@ import PwgKit
 public let pwgUsersGetList = "pwg.users.getList"
 
 // MARK: Piwigo JSON Structures
-public struct UsersGetListJSON: Decodable {
+public struct UsersGetListJSON: Decodable, Sendable {
 
     public var status: String?
     public var paging: PageData?
@@ -67,7 +67,7 @@ public struct UsersGetListJSON: Decodable {
     }
 }
 
-public struct UserGetInfo: Decodable
+public struct UserGetInfo: Decodable, Sendable
 {
     public let id: Int16?                           // 1
     public let userName: String?                    // "Eddy"

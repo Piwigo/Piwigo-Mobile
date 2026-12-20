@@ -13,7 +13,7 @@ public let pwgImagesSetInfo = "pwg.images.setInfo"
 public let pwgImagesSetInfoBytes: Int64 = 610
 
 // MARK: Piwigo JSON Structures
-public struct ImagesSetInfoJSON: Decodable {
+public struct ImagesSetInfoJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

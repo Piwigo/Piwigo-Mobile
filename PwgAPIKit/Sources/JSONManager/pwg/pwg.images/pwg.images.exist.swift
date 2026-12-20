@@ -13,7 +13,7 @@ public let pwgImagesExist = "pwg.images.exist"
 public let pwgImagesExistBytes: Int64 = 1250
 
 // MARK: - Piwigo JSON Structures
-public struct ImagesExistJSON: Decodable {
+public struct ImagesExistJSON: Decodable, Sendable {
 
     public var status: String?
     public var data = [ImageExist]()
@@ -57,7 +57,7 @@ public struct ImagesExistJSON: Decodable {
     }
 }
 
-public struct ImageExist {
+public struct ImageExist: Sendable {
     let md5sum: String?
     let imageID: Int64?
 

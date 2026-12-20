@@ -21,10 +21,10 @@ public final class JSONManager: @unchecked Sendable {
 
     // Common functions for retrieving JSON data
     public nonisolated
-    func postRequest<T: Decodable>(withMethod method: String, paramDict: [String: Any],
-                                   jsonObjectClientExpectsToReceive: T.Type,
-                                   countOfBytesClientExpectsToReceive: Int64,
-                                   allowsCostlyNetworkAccess: Bool = true) async throws(PwgKitError) -> T {
+    func postRequest<T: Decodable & Sendable>(withMethod method: String, paramDict: [String: Any],
+                                              jsonObjectClientExpectsToReceive: T.Type,
+                                              countOfBytesClientExpectsToReceive: Int64,
+                                              allowsCostlyNetworkAccess: Bool = true) async throws(PwgKitError) -> T {
 
         // Create POST request
         let url = URL(string: ServerVars.shared.service + "/ws.php?format=json&method=\(method)")
@@ -196,9 +196,9 @@ public final class JSONManager: @unchecked Sendable {
     }
 
     fileprivate
-    func cleanAndRetryDecoding<T: Decodable>(_ jsonData: Data, withDecoder decoder: JSONDecoder, forMethod method: String,
-                                             jsonObjectClientExpectsToReceive: T.Type, error: DecodingError,
-                                             completion: @escaping (Result<T, PwgKitError>) -> Void)
+    func cleanAndRetryDecoding<T: Decodable & Sendable>(_ jsonData: Data, withDecoder decoder: JSONDecoder, forMethod method: String,
+                                                        jsonObjectClientExpectsToReceive: T.Type, error: DecodingError,
+                                                        completion: @escaping @Sendable (Result<T, PwgKitError>) -> Void)
     {
         // Log invalid returned data
 #if DEBUG

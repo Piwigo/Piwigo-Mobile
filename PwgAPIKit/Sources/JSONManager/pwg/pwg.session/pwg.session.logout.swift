@@ -13,7 +13,7 @@ public let pwgSessionLogout = "pwg.session.logout"
 public let pwgSessionLogoutBytes: Int64 = 620
 
 // MARK: Piwigo JSON Structures
-public struct SessionLogoutJSON: Decodable {
+public struct SessionLogoutJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false

@@ -12,7 +12,7 @@ import PwgKit
 public let pwgGetInfos = "pwg.getInfos"
 
 // MARK: Piwigo JSON Structures
-public struct GetInfosJSON: Decodable {
+public struct GetInfosJSON: Decodable, Sendable {
     
     public var status: String?
     public var data = [InfoKeyValue]()
@@ -66,7 +66,7 @@ public struct GetInfosJSON: Decodable {
  A struct for decoding JSON returned by pwgGetInfos.
  All members are optional in case they are missing from the data.
 */
-public struct InfoKeyValue: Decodable
+public struct InfoKeyValue: Decodable, Sendable
 {
     public let name: String?        // "version"
     public let value: StringOrInt?  // "11.5.0" or 23

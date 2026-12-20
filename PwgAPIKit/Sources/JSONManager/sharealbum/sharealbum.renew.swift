@@ -11,7 +11,7 @@ import PwgKit
 public let kShareAlbumRenew = "sharealbum.renew"
 
 // MARK: Piwigo JSON Structures
-public struct ShareAlbumRenewJSON: Decodable {
+public struct ShareAlbumRenewJSON: Decodable, Sendable {
 
     public var status: String?
     public var isShared = false

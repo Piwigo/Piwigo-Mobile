@@ -12,7 +12,7 @@ import PwgKit
 public let pwgCategoriesMove = "pwg.categories.move"
 
 // MARK: Piwigo JSON Structures
-public struct CategoriesMoveJSON: Decodable {
+public struct CategoriesMoveJSON: Decodable, Sendable {
 
     public var status: String?
     public var success = false
