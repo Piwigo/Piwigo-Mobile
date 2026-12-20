@@ -12,6 +12,7 @@ import PwgKit
 
 struct HelpUtilities {
     // Return appropriate help view controller
+    @MainActor
     static func getHelpViewController(showingPagesWithIDs pageIDs: [UInt16]? = nil) -> HelpViewController {
         let helpSB = UIStoryboard(name: "HelpViewController", bundle: nil)
         guard let helpVC = helpSB.instantiateViewController(withIdentifier: "HelpViewController") as? HelpViewController
