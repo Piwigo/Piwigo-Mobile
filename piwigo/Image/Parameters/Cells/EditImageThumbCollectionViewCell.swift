@@ -21,7 +21,7 @@ import PwgUIKit
     func didRenameFileOfImage(withId imageID: Int64, andFilename fileName: String)
 }
 
-class EditImageThumbCollectionViewCell: UICollectionViewCell
+final class EditImageThumbCollectionViewCell: UICollectionViewCell
 {
     weak var delegate: (any EditImageThumbnailDelegate)?
 
@@ -49,7 +49,10 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         // Initialization code
         super.awakeFromNib()
 
-        editImageButton.tintColor = PwgColor.orange
+        // Nibs are loaded on the main thread, but awakeFromNib() is not isolated
+        MainActor.assumeIsolated {
+            editImageButton.tintColor = PwgColor.orange
+        }
 
         // Register palette changes
         NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
@@ -124,7 +127,7 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
                     self.downsampleImage(atURL: cachedImageURL, to: cellSize)
                 }
             }
-            failure: { [weak self = self] _ in
+            failure: { @Sendable [weak self = self] _ in
                 Task { @MainActor in
                     guard let self else { return }
                     self.setThumbnailWithImage(pwgImageType.image.placeHolder)
@@ -235,13 +238,15 @@ class EditImageThumbCollectionViewCell: UICollectionViewCell
         // Display HUD during the update
         topViewController?.showHUD(withTitle: String(localized: "renameImageHUD_label", comment: "Renaming Original File…"))
 
-        // Prepare parameters for renaming the image/video filename
-        let paramsDict: [String : Any] = ["image_id" : imageID,
-                                          "file" : fileName,
-                                          "single_value_mode" : "replace"]
         // Launch request
+        let imageID = self.imageID
         Task {
             do throws(PwgKitError) {
+                // Prepare parameters for renaming the image/video filename
+                /// The dictionary is created in the task so that it can be sent to the JSON manager
+                let paramsDict: [String : Any] = ["image_id" : imageID,
+                                                  "file" : fileName,
+                                                  "single_value_mode" : "replace"]
                 // Set image properties
                 try await JSONManager.shared.setInfos(with: paramsDict)
 
