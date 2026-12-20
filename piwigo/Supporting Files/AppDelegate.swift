@@ -22,7 +22,7 @@ import PwgCacheKit
 import PwgUIKit
 import PwgUploadKit
 
-@UIApplicationMain
+@main
 class AppDelegate: UIResponder, UIApplicationDelegate {
         
     static let logger = PwgLogger(subsystem: "org.piwigo", category: String(describing: AppDelegate.self))
@@ -264,18 +264,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         // Upload session of the app?
         if identifier.hasPrefix(pwgUploadBckgSessionID) {
+            // Store the handler under this identifier before the session can finish its events
+            uploadSessionCompletionHandlers[identifier] = completionHandler
+            #if DEBUG
+            debugPrint("••> Rejoining session with CompletionHandler.")
+            #endif
+
             Task { @UploadManagerActor in
                 // Recreate the matching session so its delegate events flow in.
                 let count = Int(identifier.components(separatedBy: ".").last ?? "") ?? 2
                 UploadSessionManager.shared.reattach(identifier: identifier, maxConnections: count)
-            
-                Task { @MainActor in
-                    // Store the handler under this identifier
-                    uploadSessionCompletionHandlers[identifier] = completionHandler
-                    #if DEBUG
-                    debugPrint("••> Rejoining session with CompletionHandler.")
-                    #endif
-                }
             }
         }
     }
