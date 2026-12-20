@@ -26,7 +26,7 @@ final class TagSelectorViewController: UIViewController {
     
     @IBOutlet var tagsTableView: UITableView!
     
-    private var updateOperations = [BlockOperation]()
+    private var updateOperations = [@MainActor () -> Void]()
     
     
     // MARK: - Core Data Objects
@@ -311,7 +311,7 @@ extension TagSelectorViewController: UITableViewDelegate
 
 
 // MARK: - NSFetchedResultsControllerDelegate
-extension TagSelectorViewController: NSFetchedResultsControllerDelegate
+extension TagSelectorViewController: @MainActor NSFetchedResultsControllerDelegate
 {    
     func controllerWillChangeContent(_ controller: NSFetchedResultsController<any NSFetchRequestResult>) {
         // Initialise update operations
@@ -323,7 +323,7 @@ extension TagSelectorViewController: NSFetchedResultsControllerDelegate
         switch type {
         case .delete:   // Action performed in priority
             guard let indexPath = indexPath else { return }
-            updateOperations.append( BlockOperation { [weak self] in
+            updateOperations.append({ [weak self] in
                 #if DEBUG
                 debugPrint("••> Delete tag item at \(indexPath)")
                 #endif
@@ -332,7 +332,7 @@ extension TagSelectorViewController: NSFetchedResultsControllerDelegate
             
         case .insert:
             guard let newIndexPath = newIndexPath else { return }
-            updateOperations.append( BlockOperation { [weak self] in
+            updateOperations.append({ [weak self] in
                 #if DEBUG
                 debugPrint("••> Insert tag item at \(newIndexPath)")
                 #endif
@@ -341,7 +341,7 @@ extension TagSelectorViewController: NSFetchedResultsControllerDelegate
             
         case .move:
             guard let indexPath = indexPath,  let newIndexPath = newIndexPath else { return }
-            updateOperations.append( BlockOperation { [weak self] in
+            updateOperations.append({ [weak self] in
                 #if DEBUG
                 debugPrint("••> Move tag item from \(indexPath) to \(newIndexPath)")
                 #endif
@@ -350,7 +350,7 @@ extension TagSelectorViewController: NSFetchedResultsControllerDelegate
             
         case .update:
             guard let indexPath = indexPath else { return }
-            updateOperations.append( BlockOperation { [weak self] in
+            updateOperations.append({ [weak self] in
                 #if DEBUG
                 debugPrint("••> Update tag item at \(indexPath)")
                 #endif
@@ -365,7 +365,7 @@ extension TagSelectorViewController: NSFetchedResultsControllerDelegate
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<any NSFetchRequestResult>) {
         // Perform all updates
         tagsTableView?.performBatchUpdates { [weak self] in
-            self?.updateOperations.forEach { $0.start() }
+            self?.updateOperations.forEach { $0() }
         }
     }
 }
