@@ -198,15 +198,18 @@ final class SyncMetadataComparisonCollectionViewCell: UICollectionViewCell
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        contentView.layer.cornerRadius = 10
-        separatorLeft.isAccessibilityElement = false
-        separatorRight.isAccessibilityElement = false
-        directionIcon.isAccessibilityElement = false
-        fileIcon.image = Self.symbol("richtext.page")
-
-        // VoiceOver reads each value with the name of its side
-        piwigoLabel.isAccessibilityElement = true
-        fileLabel.isAccessibilityElement = true
+        // Nibs are loaded on the main thread, but awakeFromNib() is not isolated
+        MainActor.assumeIsolated {
+            contentView.layer.cornerRadius = 10
+            separatorLeft.isAccessibilityElement = false
+            separatorRight.isAccessibilityElement = false
+            directionIcon.isAccessibilityElement = false
+            fileIcon.image = Self.symbol("richtext.page")
+            
+            // VoiceOver reads each value with the name of its side
+            piwigoLabel.isAccessibilityElement = true
+            fileLabel.isAccessibilityElement = true
+        }
 
         // Register palette changes
         NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
@@ -294,7 +297,7 @@ final class SyncMetadataComparisonCollectionViewCell: UICollectionViewCell
                     self.imageThumbnail.image = ImageUtilities.downsample(imageAt: cachedImageURL, to: cellSize, for: .image)
                 }
             }
-            failure: { [weak self] _ in
+            failure: { @Sendable [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.imageID == imageID else { return }
                     self.imageThumbnail.image = pwgImageType.image.placeHolder
