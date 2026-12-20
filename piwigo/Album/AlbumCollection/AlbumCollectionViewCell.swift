@@ -76,7 +76,7 @@ class AlbumCollectionViewCell: UICollectionViewCell {
                     guard let self, self.imageURL == expectedURL else { return }
                     self.albumThumbnail.image = cachedImage
                 }
-            } failure: { [weak self = self] _ in
+            } failure: { @Sendable [weak self = self] _ in
                 // Set album thumbnail
                 Task { @MainActor in
                     guard let self else { return }
