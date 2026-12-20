@@ -143,9 +143,9 @@ extension PasteboardImagesViewController {
             if preparer.isCancelled { return }
 
             // The preparation has completed: its results are handed to the main queue
-            let state = pbObject.state
-            let md5Sum = pbObject.md5Sum
-            let image = pbObject.image
+            let state = preparer.pbObject.state
+            let md5Sum = preparer.pbObject.md5Sum
+            let image = preparer.pbObject.image
             DispatchQueue.main.async {
                 // Ignore the objects of a previous retrieve: their positions mean nothing now
                 guard generation == self.generation else { return }
