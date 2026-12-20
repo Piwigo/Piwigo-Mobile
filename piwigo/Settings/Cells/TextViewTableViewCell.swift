@@ -9,7 +9,7 @@
 import UIKit
 import PwgUIKit
 
-class TextViewTableViewCell: UITableViewCell {
+final class TextViewTableViewCell: UITableViewCell {
     
     @IBOutlet private weak var label: UILabel!
     @IBOutlet weak var textView: UITextView!
@@ -23,26 +23,29 @@ class TextViewTableViewCell: UITableViewCell {
         // Initialization code
         super.awakeFromNib()
 
-        label.text = String(localized: "editImageDetails_description", comment: "Description")
-        textView.layer.cornerRadius = 8.0
-        
-        // Placeholder, placed where the text begins
-        placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
-        placeholderLabel.numberOfLines = 0
-        placeholderLabel.isUserInteractionEnabled = false
-        placeholderLabel.isHidden = true
-        textView.addSubview(placeholderLabel)
-        let inset = textView.textContainerInset
-        let padding = textView.textContainer.lineFragmentPadding
-        let frame = textView.frameLayoutGuide
-        NSLayoutConstraint.activate([
-            placeholderLabel.topAnchor.constraint(equalTo: frame.topAnchor, constant: inset.top),
-            placeholderLabel.leadingAnchor.constraint(equalTo: frame.leadingAnchor, constant: inset.left + padding),
-            placeholderLabel.trailingAnchor.constraint(equalTo: frame.trailingAnchor, constant: -(inset.right + padding)),
-            placeholderLabel.bottomAnchor.constraint(lessThanOrEqualTo: frame.bottomAnchor, constant: -inset.bottom)
-        ])
-        NotificationCenter.default.addObserver(self, selector: #selector(updatePlaceholderVisibility),
-                                               name: UITextView.textDidChangeNotification, object: textView)
+        // Nibs are loaded on the main thread, but awakeFromNib() is not isolated
+        MainActor.assumeIsolated {
+            label.text = String(localized: "editImageDetails_description", comment: "Description")
+            textView.layer.cornerRadius = 8.0
+            
+            // Placeholder, placed where the text begins
+            placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
+            placeholderLabel.numberOfLines = 0
+            placeholderLabel.isUserInteractionEnabled = false
+            placeholderLabel.isHidden = true
+            textView.addSubview(placeholderLabel)
+            let inset = textView.textContainerInset
+            let padding = textView.textContainer.lineFragmentPadding
+            let frame = textView.frameLayoutGuide
+            NSLayoutConstraint.activate([
+                placeholderLabel.topAnchor.constraint(equalTo: frame.topAnchor, constant: inset.top),
+                placeholderLabel.leadingAnchor.constraint(equalTo: frame.leadingAnchor, constant: inset.left + padding),
+                placeholderLabel.trailingAnchor.constraint(equalTo: frame.trailingAnchor, constant: -(inset.right + padding)),
+                placeholderLabel.bottomAnchor.constraint(lessThanOrEqualTo: frame.bottomAnchor, constant: -inset.bottom)
+            ])
+            NotificationCenter.default.addObserver(self, selector: #selector(updatePlaceholderVisibility),
+                                                   name: UITextView.textDidChangeNotification, object: textView)
+        }
     }
     
     /// - Parameter placeholder: presented while the text view is empty, none if empty
