@@ -36,8 +36,11 @@ final class EditImageThumbTableViewCell: UITableViewCell, UICollectionViewDelega
         super.awakeFromNib()
 
         // Register thumbnail collection view cell
-        editImageThumbCollectionView.register(UINib(nibName: "EditImageThumbCollectionViewCell",
-            bundle: nil), forCellWithReuseIdentifier: "EditImageThumbCollectionViewCell")
+        /// Nibs are loaded on the main thread, but awakeFromNib() is not isolated
+        MainActor.assumeIsolated {
+            editImageThumbCollectionView.register(UINib(nibName: "EditImageThumbCollectionViewCell",
+                bundle: nil), forCellWithReuseIdentifier: "EditImageThumbCollectionViewCell")
+        }
     }
 
     func config(withImages imageSelection: [Image]?) {
