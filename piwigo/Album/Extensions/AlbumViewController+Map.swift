@@ -674,7 +674,7 @@ final class AlbumMapViewController: UIViewController
                                                   fileSize: photo.fileSize) { fileURL in
                 let thumbnail = ImageUtilities.downsample(imageAt: fileURL, to: pixelSize, for: .image)
                 Task { @MainActor in self?.setThumbnail(thumbnail, ofImageWithID: imageID) }
-            } failure: { _ in
+            } failure: { @Sendable [weak self] _ in
                 // A later appearance of its view tries again
                 Task { @MainActor in self?.requestedThumbnailIDs.remove(imageID) }
             }
@@ -948,7 +948,7 @@ extension AlbumMapViewController: MKMapViewDelegate
 
 
 // MARK: - NSFetchedResultsControllerDelegate
-extension AlbumMapViewController: NSFetchedResultsControllerDelegate
+extension AlbumMapViewController: @MainActor NSFetchedResultsControllerDelegate
 {
     func controllerDidChangeContent(_ controller: NSFetchedResultsController<any NSFetchRequestResult>) {
         updateAnnotations()
