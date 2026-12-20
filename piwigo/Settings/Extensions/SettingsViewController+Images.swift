@@ -18,17 +18,21 @@ extension SettingsViewController: DefaultImageThumbnailSizeDelegate {
               thumbnailSize != oldThumbnailSize
         else { return }
         
+        // Save new choice
+        /// before measuring the cache of the thumbnail sizes, which depend on it
+        AlbumVars.shared.defaultThumbnailSize = thumbnailSize.rawValue
+
         // Delete image thumbnails in background queue if not used anymore
         if oldThumbnailSize.rawValue != AlbumVars.shared.defaultAlbumThumbnailSize,
            oldThumbnailSize.rawValue != ImageVars.shared.defaultImagePreviewSize,
            oldThumbnailSize != .fullRes {
             
+            let sizes = getThumbnailSizes()
             DispatchQueue.global(qos: .userInitiated).async {
                 // Get server instance
                 let bckgContext = DataController.shared.newTaskContext()
                 // Delete the useless files and measure the cache on the queue of the
                 // context owning the Server instance
-                let sizes = self.getThumbnailSizes()
                 let cacheSize = bckgContext.performAndWait { () -> String in
                     guard let server = try? ServerProvider().getCurrentServer(inContext: bckgContext)
                     else { preconditionFailure("••> Server is not in cache!") }
@@ -43,9 +47,6 @@ extension SettingsViewController: DefaultImageThumbnailSizeDelegate {
                 }
             }
         }
-
-        // Save new choice
-        AlbumVars.shared.defaultThumbnailSize = thumbnailSize.rawValue
 
         // Refresh settings
         let offset = defaultSortUnknown ? 1 : 0
@@ -72,12 +73,12 @@ extension SettingsViewController: DefaultImageSizeDelegate {
            oldPhotoSize.rawValue != AlbumVars.shared.defaultThumbnailSize,
            oldPhotoSize != .fullRes {
             
+            let sizes = getPhotoSizes()
             DispatchQueue.global(qos: .userInitiated).async {
                 // Get server instance
                 let bckgContext = DataController.shared.newTaskContext()
                 // Delete the useless files and measure the cache on the queue of the
                 // context owning the Server instance
-                let sizes = self.getPhotoSizes()
                 let cacheSize = bckgContext.performAndWait { () -> String in
                     guard let server = try? ServerProvider().getCurrentServer(inContext: bckgContext)
                     else { preconditionFailure("••> Server is not in cache!") }
