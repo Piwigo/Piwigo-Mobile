@@ -32,13 +32,16 @@ final class MapTableViewCell: UITableViewCell
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        // The table handles touches (scrolling, tap)
-        clipsToBounds = true
-        isAccessibilityElement = true
-        accessibilityTraits = .image
-        mapImageView.contentMode = .scaleAspectFill
-        mapImageView.clipsToBounds = true
-        mapImageView.backgroundColor = .secondarySystemFill
+        // Nibs are loaded on the main thread, but awakeFromNib() is not isolated
+        MainActor.assumeIsolated {
+            // The table handles touches (scrolling, tap)
+            clipsToBounds = true
+            isAccessibilityElement = true
+            accessibilityTraits = .image
+            mapImageView.contentMode = .scaleAspectFill
+            mapImageView.clipsToBounds = true
+            mapImageView.backgroundColor = .secondarySystemFill
+        }
     }
 
     func configure(with coordinate: CLLocationCoordinate2D) {
@@ -90,18 +93,22 @@ final class MapTableViewCell: UITableViewCell
         let snapshotter = MKMapSnapshotter(options: options)
         self.snapshotter = snapshotter
         snapshotter.start(with: .main) { [weak self] snapshot, _ in
-            guard let self, self.snapshotKey == key else { return }
-            if let snapshot = snapshot {
-                let image = Self.image(of: snapshot, marking: coordinate)
-                Self.snapshots.setObject(image, forKey: key as NSString)
-                self.mapImageView.image = image
+            // The pin is drawn here so that only the image is handed to the main actor
+            let image = snapshot.map { Self.image(of: $0, marking: coordinate) }
+            // Called on the main queue
+            MainActor.assumeIsolated {
+                guard let self, self.snapshotKey == key else { return }
+                if let image = image {
+                    Self.snapshots.setObject(image, forKey: key as NSString)
+                    self.mapImageView.image = image
+                }
+                self.onRendered?()
             }
-            self.onRendered?()
         }
     }
 
     /// The snapshot does not draw annotations: a pin is drawn at the location
-    private static func image(of snapshot: MKMapSnapshotter.Snapshot, marking coordinate: CLLocationCoordinate2D) -> UIImage {
+    nonisolated private static func image(of snapshot: MKMapSnapshotter.Snapshot, marking coordinate: CLLocationCoordinate2D) -> UIImage {
         let configuration = UIImage.SymbolConfiguration(pointSize: 30, weight: .bold)
         let pin = UIImage(systemName: "mappin", withConfiguration: configuration)?
             .withTintColor(.systemRed, renderingMode: .alwaysOriginal)
