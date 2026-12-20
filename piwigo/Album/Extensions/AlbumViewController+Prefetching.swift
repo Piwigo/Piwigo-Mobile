@@ -27,7 +27,7 @@ extension AlbumViewController: UICollectionViewDataSourcePrefetching
                         await ImageDownloader.shared.getImage(withID: album.thumbnailId, ofSize: thumbSize, type: .album,
                                                               atURL: album.thumbnailUrl as? URL,
                                                               fromServer: album.user?.server?.uuid, isPrefetch: true) { _ in
-                        } failure: { _ in }
+                        } failure: { @Sendable _ in }
                     }
                 } else if let image = try? self.mainContext.existingObject(with: objectID) as? Image {
                     // Download image if needed
@@ -35,7 +35,7 @@ extension AlbumViewController: UICollectionViewDataSourcePrefetching
                         await ImageDownloader.shared.getImage(withID: image.pwgID, ofSize: imageSize, type: .image,
                                                               atURL: image.url(forMaxSize: imageSize),
                                                               fromServer: image.server?.uuid, fileSize: image.fileSize, isPrefetch: true) { _ in
-                        } failure: { _ in }
+                        } failure: { @Sendable _ in }
                     }
                 }
             }
