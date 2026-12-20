@@ -190,20 +190,25 @@ final class ImageAnimatedTransitioning: NSObject, UIViewControllerAnimatedTransi
         fadeView.alpha = 0
 
         // Fade in image preview navigation bar
-        var navBarFadeView: UIView?
+        /// Constants, so that the animation blocks can capture them
+        let navBarFadeView: UIView?
         if let navBar = imageViewController.navigationController?.navigationBar {
             navBarFadeView = navBar.snapshotView(afterScreenUpdates: true)
             navBarFadeView?.frame = self.navBarRect
             navBarFadeView?.alpha = 0
+        } else {
+            navBarFadeView = nil
         }
 
         // Fade in image preview toolbar
-        var toolbarFadeView: UIView?
+        let toolbarFadeView: UIView?
         if imageViewController.isToolbarRequired,
            let toolbar = imageViewController.navigationController?.toolbar {
             toolbarFadeView = toolbar.snapshotView(afterScreenUpdates: true)
             toolbarFadeView?.frame = toolbar.convert(toolbar.bounds, to: window)
             toolbarFadeView?.alpha = 0
+        } else {
+            toolbarFadeView = nil
         }
 
         // Add transition views to container
@@ -306,20 +311,25 @@ final class ImageAnimatedTransitioning: NSObject, UIViewControllerAnimatedTransi
         navBarFadeView.alpha = 0
 
         // Fade out image preview navigation bar
-        var imgNavBarFadeView: UIView?
+        /// Constants, so that the animation blocks can capture them
+        let imgNavBarFadeView: UIView?
         if let navBar = imageViewController.navigationController?.navigationBar {
             imgNavBarFadeView = navBar.snapshotView(afterScreenUpdates: false)
             imgNavBarFadeView?.frame = navBar.convert(navBar.bounds, to: window)
             imgNavBarFadeView?.alpha = 1
+        } else {
+            imgNavBarFadeView = nil
         }
 
         // Fade out image preview toolbar
-        var toolbarFadeView: UIView?
+        let toolbarFadeView: UIView?
         if imageViewController.isToolbarRequired,
            let toolbar = imageViewController.navigationController?.toolbar {
             toolbarFadeView = toolbar.snapshotView(afterScreenUpdates: true)
             toolbarFadeView?.frame = toolbar.convert(toolbar.bounds, to: window)
             toolbarFadeView?.alpha = 1
+        } else {
+            toolbarFadeView = nil
         }
 
         // Add transition views to container
