@@ -17,7 +17,7 @@ import PwgCacheKit
 import PwgUploadKit
 
 // Warning: class must restate inherited '@unchecked Sendable' conformance
-class SharePdfActivityItemProvider: UIActivityItemProvider, @unchecked Sendable {
+final class SharePdfActivityItemProvider: UIActivityItemProvider, @unchecked Sendable {
     
     // MARK: - Initialisation
     weak var delegate: (any ShareImageActivityItemProviderDelegate)?
