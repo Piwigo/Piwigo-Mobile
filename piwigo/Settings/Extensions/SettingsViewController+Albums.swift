@@ -18,16 +18,20 @@ extension SettingsViewController: DefaultAlbumThumbnailSizeDelegate {
               thumbnailSize != oldThumbnailSize
                 else { return }
         
+        // Save new choice
+        /// before measuring the cache of the thumbnail sizes, which depend on it
+        AlbumVars.shared.defaultAlbumThumbnailSize = thumbnailSize.rawValue
+
         // Delete album thumbnails in foreground queue if not used anymore
         if oldThumbnailSize.rawValue != AlbumVars.shared.defaultThumbnailSize,
            oldThumbnailSize.rawValue != ImageVars.shared.defaultImagePreviewSize,
            oldThumbnailSize != .fullRes {
+            let sizes = getThumbnailSizes()
             DispatchQueue.global(qos: .userInitiated).async {
                 // Get server instance
                 let bckgContext = DataController.shared.newTaskContext()
                 // Delete the useless files and measure the cache on the queue of the
                 // context owning the Server instance
-                let sizes = self.getThumbnailSizes()
                 let cacheSize = bckgContext.performAndWait { () -> String in
                     guard let server = try? ServerProvider().getCurrentServer(inContext: bckgContext)
                     else { preconditionFailure("••> Server is not in cache!") }
@@ -42,9 +46,6 @@ extension SettingsViewController: DefaultAlbumThumbnailSizeDelegate {
                 }
             }
         }
-        
-        // Save new choice
-        AlbumVars.shared.defaultAlbumThumbnailSize = thumbnailSize.rawValue
 
         // Refresh settings row
         let indexPath = IndexPath(row: 1, section: SettingsSection.albums.rawValue)
