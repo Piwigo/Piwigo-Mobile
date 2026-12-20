@@ -21,7 +21,7 @@ protocol VideoDetailDelegate: NSObjectProtocol {
     func setCurrentTime(_ value: Double)
 }
 
-class ExternalDisplayViewController: UIViewController {
+final class ExternalDisplayViewController: UIViewController {
     
     weak var videoDetailDelegate: (any VideoDetailDelegate)?
 
@@ -138,9 +138,11 @@ class ExternalDisplayViewController: UIViewController {
             self.imageURL = imageURL
 
             // Download the image of right size for that display
+            /// The thumbnail is presented if the download fails: its file is read from the cache then
+            let thumbnailURL = imageData.cacheURL(ofSize: thumbSize)
             Task {
                 await ImageDownloader.shared.getImage(withID: imageData.pwgID, ofSize: optimumSize, type: .image, atURL: imageURL,
-                                                      fromServer: serverID, fileSize: imageData.fileSize) { [weak self = self] fractionCompleted in
+                                                      fromServer: serverID, fileSize: imageData.fileSize) { @Sendable [weak self = self] fractionCompleted in
                     Task { @MainActor in
                         guard let self else { return }
                         self.updateProgressView(with: fractionCompleted)
@@ -151,10 +153,10 @@ class ExternalDisplayViewController: UIViewController {
                         self.updateProgressView(with: 1.0)
                         self.downsampleHighResPhoto(atURL: cachedImageURL, to: screenSize)
                     }
-                } failure: { [weak self = self] _ in
+                } failure: { @Sendable [weak self = self] _ in
                     Task { @MainActor in
                         guard let self else { return }
-                        let cachedImage = imageData.cachedThumbnail(ofSize: thumbSize) ?? pwgImageType.image.placeHolder
+                        let cachedImage = thumbnailURL.flatMap({ UIImage(contentsOfFile: $0.path) }) ?? pwgImageType.image.placeHolder
                         self.presentHighResPhoto(cachedImage)
                     }
                 }
@@ -195,9 +197,9 @@ class ExternalDisplayViewController: UIViewController {
                     // Download the image of right size for that display
                     Task {
                         await ImageDownloader.shared.getImage(withID: imageData.pwgID, ofSize: optimumSize, type: .image, atURL: imageURL,
-                                                              fromServer: serverID, fileSize: imageData.fileSize) { _ in
+                                                              fromServer: serverID, fileSize: imageData.fileSize) { @Sendable _ in
                         } completion: { _ in
-                        } failure: { _ in }
+                        } failure: { @Sendable _ in }
                     }
                 }
             } else {
@@ -288,9 +290,11 @@ class ExternalDisplayViewController: UIViewController {
         // Store image URL for being able to pause the download
         self.imageURL = imageURL
 
+        /// The thumbnail is presented if the download fails: its file is read from the cache then
+        let thumbnailURL = imageData.cacheURL(ofSize: thumbSize)
         Task {
             await ImageDownloader.shared.getImage(withID: imageData.pwgID, ofSize: .fullRes, type: .image, atURL: imageURL,
-                                                  fromServer: serverID, fileSize: imageData.fileSize) { [weak self = self] fractionCompleted in
+                                                  fromServer: serverID, fileSize: imageData.fileSize) { @Sendable [weak self = self] fractionCompleted in
                 Task { @MainActor in
                     guard let self else { return }
                     self.updateProgressView(with: fractionCompleted)
@@ -301,10 +305,10 @@ class ExternalDisplayViewController: UIViewController {
                     self.updateProgressView(with: 1.0)
                     self.startAnimation(withFileAt: cachedImageURL)
                 }
-            } failure: { [weak self = self] _ in
+            } failure: { @Sendable [weak self = self] _ in
                 Task { @MainActor in
                     guard let self else { return }
-                    let cachedImage = imageData.cachedThumbnail(ofSize: thumbSize) ?? pwgImageType.image.placeHolder
+                    let cachedImage = thumbnailURL.flatMap({ UIImage(contentsOfFile: $0.path) }) ?? pwgImageType.image.placeHolder
                     self.presentHighResPhoto(cachedImage)
                 }
             }

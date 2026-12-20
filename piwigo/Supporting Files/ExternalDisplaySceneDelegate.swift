@@ -10,7 +10,7 @@ import Foundation
 import UIKit
 import PwgKit
 
-class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
+final class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     var window: UIWindow?
     var privacyView: UIView?
@@ -75,11 +75,15 @@ class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
         
         // Manages screen resolution changes
         NotificationCenter.default.addObserver(forName: UIScreen.modeDidChangeNotification,
-                                               object: nil, queue: nil) { (modeNotice) in
-            if let extScreen = modeNotice.object as? UIScreen, extScreen == window.screen,
-               let rootVC = window.rootViewController {
-                rootVC.view.setNeedsLayout()
-                rootVC.view.layoutSubviews()
+                                               object: nil, queue: .main) { (modeNotice) in
+            let extScreen = modeNotice.object as? UIScreen
+            // Delivered on the main queue
+            MainActor.assumeIsolated {
+                if let extScreen, extScreen == window.screen,
+                   let rootVC = window.rootViewController {
+                    rootVC.view.setNeedsLayout()
+                    rootVC.view.layoutSubviews()
+                }
             }
         }
     }
