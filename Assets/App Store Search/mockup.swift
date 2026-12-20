@@ -107,7 +107,7 @@ func composeDevices(_ language: String) -> CGImage {
 }
 
 
-// MARK: - Blurred Delft photo grid background (iPad-like album grid)
+// MARK: - Blurred Delft photo grid background (iPad-like album grid), no longer used
 let delftDir = assets + "/Images - Delft"
 let delft = try! FileManager.default.contentsOfDirectory(atPath: delftDir)
     .filter { $0.hasSuffix(".jpg") }.sorted().map { load(delftDir + "/" + $0) }
@@ -145,7 +145,11 @@ func gridBackground() -> CGImage {
     let ci = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB)!])
     return ci.createCGImage(blurred, from: sharp.extent)!
 }
-let background = gridBackground()
+// Logo colours (piwigo/Resources/piwigo.icon/icon.json)
+let lensTop = CGColor(srgbRed: 0.235, green: 0.235, blue: 0.235, alpha: 1)        // lens fill
+let lensBottom = CGColor(srgbRed: 0.33, green: 0.33, blue: 0.33, alpha: 1)        // a little lighter
+let ringColor = NSColor(displayP3Red: 0.872, green: 0.872, blue: 0.872, alpha: 1) // lens ring
+let logoOrange = NSColor(srgbRed: 1.0, green: 0x77 / 255.0, blue: 0, alpha: 1)    // #FF7700
 
 enum Layout { case textAbove, textLeft }
 
@@ -156,23 +160,13 @@ func render(_ layout: Layout, line1: String, line2: String, devices: CGImage, gu
     let ns = NSGraphicsContext(cgContext: ctx, flipped: true)
     NSGraphicsContext.current = ns
 
-    // Background: blurred Delft grid, softened, with a light glow behind the safe area
-    ctx.saveGState()
-    ctx.translateBy(x: 0, y: CGFloat(H)); ctx.scaleBy(x: 1, y: -1)
-    ctx.draw(background, in: CGRect(x: 0, y: 0, width: W, height: H))
-    ctx.restoreGState()
-    ctx.setFillColor(CGColor(srgbRed: 1, green: 0.97, blue: 0.93, alpha: 0.30))   // warm white veil
-    ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
-    let glow = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
-                          colors: [CGColor(srgbRed: 1, green: 0.98, blue: 0.95, alpha: 0.92),
-                                   CGColor(srgbRed: 1, green: 0.98, blue: 0.95, alpha: 0.80),
-                                   CGColor(srgbRed: 1, green: 0.98, blue: 0.95, alpha: 0)] as CFArray,
-                          locations: [0, 0.45, 1])!
-    ctx.saveGState()
-    ctx.translateBy(x: contentArea.midX, y: contentArea.midY); ctx.scaleBy(x: 1.15, y: 1)   // elliptical
-    ctx.drawRadialGradient(glow, startCenter: .zero, startRadius: 0, endCenter: .zero,
-                           endRadius: contentArea.height * 0.78, options: [])
-    ctx.restoreGState()
+    // Background: the dark grey of the logo's lens (icon.json, sRGB 0.235), lightening towards the bottom.
+    // The gradient spans the region shown by the search card, so the whole change is visible there.
+    let backdrop = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
+                              colors: [lensTop, lensBottom] as CFArray, locations: [0, 1])!
+    ctx.drawLinearGradient(backdrop, start: CGPoint(x: 0, y: searchVisible.minY),
+                           end: CGPoint(x: 0, y: searchVisible.maxY),
+                           options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 
     let s = contentArea
     var textRect: CGRect, devRect: CGRect, fontSize: CGFloat, align: NSTextAlignment
@@ -184,9 +178,9 @@ func render(_ layout: Layout, line1: String, line2: String, devices: CGImage, gu
     func headline(_ size: CGFloat) -> NSAttributedString {
         let font = NSFont.systemFont(ofSize: size, weight: .bold)
         let text = NSMutableAttributedString(string: line1 + "\n",
-            attributes: [.font: font, .foregroundColor: NSColor(white: 0.11, alpha: 1), .paragraphStyle: para])
+            attributes: [.font: font, .foregroundColor: ringColor, .paragraphStyle: para])
         text.append(NSAttributedString(string: line2,
-            attributes: [.font: font, .foregroundColor: NSColor(srgbRed: 0.85, green: 0.40, blue: 0.0, alpha: 1),
+            attributes: [.font: font, .foregroundColor: logoOrange,
                          .paragraphStyle: para]))
         return text
     }
