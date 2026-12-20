@@ -61,71 +61,74 @@ final class EditImageDatePickerTableViewCell: UITableViewCell
         // Initialization code
         super.awakeFromNib()
         
-        // Configure date components
-        /// Setup days using a safe maximum (30 works for most calendars)
-        days = Array(1...30)
-        
-        /// Setup years (range from 1900 to today's year)
-        let firstYear = calendar.component(.year, from: DateUtilities.unknownDate)
-        let lastYear = calendar.component(.year, from: Date())
-        yearNumbers = Array(firstYear...lastYear)
-        
-        /// Setup months using locale-specific names
-        setMonthsYearsAccordingToSize()
-        
-        // Determine component order
-        /// Get date format for locale to determine component order
-        let formatter = DateFormatter()
-        formatter.locale = locale
-        formatter.dateStyle = .short
-        let dateFormat = formatter.dateFormat ?? "MM/dd/yyyy"
-        
-        /// Parse format to determine order
-        let dayIndicators = ["d", "D"]
-        let monthIndicators = ["M", "L"]
-        let yearIndicators = ["y", "Y"]
-        
-        var dayIndex = Int.max
-        var monthIndex = Int.max
-        var yearIndex = Int.max
-        
-        for (index, char) in dateFormat.enumerated() {
-            let charStr = String(char)
-            if dayIndicators.contains(charStr) && dayIndex == Int.max {
-                dayIndex = index
-            } else if monthIndicators.contains(charStr) && monthIndex == Int.max {
-                monthIndex = index
-            } else if yearIndicators.contains(charStr) && yearIndex == Int.max {
-                yearIndex = index
+        // Nibs are loaded on the main thread, but awakeFromNib() is not isolated
+        MainActor.assumeIsolated {
+            // Configure date components
+            /// Setup days using a safe maximum (30 works for most calendars)
+            days = Array(1...30)
+            
+            /// Setup years (range from 1900 to today's year)
+            let firstYear = calendar.component(.year, from: DateUtilities.unknownDate)
+            let lastYear = calendar.component(.year, from: Date())
+            yearNumbers = Array(firstYear...lastYear)
+            
+            /// Setup months using locale-specific names
+            setMonthsYearsAccordingToSize()
+            
+            // Determine component order
+            /// Get date format for locale to determine component order
+            let formatter = DateFormatter()
+            formatter.locale = locale
+            formatter.dateStyle = .short
+            let dateFormat = formatter.dateFormat ?? "MM/dd/yyyy"
+            
+            /// Parse format to determine order
+            let dayIndicators = ["d", "D"]
+            let monthIndicators = ["M", "L"]
+            let yearIndicators = ["y", "Y"]
+            
+            var dayIndex = Int.max
+            var monthIndex = Int.max
+            var yearIndex = Int.max
+            
+            for (index, char) in dateFormat.enumerated() {
+                let charStr = String(char)
+                if dayIndicators.contains(charStr) && dayIndex == Int.max {
+                    dayIndex = index
+                } else if monthIndicators.contains(charStr) && monthIndex == Int.max {
+                    monthIndex = index
+                } else if yearIndicators.contains(charStr) && yearIndex == Int.max {
+                    yearIndex = index
+                }
             }
-        }
-        
-        /// Sort components by their position in the format string
-        var components: [(DateComponent, Int)] = [
-            (.day, dayIndex),
-            (.month, monthIndex),
-            (.year, yearIndex)
-        ]
-        
-        components.sort { $0.1 < $1.1 }
-        componentOrder = components.map { $0.0 }
+            
+            /// Sort components by their position in the format string
+            var components: [(DateComponent, Int)] = [
+                (.day, dayIndex),
+                (.month, monthIndex),
+                (.year, yearIndex)
+            ]
+            
+            components.sort { $0.1 < $1.1 }
+            componentOrder = components.map { $0.0 }
 
-        // Configure buttons
-        setConfigOfButton(unsetDateButton, ofStyle: .tinted(),
-                          withTitle: String(localized: "editImageDetails_dateUnset", comment: "Unset"))
-        setConfigOfButton(todayDateButton, ofStyle: .filled(),
-                          withTitle: String(localized: "editImageDetails_dateToday", comment: "Today"))
-        
-        // Note presented below the buttons
-        if let buttons = unsetDateButton.superview {
-            note = PickerNote(in: contentView, below: buttons)
+            // Configure buttons
+            setConfigOfButton(unsetDateButton, ofStyle: .tinted(),
+                              withTitle: String(localized: "editImageDetails_dateUnset", comment: "Unset"))
+            setConfigOfButton(todayDateButton, ofStyle: .filled(),
+                              withTitle: String(localized: "editImageDetails_dateToday", comment: "Today"))
+            
+            // Note presented below the buttons
+            if let buttons = unsetDateButton.superview {
+                note = PickerNote(in: contentView, below: buttons)
+            }
+            
+            // Register palette changes
+            NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
+                                                   name: Notification.Name.pwgPaletteChanged, object: nil)
+            // Set colors
+            applyColorPalette()
         }
-        
-        // Register palette changes
-        NotificationCenter.default.addObserver(self, selector: #selector(applyColorPalette),
-                                               name: Notification.Name.pwgPaletteChanged, object: nil)
-        // Set colors
-        applyColorPalette()
     }
     
     @MainActor
