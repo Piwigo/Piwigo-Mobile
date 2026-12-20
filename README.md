@@ -7,32 +7,36 @@
 [![OpenedIssues](https://img.shields.io/github/issues-raw/Piwigo/Piwigo-Mobile.svg?style=flat)](https://github.com/Piwigo/Piwigo-Mobile/issues)
 [![eMail](https://img.shields.io/badge/email-ios@piwigo.org-orange.svg?style=flat)](mailto:ios@piwigo.org?SUBJECT=About%20Piwigo%20Mobile%20for%20iOS)
 
-Piwigo Mobile is a native iOS Application for [Piwigo](http://piwigo.org), a **free and opensource** web photo gallery, built by an active community of users and developers. [Piwigo](https://piwigo.org) empowers you to create your own photo gallery on the web and includes many powerful features such as albums, tags, geolocation, many levels of customization, upload by visitors, privacy, calendar or statistics.
+Piwigo Mobile is a native iOS and iPadOS application for [Piwigo](http://piwigo.org), a **free and open source** web photo gallery, built by an active community of users and developers. [Piwigo](https://piwigo.org) lets you build your own photo gallery on the web. It offers albums, tags, geolocation, extensive customisation, uploads by visitors, privacy controls, a calendar and statistics.
 
 [![Available on the App Store](https://raw.githubusercontent.com/Piwigo/Piwigo-Mobile/master/Assets/Images%20-%20Readme/Download_on_the_App_Store_Badge.svg)](https://itunes.apple.com/app/piwigo/id472225196?mt=8)
 
 [![](https://raw.githubusercontent.com/Piwigo/Piwigo-Mobile/master/Assets/Images%20-%20Readme/iPad%20Pro%2013%20M4%20+%20iPhone%2017%20Pro%20small.webp)](https://raw.githubusercontent.com/Piwigo/Piwigo-Mobile/master/Assets/Images%20-%20Readme/iPad%20Pro%2013%20M4%20+%20iPhone%2017%20Pro%20small.webp)
 ## Description
-[Piwigo Mobile](https://itunes.apple.com/us/app/piwigo/id472225196?mt=8) for iPhone/iPad supplements the photo gallery software in the cloud [Piwigo.org](http://piwigo.org) (version 12 or higher):
+[Piwigo](https://itunes.apple.com/us/app/piwigo/id472225196?mt=8) for iPhone and iPad brings your Piwigo photo gallery to your pocket: browse, organize, upload and share your photos, videos and PDF files wherever you are. Requires a [Piwigo server](http://piwigo.org), version 13.0 or later.
 
-- Browse your albums,
-- Create, delete, move and rename albums,
-- Search, edit, download and delete photos and videos,
-- Copy and move photos and videos between albums,
-- Add and remove photos and videos from your favorites,
-- Set a photo as album image,
+- Browse your albums
+- Create, rename, move and delete albums
+- Search, download and delete photos, videos and PDF files
+- Copy and move them between albums
+- View their metadata
+- Add or adjust the location of photos
+- Keep photo properties in sync with the metadata of their files
+- Add them to or remove them from your favorites
+- Choose a photo as an album's cover
 - Upload photos and videos:
-   - of modifiable size and quality,
-   - with description, author, tags/keywords, EXIF metadata,
-   - with or without GPS metadata,
-- Share albums, photos and videos.
+   - at the size and quality you choose
+   - with title, description, author, tags and EXIF metadata
+   - with or without GPS location
+- Upload PDF files with title, description, author and tags
+- Share albums, photos, videos and PDF files
 
-[Piwigo Mobile](https://itunes.apple.com/us/app/piwigo/id472225196?mt=8) is compatible with the following [extensions](https://piwigo.org/ext/):
+This app also works with the following Piwigo server [extensions](https://piwigo.org/ext/):
 
-- [Community](https://piwigo.org/ext/index.php?eid=303): allows users to create albums and add photos
-- [Rotate Image](https://piwigo.org/ext/index.php?eid=578): enables the rotation of uploaded images
-- [Share Album](https://piwigo.org/ext/extension_view.php?eid=865): allows to share private albums with people who do not have an account
-- [Two Factor Authentication](https://piwigo.org/ext/index.php?eid=1052): adds two-factor authentication (2FA) for enhancing Piwigo security
+- [Community](https://piwigo.org/ext/index.php?eid=303): lets users create albums and add photos
+- [Rotate Image](https://piwigo.org/ext/index.php?eid=578): lets you rotate images
+- [Share Album](https://piwigo.org/ext/extension_view.php?eid=865): lets you share private albums with people who don't have an account
+- [Two Factor Authentication](https://piwigo.org/ext/index.php?eid=1052): adds two-factor authentication (2FA)
 - [VideoJS](http://piwigo.org/ext/index.php?eid=610): adds video support
 
 ## Videos 
