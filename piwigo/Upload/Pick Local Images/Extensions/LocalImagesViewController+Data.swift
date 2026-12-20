@@ -301,7 +301,7 @@ extension LocalImagesViewController
 
 
 // MARK: - Uploads Provider NSFetchedResultsControllerDelegate
-extension LocalImagesViewController: NSFetchedResultsControllerDelegate
+extension LocalImagesViewController: @MainActor NSFetchedResultsControllerDelegate
 {
     func controller(_ controller: NSFetchedResultsController<any NSFetchRequestResult>, didChange anObject: Any, at indexPath: IndexPath?, for type: NSFetchedResultsChangeType, newIndexPath: IndexPath?) {
 
