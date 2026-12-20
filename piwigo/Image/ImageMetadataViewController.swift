@@ -130,7 +130,7 @@ final class ImageMetadataViewController: UITableViewController
     private var mapKey: String?
     private static var renderedMaps = Set<String>()     // Maps rendered once, whose tiles MapKit keeps
     private var locationHash: Int?
-    private let locationProvider = LocationProvider()
+    private let locationProvider = LocationProvider.shared
 
     // MARK: - EXIF and IPTC
     /// The sections are shown once the file has been read: without metadata, they tell so.

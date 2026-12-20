@@ -15,9 +15,14 @@ let a: Double = 6378137.0               // Equatorial radius in meters
 let e2: Double = 0.00669437999014       // Earth eccentricity squared
 
 public final class LocationProvider: NSObject, Sendable {
-        
+
+    // MARK: - Singleton
+    /// A single instance serialises the requests of the whole app, which CLGeocoder expects,
+    /// and lets the views waiting for the same place share one request.
+    public static let shared = LocationProvider()
+
     // MARK: - Initialisation
-    public override init() {
+    private override init() {
         // Prepare list of operations
         queue.maxConcurrentOperationCount = 1   // Make it a serial queue
         queue.qualityOfService = .background    // fetch location names in the background
@@ -177,6 +182,10 @@ public final class LocationProvider: NSObject, Sendable {
                     #if DEBUG
                     debugPrint(String(format: "Geocoder: no place mark returned!\n=> %@", error?.localizedDescription ?? ""))
                     #endif
+                    // Remove location from queue so that it can be requested again
+                    DispatchQueue.main.async {
+                        self.queuedLocations.remove(location)
+                    }
                 }
                 semaphore.signal()
             })

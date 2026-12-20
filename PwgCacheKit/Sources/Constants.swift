@@ -11,8 +11,8 @@ import Photos
 
 // Swift Package Version
 public enum PwgCacheKit {
-    public static let version = "4.0.7"
-    public static let build = 684
+    public static let version = "4.0.8"
+    public static let build = 685
 }
 
 // Bundle for PwgCacheKit localized strings

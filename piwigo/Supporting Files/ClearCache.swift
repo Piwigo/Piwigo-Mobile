@@ -138,7 +138,7 @@ final class ClearCache
             // Erase data
             UploadProvider().clearAll()
             if includingLocations {
-                LocationProvider().clearAll()
+                LocationProvider.shared.clearAll()
             }
             TagProvider().clearAll()
             ImageProvider().clearAll()
