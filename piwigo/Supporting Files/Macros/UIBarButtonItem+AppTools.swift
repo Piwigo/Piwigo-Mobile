@@ -67,7 +67,7 @@ extension UIBarButtonItem {
         let button = UIBarButtonItem(image: UIImage(systemName: "rectangle.and.paperclip"),
                                      style: .plain, target: target, action: action)
         button.accessibilityIdentifier = "albumThumbnail"
-        button.accessibilityLabel = String(localized: "imageOptions_setAlbumImage", comment: "Set as Album Thumbnail")
+        button.accessibilityLabel = String(localized: "imageOptions_setAlbumImage", comment: "Use as Album Cover")
         button.tintColor = PwgColor.tintColor
         return button
     }

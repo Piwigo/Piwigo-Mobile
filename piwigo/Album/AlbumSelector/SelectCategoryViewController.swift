@@ -348,7 +348,7 @@ final class SelectCategoryViewController: UIViewController {
             title = String(localized: "moveCategory", comment:"Move Album")
         
         case .setAlbumThumbnail:
-            title = String(localized: "categoryImageSet_title", comment:"Album Thumbnail")
+            title = String(localized: "categoryImageSet_title", comment:"Album Cover")
 
         case .setAutoUploadAlbum:
             title = String(localized: "settings_autoUploadDestination", comment: "Destination")
@@ -542,7 +542,7 @@ final class SelectCategoryViewController: UIViewController {
         case .setAlbumThumbnail:
             let title = inputImages.first?.titleStr ?? ""
             unsafe headerView.configure(width: min(tableWidth, pwgPadSubViewWidth),
-                                 text: String(format: String(localized: "categorySelection_setThumbnail", comment:"Please select the album which will use the photo \"%@\" as a thumbnail."), title.isEmpty ? inputImages.first?.fileName ?? "-?-" : title))
+                                 text: String(format: String(localized: "categorySelection_setThumbnail", comment:"Please select the album which will use the photo \"%@\" as its cover."), title.isEmpty ? inputImages.first?.fileName ?? "-?-" : title))
 
         case .setAutoUploadAlbum:
             headerView.configure(width: min(tableWidth, pwgPadSettingsWidth),

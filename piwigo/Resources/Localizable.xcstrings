@@ -4820,114 +4820,114 @@
       }
     },
     "categoryImageSet_title" : {
-      "comment" : "Album Thumbnail",
+      "comment" : "Album Cover",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "صورة مصغرة للألبوم"
+            "value" : "غلاف الألبوم"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miniatura alba"
+            "value" : "Obálka alba"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Album miniature"
+            "value" : "Albumcover"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Album-Miniaturfoto"
+            "value" : "Album-Titelbild"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Album Thumbnail"
+            "value" : "Album Cover"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miniatura de álbum"
+            "value" : "Portada del álbum"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vignette d'album"
+            "value" : "Couverture d'album"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Album bélyegképe"
+            "value" : "Albumborító"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gambar Mini Album"
+            "value" : "Sampul Album"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miniatura dell'album"
+            "value" : "Copertina dell'album"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アルバムのサムネイル"
+            "value" : "アルバムのカバー"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Album-miniatuur"
+            "value" : "Albumomslag"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miniatura albumu"
+            "value" : "Okładka albumu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miniatura do álbum"
+            "value" : "Capa do álbum"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Miniatura do álbum"
+            "value" : "Capa do álbum"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Миниатюра альбома"
+            "value" : "Обложка альбома"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Album miniatyr"
+            "value" : "Albumomslag"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мініатюра альбому"
+            "value" : "Обкладинка альбому"
           }
         },
         "zh-Hans" : {
@@ -5195,114 +5195,114 @@
       }
     },
     "categoryImageSetHUD_updating" : {
-      "comment" : "Updating Album Thumbnail…",
+      "comment" : "Updating Album Cover…",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جار تحديث الصورة المصغرة للألبوم…"
+            "value" : "جارٍ تحديث غلاف الألبوم…"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualizace miniatury alba…"
+            "value" : "Aktualizace obálky alba…"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opdaterer Album miniature…"
+            "value" : "Opdaterer albumcover…"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Album Miniaturfoto wird aktualisiert…"
+            "value" : "Album-Titelbild wird aktualisiert…"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Updating Album Thumbnail…"
+            "value" : "Updating Album Cover…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actualizando la miniatura del álbum…"
+            "value" : "Actualizando la portada del álbum…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Modification de la vignette…"
+            "value" : "Modification de la couverture…"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bélyegkép frissítése…"
+            "value" : "Albumborító frissítése…"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memperbarui Gambar Mini Album…"
+            "value" : "Memperbarui Sampul Album…"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiornamento miniatura dell'Album…"
+            "value" : "Aggiornamento copertina dell'album…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アルバムのサムネイルを更新中..."
+            "value" : "アルバムのカバーを更新中..."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bijwerken album-miniatuur…"
+            "value" : "Bijwerken albumomslag…"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktualizowanie miniatury albumu…"
+            "value" : "Aktualizowanie okładki albumu…"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atualizando a miniatura do álbum…"
+            "value" : "Atualizando a capa do álbum…"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A atualizar a miniatura do álbum…"
+            "value" : "A atualizar a capa do álbum…"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обновление миниатюры альбома…"
+            "value" : "Обновление обложки альбома…"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uppdaterar albumets miniatyrbilder…"
+            "value" : "Uppdaterar albumomslaget…"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оновлення мініатюри альбому…"
+            "value" : "Оновлення обкладинки альбому…"
           }
         },
         "zh-Hans" : {
@@ -6070,120 +6070,120 @@
       }
     },
     "categorySelection_setThumbnail" : {
-      "comment" : "Please select the album which will use the photo \"%@\" as a thumbnail.",
+      "comment" : "Please select the album which will use the photo \"%@\" as its cover.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يرجى تحديد الألبوم الذي سيستخدم الصورة ”%@“ كصورة مصغرة."
+            "value" : "يرجى تحديد الألبوم الذي سيستخدم الصورة ”%@“ كغلاف له."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyberte album, které bude používat fotku „%@“ jako miniaturu."
+            "value" : "Vyberte album, které bude používat fotku „%@“ jako obálku."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vælg det album som vil bruge billedet \"%@\" som miniaturebillede."
+            "value" : "Vælg det album som vil bruge billedet \"%@\" som cover."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitte wählen Sie das Album aus, das das Foto \"%@\" als Vorschaubild verwendet."
+            "value" : "Bitte wählen Sie das Album aus, das das Foto \"%@\" als Titelbild verwendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Please select the album which will use the photo \"%@\" as a thumbnail."
+            "value" : "Please select the album which will use the photo \"%@\" as its cover."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seleccione el álbum que utilizará la foto \"%@\" como miniatura."
+            "value" : "Seleccione el álbum que utilizará la foto \"%@\" como portada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veuillez sélectionner l'album qui utilisera la photo \"%@\" comme vignette."
+            "value" : "Veuillez sélectionner l'album qui utilisera la photo \"%@\" comme couverture."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melyik album bélyegképe legyen a \"%@\" fotó?"
+            "value" : "Melyik album borítója legyen a \"%@\" fotó?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silakan pilih album yang akan menggunakan foto \"%@\" sebagai gambar mini."
+            "value" : "Silakan pilih album yang akan menggunakan foto \"%@\" sebagai sampulnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seleziona l'album che userà la foto \"%@\" come miniatura."
+            "value" : "Seleziona l'album che userà la foto \"%@\" come copertina."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写真「%@」をサムネイルとして使用するアルバムを選択してください。"
+            "value" : "写真「%@」をカバーとして使用するアルバムを選択してください。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selecteer het album dat de foto \"%@\" als miniatuur zal gebruiken."
+            "value" : "Selecteer het album dat de foto \"%@\" als omslag zal gebruiken."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz album, dla którego zdjęcie \"%@\" ma być użyte jako miniatura."
+            "value" : "Wybierz album, dla którego zdjęcie \"%@\" ma być użyte jako okładka."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selecione o álbum que usará a foto “%@” como miniatura."
+            "value" : "Selecione o álbum que usará a foto “%@” como capa."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selecione o álbum que utilizará a fotografia «%@» como miniatura."
+            "value" : "Selecione o álbum que utilizará a fotografia «%@» como capa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пожалуйста, выберите альбом, который будет использовать фотографию \"%@\" в качестве миниатюры."
+            "value" : "Пожалуйста, выберите альбом, который будет использовать фотографию \"%@\" в качестве обложки."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Välj det album som kommer att använda fotot \"%@\" som en miniatyrbild."
+            "value" : "Välj det album som kommer att använda fotot \"%@\" som omslag."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виберіть альбом, який використовуватиме фото «%@» як мініатюру."
+            "value" : "Виберіть альбом, який використовуватиме фото «%@» як обкладинку."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将照片 “%@” 作为所选择相册的缩略图"
+            "value" : "请选择将照片 “%@” 用作封面的相册。"
           }
         },
         "zh-Hant" : {
@@ -28523,126 +28523,126 @@
       }
     },
     "imageOptions_setAlbumImage" : {
-      "comment" : "Set as Album Thumbnail",
+      "comment" : "Use as Album Cover",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تعيين كصورة الألبوم"
+            "value" : "استخدام كغلاف للألبوم"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastavit jako miniaturu alba"
+            "value" : "Použít jako obálku alba"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Angiv som Albumbillede"
+            "value" : "Brug som albumcover"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als Album-Titelfoto festlegen"
+            "value" : "Als Album-Titelbild verwenden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set as Album Thumbnail"
+            "value" : "Use as Album Cover"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Definir la miniatura del álbum"
+            "value" : "Usar como portada del álbum"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Définir comme vignette d’album"
+            "value" : "Utiliser comme couverture d’album"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Album bélyegkép beállítása"
+            "value" : "Használat albumborítóként"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tetapkan sebagai Gambar Album"
+            "value" : "Gunakan sebagai Sampul Album"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impostare come immagine dell'Album"
+            "value" : "Usa come copertina dell'album"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アルバムの画像に設定します"
+            "value" : "アルバムのカバーに使用"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instellen als albumfoto"
+            "value" : "Gebruiken als albumomslag"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustaw jako zdjęcie albumu"
+            "value" : "Użyj jako okładki albumu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Definir como miniatura do álbum"
+            "value" : "Usar como capa do álbum"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Definir como miniatura do álbum"
+            "value" : "Utilizar como capa do álbum"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Установить как значок альбома"
+            "value" : "Сделать обложкой альбома"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ange som albumbild"
+            "value" : "Använd som albumomslag"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Установити як мініатюру альбому"
+            "value" : "Використати як обкладинку альбому"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设为相册封面"
+            "value" : "用作相册封面"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設為相簿封面"
+            "value" : "用作相簿封面"
           }
         }
       }

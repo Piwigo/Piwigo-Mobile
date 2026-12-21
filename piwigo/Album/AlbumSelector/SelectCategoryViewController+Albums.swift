@@ -75,7 +75,7 @@ extension SelectCategoryViewController
         guard let imageData = self.inputImages.first else { return }
         
         // Display HUD during the update
-        showHUD(withTitle: String(localized: "categoryImageSetHUD_updating", comment:"Updating Album Thumbnail…"))
+        showHUD(withTitle: String(localized: "categoryImageSetHUD_updating", comment:"Updating Album Cover…"))
         
         // Set image as representative
         Task {

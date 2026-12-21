@@ -14,7 +14,7 @@ extension ImageViewController
 {
     func setAsThumbnailAction() -> UIAction {
         let action = UIAction(title: String(localized: "imageOptions_setAlbumImage",
-                                                       comment:"Set as Album Thumbnail"),
+                                                       comment:"Use as Album Cover"),
                               image: UIImage(systemName: "rectangle.and.paperclip"),
                               handler: { [weak self] _ in
             guard let self else { return }

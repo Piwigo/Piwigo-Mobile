@@ -234,7 +234,7 @@ extension SelectCategoryViewController: UITableViewDelegate
 
         case .setAlbumThumbnail:
             // Ask user to confirm
-            let title = String(localized: "categoryImageSet_title", comment:"Album Thumbnail")
+            let title = String(localized: "categoryImageSet_title", comment:"Album Cover")
             let message = unsafe String(format: String(localized: "categoryImageSet_message", comment:"Are you sure you want to set this image for the album \"%@\"?"), albumData.name)
             Task { @MainActor in
                 let confirmed = await requestConfirmation(withTitle: title, message: message,
