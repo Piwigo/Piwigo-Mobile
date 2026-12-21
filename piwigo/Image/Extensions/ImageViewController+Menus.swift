@@ -33,17 +33,16 @@ extension ImageViewController
 
 
     // MARK: - Image Preview
-    /// - for showing the photo on the map when it is geotagged
-    /// - for going to another album containing that image, unless the album menu proposes it
-    /// Returns nil when there is no other album to go to and the photo is not geotagged.
+    /// - for going to another album containing that image.
+    /// The location of the photo is shown by the map of the metadata panel.
+    /// Returns nil when there is no other album to go to.
     @MainActor
-    func goToMenu(includesAlbums: Bool = true) -> UIMenu? {
-        let children: [UIMenuElement] = [showOnMapAction(), includesAlbums ? goToAlbumMenu() : nil].compactMap({ $0 })
-        if children.isEmpty { return nil }
+    func goToMenu() -> UIMenu? {
+        guard let goToAlbumMenu = goToAlbumMenu() else { return nil }
         return UIMenu(title: "", image: nil,
                       identifier: UIMenu.Identifier("org.piwigo.image.goToMenu"),
                       options: UIMenu.Options.displayInline,
-                      children: children)
+                      children: [goToAlbumMenu])
     }
 
 

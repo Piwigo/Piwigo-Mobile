@@ -242,12 +242,6 @@ final class AlbumMapViewController: UIViewController
     }
 
 
-    /// Shows the photo taken at the given location at a scale where streets can be seen, highlighting its group.
-    /// Applied when the map appears, also when it already exists below other views.
-    func focus(on coordinate: CLLocationCoordinate2D, highlighting imageID: Int64) {
-        focus(on: [coordinate], highlighting: [imageID], isAlbum: false)
-    }
-
     /// Shows the photos taken at the given locations, or their largest group if they are too far apart,
     /// highlighting the groups of the photos of the album.
     /// Applied when the map appears, also when it already exists below other views.

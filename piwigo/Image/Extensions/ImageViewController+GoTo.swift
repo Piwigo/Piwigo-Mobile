@@ -6,7 +6,6 @@
 //  Copyright © 2025 Piwigo.org. All rights reserved.
 //
 
-import CoreLocation
 import Foundation
 import UIKit
 import PwgKit
@@ -162,48 +161,6 @@ extension ImageViewController
     }
 
     
-    // MARK: - Show on Map
-    /// Returns nil when the location of the photo is unknown, as the map only shows geotagged photos
-    @MainActor
-    func showOnMapAction() -> UIAction? {
-        guard imageData.latitude != 0, imageData.longitude != 0 else { return nil }
-        let coordinate = CLLocationCoordinate2D(latitude: imageData.latitude, longitude: imageData.longitude)
-        let action = UIAction(title: String(localized: "imageOptions_showOnMap", comment: "Show on Map"),
-                              image: UIImage(systemName: LocationMapMode.globeSymbolName(near: coordinate)),
-                              handler: { [weak self] _ in
-            guard let self else { return }
-            self.showOnMap(coordinate, highlighting: self.imageData.pwgID)
-        })
-        action.accessibilityIdentifier = "org.piwigo.image.showOnMap"
-        return action
-    }
-
-    /// Presents the map above the album being browsed, or returns to the map if it is already in the stack
-    @MainActor
-    func showOnMap(_ coordinate: CLLocationCoordinate2D, highlighting imageID: Int64) {
-        guard let navController = view.window?.rootViewController as? UINavigationController
-        else { return }
-        if let mapVC = navController.viewControllers.last(where: { $0 is AlbumMapViewController }) as? AlbumMapViewController {
-            mapVC.focus(on: coordinate, highlighting: imageID)
-            navController.popToViewController(mapVC, animated: true)
-        } else {
-            let mapVC = AlbumMapViewController()
-            mapVC.focus(on: coordinate, highlighting: imageID)
-            navController.pushViewController(mapVC, animated: true)
-        }
-
-        // Dismiss the image view and reset the search if necessary
-        let searchVC = (navController.viewControllers.first as? AlbumViewController)?.searchController
-        dismiss(animated: false) {
-            guard self.categoryId == pwgSmartAlbum.search.rawValue, let searchVC
-            else { return }
-            searchVC.isActive = false
-            searchVC.searchBar.text = ""
-            searchVC.searchBar.resignFirstResponder()
-        }
-    }
-
-
     // MARK: - Go To PDF Page
 //    @MainActor
 //    func goToPageAction() -> UIAction? {
