@@ -39,7 +39,7 @@
 # To upload screenshots and metadata
 #   bundle exec fastlane deliver --force --skip_binary_upload --skip_app_version_update --overwrite_screenshots
 #
-# App Store search result creative assets ("Assets/App Store Search/Mock-ups/<locale>/Search Asset.png")
+# App Store search result creative assets ("Assets/App Store Search/Mock-ups/<locale>/Search Results Asset.png")
 # need an App Store Connect API key (JSON file) and an editable app version.
 # To list the placement groups accepted by Apple for search results
 #   bundle exec ruby -e 'require "spaceship"; Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from_json_file(ARGV[0]); puts Spaceship::ConnectAPI::AppAssetLibraryRefDatum.all.first.placement_types.find { |t| t["placementTypeId"] == "APP_STORE_SEARCH_RESULTS_ASSET" }["specMappings"]' /path/to/api_key.json

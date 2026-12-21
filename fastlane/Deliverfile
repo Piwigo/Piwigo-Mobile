@@ -4,11 +4,12 @@
 
 # App Store search result creative assets (made by "Assets/App Store Search/mockup.swift")
 # Only uploaded when ASC_SEARCH_PLACEMENT_GROUP is set; see the command in the Snapfile.
-# One entry per language folder of "Assets/App Store Search/Mock-ups", named after its locale.
+# One entry per language folder of "Assets/App Store Search/Mock-ups", named after its locale,
+# with the 3840 × 2560 search results asset (made for Apple's search results template).
 if ENV["ASC_SEARCH_PLACEMENT_GROUP"]
   root = File.basename(Dir.pwd) == "fastlane" ? ".." : "."
   mockups = File.expand_path("Assets/App Store Search/Mock-ups", root)
-  creative_assets(Dir[File.join(mockups, "*", "Search Asset.png")].sort.map do |path|
+  creative_assets(Dir[File.join(mockups, "*", "Search Results Asset.png")].sort.map do |path|
     { locale: File.basename(File.dirname(path)),
       path: path,
       placement_type: "APP_STORE_SEARCH_RESULTS_ASSET",

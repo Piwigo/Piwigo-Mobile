@@ -1,6 +1,5 @@
 import AppKit
 import ImageIO
-import CoreImage
 import UniformTypeIdentifiers
 
 let assets = "/Users/lelievre/Privé - GitHub/Piwigo-Mobile/Assets"
@@ -24,18 +23,6 @@ func context(_ w: Int, _ h: Int) -> CGContext {
               space: CGColorSpace(name: CGColorSpace.sRGB)!,
               bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 }
-
-// MARK: - Canvas and art safe area of Apple's universal creative asset template
-// Measured from creative_assets-universal_asset_template-static.psd (16:9 Universal),
-// top-left origin. Re-measure if Apple updates the template.
-let W = 5244, H = 2950
-let safe = CGRect(x: 1921, y: 660, width: 1402, height: 962)
-
-// Region shown by the search result card, measured on App Store Connect's preview:
-// a 3:2 crop of about 2220 × 1480 px centred on the art safe area. The headline and the
-// devices are laid out for it, with a margin, as the image is placed in search results only.
-let searchVisible = CGRect(x: safe.midX - 1110, y: safe.midY - 740, width: 2220, height: 1480)
-let contentArea = searchVisible.insetBy(dx: 2220 * 0.05, dy: 1480 * 0.06)
 
 // MARK: - Devices: fastlane captures (SearchResults scheme) in Apple's bezels
 // Work in a top-left coordinate system from here on
@@ -74,8 +61,8 @@ func device(bezel: CGImage, screen: CGRect, shot: CGImage, cornerRadius: CGFloat
     return ctx.makeImage()!
 }
 
-/// iPad Pro 13" (landscape) with the iPhone 18 Pro in front of its right edge, both standing
-/// on the same baseline as in "Images - Readme/iPad Pro 13 M4 + iPhone 17 Pro.webp".
+/// iPad Pro 13" (landscape) with the iPhone 18 Pro standing beside it on the right, 6 mm apart,
+/// both on the same baseline.
 /// Both devices are shown at their real relative size: the iPad screen has 264 ppi and the
 /// iPhone screen 460 ppi, so the iPhone is scaled by 264/460 in the iPad's pixels.
 func composeDevices(_ language: String) -> CGImage {
@@ -90,7 +77,7 @@ func composeDevices(_ language: String) -> CGImage {
     let iPhoneScale: CGFloat = 264 / 460
     let iPhoneSize = CGSize(width: CGFloat(iPhone.width) * iPhoneScale, height: CGFloat(iPhone.height) * iPhoneScale)
     let margin = 12 * mm                                        // room for the shadows
-    let overhang = iPhoneSize.width * 0.70                      // iPhone beyond the right edge of the iPad: 30 % in front of it
+    let overhang = iPhoneSize.width + 6 * mm                    // iPhone beside the iPad, 6 mm apart
     let size = CGSize(width: CGFloat(iPad.width) + overhang + 2 * margin,
                       height: CGFloat(iPad.height) + 2 * margin)
     let ctx = context(Int(size.width), Int(size.height))
@@ -106,137 +93,11 @@ func composeDevices(_ language: String) -> CGImage {
     return ctx.makeImage()!
 }
 
-
-// MARK: - Blurred Delft photo grid background (iPad-like album grid), no longer used
-let delftDir = assets + "/Images - Delft"
-let delft = try! FileManager.default.contentsOfDirectory(atPath: delftDir)
-    .filter { $0.hasSuffix(".jpg") }.sorted().map { load(delftDir + "/" + $0) }
-
-func gridBackground() -> CGImage {
-    let ctx = context(W, H)
-    ctx.translateBy(x: 0, y: CGFloat(H)); ctx.scaleBy(x: 1, y: -1)
-    ctx.setFillColor(CGColor(gray: 0.96, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
-    // Cells as in the iPad album view: 4:3 thumbnails, thin gaps, room for a caption below
-    let cellW: CGFloat = 420, cellH: CGFloat = 315, gap: CGFloat = 16, caption: CGFloat = 60
-    let cols = Int(ceil(CGFloat(W) / (cellW + gap))) + 1
-    let rows = Int(ceil(CGFloat(H) / (cellH + caption))) + 1
-    let x0 = (CGFloat(W) - CGFloat(cols) * (cellW + gap)) / 2
-    for r in 0..<rows {
-        for c in 0..<cols {
-            let img = delft[(r * 7 + c * 5) % delft.count]
-            let cell = CGRect(x: x0 + CGFloat(c) * (cellW + gap), y: CGFloat(r) * (cellH + caption) - 40,
-                              width: cellW, height: cellH)
-            // aspect fill
-            let s = max(cell.width / CGFloat(img.width), cell.height / CGFloat(img.height))
-            let dw = CGFloat(img.width) * s, dh = CGFloat(img.height) * s
-            ctx.saveGState(); ctx.clip(to: cell)
-            ctx.translateBy(x: cell.midX - dw / 2, y: cell.midY + dh / 2); ctx.scaleBy(x: 1, y: -1)
-            ctx.draw(img, in: CGRect(x: 0, y: 0, width: dw, height: dh))
-            ctx.restoreGState()
-            // caption placeholder line
-            ctx.setFillColor(CGColor(gray: 0.75, alpha: 1))
-            ctx.fill(CGRect(x: cell.midX - 90, y: cell.maxY + 20, width: 180, height: 16))
-        }
-    }
-    let sharp = CIImage(cgImage: ctx.makeImage()!)
-    let blurred = sharp.clampedToExtent()
-        .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 18])
-        .cropped(to: sharp.extent)
-    let ci = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB)!])
-    return ci.createCGImage(blurred, from: sharp.extent)!
-}
 // Logo colours (piwigo/Resources/piwigo.icon/icon.json)
 let lensTop = CGColor(srgbRed: 0.235, green: 0.235, blue: 0.235, alpha: 1)        // lens fill
 let lensBottom = CGColor(srgbRed: 0.33, green: 0.33, blue: 0.33, alpha: 1)        // a little lighter
 let ringColor = NSColor(displayP3Red: 0.872, green: 0.872, blue: 0.872, alpha: 1) // lens ring
 let logoOrange = NSColor(srgbRed: 1.0, green: 0x77 / 255.0, blue: 0, alpha: 1)    // #FF7700
-
-enum Layout { case textAbove, textLeft }
-
-func render(_ layout: Layout, line1: String, line2: String, devices: CGImage, guides: Bool) -> CGImage {
-    let devAspect = CGFloat(devices.width) / CGFloat(devices.height)
-    let ctx = context(W, H)
-    ctx.translateBy(x: 0, y: CGFloat(H)); ctx.scaleBy(x: 1, y: -1)   // top-left origin
-    let ns = NSGraphicsContext(cgContext: ctx, flipped: true)
-    NSGraphicsContext.current = ns
-
-    // Background: the dark grey of the logo's lens (icon.json, sRGB 0.235), lightening towards the bottom.
-    // The gradient spans the region shown by the search card, so the whole change is visible there.
-    let backdrop = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
-                              colors: [lensTop, lensBottom] as CFArray, locations: [0, 1])!
-    ctx.drawLinearGradient(backdrop, start: CGPoint(x: 0, y: searchVisible.minY),
-                           end: CGPoint(x: 0, y: searchVisible.maxY),
-                           options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-
-    let s = contentArea
-    var textRect: CGRect, devRect: CGRect, fontSize: CGFloat, align: NSTextAlignment
-    let para = NSMutableParagraphStyle(); para.lineHeightMultiple = 0.95
-    func widest(_ size: CGFloat) -> CGFloat {
-        let f = NSFont.systemFont(ofSize: size, weight: .bold)
-        return [line1, line2].map { NSAttributedString(string: $0, attributes: [.font: f]).size().width }.max()!
-    }
-    func headline(_ size: CGFloat) -> NSAttributedString {
-        let font = NSFont.systemFont(ofSize: size, weight: .bold)
-        let text = NSMutableAttributedString(string: line1 + "\n",
-            attributes: [.font: font, .foregroundColor: ringColor, .paragraphStyle: para])
-        text.append(NSAttributedString(string: line2,
-            attributes: [.font: font, .foregroundColor: logoOrange,
-                         .paragraphStyle: para]))
-        return text
-    }
-
-    switch layout {
-    case .textAbove:
-        fontSize = s.height * 0.085
-        while widest(fontSize) > s.width * 0.95 { fontSize *= 0.97 }
-        let textHeight = headline(fontSize).boundingRect(with: s.size, options: [.usesLineFragmentOrigin]).height
-        // Margins above the text (from the card's top edge) and between the text and the devices,
-        // 30 % smaller than the original layout (text centred in a 0.24 band, 0.02 gap below it).
-        let band = s.height * 0.24, marginScale: CGFloat = 0.7
-        let topMargin = ((s.minY - searchVisible.minY) + s.height * 0.03 + (band - textHeight) / 2) * marginScale
-        let gapBelow = ((band - textHeight) / 2 + s.height * 0.02) * marginScale
-        textRect = CGRect(x: s.minX, y: searchVisible.minY + topMargin, width: s.width, height: textHeight)
-        let avail = CGRect(x: s.minX, y: textRect.maxY + gapBelow,
-                           width: s.width, height: s.maxY - textRect.maxY - gapBelow)
-        let w = min(avail.width, avail.height * devAspect)
-        devRect = CGRect(x: avail.midX - w / 2, y: avail.minY, width: w, height: w / devAspect)
-        align = .center
-    case .textLeft:
-        fontSize = s.height * 0.075
-        textRect = CGRect(x: s.minX, y: s.minY, width: s.width * 0.36, height: s.height)
-        let avail = CGRect(x: s.minX + s.width * 0.38, y: s.minY, width: s.width * 0.62, height: s.height)
-        let w = min(avail.width, avail.height * devAspect)
-        devRect = CGRect(x: avail.minX, y: avail.midY - (w / devAspect) / 2, width: w, height: w / devAspect)
-        align = .left
-    }
-
-    // Devices (flip the image back since the context is flipped)
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: 25), blur: 80,
-                  color: CGColor(gray: 0, alpha: 0.25))
-    ctx.translateBy(x: devRect.minX, y: devRect.maxY); ctx.scaleBy(x: 1, y: -1)
-    ctx.draw(devices, in: CGRect(origin: .zero, size: devRect.size))
-    ctx.restoreGState()
-
-    // Text: shrink the font until the longer line fits in 95 % of the text area
-    para.alignment = align
-    while widest(fontSize) > textRect.width * 0.95 { fontSize *= 0.97 }
-    let text = headline(fontSize)
-    let bounds = text.boundingRect(with: textRect.size, options: [.usesLineFragmentOrigin])
-    let drawRect = CGRect(x: textRect.minX, y: textRect.midY - bounds.height / 2,
-                          width: textRect.width, height: bounds.height)
-    text.draw(with: drawRect, options: [.usesLineFragmentOrigin])
-
-    if guides {
-        ctx.setStrokeColor(CGColor(srgbRed: 0, green: 0.7, blue: 0, alpha: 1))
-        ctx.setLineWidth(8); ctx.setLineDash(phase: 0, lengths: [40, 25])
-        ctx.stroke(safe)
-        ctx.setStrokeColor(CGColor(srgbRed: 0.1, green: 0.4, blue: 0.9, alpha: 1))
-        ctx.stroke(searchVisible)
-    }
-    NSGraphicsContext.current = nil
-    return ctx.makeImage()!
-}
 
 /// The same image without an alpha channel.
 func opaque(_ img: CGImage) -> CGImage {
@@ -252,6 +113,80 @@ func scaled(_ img: CGImage, width: Int) -> CGImage {
     let c = context(width, h); c.interpolationQuality = .high
     c.draw(img, in: CGRect(x: 0, y: 0, width: width, height: h))
     return c.makeImage()!
+}
+
+// MARK: - Search results asset (3:2)
+// Canvas and art safe area of Apple's search results template, measured from the
+// "Art Safe Area" layer of creative_assets-search_results_template-static.psd (top-left origin).
+// The headline is no wider than the devices; with them it is centred on the canvas.
+let searchW = 3840, searchH = 2560
+let searchSafe = CGRect(x: 836, y: 765, width: 2168, height: 1030)
+
+func renderSearchResults(line1: String, line2: String, devices: CGImage, guides: Bool) -> CGImage {
+    let ctx = context(searchW, searchH)
+    ctx.translateBy(x: 0, y: CGFloat(searchH)); ctx.scaleBy(x: 1, y: -1)   // top-left origin
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
+    let s = searchSafe
+
+    // Background: the dark grey of the logo's lens, a little lighter at the bottom
+    let backdrop = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
+                              colors: [lensTop, lensBottom] as CFArray, locations: [0, 1])!
+    ctx.drawLinearGradient(backdrop, start: .zero, end: CGPoint(x: 0, y: searchH), options: [])
+
+    // Headline as wide as the devices at most: shrunk if its longer line is wider than 95 % of them
+    let para = NSMutableParagraphStyle(); para.alignment = .center; para.lineHeightMultiple = 0.95
+    var fontSize: CGFloat = 191.5                        // 7.5 % of the canvas height
+    func headline(_ size: CGFloat) -> NSAttributedString {
+        let font = NSFont.systemFont(ofSize: size, weight: .bold)
+        let text = NSMutableAttributedString(string: line1 + "\n",
+            attributes: [.font: font, .foregroundColor: ringColor, .paragraphStyle: para])
+        text.append(NSAttributedString(string: line2,
+            attributes: [.font: font, .foregroundColor: logoOrange, .paragraphStyle: para]))
+        return text
+    }
+    func widest(_ size: CGFloat) -> CGFloat {
+        let f = NSFont.systemFont(ofSize: size, weight: .bold)
+        return [line1, line2].map { NSAttributedString(string: $0, attributes: [.font: f]).size().width }.max()!
+    }
+    // Headline and devices centred together on the canvas. App Store Connect's iPhone, iPhone Duo
+    // and iPad previews show the whole 3:2 image, so the devices are no longer cut by the bottom edge.
+    let gap = s.height * 0.05
+    let devAspect = CGFloat(devices.width) / CGFloat(devices.height)
+    let maxBlock = CGFloat(searchH) * 0.86                              // 7 % margin above and below
+    let canvas = CGSize(width: searchW, height: searchH)
+    func height(_ size: CGFloat) -> CGFloat {
+        headline(size).boundingRect(with: canvas, options: [.usesLineFragmentOrigin]).height
+    }
+    func devicesHeight(below textHeight: CGFloat) -> CGFloat {
+        min(maxBlock - textHeight - gap, CGFloat(searchW) * 0.70 / devAspect)
+    }
+    // The devices' width at the full font size bounds the headline; a smaller font only makes them larger.
+    let widthLimit = devicesHeight(below: height(fontSize)) * devAspect
+    while widest(fontSize) > widthLimit * 0.95 { fontSize *= 0.97 }
+    let text = headline(fontSize)
+    let textHeight = height(fontSize)
+    let baseHeight = devicesHeight(below: textHeight)
+    let top = (CGFloat(searchH) - (textHeight + gap + baseHeight)) / 2
+    // Devices 5 % larger than the centred layout, growing into the bottom margin (headline unchanged)
+    let devHeight = baseHeight * 1.05
+    let devWidth = devHeight * devAspect
+    let textRect = CGRect(x: 0, y: top, width: CGFloat(searchW), height: textHeight)
+    let devRect = CGRect(x: CGFloat(searchW) / 2 - devWidth / 2, y: textRect.maxY + gap,
+                         width: devWidth, height: devHeight)
+    ctx.saveGState()
+    ctx.setShadow(offset: CGSize(width: 0, height: 43), blur: 138, color: CGColor(gray: 0, alpha: 0.25))
+    draw(devices, in: devRect, of: ctx)
+    ctx.restoreGState()
+
+    text.draw(with: textRect, options: [.usesLineFragmentOrigin])
+
+    if guides {
+        ctx.setStrokeColor(CGColor(srgbRed: 0, green: 0.8, blue: 0, alpha: 1))
+        ctx.setLineWidth(8); ctx.setLineDash(phase: 0, lengths: [40, 25])
+        ctx.stroke(s)
+    }
+    NSGraphicsContext.current = nil
+    return ctx.makeImage()!
 }
 
 // MARK: - Headlines (two lines) for the App Store locales of fastlane/Snapfile
@@ -287,9 +222,8 @@ let languages = CommandLine.arguments.count > 1
     : captured.filter { FileManager.default.fileExists(atPath: captures + "/" + $0 + "/" + iPadCapture) }.sorted()
 
 // For each language, in Mock-ups/<language>/:
-//   - Search Asset.png: the 5244 × 2950 image to upload to App Store Connect
-//   - Preview.png: the same, 2000 px wide, with the art safe area (green) and the search card (blue) outlined
-//   - Search Crop.png: the region shown by the search result card
+//   - Search Results Asset.png: the 3840 × 2560 image for the search results placement
+//   - Search Results Preview.png: the same, 1200 px wide, with its art safe area outlined
 for language in languages {
     guard let (line1, line2) = headlines[language] else {
         print("\(language): no headline, skipped"); continue
@@ -297,10 +231,9 @@ for language in languages {
     let devices = composeDevices(language)
     let folder = language + "/"
     try? FileManager.default.createDirectory(atPath: out + "/" + language, withIntermediateDirectories: true)
-    let clean = render(.textAbove, line1: line1, line2: line2, devices: devices, guides: false)
-    save(opaque(clean), folder + "Search Asset.png")         // no alpha channel for App Store Connect
-    save(scaled(clean.cropping(to: searchVisible)!, width: 720), folder + "Search Crop.png")   // CGImage crop: top-left origin
-    let guided = render(.textAbove, line1: line1, line2: line2, devices: devices, guides: true)
-    save(scaled(guided, width: 2000), folder + "Preview.png")
+    let results = renderSearchResults(line1: line1, line2: line2, devices: devices, guides: false)
+    save(opaque(results), folder + "Search Results Asset.png")         // no alpha channel for App Store Connect
+    save(scaled(renderSearchResults(line1: line1, line2: line2, devices: devices, guides: true), width: 1200),
+         folder + "Search Results Preview.png")
     print("\(language): done")
 }
