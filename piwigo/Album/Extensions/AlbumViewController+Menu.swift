@@ -37,9 +37,9 @@ extension AlbumViewController {
         var children = [UIMenuElement?]()
         if userData.canDownloadImages() || userData.canManageFavorites() || userData.hasUploadRights(forCatID: categoryId) {
             children = [selectMenu(enabled: albumData.nbImages != 0),
-                        shareAlbumMenu(forAlbumWithID: categoryId), showOnMapMenu(), viewOptionsMenu()]
+                        albumSectionMenu(), viewOptionsMenu()]
         } else {
-            children = [shareAlbumMenu(forAlbumWithID: categoryId), showOnMapMenu(), viewOptionsMenu()]
+            children = [albumSectionMenu(), viewOptionsMenu()]
         }
         let updatedMenu = selectBarButton?.menu?.replacingChildren(children.compactMap({$0}))
         selectBarButton?.menu = updatedMenu
@@ -747,6 +747,16 @@ extension AlbumViewController {
                       children: children)
     }
     
+    /// Section of the action menu gathering the commands about the album: showing its photos on a map and sharing it.
+    /// The items of both inline menus are merged so that no separator splits them.
+    func albumSectionMenu() -> UIMenuElement? {
+        let menus = [showOnMapMenu(), shareAlbumMenu(forAlbumWithID: categoryId)].compactMap { $0 as? UIMenu }
+        let children = menus.flatMap(\.children)
+        if children.isEmpty { return nil }
+        return UIMenu(title: "", image: nil, identifier: UIMenu.Identifier("org.piwigo.album.albumSection"),
+                      options: .displayInline, children: children)
+    }
+
     /// Variant used by the contextual menu of an album cell.
     func shareAlbumMenu(forAlbumAt indexPath: IndexPath) -> UIMenuElement? {
         guard let objectID = diffableDataSource.itemIdentifier(for: indexPath),
