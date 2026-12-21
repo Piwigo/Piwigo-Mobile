@@ -6,7 +6,7 @@
 //  Copyright © 2026 Piwigo.org. All rights reserved.
 //
 //  Presents the metadata of the photo or video (for the time being, its location)
-//  - on iPad, in a card floating over the photo, which the user moves to any corner,
+//  - on iPad, in a card floating over the photo, which the user moves to any corner and resizes,
 //  - on iPhone, in a panel sharing the screen with the photo: below it in portrait orientation,
 //    on its right in landscape orientation. The panel is a child view controller whose size
 //    is taken from the photo container by changing the constants of the storyboard constraints.
@@ -341,9 +341,11 @@ extension ImageViewController {
         let switchVC = MetadataSwitchViewController(metadataViewController: metadataVC)
         addChild(switchVC)
         /// Estimated frame until the table is configured, see below
-        let card = MetadataCardView(contentView: switchVC.view, frame: metadataCardFrame(for: panel.cardCorner))
+        let card = MetadataCardView(contentView: switchVC.view, corner: panel.cardCorner,
+                                    frame: metadataCardFrame(for: panel.cardCorner))
         card.onClose = { [weak self] in self?.dismissMetadataCard() }
         card.panGesture.addTarget(self, action: #selector(didPanMetadataCard(_:)))
+        card.resizeGesture.addTarget(self, action: #selector(didResizeMetadataCard(_:)))
         view.addSubview(card)
         switchVC.didMove(toParent: self)
         /// Configured once in the window: the table lays itself out when configured
@@ -404,15 +406,28 @@ extension ImageViewController {
         }
     }
     
+    /// Heights of the card, from the one showing the header and the summary to the one showing
+    /// the whole content, within the area left free by the bars
+    @MainActor
+    var metadataCardHeightRange: ClosedRange<CGFloat> {
+        let margin: CGFloat = 16
+        let availableHeight = max(0, view.bounds.height - view.safeAreaInsets.top - view.safeAreaInsets.bottom - 2 * margin)
+        let maximum = min(MetadataCardView.preferredHeight(contentHeight: metadataContentHeight), availableHeight)
+        let minimumContentHeight = metadataPanel.cardSwitchViewController?.minimumContentHeight
+            ?? ImageMetadataViewController.summaryHeight
+        let minimum = min(MetadataCardView.preferredHeight(contentHeight: minimumContentHeight), maximum)
+        return minimum...maximum
+    }
+    
     /// Frame of the card in a corner of the area left free by the bars
     @MainActor
     func metadataCardFrame(for corner: MetadataCardView.Corner) -> CGRect {
         let margin: CGFloat = 16
         let insets = view.safeAreaInsets
         let availableWidth = view.bounds.width - insets.left - insets.right - 2 * margin
-        let availableHeight = view.bounds.height - insets.top - insets.bottom - 2 * margin
         let width = min(MetadataCardView.width, availableWidth)
-        let height = min(MetadataCardView.preferredHeight(contentHeight: metadataContentHeight), availableHeight)
+        let range = metadataCardHeightRange
+        let height = min(max(metadataPanel.cardHeight ?? range.upperBound, range.lowerBound), range.upperBound)
         let minX = insets.left + margin
         let maxX = view.bounds.width - insets.right - margin - width
         let minY = insets.top + margin
@@ -428,8 +443,14 @@ extension ImageViewController {
     /// Keeps the card in its corner during rotations and when the bars come and go
     @MainActor
     func layoutMetadataCard() {
+        guard metadataPanel.isDraggingCard == false else { return }
+        applyMetadataCardFrame()
+    }
+    
+    @MainActor
+    private func applyMetadataCardFrame() {
         let panel = metadataPanel
-        guard let card = panel.card, panel.isDraggingCard == false else { return }
+        guard let card = panel.card else { return }
         let frame = metadataCardFrame(for: panel.cardCorner)
         let center = CGPoint(x: frame.midX, y: frame.midY)
         if card.bounds.size != frame.size { card.bounds = CGRect(origin: .zero, size: frame.size) }
@@ -471,7 +492,38 @@ extension ImageViewController {
             UIView.animate(withDuration: 0.45, delay: 0, usingSpringWithDamping: 0.8, initialSpringVelocity: 0.5,
                            options: [.allowUserInteraction]) {
                 card.center = CGPoint(x: frame.midX, y: frame.midY)
+                // The grabber goes to the edge which is now free to move
+                card.corner = nearest
+                card.layoutIfNeeded()
             }
+            
+        default:
+            break
+        }
+    }
+    
+    /// The edge holding the grabber follows the finger, the opposite one remains in the corner
+    @MainActor
+    @objc func didResizeMetadataCard(_ gesture: UIPanGestureRecognizer) {
+        let panel = metadataPanel
+        guard let card = panel.card else { return }
+        switch gesture.state {
+        case .began:
+            panel.isDraggingCard = true
+            panel.cardResizeStart = card.bounds.height
+            
+        case .changed:
+            let translation = gesture.translation(in: view).y
+            let height = panel.cardResizeStart + (panel.cardCorner.isTop ? translation : -translation)
+            let range = metadataCardHeightRange
+            // Fully extended, the card follows the height of its content again
+            panel.cardHeight = height < range.upperBound ? max(height, range.lowerBound) : nil
+            applyMetadataCardFrame()
+            
+        case .ended, .cancelled, .failed:
+            panel.isDraggingCard = false
+            // The content may have changed of height during the gesture
+            metadataContentDidChange()
             
         default:
             break

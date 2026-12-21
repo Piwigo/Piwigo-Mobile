@@ -60,9 +60,16 @@ final class MetadataPanel {
         get { return Self.lastCardCorner }
         set { Self.lastCardCorner = newValue }
     }
+    /// Height chosen by the user with the grabber, nil when the card follows the height of its content
+    static var lastCardHeight: CGFloat?
+    var cardHeight: CGFloat? {
+        get { return Self.lastCardHeight }
+        set { Self.lastCardHeight = newValue }
+    }
     var isCardSuspended = false         // Hidden while the photo has no location
-    var isDraggingCard = false
+    var isDraggingCard = false          // Moved or resized
     var cardDragStart = CGPoint.zero
+    var cardResizeStart = CGFloat.zero
     
     // Page turns
     var isPageTurning = false

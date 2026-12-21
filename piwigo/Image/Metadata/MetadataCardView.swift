@@ -13,17 +13,24 @@ import PwgKit
 import PwgUIKit
 
 /// Card floating over the photo, presenting the metadata table below a title and a close button.
-/// The user drags the card by its title or its grabber, and it settles in the nearest corner.
+/// The user drags the card by its title, and it settles in the nearest corner.
+/// The grabber resizes it: it is on the edge which is free to move, i.e. the bottom edge
+/// when the card is in a top corner, and the top edge when it is in a bottom corner.
 final class MetadataCardView: UIView, UIGestureRecognizerDelegate
 {
     enum Corner: CaseIterable {
         case topLeft, topRight, bottomLeft, bottomRight
+
+        var isTop: Bool { return self == .topLeft || self == .topRight }
     }
     
     // MARK: - Dimensions
     static let width: CGFloat = pwgPadSubViewWidth
     static let headerHeight: CGFloat = 56
     static let footerHeight: CGFloat = 24
+    /// Height of the area resizing the card, inside and outside the card
+    private static let resizeAreaHeight: CGFloat = 24
+    private static let resizeAreaOutset: CGFloat = 12
     static func preferredHeight(contentHeight: CGFloat) -> CGFloat {
         return headerHeight + contentHeight + footerHeight
     }
@@ -31,10 +38,20 @@ final class MetadataCardView: UIView, UIGestureRecognizerDelegate
     // MARK: - Views
     var onClose: (() -> Void)?
     let panGesture = UIPanGestureRecognizer()
+    let resizeGesture = UIPanGestureRecognizer()
     private let effectView = UIVisualEffectView(effect: UIBlurEffect(style: .systemThickMaterial))
     private let titleLabel = UILabel()
     private let closeButton = UIButton(type: .system)
     private let grabber = UIView()
+    private var grabberTop: NSLayoutConstraint?
+    private var grabberBottom: NSLayoutConstraint?
+    /// The grabber is on the edge opposite to the one kept in place
+    var corner: Corner {
+        didSet {
+            guard corner.isTop != oldValue.isTop else { return }
+            updateGrabberPosition()
+        }
+    }
     /// "Information" by default
     var title: String? {
         get { return titleLabel.text }
@@ -44,7 +61,8 @@ final class MetadataCardView: UIView, UIGestureRecognizerDelegate
     // MARK: - Initialisation
     /// The card is created with its frame: its constraints cannot be satisfied at a zero size,
     /// and the table lays itself out as soon as it is configured, before the card is presented.
-    init(contentView: UIView, frame: CGRect) {
+    init(contentView: UIView, corner: Corner, frame: CGRect) {
+        self.corner = corner
         super.init(frame: frame)
         
         // Shadow, around a view clipping its content to rounded corners
@@ -111,15 +129,20 @@ final class MetadataCardView: UIView, UIGestureRecognizerDelegate
             contentView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             contentView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             grabber.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            grabber.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -10),
             grabber.widthAnchor.constraint(equalToConstant: 36),
             grabber.heightAnchor.constraint(equalToConstant: 5)
         ])
         
-        // The card is dragged by its title and its grabber, not by the table
-        panGesture.maximumNumberOfTouches = 1
-        panGesture.delegate = self
-        addGestureRecognizer(panGesture)
+        grabberTop = grabber.topAnchor.constraint(equalTo: container.topAnchor, constant: 6)
+        grabberBottom = grabber.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -10)
+        updateGrabberPosition()
+        
+        // The card is dragged by its title and resized with its grabber, not by the table
+        for gesture in [panGesture, resizeGesture] {
+            gesture.maximumNumberOfTouches = 1
+            gesture.delegate = self
+            addGestureRecognizer(gesture)
+        }
         
         // Colors follow the palette of the app
         applyColorPalette()
@@ -152,13 +175,34 @@ final class MetadataCardView: UIView, UIGestureRecognizerDelegate
         layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: 24).cgPath
     }
     
+    private func updateGrabberPosition() {
+        // Deactivated first: both constraints would conflict with the height of the grabber
+        grabberTop?.isActive = false
+        grabberBottom?.isActive = false
+        (corner.isTop ? grabberBottom : grabberTop)?.isActive = true
+    }
+    
+    
     // MARK: - Actions
     @objc private func didTapClose() {
         onClose?()
     }
     
+    /// The edge holding the grabber can be caught slightly outside the card
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        var area = bounds
+        area.size.height += Self.resizeAreaOutset
+        if corner.isTop == false { area.origin.y -= Self.resizeAreaOutset }
+        return area.contains(point)
+    }
+    
+    private func isInResizeArea(_ y: CGFloat) -> Bool {
+        return corner.isTop ? y > bounds.height - Self.resizeAreaHeight : y < Self.resizeAreaHeight
+    }
+    
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         let y = touch.location(in: self).y
-        return y < Self.headerHeight || y > bounds.height - Self.footerHeight
+        if gestureRecognizer === resizeGesture { return isInResizeArea(y) }
+        return isInResizeArea(y) == false && (y < Self.headerHeight || y > bounds.height - Self.footerHeight)
     }
 }

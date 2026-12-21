@@ -140,6 +140,8 @@ final class ImageMetadataViewController: UITableViewController
     private var heightWhileReading: CGFloat?
     private var measuredHeight: CGFloat = 0
     private var measuredWidth: CGFloat = 0
+    /// Height of the summary measured once the table has been laid out, with the spaces around it
+    private var measuredSummaryHeight: CGFloat = 0
     /// ID of the image whose metadata are presented or being read
     var metadataImageID: Int64?
     /// Number of the last reading of the files: only the result of the last one is presented
@@ -212,7 +214,13 @@ final class ImageMetadataViewController: UITableViewController
         // Keep the height of the content for the panel or the card presenting the table
         let height = tableView.contentSize.height
         let width = tableView.bounds.width
-        guard width > 0, height > 0, abs(height - measuredHeight) > 1 else { return }
+        guard width > 0, height > 0 else { return }
+        var summaryHeight = CGFloat.zero
+        if let index = visibleSections.firstIndex(of: .summary), index < tableView.numberOfSections {
+            summaryHeight = tableView.rect(forSection: index).maxY
+        }
+        guard abs(height - measuredHeight) > 1 || abs(summaryHeight - measuredSummaryHeight) > 1 else { return }
+        measuredSummaryHeight = summaryHeight
         measuredHeight = height
         measuredWidth = width
         DispatchQueue.main.async { [weak self] in
@@ -403,6 +411,14 @@ final class ImageMetadataViewController: UITableViewController
             }
         }
         return height
+    }
+
+    /// Height of the table showing the summary only, i.e. the minimum height of the card on iPad.
+    /// As for the content, it is not read from the table.
+    @MainActor
+    var minimumContentHeight: CGFloat {
+        if measuredSummaryHeight > 0 { return measuredSummaryHeight }
+        return summary.source.isPDF ? 300 + Self.sectionGap : Self.summaryHeight
     }
 
 

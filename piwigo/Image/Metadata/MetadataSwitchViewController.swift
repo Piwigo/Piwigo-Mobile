@@ -330,6 +330,14 @@ final class MetadataSwitchViewController: UIViewController
         }
     }
 
+    /// Height of the header and the summary of the file, below which the card cannot be resized.
+    /// It is the same for the properties so that the card does not change of height when switching.
+    @MainActor
+    var minimumContentHeight: CGFloat {
+        let header = canEdit && hostsHeader ? segmentHeight + 2 * Self.headerMargin : 0
+        return header + metadataViewController.minimumContentHeight
+    }
+
     /// The table scrolling in the panel, which the pan gesture closing the panel must let scroll
     @MainActor
     var activeTableView: UITableView? {
