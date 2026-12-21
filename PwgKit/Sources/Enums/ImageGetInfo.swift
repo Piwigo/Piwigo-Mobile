@@ -9,34 +9,36 @@ import Foundation
 
 public struct ImageGetInfo: Decodable, Sendable
 {
-    public let id: Int64?                       // 1042
-    public var title: String?                   // "Title"
-    public var comment: String?                 // "…" i.e. text potentially containing HTML encoded characters, selected language
-    public var commentRaw: String?              // "…" i.e. text potentially containing HTML encoded characters, all languages
-    public var visits: Int32?                   // 0
-    public var fileName: String?                // "Image.jpg"
-    public var addedBy: StringOrInt?            // "1"
-    public var datePosted: String?              // "yyyy-MM-dd HH:mm:ss"
-    public var dateCreated: String?             // "yyyy-MM-dd HH:mm:ss"
-    public var isFavorite: Bool?                // false (since Piwigo 13.0)
-    public var pageUrl: String?                 // "https://…/picture.php?/459"
-    public var downloadUrl: String?             // "https://…action.php?id=2&part=e&download" (since Piwigo 14.0)
+    // C: Retrieved by pwg.categories.getImages
+    // I: Retrieved by pwg.images.getInfo
+    public let id: Int64?                       //C// 1042
+    public var title: String?                   //C// "Title"
+    public var comment: String?                 //C// "…" i.e. text potentially containing HTML encoded characters, selected language
+    public var commentRaw: String?              //I// "…" i.e. text potentially containing HTML encoded characters, all languages
+    public var visits: Int32?                   //C// 0
+    public var fileName: String?                //C// "Image.jpg"
+    public var addedBy: StringOrInt?            //I// "1"
+    public var datePosted: String?              //C// "yyyy-MM-dd HH:mm:ss"
+    public var dateCreated: String?             //C// "yyyy-MM-dd HH:mm:ss"
+    public var isFavorite: Bool?                //C// false (since Piwigo 13.0)
+    public var pageUrl: String?                 //C// "https://…/picture.php?/459"
+    public var downloadUrl: String?             //C// "https://…action.php?id=2&part=e&download" (since Piwigo 14.0)
  
-    public let fullResWidth: Int?               // 4092
-    public let fullResHeight: Int?              // 2048
-    public let fullResPath: String?             // "https://…image.jpg"
+    public let fullResWidth: Int?               //C+I// 4092
+    public let fullResHeight: Int?              //C+I// 2048
+    public let fullResPath: String?             //C+I// "https://…image.jpg"
      
-    public var author: String?                  // "Eddy"
-    public var privacyLevel: String?            // "0"
-    public var tags: [TagGetInfo]?              // See TagGetInfo
-    public var ratingScore: String?             // "1.0"
-    public var fileSize: Int64?                 // 3025
-    public var md5checksum: String?             // "2141e377254a429be151900e4bedb520"
-    public var categories: [CategoryGetInfo]?   // Defined in Album
-    public let derivatives: Derivatives         // See below
+    public var author: String?                  //I// "Eddy"
+    public var privacyLevel: String?            //I// "0"
+    public var tags: [TagGetInfo]?              //I// See TagGetInfo
+    public var ratingScore: String?             //I// "1.0"
+    public var fileSize: Int64?                 //I// 3025
+    public var md5checksum: String?             //I// "2141e377254a429be151900e4bedb520"
+    public var categories: [CategoryGetInfo]?   //I// Defined in Album
+    public let derivatives: Derivatives         //C+I// See below
     
-    public var latitude: StringOrDouble?        // "0.000000"
-    public var longitude: StringOrDouble?       // "0.000000"
+    public var latitude: StringOrDouble?        //I// "0.000000"
+    public var longitude: StringOrDouble?       //I// "0.000000"
 
     public enum CodingKeys: String, CodingKey, Sendable {
         case id = "id"
