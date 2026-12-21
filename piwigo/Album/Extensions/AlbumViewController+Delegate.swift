@@ -175,14 +175,28 @@ extension AlbumViewController: UICollectionViewDelegate
     
     private func albumContextMenu(_ indexPath: IndexPath) -> UIMenu {
         var children: [UIMenuElement?] = [self.addPhotosMenu(indexPath),
-                                          self.shareAlbumMenu(forAlbumAt: indexPath)]
-        // Only admins can rename, move and delete albums
+                                          self.editAlbumMenu(indexPath)]
+        // Only admins can delete albums
         if userData.hasAdminRights {
-            children.append(contentsOf: [self.renameAlbumAction(indexPath),
-                                         self.moveAlbumAction(indexPath),
-                                         self.deleteAlbumMenu(indexPath)])
+            children.append(self.deleteAlbumMenu(indexPath))
         }
         return UIMenu(title: "", children: children.compactMap({$0}))
+    }
+    
+    /// Section gathering the commands renaming, moving and sharing the album.
+    /// The items of the inline share menu are added to it so that no separator splits them.
+    private func editAlbumMenu(_ indexPath: IndexPath) -> UIMenu? {
+        var children = [UIMenuElement]()
+        // Only admins can rename and move albums
+        if userData.hasAdminRights {
+            children.append(contentsOf: [renameAlbumAction(indexPath), moveAlbumAction(indexPath)])
+        }
+        if let shareMenu = shareAlbumMenu(forAlbumAt: indexPath) as? UIMenu {
+            children.append(contentsOf: shareMenu.children)
+        }
+        if children.isEmpty { return nil }
+        let menuId = UIMenu.Identifier("org.piwigo.editAlbum")
+        return UIMenu(identifier: menuId, options: UIMenu.Options.displayInline, children: children)
     }
     
     private func addPhotosMenu(_ indexPath: IndexPath) -> UIMenu {
