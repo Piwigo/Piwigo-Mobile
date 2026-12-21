@@ -30,7 +30,7 @@ extension AppDelegate
      */
     func registerAlbumRefreshTask() {
         // Register background album data refresh task
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: pwgBackgroundAlbumRefreshTask, using: nil) { bgTask in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: pwgBackgroundAlbumRefreshTask, using: .main) { bgTask in
             // Check task creation
             guard let task = bgTask as? BGProcessingTask else { return }
 
@@ -55,7 +55,7 @@ extension AppDelegate
         }
     }
     
-    func scheduleAlbumRefresh() {
+    nonisolated func scheduleAlbumRefresh() {
         // NOP until the user establishes a connection to a Piwigo server
         guard ServerVars.shared.serverPath.isEmpty == false,
               ServerVars.shared.login.isEmpty == false
@@ -78,17 +78,12 @@ extension AppDelegate
         }
     }
 
-    private func handleAlbumRefresh(task: BGProcessingTask) {
-        // Task expiration management
-        var refreshTask: Task<Void, Never>?
-        task.expirationHandler = {
-            // Flags the task as cancelled.
-            refreshTask?.cancel()
-            AppDelegate.logger.notice("Background task '\(pwgBackgroundAlbumRefreshTask)' expiration handler fired.")
-        }
+    nonisolated private func handleAlbumRefresh(task: BGProcessingTask) {
+        /// BGTask isn't Sendable, but its expiration handler and completion may be set and called from any thread.
+        nonisolated(unsafe) let task = task
 
         // Launch album data refresh task
-        refreshTask = Task(priority: .utility) {
+        let refreshTask = Task(priority: .utility) {
 
             // Remember when the task started to log its duration
             let startTime = Date.timeIntervalSinceReferenceDate
@@ -100,7 +95,7 @@ extension AppDelegate
                 self.scheduleAlbumRefresh()
 
                 // Inform the background task scheduler that the task is complete.
-                task.setTaskCompleted(success: success)
+                unsafe task.setTaskCompleted(success: success)
             }
 
             do {
@@ -138,6 +133,14 @@ extension AppDelegate
             catch {
                 AppDelegate.logger.notice("Background task '\(pwgBackgroundAlbumRefreshTask)' failed: \(error.localizedDescription)")
             }
+        }
+
+        // Task expiration management
+        /// Called by BackgroundTasks on an arbitrary thread, hence @Sendable (nonisolated).
+        unsafe task.expirationHandler = { @Sendable in
+            // Flags the task as cancelled.
+            refreshTask.cancel()
+            AppDelegate.logger.notice("Background task '\(pwgBackgroundAlbumRefreshTask)' expiration handler fired.")
         }
     }
 }

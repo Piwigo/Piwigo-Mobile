@@ -26,7 +26,7 @@ extension AppDelegate
      */
     func registerBgUploadImagesTask() {
         // Register background upload task
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: pwgBackgroundUploadTask, using: nil) { bgTask in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: pwgBackgroundUploadTask, using: .main) { bgTask in
             // Check task creation
             guard let task = bgTask as? BGProcessingTask else { return }
                         
@@ -72,7 +72,7 @@ extension AppDelegate
     @available(iOS 26.0, *)
     func registerBgContinuedUploadImagesTask() {
         // Register continued background upload task
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: pwgBackgroundContinuedUploadTask, using: nil) { bgTask in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: pwgBackgroundContinuedUploadTask, using: .main) { bgTask in
             // Check task creation
             guard let task = bgTask as? BGContinuedProcessingTask else { return }
             

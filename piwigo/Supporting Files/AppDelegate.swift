@@ -25,7 +25,7 @@ import PwgUploadKit
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
         
-    static let logger = PwgLogger(subsystem: "org.piwigo", category: String(describing: AppDelegate.self))
+    nonisolated static let logger = PwgLogger(subsystem: "org.piwigo", category: String(describing: AppDelegate.self))
 
     private let k1WeekInDays: TimeInterval  = 60 * 60 * 24 *  7.0
     private let k2WeeksInDays: TimeInterval = 60 * 60 * 24 * 14.0
@@ -579,13 +579,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                           animations: nil) { _ in }
     }
 
-    @objc func resumeUploadsWhenLeavingLowPowerMode() {
+    private func resumeUploadsWhenLeavingLowPowerMode() {
         if !ProcessInfo.processInfo.isLowPowerModeEnabled {
             resumeUploads()
         }
     }
-    
-    @objc func resumeUploadsWhenLeavingHighThermalState() {
+
+    private func resumeUploadsWhenLeavingHighThermalState() {
         if [.nominal, .fair].contains(ProcessInfo.processInfo.thermalState) {
             resumeUploads()
         }
@@ -651,26 +651,46 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             #endif
         }
         
+        // These notifications may be posted from any thread (UploadManagerActor, system),
+        // so they are delivered on the main queue before calling main actor-isolated code.
         // Observe the PiwigoAddRecentAlbumNotification
-        NotificationCenter.default.addObserver(self, selector: #selector(addRecentAlbumWithAlbumId),
-                                               name: Notification.Name.pwgAddRecentAlbum, object: nil)
-        
+        NotificationCenter.default.addObserver(forName: .pwgAddRecentAlbum,
+                                               object: nil, queue: .main) { [weak self] notification in
+            let categoryId = notification.userInfo?["categoryId"] as? Int32
+            MainActor.assumeIsolated {
+                self?.addRecentAlbum(withId: categoryId)
+            }
+        }
+
         // Observe the PiwigoRemoveRecentAlbumNotification
-        NotificationCenter.default.addObserver(self, selector: #selector(removeRecentAlbumWithAlbumId),
-                                               name: Notification.Name.pwgRemoveRecentAlbum, object: nil)
-        
+        NotificationCenter.default.addObserver(forName: .pwgRemoveRecentAlbum,
+                                               object: nil, queue: .main) { [weak self] notification in
+            let categoryId = notification.userInfo?["categoryId"] as? Int
+            MainActor.assumeIsolated {
+                self?.removeRecentAlbum(withId: categoryId)
+            }
+        }
+
         // Observe the Power State notification
-        NotificationCenter.default.addObserver(self, selector: #selector(resumeUploadsWhenLeavingLowPowerMode),
-                                               name: Notification.Name.NSProcessInfoPowerStateDidChange, object: nil)
-        
+        NotificationCenter.default.addObserver(forName: .NSProcessInfoPowerStateDidChange,
+                                               object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.resumeUploadsWhenLeavingLowPowerMode()
+            }
+        }
+
         // Observe the Thermal State notification
-        NotificationCenter.default.addObserver(self, selector: #selector(resumeUploadsWhenLeavingHighThermalState),
-                                               name: ProcessInfo.thermalStateDidChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(forName: ProcessInfo.thermalStateDidChangeNotification,
+                                               object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.resumeUploadsWhenLeavingHighThermalState()
+            }
+        }
     }
-    
-    @objc func addRecentAlbumWithAlbumId(_ notification: Notification) {
+
+    private func addRecentAlbum(withId categoryId: Int32?) {
         // NOP if albumId undefined, root or smart album
-        guard let categoryId = notification.userInfo?["categoryId"] as? Int32 else {
+        guard let categoryId else {
             preconditionFailure("!!! Did not provide a category ID !!!")
         }
         if (categoryId <= 0) || (categoryId == Int32.min) { return }
@@ -696,9 +716,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         #endif
     }
 
-    @objc func removeRecentAlbumWithAlbumId(_ notification: Notification) {
+    private func removeRecentAlbum(withId categoryId: Int?) {
         // NOP if albumId undefined, root or smart album
-        guard let categoryId = notification.userInfo?["categoryId"] as? Int else {
+        guard let categoryId else {
             preconditionFailure("!!! Did not provide a category ID !!!")
         }
         if (categoryId <= 0) || (categoryId == Int32.min) { return }

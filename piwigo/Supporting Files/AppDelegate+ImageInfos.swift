@@ -52,7 +52,7 @@ extension AppDelegate
        - and continue the execution.
      */
     func registerImageInfosTask() {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: pwgBackgroundImageInfosTask, using: nil) { bgTask in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: pwgBackgroundImageInfosTask, using: .main) { bgTask in
             // Check task creation
             guard let task = bgTask as? BGProcessingTask else { return }
 
@@ -85,11 +85,16 @@ extension AppDelegate
         }
 
         // Schedule the task when images are uploaded while the app is in the background
-        NotificationCenter.default.addObserver(self, selector: #selector(scheduleImageInfosInBackground),
-                                               name: Notification.Name.pwgShouldFetchImageDetails, object: nil)
+        /// Posted from background contexts (upload imports), hence delivered on the main queue.
+        NotificationCenter.default.addObserver(forName: .pwgShouldFetchImageDetails,
+                                               object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.scheduleImageInfosInBackground()
+            }
+        }
     }
 
-    @objc func scheduleImageInfosInBackground() {
+    private func scheduleImageInfosInBackground() {
         // Performed in the main queue, i.e. not while the app is entering the background
         DispatchQueue.main.async {
             // The task is scheduled when the app enters the background
@@ -98,7 +103,7 @@ extension AppDelegate
         }
     }
 
-    func scheduleImageInfos() {
+    nonisolated func scheduleImageInfos() {
         // NOP until the user establishes a connection to a Piwigo server
         guard ServerVars.shared.serverPath.isEmpty == false,
               ServerVars.shared.login.isEmpty == false
@@ -126,17 +131,12 @@ extension AppDelegate
         }
     }
 
-    private func handleImageInfos(task: BGProcessingTask) {
-        // Task expiration management
-        var infosTask: Task<Void, Never>?
-        task.expirationHandler = {
-            // Flags the task as cancelled.
-            infosTask?.cancel()
-            AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' expiration handler fired.")
-        }
+    nonisolated private func handleImageInfos(task: BGProcessingTask) {
+        /// BGTask isn't Sendable, but its expiration handler and completion may be set and called from any thread.
+        nonisolated(unsafe) let task = task
 
         // Launch image details task
-        infosTask = Task(priority: .utility) {
+        let infosTask = Task(priority: .utility) {
 
             // Remember when the task started to log its duration
             let startTime = Date.timeIntervalSinceReferenceDate
@@ -163,7 +163,7 @@ extension AppDelegate
                 self.scheduleImageInfos()
 
                 // Inform the background task scheduler that the task is complete.
-                task.setTaskCompleted(success: success)
+                unsafe task.setTaskCompleted(success: success)
             }
 
             do {
@@ -232,6 +232,14 @@ extension AppDelegate
                 let duration = Date.timeIntervalSinceReferenceDate - startTime
                 AppDelegate.logger.notice(unsafe "Background task '\(pwgBackgroundImageInfosTask)' failed after \(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s: \(error.localizedDescription)")
             }
+        }
+
+        // Task expiration management
+        /// Called by BackgroundTasks on an arbitrary thread, hence @Sendable (nonisolated).
+        unsafe task.expirationHandler = { @Sendable in
+            // Flags the task as cancelled.
+            infosTask.cancel()
+            AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' expiration handler fired.")
         }
     }
 }

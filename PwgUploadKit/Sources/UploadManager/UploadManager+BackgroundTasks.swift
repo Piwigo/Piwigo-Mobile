@@ -103,16 +103,8 @@ extension UploadManager
             scheduleNextUpload()
         }
         
-        // Task expiration management
-        var uploadTask: Task<Void, Never>?
-        task.expirationHandler = {
-            // Flags the task as cancelled.
-            uploadTask?.cancel()
-            UploadManager.logger.notice("Background task '\(pwgBackgroundUploadTask)' expiration handler fired.")
-        }
-        
         // Launch upload task
-        uploadTask = Task(priority: .utility) { @UploadManagerActor in
+        let uploadTask = Task(priority: .utility) { @UploadManagerActor in
             
             // Defer finishing code to managed unhandled error or crashes
             var success = false
@@ -171,6 +163,14 @@ extension UploadManager
                 success = true
                 UploadManager.logger.notice("Background task '\(pwgBackgroundUploadTask)' completed with success.")
              }
+        }
+
+        // Task expiration management
+        /// Called by BackgroundTasks on an arbitrary thread, hence @Sendable (nonisolated).
+        task.expirationHandler = { @Sendable in
+            // Flags the task as cancelled.
+            uploadTask.cancel()
+            UploadManager.logger.notice("Background task '\(pwgBackgroundUploadTask)' expiration handler fired.")
         }
     }
     
@@ -307,16 +307,8 @@ extension UploadManager
         // Will tell that this background task is active
         UploadVars.shared.isContinuedProcessingTaskActive = true
         
-        // Task expiration management
-        var uploadTask: Task<Void, Never>?
-        task.expirationHandler = {
-            // Flags the task as cancelled.
-            uploadTask?.cancel()
-            UploadManager.logger.notice("Background task '\(pwgBackgroundContinuedUploadTask)' expiration handler fired.")
-        }
-        
         // Launch upload task
-        uploadTask = Task(priority: .utility) { @UploadManagerActor in
+        let uploadTask = Task(priority: .utility) { @UploadManagerActor in
             
             // Defer finishing code to managed unhandled error or crashes
             var success = false
@@ -415,6 +407,14 @@ extension UploadManager
                                       comment: "%lld uploads completed")
                 task.updateTitle(task.title, subtitle: subtitle)
             }
+        }
+
+        // Task expiration management
+        /// Called by BackgroundTasks on an arbitrary thread, hence @Sendable (nonisolated).
+        task.expirationHandler = { @Sendable in
+            // Flags the task as cancelled.
+            uploadTask.cancel()
+            UploadManager.logger.notice("Background task '\(pwgBackgroundContinuedUploadTask)' expiration handler fired.")
         }
     }
     
