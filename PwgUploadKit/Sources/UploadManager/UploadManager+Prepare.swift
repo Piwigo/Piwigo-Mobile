@@ -426,43 +426,43 @@ extension UploadManager
     // MARK: - Utilities
     // Returns the original filename or a name based on a date
     func getFilename(fromName originalFilename: String, ofAsset originalAsset: PHAsset) -> String {
-        // Piwigo 2.10.2 supports the 3-byte UTF-8, not the standard UTF-8 (4 bytes)
-        var utf8mb3Filename = originalFilename.utf8mb3Encoded
+        // Piwigo supports the standard UTF-8 (4 bytes) since version 17, only the 3-byte UTF-8 before
+        var filename = originalFilename.encodedForServer
         
         // Snapchat creates filenames containning ":" characters,
         // which prevents the app from storing the converted file
         if #available(iOS 16.0, *) {
-            utf8mb3Filename = utf8mb3Filename.replacing(":", with: "")
+            filename = filename.replacing(":", with: "")
         } else {
             // Fallback on earlier versions
-            utf8mb3Filename = utf8mb3Filename.replacingOccurrences(of: ":", with: "")
+            filename = filename.replacingOccurrences(of: ":", with: "")
         }
         
         // If filename is empty, create one from the current date
-        if utf8mb3Filename.isEmpty {
+        if filename.isEmpty {
             // No filename => Build filename from creation date
             let dateFormatter = DateFormatter()
             dateFormatter.dateFormat = "yyyyMMdd-HHmmssSSSS"
             if let creation = originalAsset.creationDate {
-                utf8mb3Filename = dateFormatter.string(from: creation)
+                filename = dateFormatter.string(from: creation)
             } else {
-                utf8mb3Filename = dateFormatter.string(from: Date())
+                filename = dateFormatter.string(from: Date())
             }
             
             // Filename extension required by Piwigo so that it knows how to deal with it
             if originalAsset.mediaType == .image {
                 // Adopt JPEG photo format by default, will be rechecked
-                utf8mb3Filename = URL(fileURLWithPath: utf8mb3Filename).appendingPathExtension("jpg").lastPathComponent
+                filename = URL(fileURLWithPath: filename).appendingPathExtension("jpg").lastPathComponent
             } else if originalAsset.mediaType == .video {
                 // Videos are exported in MP4 format
-                utf8mb3Filename = URL(fileURLWithPath: utf8mb3Filename).appendingPathExtension("mp4").lastPathComponent
+                filename = URL(fileURLWithPath: filename).appendingPathExtension("mp4").lastPathComponent
             } else if originalAsset.mediaType == .audio {
                 // Arbitrary extension, not managed yet
-                utf8mb3Filename = URL(fileURLWithPath: utf8mb3Filename).appendingPathExtension("m4a").lastPathComponent
+                filename = URL(fileURLWithPath: filename).appendingPathExtension("m4a").lastPathComponent
             }
         }
         
-        return utf8mb3Filename
+        return filename
     }
     
     // Rename file according to user's demand from date/time/counter/etc.
@@ -473,8 +473,8 @@ extension UploadManager
            uploadData.fileNameReplaceEncodedActions.isEmpty,
            uploadData.fileNameSuffixEncodedActions.isEmpty,
            FileExtCase(rawValue: uploadData.fileNameExtensionCase) == .keep {
-            // Piwigo 2.10.2 supports the 3-byte UTF-8, not the standard UTF-8 (4 bytes)
-            uploadData.fileName = fileName.utf8mb3Encoded
+            // Piwigo supports the standard UTF-8 (4 bytes) since version 17, only the 3-byte UTF-8 before
+            uploadData.fileName = fileName.encodedForServer
             return
         }
         
@@ -506,8 +506,8 @@ extension UploadManager
                             date: creationDate,
                             counter: currentCounter)
         
-        // Piwigo 2.10.2 supports the 3-byte UTF-8, not the standard UTF-8 (4 bytes)
-        uploadData.fileName = fileName.utf8mb3Encoded
+        // Piwigo supports the standard UTF-8 (4 bytes) since version 17, only the 3-byte UTF-8 before
+        uploadData.fileName = fileName.encodedForServer
     }
     
     /// - Rename Upload file if needed

@@ -707,15 +707,15 @@ final class SyncMetadataViewController: UIViewController
         if piwigoChanges.isEmpty == false || (fileChanges.isEmpty == false && userData.hasAdminRights == false) {
             var params: [String: Any] = ["image_id": item.imageID,
                                          "single_value_mode": "replace", "multiple_value_mode": "replace"]
-            if let title = piwigoChanges.title { params["name"] = title.utf8mb3Encoded }
-            if let author = piwigoChanges.author { params["author"] = author.utf8mb3Encoded }
+            if let title = piwigoChanges.title { params["name"] = title.encodedForServer }
+            if let author = piwigoChanges.author { params["author"] = author.encodedForServer }
             if let comment = piwigoChanges.comment {
-                params["comment"] = comment.utf8mb3Encoded
+                params["comment"] = comment.encodedForServer
                 params["pwg_token"] = ServerVars.shared.pwgToken
             }
             if let date = piwigoChanges.dateCreated { params["date_creation"] = date }
             if let tagIDs { params["tag_ids"] = tagIDs.map(String.init).joined(separator: ",") }
-            if piwigoChanges.isEmpty { params["name"] = (item.info.title ?? "").utf8mb3Encoded }
+            if piwigoChanges.isEmpty { params["name"] = (item.info.title ?? "").encodedForServer }
             try await JSONManager.shared.setInfos(with: params)
         }
         progress(0.1)

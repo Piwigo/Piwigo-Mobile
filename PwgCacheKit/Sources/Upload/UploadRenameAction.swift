@@ -306,8 +306,8 @@ public extension String {
             fileName += fileExt.uppercased()
         }
         
-        // Piwigo 2.10.2 supports the 3-byte UTF-8, not the standard UTF-8 (4 bytes)
-        self = fileName.utf8mb3Encoded
+        // Piwigo supports the standard UTF-8 (4 bytes) since version 17, only the 3-byte UTF-8 before
+        self = fileName.encodedForServer
     }
     
     /// Assuming the current string is base64 encoded, this property returns a String

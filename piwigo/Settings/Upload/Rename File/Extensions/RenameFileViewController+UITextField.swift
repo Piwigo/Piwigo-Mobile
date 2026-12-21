@@ -53,8 +53,8 @@ extension RenameFileViewController: UITextFieldDelegate {
             }
             else {
                 // Update action
-                // Piwigo 2.10.2 supports the 3-byte UTF-8, not the standard UTF-8 (4 bytes)
-                let text = textField.text?.utf8mb3Encoded ?? ""
+                // Piwigo supports the standard UTF-8 (4 bytes) since version 17, only the 3-byte UTF-8 before
+                let text = textField.text?.encodedForServer ?? ""
                 self.prefixActions[indexPath.row - 1].style = text
             }
 
@@ -71,8 +71,8 @@ extension RenameFileViewController: UITextFieldDelegate {
             }
             else {
                 // Update action
-                // Piwigo 2.10.2 supports the 3-byte UTF-8, not the standard UTF-8 (4 bytes)
-                let text = textField.text?.utf8mb3Encoded ?? ""
+                // Piwigo supports the standard UTF-8 (4 bytes) since version 17, only the 3-byte UTF-8 before
+                let text = textField.text?.encodedForServer ?? ""
                 self.replaceActions[indexPath.row - 1].style = text
             }
 
@@ -89,8 +89,8 @@ extension RenameFileViewController: UITextFieldDelegate {
             }
             else {
                 // Update action
-                // Piwigo 2.10.2 supports the 3-byte UTF-8, not the standard UTF-8 (4 bytes)
-                let text = textField.text?.utf8mb3Encoded ?? ""
+                // Piwigo supports the standard UTF-8 (4 bytes) since version 17, only the 3-byte UTF-8 before
+                let text = textField.text?.encodedForServer ?? ""
                 self.suffixActions[indexPath.row - 1].style = text
             }
 

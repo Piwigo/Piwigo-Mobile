@@ -50,7 +50,7 @@ public final class JSONManager: @unchecked Sendable {
         request.setAPIKeyHTTPHeader(for: method)
         
         // Combine percent encoded parameters
-        request.httpBody = httpBody(for: paramDict)
+        request.httpBody = httpBody(for: paramDict, ofMethod: method)
         
         // Do {} below is used to allow typed throws
         // withCheckedThrowingContinuation() requires any Error
@@ -236,8 +236,12 @@ public final class JSONManager: @unchecked Sendable {
     }
     
     fileprivate
-    func httpBody(for paramDict: [String: Any]) -> Data?
+    func httpBody(for paramDict: [String: Any], ofMethod method: String) -> Data?
     {
+        // Credentials must be sent unchanged: the server version is not known before logging in
+        // and replacing characters would alter the password.
+        let sendsCredentials = method == pwgSessionLogin
+        
         var urlComponents = URLComponents()
         var queryItems: [URLQueryItem] = []
         for (key, value) in paramDict {
@@ -251,9 +255,9 @@ public final class JSONManager: @unchecked Sendable {
             else if let valArray = value as? [String] {
                 let keyArray = key + "[]"
                 valArray.forEach { valStr in
-                    // Piwigo 2.10.2 supports the 3-byte UTF-8, not the standard UTF-8 (4 bytes)
-                    let utf8mb3Str = valStr.utf8mb3Encoded
-                    let encStr = utf8mb3Str.addingPercentEncoding(withAllowedCharacters: .pwgURLQueryAllowed) ?? utf8mb3Str
+                    // Piwigo supports the standard UTF-8 (4 bytes) since version 17, only the 3-byte UTF-8 before
+                    let strToSend = valStr.encodedForServer
+                    let encStr = strToSend.addingPercentEncoding(withAllowedCharacters: .pwgURLQueryAllowed) ?? strToSend
                     let queryItem = URLQueryItem(name: keyArray, value: encStr)
                     queryItems.append(queryItem)
                 }
@@ -263,9 +267,9 @@ public final class JSONManager: @unchecked Sendable {
                 queryItems.append(queryItem)
             }
             else if let valStr = value as? String, valStr.isEmpty == false {
-                // Piwigo 2.10.2 supports the 3-byte UTF-8, not the standard UTF-8 (4 bytes)
-                let utf8mb3Str = valStr.utf8mb3Encoded
-                let encStr = utf8mb3Str.addingPercentEncoding(withAllowedCharacters: .pwgURLQueryAllowed) ?? utf8mb3Str
+                // Piwigo supports the standard UTF-8 (4 bytes) since version 17, only the 3-byte UTF-8 before
+                let strToSend = sendsCredentials ? valStr : valStr.encodedForServer
+                let encStr = strToSend.addingPercentEncoding(withAllowedCharacters: .pwgURLQueryAllowed) ?? strToSend
                 let queryItem = URLQueryItem(name: key, value: encStr)
                 queryItems.append(queryItem)
             }

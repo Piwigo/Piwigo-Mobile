@@ -524,12 +524,12 @@ final class EditImageParamsViewController: UIViewController
         
         // Update image title?
         if shouldUpdateTitle, commonTitle != title(of: imageData) {
-            paramsDict["name"] = commonTitle.utf8mb3Encoded
+            paramsDict["name"] = commonTitle.encodedForServer
         }
         
         // Update image author?
         if shouldUpdateAuthor, commonAuthor != author(of: imageData) {
-            paramsDict["author"] = commonAuthor.utf8mb3Encoded
+            paramsDict["author"] = commonAuthor.encodedForServer
         }
         
         // Update image creation date?
@@ -555,7 +555,7 @@ final class EditImageParamsViewController: UIViewController
         // Update image description?
         /// token required for updating HTML in title/comment
         if shouldUpdateComment, commonComment != imageData.commentStr {
-            paramsDict["comment"] = commonComment.utf8mb3Encoded
+            paramsDict["comment"] = commonComment.encodedForServer
             paramsDict["pwg_token"] = ServerVars.shared.pwgToken
         }
         
@@ -564,7 +564,7 @@ final class EditImageParamsViewController: UIViewController
         
         // We should never set NSNotFound in the database
         if paramsDict["author"] == nil, imageData.author == "NSNotFound" {
-            paramsDict["author"] = commonAuthor.utf8mb3Encoded
+            paramsDict["author"] = commonAuthor.encodedForServer
         }
         return paramsDict
     }

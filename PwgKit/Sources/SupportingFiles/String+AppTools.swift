@@ -25,22 +25,27 @@ extension String
         return ""
     }
     
-    public var utf8mb3Encoded: String {
+    /// Returns the string as it should be sent to the Piwigo server:
+    /// - Piwigo 17.0.0 and later store strings in utf8mb4, so the string is returned unchanged.
+    /// - Older or unknown versions only support utf8mb3, so the code points encoded on 4 bytes are replaced.
+    /// The test is performed on Unicode scalars and not on characters, because a character may combine
+    /// several code points which are all supported by utf8mb3, e.g. in Hindi or Thai.
+    public var encodedForServer: String {
         // Return empty string if nothing provided
         guard self.isEmpty == false
         else { return "" }
         
-        // Replace characters encoded on 4 bytes
-        var utf8mb3String = ""
-        for char in self {
-            if char.utf8.count > 3 {
-                // 4-byte char => Not handled by Piwigo Server
-                utf8mb3String.append("\u{FFFD}")  // Use the Unicode replacement character
-            } else {
-                // Up to 3-byte char
-                utf8mb3String.append(char)
-            }
+        // Piwigo 17+ supports the standard UTF-8 (4 bytes)
+        if ServerVars.shared.pwgVersion.compare("17.0.0", options: .numeric) != .orderedAscending {
+            return self
         }
-        return utf8mb3String
+        
+        // Replace code points encoded on 4 bytes
+        var utf8mb3Scalars = String.UnicodeScalarView()
+        for scalar in self.unicodeScalars {
+            // Use the Unicode replacement character if not handled by the Piwigo server
+            utf8mb3Scalars.append(scalar.value > 0xFFFF ? "\u{FFFD}" : scalar)
+        }
+        return String(utf8mb3Scalars)
     }
 }
