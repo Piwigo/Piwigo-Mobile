@@ -320,6 +320,11 @@ extension AlbumViewController: UICollectionViewDelegate
                 }
             }
             
+            // Only admins can set the cover of an album
+            if userData.hasAdminRights {
+                children.append(setAsAlbumCoverAction(with: imageData))
+            }
+            
             // User with admin or upload rights can delete images
             if userData.hasUploadRights(forCatID: categoryId) {
                 children.append(deleteImageMenu(forImageID: imageID))
@@ -410,6 +415,23 @@ extension AlbumViewController: UICollectionViewDelegate
                 header.selectButton.setTitle(forState: selectState)
             }
         }
+    }
+    
+    private func setAsAlbumCoverAction(with imageData: Image) -> UIAction {
+        let action = UIAction(title: String(localized: "imageOptions_setAlbumImage", comment: "Use as Album Cover"),
+                              image: UIImage(systemName: "rectangle.and.paperclip")) { [weak self] _ in
+            guard let self else { return }
+            // Present album selector for setting album cover
+            let setThumbSB = UIStoryboard(name: "SelectCategoryViewController", bundle: nil)
+            guard let setThumbVC = setThumbSB.instantiateViewController(withIdentifier: "SelectCategoryViewController") as? SelectCategoryViewController
+            else { return }
+            setThumbVC.userData = self.userData
+            if setThumbVC.setInput(parameter: [imageData, self.categoryId] as [Any], for: .setAlbumThumbnail) {
+                self.pushAlbumView(setThumbVC) { _ in }
+            }
+        }
+        action.accessibilityIdentifier = "org.piwigo.image.setThumbnail"
+        return action
     }
     
     private func deleteImageMenu(forImageID imageID: Int64) -> UIMenu {
