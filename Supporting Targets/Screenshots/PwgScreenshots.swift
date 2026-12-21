@@ -213,12 +213,10 @@ final class PwgScreenshots: XCTestCase {
         
         // Dismiss "Action" menu
         if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
-            app.buttons["Edit Parameters"].firstMatch.tap()
-            sleep(1)                        // Leave time for animation
-            app.buttons["cancelEdit"].tap()
+            app.buttons["actions"].firstMatch.tap()
             sleep(1)                        // Leave time for animation
         }
-        
+
         // Return to album
         if deviceType == "iPhone Duo" {
             app.toolbars["Toolbar"].buttons["BackButton"].tap()
