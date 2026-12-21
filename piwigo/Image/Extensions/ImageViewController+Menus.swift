@@ -49,13 +49,12 @@ extension ImageViewController
 
     // MARK: - Image Edition
     /// - for rotating image (not video, nor EPS, PDF, and GIF whose animation would be lost)
-    /// - for adjusting the information of a photo, i.e. adding or adjusting its location
-    ///   and syncing the properties held by Piwigo with the metadata of the file
+    /// - for adding or adjusting the location of a photo
     /// - for sharing the URL of the page presenting the image on the Piwigo server
     @MainActor
     func editMenu() -> UIMenu {
-        // The properties held by Piwigo are modified from the info button of the toolbar
-        var children: [UIMenuElement?] = [adjustInfoMenu()]
+        // The properties held by Piwigo are modified and synced with the metadata from the info button of the toolbar
+        var children: [UIMenuElement?] = [locationAction()]
         if ServerVars.shared.usesImageRotate, imageData.hasFullResThumbnail {
             children.append(rotateMenu())
         }
@@ -64,30 +63,6 @@ extension ImageViewController
                       identifier: UIMenu.Identifier("org.piwigo.image.editMenu"),
                       options: .displayInline,
                       children: children.compactMap {$0} )
-    }
-
-    /// Submenu whose icon is the one of the button showing the information of the photo.
-    /// Returns nil when no information can be adjusted.
-    func adjustInfoMenu() -> UIMenu? {
-        let children: [UIMenuElement] = [locationAction(), syncMetadataMenuAction()].compactMap { $0 }
-        if children.isEmpty { return nil }
-        return UIMenu(title: String(localized: "imageOptions_adjustInfo", comment: "Adjust Info…"),
-                      image: UIImage(systemName: "info.circle"),
-                      identifier: UIMenu.Identifier("org.piwigo.image.adjustInfoMenu"),
-                      children: children)
-    }
-
-    /// Photos only: the properties of a video or a PDF file are not compared with its metadata
-    @MainActor
-    private func syncMetadataMenuAction() -> UIAction? {
-        guard let imageData, imageData.isVideo == false, imageData.isPDF == false else { return nil }
-        let action = UIAction(title: String(localized: "imageOptions_syncMetadata", comment: "Sync Metadata"),
-                              image: UIImage(systemName: "arrow.triangle.2.circlepath"),
-                              handler: { [weak self] _ in
-            self?.syncMetadata()
-        })
-        action.accessibilityIdentifier = "Sync Metadata"
-        return action
     }
 
 
