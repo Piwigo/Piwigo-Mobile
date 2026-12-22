@@ -323,7 +323,7 @@ final class ImageDetailViewController: UIViewController
         #if DEBUG
         let deviceType = UIDevice().modelName
         guard deviceType == "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)",
-              ["Clos de Vougeot", "Hotel de Coimbra"].contains(imageData.title.string)
+              ["Clos de Vougeot", "Erice - 012"].contains(imageData.title.string)
         else { return }
         
         // Get current scale

@@ -53,11 +53,11 @@ final class PwgScreenshots: XCTestCase {
 //        if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
 //            app.buttons["discover"].firstMatch.tap()
 //            sleep(2);
-//            if duoFoldedOrOtherDevice {
+//            if duoFoldedOrOtherDevice(app, deviceType) {
 //                snapshot("01")
 //            }
 //        } else {
-//            if duoFoldedOrOtherDevice {
+//            if duoFoldedOrOtherDevice(app, deviceType) {
 //                snapshot("01")
 //            }
 //        }
@@ -73,7 +73,7 @@ final class PwgScreenshots: XCTestCase {
 //        if #unavailable(iOS 26) {
 //            sleep(2)
 //        }
-//        if duoFoldedOrOtherDevice {
+//        if duoFoldedOrOtherDevice(app, deviceType) {
 //            snapshot("02")
 //        }
         
@@ -127,7 +127,7 @@ final class PwgScreenshots: XCTestCase {
             app.collectionViews["org.piwigo.albumCollectionView"].firstMatch.swipeUp(velocity: 200)
             sleep(1)
         }
-//        if duoFoldedOrOtherDevice {
+//        if duoFoldedOrOtherDevice(app, deviceType) {
 //            snapshot("03")
 //        }
         
@@ -213,7 +213,8 @@ final class PwgScreenshots: XCTestCase {
         
         // Dismiss "Action" menu
         if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
-            app.buttons["actions"].firstMatch.tap()
+            app.buttons["Adjust Location"].firstMatch.tap()
+            app.buttons["cancelLocation"].firstMatch.tap()
             sleep(1)                        // Leave time for animation
         }
 
@@ -226,70 +227,21 @@ final class PwgScreenshots: XCTestCase {
         sleep(2)                        // Leave time for animation
         
         
-        // MARK: Screenshot #5
-        // Modify Parameters view with Action menu
-//        app.collectionViews["org.piwigo.albumCollectionView"].cells["Hotel de Coimbra"].tap()
-//        sleep(2)
-//        if #available(iOS 18.0, *) {
-//            image = app.scrollViews.scrollViews.images.firstMatch
-//        } else {
-//            image = app.scrollViews.images.firstMatch
-//        }
-//        switch deviceType {
-//        case "iPhone Duo":
-//            image.pinch(withScale: 1.18, velocity: 2.0)
-//            sleep(1)
-//            image.tap()
-//        case let str where str.contains("iPhone"):
-//            break
-//        case "iPad Pro 9.7-inch (Wi-Fi + Cellular)":                // 9.7-inch
-//            break
-//        case "iPad Pro 10.5 inch (Wi-Fi)":                          // 10.5-inch
-//            break
-//        case "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)":            // 11-inch
-            // pinch not working with iOS 26.5, done by app in DEBUG mode
-//            image.pinch(withScale: 1.15, velocity: 2.0)
-//            sleep(1)
-//            image.tap()
-//            image.tap()
-//            break
-//        case "iPad Pro 12.9-inch (2nd generation) (Wi-Fi)":         // 12.9-inch
-//            break
-//        case "iPad Pro 13-inch (M5) (Wi-Fi + Cellular)":            // 13-inch
-//            break
-//        default:
-//            preconditionFailure("Unmanaged model")
-//        }
-//        sleep(1)                        // Leave time for animation
-//        app.buttons["actions"].firstMatch.tap()
-//        app.buttons["Edit Parameters"].firstMatch.tap()
-//        sleep(2)                        // Leave time for animation
-//        if duoFoldedOrOtherDevice {
-//            snapshot("05")
-//        }
-        
-        // Dismiss "Properties" view
-//        app.buttons["cancelEdit"].tap()
-//        sleep(2)                        // Leave time for animation
-//        if deviceType == "iPhone Duo" {
-//            app.toolbars["Toolbar"].buttons["BackButton"].tap()
-//        } else {
-//            app.navigationBars["ImageViewNav"].buttons["back"].tap()
-//        }
-//        sleep(2)                        // Leave time for animation
-
+        // MARK: Screenshot #6
         // Scroll until image "Charles Chaplin" is hittable
         let collection = app.collectionViews["org.piwigo.albumCollectionView"]
         collection.scrollUp(toReveal: collection.cells["Charles Chaplin"])
 
-        
-        // MARK: Screenshot #6
         // Show metadata of image
         collection.cells["Erice - 012"].tap()
         sleep(2)
         if deviceType.hasPrefix("iPhone") {
             collection.firstMatch.swipeUp()
         } else {
+            if deviceType == "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)" {
+                image = app.scrollViews.images.firstMatch
+                image.tap()
+            }
             app.navigationBars["ImageViewNav"].buttons["info"].firstMatch.tap()
         }
         sleep(4)                        // Leave time for loading map
@@ -322,38 +274,11 @@ final class PwgScreenshots: XCTestCase {
         }
         sleep(2)                        // Leave time for animation
         
-        // Scroll quickly to the bottom
-        switch deviceType {
-        case "iPhone SE (1st generation)",                          // 4-inch
-             "iPhone SE (3rd generation)",                          // 4.7-inch
-             "iPhone 8 Plus",                                       // 5.5-inch
-             "iPhone 17e",                                          // 6.1-inch
-             "iPhone 18 Pro",                                       // 6.3-inch
-             "iPhone 14 Plus",                                      // 6.5-inch
-             "iPhone Air",                                          // 6.9-inch
-             "iPhone Duo":
-            swipeCount = 2
-        case "iPad Pro 9.7-inch (Wi-Fi + Cellular)":                // 9.7-inch
-            swipeCount = 2
-        case "iPad Pro 10.5 inch (Wi-Fi)":                          // 10.5-inch
-            swipeCount = 2
-        case "iPad Pro 11-inch (M5) (Wi-Fi + Cellular)":            // 11-inch
-            swipeCount = 2
-        case "iPad Pro 12.9-inch (2nd generation) (Wi-Fi)":         // 12.9-inch
-            swipeCount = 2
-        case "iPad Pro 13-inch (M5) (Wi-Fi + Cellular)":            // 13-inch
-            swipeCount = 2
-        default:
-            preconditionFailure("Unmanaged model")
-        }
-        for _ in 0..<swipeCount {
-            app.collectionViews["org.piwigo.albumCollectionView"].firstMatch.swipeUp(velocity: .fast)
-            sleep(1)
-        }
-        sleep(1)
+        // Scroll past the sub-albums so that the grid is filled with photos
+        collection.scrollUp(toReveal: collection.cells["Chamrousse"], bottomMargin: 8)
         
         
-        // MARK: Screenshot #7
+        // MARK: Screenshot #5
         // Show album view options
         if deviceType == "iPhone Duo" {
             app.toolbars["Toolbar"].buttons["select"].tap()
@@ -362,18 +287,18 @@ final class PwgScreenshots: XCTestCase {
         }
         sleep(1)                        // Leave time for animation
         if duoFoldedOrOtherDevice(app, deviceType) {
-            snapshot("07")
+            snapshot("05")
         }
         
         // Close select menu
-        app.buttons["selectPhotos"].tap()
-        sleep(1)
-        app.buttons["Cancel"].tap()
-        sleep(1)
-
+//        app.buttons["selectPhotos"].tap()
+//        sleep(1)
+//        app.buttons["Cancel"].tap()
+//        sleep(1)
         
-        // MARK: Screenshot #8
-        // Show recent images with upload parameters
+        
+        // MARK: Screenshot #7
+        // Show upload properties
 //        if #unavailable(iOS 26) {
 //            app.buttons["add"].tap()
 //        }
@@ -396,12 +321,12 @@ final class PwgScreenshots: XCTestCase {
 //        images.element(boundBy: 8).children(matching: .other).element.tap()
 //        app.buttons["org.piwigo.upload.images.upload"].tap()
 //        sleep(1)
-//        if duoFoldedOrOtherDevice {
-//            snapshot("08")
+//        if duoFoldedOrOtherDevice(app, deviceType) {
+//            snapshot("07")
 //        }
         
         
-        // MARK: Screenshot #9
+        // MARK: Screenshot #8
         // Show upload settings
         // The segmented control is mirrored in right-to-left languages: the settings
         // tab sits on the left in Arabic, so the swipe has to go the other way to
@@ -416,8 +341,8 @@ final class PwgScreenshots: XCTestCase {
 //            uploadSwitch.swipeRight()
 //        }
 //        sleep(1)
-//        if duoFoldedOrOtherDevice {
-//            snapshot("09")
+//        if duoFoldedOrOtherDevice(app, deviceType) {
+//            snapshot("08")
 //        }
         
         // Dismiss upload views
@@ -449,7 +374,7 @@ final class PwgScreenshots: XCTestCase {
 //        sleep(1)                        // Leave time for animation
 
         
-        // MARK: Screenshot #10
+        // MARK: Screenshot #09
         // Show app settings
 //        var cellID: String
 //        switch deviceType {
@@ -482,8 +407,8 @@ final class PwgScreenshots: XCTestCase {
 //        sleep(1)                        // Leave time for animation
 //        let table = app.tables["org.piwigo.settings"]
 //        table.scrollUp(toReveal: table.cells[cellID])
-//        if duoFoldedOrOtherDevice {
-//            snapshot("10")
+//        if duoFoldedOrOtherDevice(app, deviceType) {
+//            snapshot("09")
 //        }
     }
 
