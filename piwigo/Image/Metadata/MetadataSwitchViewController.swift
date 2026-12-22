@@ -65,6 +65,10 @@ final class MetadataSwitchViewController: UIViewController
     let headerView = UIView()
     /// Set before the view loads: false when the presenting view places the header itself
     var hostsHeader = true
+    /// True when the header is over the photo beside the panel, instead of above the tables
+    var isHeaderBesideContent = false {
+        didSet { if isViewLoaded, isHeaderBesideContent != oldValue { updateHeaderMargins() } }
+    }
     private let contentView = UIView()
     private let segmentedControl = UISegmentedControl()
     /// Background behind the segmented control, readable over the photo
@@ -187,6 +191,14 @@ final class MetadataSwitchViewController: UIViewController
         updateHeaderMargins()
     }
 
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        /// The tables receive their new margins after this view, which may not be laid out again
+        DispatchQueue.main.async { [weak self] in
+            self?.updateHeaderMargins()
+        }
+    }
+
     /// Background of the controls of the header, as behind the segmented control of the upload parameters
     static var headerBackgroundColor: UIColor {
         return PwgColor.background.withAlphaComponent(0.8)
@@ -200,7 +212,9 @@ final class MetadataSwitchViewController: UIViewController
         return 9
     }
 
-    /// The inset grouped tables inset their cells by their layout margins: the header follows them
+    /// The inset grouped tables inset their cells by their layout margins: the header follows them.
+    /// Beside the panel, only the leading margin is used, on both sides: the trailing one includes
+    /// the safe area on the other side of the panel, e.g. the vertical bar of the iPhone Duo.
     @MainActor
     private func updateHeaderMargins() {
         let tableView = metadataViewController.tableView ?? propertiesViewController?.editImageParamsTableView
@@ -208,8 +222,9 @@ final class MetadataSwitchViewController: UIViewController
         if let headerLeading, headerLeading.constant != margins.leading {
             headerLeading.constant = margins.leading
         }
-        if let headerTrailing, headerTrailing.constant != margins.trailing {
-            headerTrailing.constant = margins.trailing
+        let trailing = isHeaderBesideContent ? margins.leading : margins.trailing
+        if let headerTrailing, headerTrailing.constant != trailing {
+            headerTrailing.constant = trailing
         }
     }
 

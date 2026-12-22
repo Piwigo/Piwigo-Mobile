@@ -373,7 +373,7 @@ final class GifDetailViewController: UIViewController
     func updateDescriptionVisibility() {
         // Hide/show the description view with the navigation bar
         if descContainer.descTextView.text.isEmpty == false {
-            descContainer.isHidden = navigationController?.isNavigationBarHidden ?? false
+            descContainer.isHidden = isPageHidingOverlays
         }
     }
 
@@ -480,7 +480,7 @@ extension GifDetailViewController: UIScrollViewDelegate
            scrollView.zoomScale > scrollView.minimumZoomScale {
             /// The metadata panel keeps the bars: a zoom set by the layout must not close it
             if let imageVC = parent?.parent as? ImageViewController,
-                   imageVC.metadataPanel.isPresented == false {
+                   imageVC.metadataPanel.isPresentedOrOpening == false {
                 imageVC.didTapOnce()
             }
         }

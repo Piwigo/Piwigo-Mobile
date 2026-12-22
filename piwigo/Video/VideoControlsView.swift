@@ -112,7 +112,7 @@ final class VideoControlsView: UIVisualEffectView {
         
         // Show/hide slider and labels
         if let rootVC = window?.topMostViewController() as? ImageViewController {
-            isHidden = rootVC.navigationController?.isNavigationBarHidden ?? false
+            isHidden = rootVC.hidesPhotoOverlays
         }
     }
     

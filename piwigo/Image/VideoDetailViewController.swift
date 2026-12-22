@@ -353,7 +353,7 @@ final class VideoDetailViewController: UIViewController
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             // Always show player controls
-            self.videoControls.isHidden = self.navigationController?.isNavigationBarHidden ?? false
+            self.videoControls.isHidden = self.isPageHidingOverlays
             
             // Show video unless it is presented on an external display
             self.videoContainerView.alpha = 0.0
@@ -430,7 +430,7 @@ final class VideoDetailViewController: UIViewController
     @MainActor
     func updateDescriptionControlsVisibility() {
         // Hide/show the description and controls views with the navigation bar
-        let state = navigationController?.isNavigationBarHidden ?? false
+        let state = isPageHidingOverlays
         if descContainer.descTextView.text.isEmpty == false {
             descContainer.isHidden = state
         }
@@ -549,7 +549,7 @@ extension VideoDetailViewController: UIScrollViewDelegate
                scrollView.zoomScale > scrollView.minimumZoomScale {
                 /// The metadata panel keeps the bars: a zoom set by the layout must not close it
                 if let imageVC = parent?.parent as? ImageViewController,
-                   imageVC.metadataPanel.isPresented == false {
+                   imageVC.metadataPanel.isPresentedOrOpening == false {
                     imageVC.didTapOnce()
                 }
             }

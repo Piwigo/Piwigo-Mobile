@@ -44,12 +44,14 @@ final class MetadataPanel {
 
     // Bars hidden by the panel and restored when it closes
     var navigationBarWasHidden = false
+    var keepsNavigationBar = false      // Unfolded iPhone Duo
 
     // Distance covered by a drag between the closed and the open states
     var travel = CGFloat.zero
     
     // State the panel is moving to: the pages are laid out for it
     var target: MetadataPanelState = .closed
+    var isPresentedOrOpening: Bool { return isPresented || target != .closed }
     
     // iPad: card floating over the photo
     static var lastCardCorner = MetadataCardView.Corner.topRight
@@ -96,5 +98,12 @@ extension UIViewController {
         else { return }
         view.frame.size = size
         view.layoutIfNeeded()
+    }
+
+    /// Should the page hide the description and the video controls?
+    @MainActor
+    var isPageHidingOverlays: Bool {
+        return (parent?.parent as? ImageViewController)?.hidesPhotoOverlays
+            ?? navigationController?.isNavigationBarHidden ?? false
     }
 }

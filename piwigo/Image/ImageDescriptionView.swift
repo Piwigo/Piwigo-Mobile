@@ -46,9 +46,9 @@ class ImageDescriptionView: UIVisualEffectView {
         descTextView.linkTextAttributes = [NSAttributedString.Key.underlineStyle: NSUnderlineStyle.single.rawValue,
                                            NSAttributedString.Key.underlineColor: PwgColor.text]
         
-        // Don't show the description only when the bar is hidden
+        // Don't show the description when the bar is hidden or the metadata panel presented
         let navController = viewController.navigationController
-        self.isHidden = navController?.isNavigationBarHidden ?? false
+        self.isHidden = viewController.isPageHidingOverlays
         
         // Calculate the available width
         var safeAreaWidth: CGFloat = viewController.view.windowBounds.width

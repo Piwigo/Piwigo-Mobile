@@ -263,7 +263,7 @@ final class PdfDetailViewController: UIViewController
     func updateDescriptionVisibility() {
         // Hide/show the description view with the navigation bar
         if descContainer.descTextView.text.isEmpty == false {
-            descContainer.isHidden = navigationController?.isNavigationBarHidden ?? false
+            descContainer.isHidden = isPageHidingOverlays
         }
     }
     

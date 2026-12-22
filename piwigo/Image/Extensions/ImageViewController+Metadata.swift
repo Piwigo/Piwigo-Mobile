@@ -537,6 +537,13 @@ extension ImageViewController {
     /// Fraction of the screen height kept for the photo in portrait, whatever the height of the table
     static let minPhotoFraction: CGFloat = 0.4
 
+    /// The unfolded iPhone Duo is the only iPhone of regular width and height.
+    /// All its buttons are in the navigation bar, which the system draws on the side of the screen.
+    @MainActor
+    var isDuoUnfolded: Bool {
+        return traitCollection.userInterfaceIdiom == .phone && traitCollection.hasRegularWidthAndHeight
+    }
+
     /// Portrait: the panel takes the bottom of the screen, up to 60% of its height,
     /// - up to the toolbar before iOS 26, as the toolbar remains visible,
     /// - down to the edge of the screen since iOS 26, where the toolbar floats above it.
@@ -550,7 +557,6 @@ extension ImageViewController {
         }
         let content = metadataContentHeight
         /// The unfolded iPhone Duo is tall enough to share its height equally, whatever the content
-        let isDuoUnfolded = traitCollection.userInterfaceIdiom == .phone && traitCollection.hasRegularWidthAndHeight
         let panelFraction = isDuoUnfolded ? 0.5 : 1 - Self.minPhotoFraction
         if #available(iOS 26.0, *) {
             let height = isDuoUnfolded ? panelFraction * size.height
@@ -574,6 +580,13 @@ extension ImageViewController {
             return CGSize(width: size.width - geometry.containerInset, height: size.height)
         }
         return CGSize(width: size.width, height: size.height - geometry.containerInset)
+    }
+
+    /// The description and the video controls follow the navigation bar,
+    /// and leave the photo to the header of the panel while it is presented.
+    @MainActor
+    var hidesPhotoOverlays: Bool {
+        return photoFillsArea || (navigationController?.isNavigationBarHidden ?? false)
     }
 
     /// A photo fills its area while the panel shares the screen
@@ -657,10 +670,11 @@ extension ImageViewController {
         guard panel.state == .half, panel.animator == nil, panel.panelView != nil
         else { return }
 
-        // Orientation changed?
+        // Orientation changed? iPhone Duo folded or unfolded?
         let isSideBySide = view.bounds.width > view.bounds.height
-        if isSideBySide != panel.isSideBySide {
-            setMetadataLayout(sideBySide: isSideBySide)
+        let didRotate = isSideBySide != panel.isSideBySide
+        if didRotate { setMetadataLayout(sideBySide: isSideBySide) }
+        if didRotate || isDuoUnfolded != panel.keepsNavigationBar {
             updateMetadataBars(for: .half)
         }
         applyMetadataGeometry(for: .half)
@@ -674,6 +688,7 @@ extension ImageViewController {
     private func setMetadataLayout(sideBySide: Bool) {
         let panel = metadataPanel
         panel.isSideBySide = sideBySide
+        panel.switchViewController?.isHeaderBesideContent = sideBySide
         NSLayoutConstraint.deactivate(sideBySide ? panel.portraitConstraints : panel.sideConstraints)
         NSLayoutConstraint.activate(sideBySide ? panel.sideConstraints : panel.portraitConstraints)
         panel.panelView?.layer.maskedCorners = sideBySide
@@ -793,13 +808,15 @@ extension ImageViewController {
     }
 
     /// Hides the navigation bar to give the top of the screen to the photo,
-    /// and restores the bars when the panel closes
+    /// and restores the bars when the panel closes.
+    /// The navigation bar of the unfolded iPhone Duo remains visible: it holds all the buttons.
     @MainActor
     func updateMetadataBars(for state: MetadataPanelState) {
         guard let navController = navigationController else { return }
         let panel = metadataPanel
         if state != .closed {
-            navController.setNavigationBarHidden(true, animated: true)
+            panel.keepsNavigationBar = isDuoUnfolded
+            navController.setNavigationBarHidden(panel.keepsNavigationBar == false, animated: true)
             // The toolbar of an iPhone in portrait orientation remains visible
             if isToolbarRequired, panel.isSideBySide == false {
                 navController.setToolbarHidden(false, animated: true)
@@ -821,6 +838,7 @@ extension ImageViewController {
             (imagePVC as? ImageDetailViewController)?.updateDescriptionVisibility()
             (imagePVC as? GifDetailViewController)?.updateDescriptionVisibility()
             (imagePVC as? VideoDetailViewController)?.updateDescriptionControlsVisibility()
+            (imagePVC as? PdfDetailViewController)?.updateDescriptionVisibility()
         }
     }
 
