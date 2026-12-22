@@ -136,7 +136,8 @@ extension EditImageParamsViewController: UITableViewDataSource
             cell.configure(with: title, detail: detail.text)
             cell.detailLabel.textColor = shouldUpdateTags ? PwgColor.orange
                 : detail.isPlaceholder ? PwgColor.placeHolder : PwgColor.rightLabel
-            cell.accessoryType = .disclosureIndicator
+            // Pushed on the navigation stack, except from the metadata panel which presents it
+            cell.accessoryType = isEmbedded ? .none : .disclosureIndicator
             tableViewCell = cell
             
         case .privacy:
@@ -147,7 +148,8 @@ extension EditImageParamsViewController: UITableViewDataSource
             cell.configure(with: title, detail: detail.text)
             cell.detailLabel.textColor = shouldUpdatePrivacyLevel ? PwgColor.orange
                 : detail.isPlaceholder ? PwgColor.placeHolder : PwgColor.rightLabel
-            cell.accessoryType = .disclosureIndicator
+            // Pushed on the navigation stack, except from the metadata panel which presents it
+            cell.accessoryType = isEmbedded ? .none : .disclosureIndicator
             tableViewCell = cell
             
         case .desc:
