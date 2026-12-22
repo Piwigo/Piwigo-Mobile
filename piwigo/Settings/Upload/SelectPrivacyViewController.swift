@@ -26,6 +26,10 @@ class SelectPrivacyViewController: UIViewController {
     private var _privacy: pwgPrivacy?
     /// true once the user has tapped a level, even the one already selected
     private(set) var hasTappedLevel = false
+    /// Height needed to show all the levels below the navigation bar, known once the table is laid out
+    private(set) var fittingHeight: CGFloat = 0
+    /// Called when the above height changes, e.g. when the user changes the text size
+    var onFittingHeightChange: (() -> Void)?
     var privacy: pwgPrivacy {
         get {
             return _privacy ?? .everybody
@@ -40,7 +44,10 @@ class SelectPrivacyViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        title = String(localized: "tabBar_upload", comment: "Upload")
+        // Title, unless set by the presenting view
+        if title == nil {
+            title = String(localized: "tabBar_upload", comment: "Upload")
+        }
 
         // Table view
         privacyTableView?.accessibilityIdentifier = "Privacy"
@@ -76,6 +83,17 @@ class SelectPrivacyViewController: UIViewController {
                                                name: Notification.Name.pwgPaletteChanged, object: nil)
     }
     
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+
+        // Did the height of the content change?
+        let height = ceil(view.safeAreaInsets.top + privacyTableView.contentSize.height)
+        if abs(height - fittingHeight) > 1 {
+            fittingHeight = height
+            onFittingHeightChange?()
+        }
+    }
+
     override func viewDidDisappear(_ animated: Bool) {
         super .viewDidDisappear(animated)
 

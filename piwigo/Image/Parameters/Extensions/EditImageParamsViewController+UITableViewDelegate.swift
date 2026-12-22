@@ -8,6 +8,7 @@
 
 import PwgKit
 import UIKit
+import PwgUIKit
 
 // MARK: - UITableViewDelegate Methods
 extension EditImageParamsViewController: UITableViewDelegate
@@ -40,6 +41,7 @@ extension EditImageParamsViewController: UITableViewDelegate
             guard let privacyVC = privacySB.instantiateViewController(withIdentifier: "SelectPrivacyViewController") as? SelectPrivacyViewController
             else { preconditionFailure("Could not load SelectPrivacyViewController") }
             privacyVC.delegate = self
+            privacyVC.title = String(localized: "editImageDetails_privacyLevel", comment: "Who can see this photo?")
             // The level presented in the row, i.e. the one of the photo shown when the levels differ
             let isPlaceholder = privacyDetail.isPlaceholder
             let level = isPlaceholder ? shownImagePrivacyLevel : commonPrivacyLevel
@@ -99,9 +101,44 @@ extension EditImageParamsViewController: UITableViewDelegate
         let done = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak viewController] _ in
             viewController?.dismiss(animated: true)
         })
+        if #available(iOS 26.0, *) {
+            // The prominent style fills the button with the tint colour, which hides its checkmark
+            done.style = .plain
+        }
         viewController.navigationItem.leftBarButtonItem = done
         let navController = UINavigationController(rootViewController: viewController)
         navController.modalPresentationStyle = .formSheet
+        if let privacyVC = viewController as? SelectPrivacyViewController {
+            fitSheet(of: navController, to: privacyVC)
+        }
         present(navController, animated: true)
+    }
+
+    /// Limits the height of the sheet to the one needed to show the few privacy levels.
+    @MainActor
+    private func fitSheet(of navController: UINavigationController, to privacyVC: SelectPrivacyViewController) {
+        // iPhone and compact windows
+        if let sheet = navController.sheetPresentationController {
+            if #available(iOS 16.0, *) {
+                sheet.detents = [.custom { [weak privacyVC] context in
+                    guard let height = privacyVC?.fittingHeight, height > 0
+                    else { return context.maximumDetentValue / 2 }
+                    return min(height, context.maximumDetentValue)
+                }]
+            } else {
+                sheet.detents = [.medium(), .large()]
+            }
+        }
+
+        // Update the height when the content is laid out
+        privacyVC.onFittingHeightChange = { [weak navController, weak privacyVC] in
+            guard let navController, let privacyVC else { return }
+            // iPad
+            navController.preferredContentSize = CGSize(width: pwgPadSubViewWidth, height: privacyVC.fittingHeight)
+            // iPhone and compact windows
+            if #available(iOS 16.0, *) {
+                navController.sheetPresentationController?.invalidateDetents()
+            }
+        }
     }
 }
