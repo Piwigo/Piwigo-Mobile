@@ -23,7 +23,7 @@ extension ImageViewController
         }
         
         // Is this image a favorite?
-        let isFavorite = (imageData?.albums ?? Set<Album>())
+        let isFavorite = (imageData?.albumsOfCurrentUser ?? Set<Album>())
             .contains(where: {$0.pwgID == pwgSmartAlbum.favorites.rawValue})
         let button = UIBarButtonItem.favoriteImageButton(isFavorite, target: self)
         button.action = isFavorite ? #selector(removeFromFavorites) : #selector(addToFavorites)

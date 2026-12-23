@@ -51,6 +51,12 @@ extension UserProperties
         return [.webmaster, .admin].contains(self.role)
     }
     
+    /// pwg.images.setCategory is reserved for administrators (since Piwigo 14). The Community plugin does not
+    /// open it to its users, who must associate their photos to albums with pwg.images.setInfo.
+    public var canSetCategory: Bool {
+        return ServerVars.shared.usesSetCategory && self.hasAdminRights
+    }
+    
     public func canManageFavorites() -> Bool {
         return !(self.role == .guest)
     }

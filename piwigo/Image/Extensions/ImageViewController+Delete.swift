@@ -54,7 +54,7 @@ extension ImageViewController
         // Add actions
         alert.addAction(cancelAction)
         alert.addAction(deleteAction)
-        if categoryId > 0, let albums = imageData?.albums?.filter({$0.pwgID > 0}), albums.count > 1 {
+        if categoryId > 0, let albums = imageData?.albumsOfCurrentUser.filter({$0.pwgID > 0}), albums.count > 1 {
             // This image is used in another album
             // Proposes to remove it from the current album, unless it was selected from a smart album
             alert.addAction(removeAction)
@@ -75,9 +75,8 @@ extension ImageViewController
         // Display HUD during deletion
         showHUD(withTitle: imageData.isVideo ? String(localized: "removeSingleVideoHUD_removing", comment: "Removing Video…") : String(localized: "removeSingleImageHUD_removing", comment: "Removing Photo…"))
         
-        // Remove selected category ID from image category list
-        guard let imageData = imageData,
-              var catIDs = imageData.albums?.compactMap({$0.pwgID}).filter({$0 > 0}) else {
+        // Check image data
+        guard let imageData = imageData else {
             dismissPiwigoError(withTitle: String(localized: "deleteImageFail_title", comment: "Delete Failed")) { [self] in
                 // Hide HUD
                 self.hideHUD { [self] in
@@ -87,28 +86,26 @@ extension ImageViewController
             }
             return
         }
-        catIDs.removeAll(where: {$0 == categoryId})
-        
-        // Prepare parameters for removing the image/video from the selected category
-        let imageID = imageData.pwgID
-        let newImageCategories = catIDs.compactMap({"\($0)"}).joined(separator: ",")
         
         // Send requests to Piwigo server
+        let imageID = imageData.pwgID
+        let albumID = categoryId
+        let canSetCategory = userData.canSetCategory
         Task {
-            let paramsDict: [String : Any] = ["image_id"            : imageID,
-                                              "categories"          : newImageCategories,
-                                              "multiple_value_mode" : "replace"]
             do throws(PwgKitError) {
                 // Check session
                 try await LoginUtilities().checkSessionOfCurrentUser()
                 
-                // Set image properties
-                try await JSONManager.shared.setInfos(with: paramsDict)
+                // Dissociate image
+                if canSetCategory {
+                    try await JSONManager.shared.setCategory(albumID, forImageIDs: [imageID], withAction: .dissociate)
+                } else {
+                    try await JSONManager.shared.dissociateImage(withID: imageID, fromAlbumWithID: albumID)
+                }
                 
                 await MainActor.run { [self] in
                     // Retrieve album
-                    if let albums = imageData.albums,
-                       let album = albums.first(where: {$0.pwgID == categoryId}) {
+                    if let album = imageData.albumsOfCurrentUser.first(where: {$0.pwgID == categoryId}) {
                         // Remove image from album
                         album.removeFromImages(imageData)
 

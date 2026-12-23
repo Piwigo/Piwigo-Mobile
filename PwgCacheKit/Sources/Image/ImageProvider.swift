@@ -56,6 +56,20 @@ public final class ImageProvider: @unchecked Sendable {
         }
     }
 
+    /**
+     Selects the images of an album of the current user account.
+     The cache keeps a copy of each album per user account, and an image is linked to the copies of all accounts:
+     the ID of the album and the account must be matched by the same copy, hence the subquery. With two "ANY" conditions,
+     an image removed from the album of an account remains selected as long as the album of another account contains it.
+     — the first condition is redundant but lets SQLite start from the images of the album instead of reading all images.
+     */
+    public func albumPredicate(forAlbumWithID albumID: Int32) -> NSPredicate {
+        return NSPredicate(format: """
+            ANY albums.pwgID == %d AND SUBQUERY(albums, $album, $album.pwgID == %d \
+            AND $album.user.username == %@ AND $album.user.server.path == %@).@count > 0
+            """, albumID, albumID, ServerVars.shared.username, ServerVars.shared.serverPath)
+    }
+
     /// Number of images of a server in cache
     public func getObjectCount(of server: Server, inContext taskContext: NSManagedObjectContext) -> Int64 {
 

@@ -629,8 +629,7 @@ final class EditImageParamsViewController: UIViewController
                 }
                 // Remove image from album of tagged images
                 let catID = pwgSmartAlbum.tagged.rawValue - Int32(tag.pwgID)
-                if let albums = imageData.albums,
-                   let albumData = albums.first(where: {$0.pwgID == catID}) {
+                if let albumData = imageData.albumsOfCurrentUser.first(where: {$0.pwgID == catID}) {
                     imageData.removeFromAlbums(albumData)
                     
                     // Update albums

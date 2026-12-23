@@ -80,10 +80,8 @@ final class SelectCategoryViewController: UIViewController {
     /// of the same server (or of other servers) because each user has its own albums.
     /// They are sorted by globalRank so that the order is stable and matches the web UI.
     var albumIdsOfInputImage: [Int32] {
-        let serverPath = ServerVars.shared.serverPath
-        let username = ServerVars.shared.username
-        return (inputImages.first?.albums ?? [])
-            .filter({ $0.pwgID > 0 && $0.user?.username == username && $0.user?.server?.path == serverPath })
+        return (inputImages.first?.albumsOfCurrentUser ?? [])
+            .filter({ $0.pwgID > 0 })
             .sorted(by: { $0.globalRank.localizedStandardCompare($1.globalRank) == .orderedAscending })
             .map({ $0.pwgID })
     }
@@ -231,7 +229,7 @@ final class SelectCategoryViewController: UIViewController {
             }
             // Image which will be set as thumbnail of the selected album
             // or image of the category ID which will be copied/moved to the selected album
-            commonCatIDs = Set((imageData.albums ?? Set<Album>()).map({$0.pwgID}))
+            commonCatIDs = Set(imageData.albumsOfCurrentUser.map({$0.pwgID}))
             inputImages = Set([imageData])
             // Album from which the image has been selected
             guard let album = AlbumProvider().getAlbum(withID: albumId, inContext: mainContext)
@@ -280,7 +278,7 @@ final class SelectCategoryViewController: UIViewController {
             inputAlbum = album
             // Albums to which images already belong to
             self.inputImages.forEach { image in
-                let catIDs = Set((image.albums ?? Set<Album>()).map({$0.pwgID}))
+                let catIDs = Set(image.albumsOfCurrentUser.map({$0.pwgID}))
                 if commonCatIDs.isEmpty {
                     commonCatIDs = catIDs
                 } else {

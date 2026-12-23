@@ -271,7 +271,7 @@ extension SelectCategoryViewController: UITableViewDelegate
                     self.showHUD(withTitle: String(localized: "copySingleImageHUD_copying", comment:"Copying Photo…"))
                     
                     // Copy single image to selected album
-                    if ServerVars.shared.usesSetCategory {
+                    if self.userData.canSetCategory {
                         self.associateImages(toAlbum: albumData)
                     } else {
                         self.copyImages(toAlbum: albumData)
@@ -297,7 +297,7 @@ extension SelectCategoryViewController: UITableViewDelegate
                     self.showHUD(withTitle: String(localized: "moveSingleImageHUD_moving", comment:"Moving Photo…"))
                     
                     // Move single image to selected album
-                    if ServerVars.shared.usesSetCategory {
+                    if self.userData.canSetCategory {
                         self.associateImages(toAlbum: albumData, andDissociateFromPreviousAlbum: true)
                     } else {
                         self.moveImages(toAlbum: albumData)
@@ -320,10 +320,10 @@ extension SelectCategoryViewController: UITableViewDelegate
                 if confirmed {
                     // Display HUD
                     self.showHUD(withTitle: String(localized: "copySeveralImagesHUD_copying", comment: "Copying Photos…"),
-                                 inMode: ServerVars.shared.usesSetCategory ? .indeterminate : .determinate)
+                                 inMode: self.userData.canSetCategory ? .indeterminate : .determinate)
                     
                     // Copy several images to selected album
-                    if ServerVars.shared.usesSetCategory {
+                    if self.userData.canSetCategory {
                         self.associateImages(toAlbum: albumData)
                     } else {
                         self.copyImages(toAlbum: albumData)
@@ -346,10 +346,10 @@ extension SelectCategoryViewController: UITableViewDelegate
                 if confirmed {
                     // Display HUD
                     self.showHUD(withTitle: String(localized: "moveSeveralImagesHUD_moving", comment: "Moving Photos…"),
-                                 inMode: ServerVars.shared.usesSetCategory ? .indeterminate : .determinate)
+                                 inMode: self.userData.canSetCategory ? .indeterminate : .determinate)
                     
                     // Move several images to selected album
-                    if ServerVars.shared.usesSetCategory {
+                    if self.userData.canSetCategory {
                         self.associateImages(toAlbum: albumData, andDissociateFromPreviousAlbum: true)
                     } else {
                         self.moveImages(toAlbum: albumData)

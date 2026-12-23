@@ -70,6 +70,44 @@ public extension JSONManager {
                                   countOfBytesClientExpectsToReceive: pwgImagesSetCategoryBytes)
     }
     
+    /// Associates an image to an album with pwg.images.setInfo, i.e. for servers older than Piwigo 14
+    /// and for Community users, who are not allowed to call pwg.images.setCategory.
+    /// The other albums of the image are left untouched, including those which the user cannot see.
+    @concurrent
+    func associateImage(withID imageID: Int64, toAlbumWithID albumID: Int32) async throws(PwgKitError) {
+        let paramsDict: [String : Any] = ["image_id"            : imageID,
+                                          "categories"          : String(albumID),
+                                          "multiple_value_mode" : "append"]
+        try await setInfos(with: paramsDict)
+    }
+    
+    /// Dissociates an image from an album with pwg.images.setInfo, and associates it to another one if requested.
+    /// The method can only replace the whole list of albums, which is therefore requested from the server
+    /// because the cache may not know all of them.
+    /// - Attention: The server does not return the albums which the user cannot see: the image leaves them.
+    @concurrent
+    func dissociateImage(withID imageID: Int64, fromAlbumWithID albumID: Int32,
+                         andAssociateToAlbumWithID newAlbumID: Int32? = nil) async throws(PwgKitError) {
+        let imageData = try await getInfos(forID: imageID)
+        let currentIDs = (imageData.categories ?? []).compactMap({ $0.id })
+        guard let albumIDs = JSONManager.albumList(from: currentIDs, removing: albumID, adding: newAlbumID)
+        else { throw .missingAlbumData }
+        
+        let paramsDict: [String : Any] = ["image_id"            : imageID,
+                                          "categories"          : albumIDs,
+                                          "multiple_value_mode" : "replace"]
+        try await setInfos(with: paramsDict)
+    }
+    
+    /// List of albums expected by pwg.images.setInfo, or nil if the image would not belong to any album.
+    /// The albums are separated by semicolons: a comma precedes the rank of the image in the album.
+    internal static func albumList(from currentIDs: [Int32], removing albumID: Int32, adding newAlbumID: Int32?) -> String? {
+        var albumIDs = Set(currentIDs.filter({ $0 > 0 }))
+        albumIDs.remove(albumID)
+        if let newAlbumID { albumIDs.insert(newAlbumID) }
+        return albumIDs.isEmpty ? nil : albumIDs.sorted().map({ String($0) }).joined(separator: ";")
+    }
+    
     @concurrent
     func deleteImages(withID imageIDs: [Int64]) async throws(PwgKitError) {
         // Prepare parameters

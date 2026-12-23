@@ -33,7 +33,7 @@ extension ImageViewController
     @MainActor
     func goToAlbumActions() -> UIMenu? {
         // Get parent albums
-        let parentAlbums = imageData.albums ?? []
+        let parentAlbums = imageData.albumsOfCurrentUser
         // Exclude smart albums
         var albumIDs: Set<Int32> = Set(parentAlbums.map({ $0.pwgID }).filter({ $0 > Int32.zero }))
         // Keep current album only if presented in a smart album

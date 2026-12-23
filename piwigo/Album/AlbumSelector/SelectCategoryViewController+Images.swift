@@ -14,7 +14,7 @@ import PwgCacheKit
 extension SelectCategoryViewController
 {
     // MARK: - Copy Images Methods
-    /// For calling Piwigo server in version 2.10 to 13.x
+    /// For calling Piwigo server in version 2.10 to 13.x, or on behalf of a Community user
     @MainActor
     func copyImages(toAlbum albumData: Album) {
         // Check image data
@@ -24,25 +24,15 @@ extension SelectCategoryViewController
         }
         
         // Copy next image to seleted album
-        // by appending selected category ID to image category list
-        let albums = imageData.albums ?? Set<Album>()
-        var categoryIds = albums.compactMap({$0.pwgID})
-        categoryIds.append(albumData.pwgID)
-        
-        // Send requests to Piwigo server
+        let imageID = imageData.pwgID
+        let albumID = albumData.pwgID
         Task {
             do throws(PwgKitError) {
                 // Check session
                 try await LoginUtilities().checkSessionOfCurrentUser()
                 
-                // Prepare parameters for copying the image/video to the selected category
-                let newImageCategories = categoryIds.compactMap({ String($0) }).joined(separator: ";")
-                let paramsDict: [String : Any] = ["image_id"            : imageData.pwgID,
-                                                  "categories"          : newImageCategories,
-                                                  "multiple_value_mode" : "replace"]
-                
-                // Set image properties
-                try await JSONManager.shared.setInfos(with: paramsDict)
+                // Associate image
+                try await JSONManager.shared.associateImage(withID: imageID, toAlbumWithID: albumID)
                 
                 await MainActor.run {
                     // Add image to album
@@ -71,7 +61,7 @@ extension SelectCategoryViewController
         }
     }
     
-    /// For calling Piwigo server in version +14.0
+    /// For calling Piwigo server in version +14.0 on behalf of an administrator
     func associateImages(toAlbum albumData: Album, andDissociateFromPreviousAlbum dissociate: Bool = false) {
         // Send request to Piwigo server
         let albumID = albumData.pwgID
@@ -146,7 +136,7 @@ extension SelectCategoryViewController
     
     
     // MARK: - Move Images Methods
-    /// For calling Piwigo server in version 2.10 to 13.x
+    /// For calling Piwigo server in version 2.10 to 13.x, or on behalf of a Community user
     @MainActor
     func moveImages(toAlbum albumData: Album) {
         // Add category ID to list of recently used albums
@@ -160,27 +150,17 @@ extension SelectCategoryViewController
         }
         
         // Move next image to seleted album
+        let imageID = imageData.pwgID
+        let albumID = albumData.pwgID
+        let inputAlbumID = inputAlbum.pwgID
         Task {
             do throws(PwgKitError) {
-                // Append selected category ID to image category list
-                let albums = imageData.albums ?? Set<Album>()
-                var categoryIds = albums.compactMap({$0.pwgID})
-                categoryIds.append(albumData.pwgID)
-                
-                // Remove current categoryId from image category list
-                categoryIds.removeAll(where: {$0 == inputAlbum.pwgID})
-
                 // Check session
                 try await LoginUtilities().checkSessionOfCurrentUser()
                 
-                // Prepare parameters for moving the image/video to the selected category
-                let newImageCategories = categoryIds.compactMap({ String($0) }).joined(separator: ";")
-                let paramsDict: [String : Any] = ["image_id"            : imageData.pwgID,
-                                                  "categories"          : newImageCategories,
-                                                  "multiple_value_mode" : "replace"]
-                
-                // Set image properties
-                try await JSONManager.shared.setInfos(with: paramsDict)
+                // Dissociate image from the current album and associate it to the selected one
+                try await JSONManager.shared.dissociateImage(withID: imageID, fromAlbumWithID: inputAlbumID,
+                                                             andAssociateToAlbumWithID: albumID)
                 
                 await MainActor.run {
                     // Add image to target album
@@ -216,7 +196,7 @@ extension SelectCategoryViewController
         }
     }
     
-    /// For calling Piwigo server in version +14.0
+    /// For calling Piwigo server in version +14.0 on behalf of an administrator
     @MainActor
     func dissociateImages(fromAlbum albumData: Album) {
         let albumID = albumData.pwgID

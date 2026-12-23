@@ -36,7 +36,7 @@ extension AlbumViewController
         for imageID in imageIDs {
             guard let image = (images.fetchedObjects ?? []).first(where: {$0.pwgID == imageID})
             else { continue }
-            if (image.albums ?? Set<Album>()).filter({$0.pwgID > 0}).count == 1 {
+            if image.albumsOfCurrentUser.filter({$0.pwgID > 0}).count == 1 {
                 toDelete.insert(image)
             } else {
                 toRemove.insert(image)
@@ -109,7 +109,7 @@ extension AlbumViewController
                         msgHUD = toDelete.isEmpty
                         ? String(localized: "removeSeveralImagesHUD_removing", comment: "Removing Photos/Videos…")
                         : String(localized: "deleteSeveralImagesHUD_deleting", comment: "Deleting Photos/Videos…")
-                        navigationController?.showHUD(withTitle: msgHUD, inMode: ServerVars.shared.usesSetCategory ? .indeterminate : .determinate)
+                        navigationController?.showHUD(withTitle: msgHUD, inMode: userData.canSetCategory ? .indeterminate : .determinate)
                     } else if toRemove.isEmpty {
                         // Delete a single image
                         if let imageData = toDelete.first, imageData.isVideo {
@@ -129,7 +129,7 @@ extension AlbumViewController
                     }
 
                     // Start removing images
-                    if ServerVars.shared.usesSetCategory {
+                    if userData.canSetCategory {
                         self.dissociateImages(toRemove, andThenDelete: toDelete)
                     } else {
                         self.removeImages(toRemove, andThenDelete: toDelete, total: Float(totalNberToDelete))
@@ -154,44 +154,32 @@ extension AlbumViewController
         }
     }
 
-    /// For calling Piwigo server in version 2.10 to 13.x
+    /// For calling Piwigo server in version 2.10 to 13.x, or on behalf of a Community user
     @MainActor
     func removeImages(_ toRemove: Set<Image>, andThenDelete toDelete: Set<Image>, total: Float) {
         var imagesToRemove = toRemove
-        guard let imageData = imagesToRemove.first,
-              let albums = imageData.albums
+        guard let imageData = imagesToRemove.first
         else {
             // Continue with deletion if needed
             self.deleteImages(toDelete)
             return
         }
 
-        // Update image category list
-        var categoryIds = albums.compactMap({$0.pwgID})
-        categoryIds.removeAll(where: {$0 == albumData.pwgID})
-
-        // Prepare parameters for removing the images/videos from the category
-        let newImageCategories = categoryIds.map({"\($0)"}).joined(separator: ";")
-        let paramsDict = unsafe [
-            "image_id": String(format: "%d", imageData.pwgID),
-            "categories": newImageCategories,
-            "multiple_value_mode": "replace"
-        ]
-
         // Send requests to Piwigo server
+        let imageID = imageData.pwgID
+        let albumID = albumData.pwgID
         Task {
             do throws(PwgKitError) {
                 // Check session
                 try await LoginUtilities().checkSessionOfCurrentUser()
                 
-                // Set image properties
-                try await JSONManager.shared.setInfos(with: paramsDict)
+                // Dissociate image
+                try await JSONManager.shared.dissociateImage(withID: imageID, fromAlbumWithID: albumID)
                 
                 // Update cache and proceed with next image
                 await MainActor.run { [self] in
                     // Remove image from source album in cache
-                    if let albums = imageData.albums,
-                       let album = albums.first(where: { $0.pwgID == categoryId }) {
+                    if let album = imageData.albumsOfCurrentUser.first(where: { $0.pwgID == categoryId }) {
                         imageData.removeFromAlbums(album)
                         
                         // Update albums
@@ -217,7 +205,7 @@ extension AlbumViewController
         }
     }
     
-    /// For calling Piwigo server in version 2.10 to 13.x
+    /// For calling Piwigo server in version 2.10 to 13.x, or on behalf of a Community user
     @MainActor
     private func removeImages(_ toRemove: Set<Image>, andThenDelete toDelete: Set<Image>,
                               total: Float, error: PwgKitError) {
@@ -257,7 +245,7 @@ extension AlbumViewController
         }
     }
 
-    /// For calling Piwigo server in version +14.0
+    /// For calling Piwigo server in version +14.0 on behalf of an administrator
     @MainActor
     private func dissociateImages(_ toRemove: Set<Image>, andThenDelete toDelete: Set<Image>) {
         // Send requests to Piwigo server

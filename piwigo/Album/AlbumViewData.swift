@@ -58,13 +58,12 @@ final class AlbumViewData: NSObject
     
 
     // MARK: - Images
-    private lazy var imagePredicate: NSPredicate = {
+    private func imagePredicate(forAlbumWithID catID: Int32) -> NSPredicate {
         var andPredicates = [NSPredicate]()
         andPredicates.append(NSPredicate(format: "server.path == %@", ServerVars.shared.serverPath))
-        andPredicates.append(NSPredicate(format: "ANY albums.pwgID == $catID"))
-        andPredicates.append(NSPredicate(format: "ANY albums.user.username == %@", ServerVars.shared.username))
+        andPredicates.append(ImageProvider().albumPredicate(forAlbumWithID: catID))
         return NSCompoundPredicate(andPredicateWithSubpredicates: andPredicates)
-    }()
+    }
 
     // The image sort type depends on the nature of the album and then on user settings
     private func getSortKeys(for sortOption: pwgImageSort) -> String {
@@ -197,7 +196,7 @@ final class AlbumViewData: NSObject
     
     private lazy var fetchImagesRequest: NSFetchRequest = {
         let fetchRequest = Image.fetchRequest()
-        fetchRequest.predicate = imagePredicate.withSubstitutionVariables(["catID" : albumData.pwgID])
+        fetchRequest.predicate = imagePredicate(forAlbumWithID: albumData.pwgID)
         fetchRequest.returnsObjectsAsFaults = false
         fetchRequest.shouldRefreshRefetchedObjects = true
         fetchRequest.fetchBatchSize = 20
@@ -268,7 +267,7 @@ final class AlbumViewData: NSObject
         /// - display searched images
         /// Sort and section keys are unchanged.
         fetchAlbumsRequest.predicate = albumPredicate.withSubstitutionVariables(["catID" : catID])
-        fetchImagesRequest.predicate = imagePredicate.withSubstitutionVariables(["catID" : catID])
+        fetchImagesRequest.predicate = imagePredicate(forAlbumWithID: catID)
     }
     
     func images(sortedBy sort: pwgImageSort = AlbumVars.shared.defaultSort,

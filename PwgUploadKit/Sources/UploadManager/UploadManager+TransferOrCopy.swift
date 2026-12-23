@@ -220,8 +220,8 @@ extension UploadManager {
         let imageData = try await JSONManager.shared.getInfos(forID: imageID)
         
         // Should we associate the image to the album?
-        var categoryIds = Set( (imageData.categories ?? []).compactMap({ $0.id }) )
-        let (inserted, _) = categoryIds.insert(properties.category)
+        let categoryIds = Set( (imageData.categories ?? []).compactMap({ $0.id }) )
+        let shouldAssociate = categoryIds.contains(properties.category) == false
         
         // Update UploadQueue cell and button shown in root album (or default album)
         await MainActor.run {
@@ -231,22 +231,16 @@ extension UploadManager {
         }
         
         // Associate the image to the album if needed
-        if inserted {
-            // Append selected category ID to image category list
-            if ServerVars.shared.usesSetCategory {
-                // Associate images (since Piwigo 14)
+        if shouldAssociate {
+            let userData = try UserProvider().getPropertiesOfUser(withURIstr: properties.userURIstr,
+                                                                  inContext: DataController.shared.newTaskContext())
+            if userData.canSetCategory {
+                // Associate image on behalf of an administrator (since Piwigo 14)
                 try await JSONManager.shared.setCategory(properties.category, forImageIDs: [imageID], withAction: .associate)
             }
             else {
-                // Associate image "manually" (before Piwigo 14)
-                // Prepare parameters for copying the image/video to the selected category
-                let newImageCategories = categoryIds.compactMap({ String($0) }).joined(separator: ";")
-                let paramsDict: [String : Any] = ["image_id"            : imageID,
-                                                  "categories"          : newImageCategories,
-                                                  "multiple_value_mode" : "replace"]
-                
-                // Copy image
-                try await JSONManager.shared.setInfos(with: paramsDict)
+                // Associate image before Piwigo 14 or on behalf of a Community user
+                try await JSONManager.shared.associateImage(withID: imageID, toAlbumWithID: properties.category)
             }
             
             // Retrieve image data from server and update cache

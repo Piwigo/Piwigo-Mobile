@@ -377,6 +377,16 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
     }
     
     
+    // MARK: - Albums
+    /// Albums of the current user account containing this image, smart albums included.
+    /// The property 'albums' also contains the copies of these albums kept for the other accounts.
+    public var albumsOfCurrentUser: Set<Album> {
+        let serverPath = ServerVars.shared.serverPath
+        let username = ServerVars.shared.username
+        return (albums ?? []).filter({ $0.user?.username == username && $0.user?.server?.path == serverPath })
+    }
+    
+    
     // MARK: - Thumbnail URLs
     public func url(for size: pwgImageSize) -> URL? {
         switch size {
