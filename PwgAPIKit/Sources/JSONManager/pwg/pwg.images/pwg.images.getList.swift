@@ -12,18 +12,41 @@ import PwgKit
 /// Available since Piwigo 17.0.0RC1
 public let pwgImagesGetList = "pwg.images.getList"
 
-/// Default maximum number of images per request, see $conf['ws_max_images_per_page']
-public let pwgImagesGetListMaxCount = 500
-
-/// Fields to be returned by the server, i.e. those of pwg.images.getInfo stored in ImageGetInfo.
-/// The server returns neither the details nor the tags by default, and ignores the fields it does not know:
+/// Lists of properties which can be requested with pwg.images.getList
+/// The server always returns the ID of the images and ignores the properties it does not know:
 /// 'added_by', 'level' and 'md5sum' are not returned by Piwigo 17.0.0RC1.
-let pwgImagesGetListDisplay = [
-    "id", "width", "height", "hit", "file", "name", "comment", "comment_raw",
-    "date_creation", "date_available", "author", "filesize", "rating_score",
-    "latitude", "longitude", "added_by", "level", "md5sum",
-    "page_url", "element_url", "download_url", "derivatives", "categories", "tags"
-].joined(separator: ",")
+public enum pwgImagesGetListContent: Sendable {
+    /// Properties not returned by pwg.categories.getImages, and the albums of the images,
+    /// for the images in cache whose details are unknown
+    case details
+    /// All the properties returned by pwg.images.getInfo and stored in ImageGetInfo,
+    /// for refreshing the images in cache
+    case all
+    
+    /// Names of the properties requested from the server
+    var properties: [String] {
+        let details = ["added_by", "comment_raw", "author", "level", "tags", "rating_score",
+                       "filesize", "md5sum", "categories", "latitude", "longitude"]
+        switch self {
+        case .details:
+            return details
+        case .all:
+            return details + ["name", "comment", "hit", "file", "date_available", "date_creation",
+                              "width", "height", "page_url", "element_url", "download_url", "derivatives"]
+        }
+    }
+    
+    /// Maximum number of images per request
+    /// Must not exceed the limit of the server, 500 by default (see $conf['ws_max_images_per_page']).
+    public var maxNberOfImages: Int {
+        switch self {
+        case .details:
+            return 500      // To be defined from tests
+        case .all:
+            return 500      // To be defined from tests
+        }
+    }
+}
 
 // MARK: Piwigo JSON Structures
 public struct ImagesGetListJSON: Decodable, Sendable {
@@ -54,16 +77,9 @@ public struct ImagesGetListJSON: Decodable, Sendable {
         {
             // Images data
             let resultContainer = try rootContainer.nestedContainer(keyedBy: ResultCodingKeys.self, forKey: .result)
-            let images = try resultContainer.decode([ImageGetInfo].self, forKey: .images)
-            
-            // Adopt default values when data are not provided
-            data = images.map { image in
-                var fixedImage = image
-                fixedImage.fixingUnknowns()
-                /// An unknown privacy level must not be replaced with "everybody"
-                fixedImage.privacyLevel = image.privacyLevel
-                return fixedImage
-            }
+            /// Properties are nil when they were not requested, are unknown to the server or have no value.
+            /// They are not replaced with default values, which would be mistaken for data of the server.
+            data = try resultContainer.decode([ImageGetInfo].self, forKey: .images)
         }
         else if status == "fail"
         {

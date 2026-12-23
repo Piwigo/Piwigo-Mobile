@@ -35,7 +35,7 @@ public struct ImageGetInfo: Decodable, Sendable
     public var fileSize: Int64?                 //I// 3025
     public var md5checksum: String?             //I// "2141e377254a429be151900e4bedb520"
     public var categories: [CategoryGetInfo]?   //I// Defined in Album
-    public let derivatives: Derivatives         //C+I// See below
+    public let derivatives: Derivatives?        //C+I// See below, nil if not requested with pwg.images.getList
     
     public var latitude: StringOrDouble?        //I// "0.000000"
     public var longitude: StringOrDouble?       //I// "0.000000"

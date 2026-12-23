@@ -28,7 +28,8 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
     
     /**
      Updates an Image instance with the values from a ImageGetInfo struct.
-     NB: A single tag is returned by pwg.categories.getImages!
+     NB: The methods returning the images of an album, of a tag, etc. provide neither the raw description
+     nor all the tags, e.g. pwg.tags.getImages only returns the requested tags. Those in cache are then kept.
      */
     public func update(with imageData: ImageGetInfo, sort: pwgImageSort, rank: Int64,
                        user: User, albums: Set<Album>) throws {
@@ -69,10 +70,6 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         if commentStr != newCommentStr {
             commentStr = newCommentStr
         }
-        let newCommentRaw = imageData.commentRaw?.utf8mb4Encoded ?? ""
-        if commentRaw != newCommentRaw {
-            commentRaw = newCommentRaw
-        }
         let newComment = newCommentStr.attributedPlain
         if comment != newComment {
             comment = newComment
@@ -95,35 +92,11 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             visits = newVisits
         }
         
-        // Image rating score (returned by pwg.images.getInfo)
-        // Should not be NaN because it can be used as a sorting criterion
-        let newScore = Float(imageData.ratingScore ?? "") ?? -1.0
-        if newScore != -1.0, ratingScore != newScore {
-            ratingScore = newScore
-        }
+        // Raw description, rating score, file size, MD5 checksum, owner, author, privacy level, location and tags
+        /// Only pwg.images.getInfo and pwg.images.getList return the file size.
+        updateProperties(with: imageData, isDetailed: (imageData.fileSize ?? 0) != 0, user: user)
         
-        // Image file size, name and MD5 checksum
-        let newSize = 1024 * (imageData.fileSize ?? Int64.zero)
-        if newSize != Int64.zero {
-            // Remember when pwg.images.getInfos was called
-            dateGetInfos = Date.timeIntervalSinceReferenceDate
-            // Check if the value has changed
-            if fileSize != newSize {
-                fileSize = newSize
-            }
-        }
-        
-        let newMD5 = imageData.md5checksum ?? ""
-        if newMD5.isEmpty == false, md5sum != newMD5 {
-            /// A checksum not known yet does not tell that the image changed: the files downloaded
-            /// before the first pwg.images.getInfo, e.g. the file shown by the page, must be kept.
-            let hadChecksum = md5sum.isEmpty == false
-            md5sum = newMD5
-            // Delete cache files to force a reload
-            if hadChecksum {
-                self.deleteCachedFiles()
-            }
-        }
+        // Image file name
         let newFile = imageData.fileName?.utf8mb4Encoded ?? ""
         if newFile.isEmpty == false {
             if fileName != newFile {
@@ -151,12 +124,6 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             }
         }
         
-        // Remembers who added the image
-        if let newAddedBy = imageData.addedBy?.int16Value, newAddedBy != 0,
-            addedBy != newAddedBy {
-            addedBy = newAddedBy
-        }
-        
         // Update date only if new date is after 00:00:00 UTC on 8 January 1900
         if let newPostedInterval = DateUtilities.timeInterval(from: imageData.datePosted) {
             if newPostedInterval != datePosted {
@@ -173,38 +140,6 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         } else {
             dateCreated = DateUtilities.unknownDateInterval
             Image.logger.notice("Could not update dateCreated attribute of Image \(newPwgID) from '\(imageData.dateCreated ?? "nil")'")
-        }
-        
-        // Author
-        if let newAuthor = imageData.author {
-            let newAuthorUTF8 = newAuthor.utf8mb4Encoded
-            if author != newAuthorUTF8 {
-                author = newAuthorUTF8
-            }
-        }
-        
-        // Privacy level
-        let level = imageData.privacyLevel?.int16Value ?? pwgPrivacy.unknown.rawValue
-        let newPrivacy = (pwgPrivacy(rawValue: level) ?? .unknown).rawValue
-        if newPrivacy != -1, privacyLevel != newPrivacy {
-            privacyLevel = newPrivacy
-        }
-        
-        // Add tags (Attention: pwg.categories.getImages returns only one tag)
-        if imageData.title != nil {
-            if let tags = imageData.tags, let serverTags = user.server?.tags {
-                let tagIds = tags.compactMap { $0.id?.int32Value }
-                let imageTags = serverTags.filter({ tag in
-                    tagIds.contains(where: { $0 == tag.pwgID }) == true
-                })
-                let oldTags = self.tags?.compactMap{ $0.objectID }
-                let newTags = imageTags.map { $0.objectID }
-                if oldTags != newTags {
-                    self.tags = imageTags
-                }
-            } else if self.tags?.isEmpty == false {
-                self.tags = Set<Tag>()
-            }
         }
         
         // Full resolution image
@@ -224,7 +159,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         }
         
         // Derivatives
-        let squareRes = imageData.derivatives.squareImage
+        let squareRes = imageData.derivatives?.squareImage
         let squareUrl = ImageGetInfo.encodedImageURL(squareRes?.url ?? "")
         let newSquare = Resolution(imageWidth: squareRes?.width?.intValue ?? 1,
                                    imageHeight: squareRes?.height?.intValue ?? 1,
@@ -233,7 +168,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             sizes.square = newSquare
         }
         
-        let thumbRes = imageData.derivatives.thumbImage
+        let thumbRes = imageData.derivatives?.thumbImage
         let thumbUrl = ImageGetInfo.encodedImageURL(thumbRes?.url ?? "")
         let newThumb = Resolution(imageWidth: thumbRes?.width?.intValue ?? 1,
                                   imageHeight: thumbRes?.height?.intValue ?? 1,
@@ -242,7 +177,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             sizes.thumb = newThumb
         }
         
-        let mediumRes = imageData.derivatives.mediumImage
+        let mediumRes = imageData.derivatives?.mediumImage
         let mediumUrl = ImageGetInfo.encodedImageURL(mediumRes?.url ?? "")
         let newMedium = Resolution(imageWidth: mediumRes?.width?.intValue ?? 1,
                                    imageHeight: mediumRes?.height?.intValue ?? 1,
@@ -251,7 +186,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             sizes.medium = newMedium
         }
         
-        let smallRes = imageData.derivatives.smallImage
+        let smallRes = imageData.derivatives?.smallImage
         let smallUrl = ImageGetInfo.encodedImageURL(smallRes?.url ?? "")
         let newSmall = Resolution(imageWidth: smallRes?.width?.intValue ?? 1,
                                   imageHeight: smallRes?.height?.intValue ?? 1,
@@ -260,7 +195,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             sizes.small = newSmall
         }
         
-        let xsmallRes = imageData.derivatives.xSmallImage
+        let xsmallRes = imageData.derivatives?.xSmallImage
         let xsmallUrl = ImageGetInfo.encodedImageURL(xsmallRes?.url ?? "")
         let newXsmall = Resolution(imageWidth: xsmallRes?.width?.intValue ?? 1,
                                    imageHeight: xsmallRes?.height?.intValue ?? 1,
@@ -269,7 +204,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             sizes.xsmall = newXsmall
         }
         
-        let xxsmallRes = imageData.derivatives.xxSmallImage
+        let xxsmallRes = imageData.derivatives?.xxSmallImage
         let xxsmallUrl = ImageGetInfo.encodedImageURL(xxsmallRes?.url ?? "")
         let newXxsmall = Resolution(imageWidth: xxsmallRes?.width?.intValue ?? 1,
                                     imageHeight: xxsmallRes?.height?.intValue ?? 1,
@@ -278,7 +213,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             sizes.xxsmall = newXxsmall
         }
         
-        let largeRes = imageData.derivatives.largeImage
+        let largeRes = imageData.derivatives?.largeImage
         let largeUrl = ImageGetInfo.encodedImageURL(largeRes?.url ?? "")
         let newLarge = Resolution(imageWidth: largeRes?.width?.intValue ?? 1,
                                   imageHeight: largeRes?.height?.intValue ?? 1,
@@ -287,7 +222,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             sizes.large = newLarge
         }
         
-        let xlargeRes = imageData.derivatives.xLargeImage
+        let xlargeRes = imageData.derivatives?.xLargeImage
         let xlargeUrl = ImageGetInfo.encodedImageURL(xlargeRes?.url ?? "")
         let newXlarge = Resolution(imageWidth: xlargeRes?.width?.intValue ?? 1,
                                    imageHeight: xlargeRes?.height?.intValue ?? 1,
@@ -296,7 +231,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             sizes.xlarge = newXlarge
         }
         
-        let xxlargeRes = imageData.derivatives.xxLargeImage
+        let xxlargeRes = imageData.derivatives?.xxLargeImage
         let xxlargeUrl = ImageGetInfo.encodedImageURL(xxlargeRes?.url ?? "")
         let newXxlarge = Resolution(imageWidth: xxlargeRes?.width?.intValue ?? 1,
                                     imageHeight: xxlargeRes?.height?.intValue ?? 1,
@@ -305,7 +240,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             sizes.xxlarge = newXxlarge
         }
         
-        let xxxlargeRes = imageData.derivatives.xxxLargeImage
+        let xxxlargeRes = imageData.derivatives?.xxxLargeImage
         let xxxlargeUrl = ImageGetInfo.encodedImageURL(xxxlargeRes?.url ?? "")
         let newXxxlarge = Resolution(imageWidth: xxxlargeRes?.width?.intValue ?? 1,
                                      imageHeight: xxxlargeRes?.height?.intValue ?? 1,
@@ -314,27 +249,13 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             sizes.xxxlarge = newXxxlarge
         }
         
-        let xxxxlargeRes = imageData.derivatives.xxxxLargeImage
+        let xxxxlargeRes = imageData.derivatives?.xxxxLargeImage
         let xxxxlargeUrl = ImageGetInfo.encodedImageURL(xxxxlargeRes?.url ?? "")
         let newXxxxlarge = Resolution(imageWidth: xxxxlargeRes?.width?.intValue ?? 1,
                                       imageHeight: xxxxlargeRes?.height?.intValue ?? 1,
                                       imageURL: NSURL(string: xxxxlargeUrl?.absoluteString ?? ""))
         if sizes.xxxxlarge == nil || sizes.xxxxlarge?.isEqual(newXxxxlarge) == false {
             sizes.xxxxlarge = newXxxxlarge
-        }
-        
-        // Location
-        /// Only pwg.images.getInfo returns the file size and the location: data returned by
-        /// other methods keeps the cached location, data returned by pwg.images.getInfo
-        /// without location means that the location was removed on the server.
-        let isDetailed = (imageData.fileSize ?? 0) != 0
-        let latitude = imageData.latitude?.doubleValue ?? 0.0
-        if latitude != 0 || isDetailed, self.latitude != latitude {
-            self.latitude = latitude
-        }
-        let longitude = imageData.longitude?.doubleValue ?? 0.0
-        if longitude != 0 || isDetailed, self.longitude != longitude {
-            self.longitude = longitude
         }
         
         // Download URL not nil and modified?
@@ -358,6 +279,113 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
             break
         }
         
+        // Current user and albums
+        link(to: user, albums: albums)
+    }
+    
+    /**
+     Updates the details of an image already in cache with the properties returned by pwg.images.getList
+     when requesting pwgImagesGetListContent.details, i.e. those not returned by pwg.categories.getImages.
+     The other properties (title, dates, URLs, etc.) were not requested and are therefore not modified.
+     */
+    func updateDetails(with imageData: ImageGetInfo, user: User, albums: Set<Album>) {
+        // Raw description, rating score, file size, MD5 checksum, owner, author, privacy level, location and tags
+        updateProperties(with: imageData, isDetailed: true, user: user)
+        
+        // Current user and albums
+        link(to: user, albums: albums)
+    }
+    
+    /// Updates the properties which are only returned by pwg.images.getInfo and pwg.images.getList
+    /// and which are left untouched when they are not provided.
+    /// - Parameter isDetailed: true if the data was returned by one of these methods. A missing description
+    /// or location was then removed on the server, and the tags are all those of the image.
+    private func updateProperties(with imageData: ImageGetInfo, isDetailed: Bool, user: User) {
+        // Raw description
+        if imageData.commentRaw?.isEmpty == false || isDetailed {
+            let newCommentRaw = imageData.commentRaw?.utf8mb4Encoded ?? ""
+            if commentRaw != newCommentRaw {
+                commentRaw = newCommentRaw
+            }
+        }
+        
+        // Image rating score (returned by pwg.images.getInfo)
+        // Should not be NaN because it can be used as a sorting criterion
+        let newScore = Float(imageData.ratingScore ?? "") ?? -1.0
+        if newScore != -1.0, ratingScore != newScore {
+            ratingScore = newScore
+        }
+        
+        // Image file size and MD5 checksum
+        let newSize = 1024 * (imageData.fileSize ?? Int64.zero)
+        if newSize != Int64.zero {
+            // Remember when pwg.images.getInfos was called
+            dateGetInfos = Date.timeIntervalSinceReferenceDate
+            // Check if the value has changed
+            if fileSize != newSize {
+                fileSize = newSize
+            }
+        }
+        
+        let newMD5 = imageData.md5checksum ?? ""
+        if newMD5.isEmpty == false, md5sum != newMD5 {
+            /// A checksum not known yet does not tell that the image changed: the files downloaded
+            /// before the first pwg.images.getInfo, e.g. the file shown by the page, must be kept.
+            let hadChecksum = md5sum.isEmpty == false
+            md5sum = newMD5
+            // Delete cache files to force a reload
+            if hadChecksum {
+                self.deleteCachedFiles()
+            }
+        }
+        
+        // Remembers who added the image
+        if let newAddedBy = imageData.addedBy?.int16Value, newAddedBy != 0,
+            addedBy != newAddedBy {
+            addedBy = newAddedBy
+        }
+        
+        // Author
+        if let newAuthor = imageData.author {
+            let newAuthorUTF8 = newAuthor.utf8mb4Encoded
+            if author != newAuthorUTF8 {
+                author = newAuthorUTF8
+            }
+        }
+        
+        // Privacy level
+        let level = imageData.privacyLevel?.int16Value ?? pwgPrivacy.unknown.rawValue
+        let newPrivacy = (pwgPrivacy(rawValue: level) ?? .unknown).rawValue
+        if newPrivacy != -1, privacyLevel != newPrivacy {
+            privacyLevel = newPrivacy
+        }
+        
+        // Location
+        let latitude = imageData.latitude?.doubleValue ?? 0.0
+        if latitude != 0 || isDetailed, self.latitude != latitude {
+            self.latitude = latitude
+        }
+        let longitude = imageData.longitude?.doubleValue ?? 0.0
+        if longitude != 0 || isDetailed, self.longitude != longitude {
+            self.longitude = longitude
+        }
+        
+        // Tags
+        /// The tags which are not returned with detailed data are unknown, not removed.
+        if let tagsData = imageData.tags {
+            let tagIDs = Set(tagsData.compactMap({ $0.id?.int32Value }))
+            var newTags = (user.server?.tags ?? []).filter({ tagIDs.contains($0.pwgID) })
+            if isDetailed == false {
+                newTags.formUnion(tags ?? [])
+            }
+            if (tags ?? []) != newTags {
+                tags = newTags
+            }
+        }
+    }
+    
+    /// Makes the image accessible to the user and adds it to the given albums
+    private func link(to user: User, albums: Set<Album>) {
         // This image of the current server is accessible to the user
         if server == nil {
             server = user.server

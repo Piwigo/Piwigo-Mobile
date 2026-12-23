@@ -206,6 +206,71 @@ public final class ImageProvider: @unchecked Sendable {
         return try await importImages(imageArray, inAlbumWithID: nil, sort: .idAscending, fromRank: Int64.min)
     }
 
+    /**
+     Updates the details of images already in cache, with the data returned by pwg.images.getList when
+     requesting pwgImagesGetListContent.details. The properties which are not requested (title, dates,
+     URLs, etc.) are not modified, whereas importImages() would erase them. The images which are not
+     in cache are ignored because their title, dates and URLs are unknown.
+     Returns the number of images found in cache.
+     */
+    @discardableResult
+    public func importDetails(_ imageArray: [ImageGetInfo]) async throws(PwgKitError) -> Int {
+        var nberOfImages = 0
+        for batchStart in stride(from: 0, to: imageArray.count, by: batchSize) {
+            // Stop between two batches when the task is cancelled, the next run resumes with the remaining images
+            if Task.isCancelled { break }
+            
+            let batch = Array(imageArray[batchStart..<min(batchStart + batchSize, imageArray.count)])
+            let bckgContext = DataController.shared.newTaskContext(autoMergingChanges: false)
+            do {
+                nberOfImages += try await bckgContext.perform { () throws -> Int in
+                    let count = try Self.updateDetails(batch, inContext: bckgContext)
+                    bckgContext.saveIfNeeded()
+                    bckgContext.reset()
+                    return count
+                }
+            }
+            catch let error as PwgKitError { throw error }
+            catch let error as NSError { throw PwgKitError.CoreDataError(innerError: error) }
+            catch let error { throw PwgKitError.otherError(innerError: error) }
+            
+            // Save cached data in the main thread
+            Task { @MainActor in
+                DataController.shared.mainContext.saveIfNeeded()
+            }
+        }
+        return nberOfImages
+    }
+    
+    /// Updates the details of the images found in cache without saving the context.
+    /// Must be called on the queue of the context.
+    static func updateDetails(_ imagesBatch: [ImageGetInfo], inContext taskContext: NSManagedObjectContext) throws -> Int {
+        // Get current user object and albums of the user by ID
+        let user = try UserProvider().getCurrentUser(inContext: taskContext)
+        let albumsByID = Dictionary((user.albums ?? []).map({ ($0.pwgID, $0) }),
+                                    uniquingKeysWith: { first, _ in first })
+        
+        // Import tags which are not yet in cache, with the same context so that they are seen below
+        _ = try TagProvider().importOneBatch(imagesBatch.flatMap({ $0.tags ?? [] }), tagIDs: Set<Int32>(),
+                                             inContext: taskContext)
+        
+        // Retrieve images in cache
+        let fetchRequest = ImageProvider().fetchRequestOfImage(inContext: taskContext,
+                                                               withIds: Set(imagesBatch.compactMap({ $0.id })))
+        let imagesByID = Dictionary(try taskContext.fetch(fetchRequest).map({ ($0.pwgID, $0) }),
+                                    uniquingKeysWith: { first, _ in first })
+        
+        // Update images
+        var nberOfImages = 0
+        for imageData in imagesBatch {
+            guard let ID = imageData.id, let image = imagesByID[ID] else { continue }
+            let albums = Set((imageData.categories ?? []).compactMap({ $0.id }).compactMap({ albumsByID[$0] }))
+            image.updateDetails(with: imageData, user: user, albums: albums)
+            nberOfImages += 1
+        }
+        return nberOfImages
+    }
+
     /// Returns the number of images which were not in cache
     private func importImages(_ imageArray: [ImageGetInfo], inAlbumWithID albumId: Int32?,
                               sort: pwgImageSort, fromRank rank: Int64) async throws(PwgKitError) -> Int {

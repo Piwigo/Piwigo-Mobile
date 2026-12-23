@@ -288,7 +288,7 @@ final class PwgAPITesting: XCTestCase {
         XCTAssertEqual(result.data.first?.datePosted, "2018-08-23 19:01:39")
         XCTAssertEqual(result.data.first?.downloadUrl, "https:/action.php?id=62417&part=e&download")
         XCTAssertEqual(result.data.first?.categories?.first?.id, 2)
-        XCTAssertEqual(result.data.last?.derivatives.largeImage?.height?.intValue, 756)
+        XCTAssertEqual(result.data.last?.derivatives?.largeImage?.height?.intValue, 756)
     }
     
     // MARK: - pwg.images…
@@ -329,7 +329,7 @@ final class PwgAPITesting: XCTestCase {
         
         XCTAssertEqual(result.status, "ok")
         XCTAssertEqual(result.data.md5checksum, "3175a7347fd5d6348935ec955f52a9e3")
-        XCTAssertEqual(result.data.derivatives.largeImage?.height?.intValue, 756)
+        XCTAssertEqual(result.data.derivatives?.largeImage?.height?.intValue, 756)
         XCTAssertEqual(result.data.commentRaw, "<!DOCTYPE html><html lang=\"fr\"><head>    <meta charset=\"UTF-8\">    <title>Exemple avec police</title>    <style>        p {            font-family: 'Comic Sans MS', cursive;            font-size: 18px;            color: #0000FF;        }    </style></head><body>    <p>Great view from Pic du Midi! Visit Piwigo.org</p></body></html>")
         XCTAssertEqual(result.data.pageUrl, "https://.../picture.php?/2")
     }
@@ -363,26 +363,55 @@ final class PwgAPITesting: XCTestCase {
         XCTAssertEqual(image.latitude?.doubleValue, 42.936681)
         XCTAssertEqual(image.categories?.compactMap(\.id), [2, 15])
         XCTAssertEqual(image.tags?.compactMap({ $0.id?.int32Value }), [438, 12])
-        XCTAssertEqual(image.derivatives.largeImage?.height?.intValue, 756)
+        XCTAssertEqual(image.derivatives?.largeImage?.height?.intValue, 756)
         XCTAssertEqual(image.pageUrl, "https://.../picture.php?/12")
         
-        /// Default values replace the unknown ones
+        /// Properties without value are not replaced with default ones
         let image2 = result.data[1]
-        XCTAssertEqual(image2.comment, "")
-        XCTAssertEqual(image2.dateCreated, "1900-01-01 00:00:00")
-        XCTAssertEqual(image2.latitude?.doubleValue, 0.0)
+        XCTAssertNil(image2.comment)
+        XCTAssertNil(image2.dateCreated)
+        XCTAssertNil(image2.latitude)
         XCTAssertEqual(image2.privacyLevel?.int16Value, 0)
         XCTAssertEqual(image2.tags?.isEmpty, true)
     }
     
-    /// Piwigo 17.0.0RC1 ignores the fields 'added_by', 'level' and 'md5sum'
+    func testPwgImagesGetListDetailsDecoding() throws {
+        // Response of the server when requesting pwgImagesGetListContent.details
+        let json = #"""
+        {"stat":"ok","result":{"images":[{
+            "id":12,"comment_raw":"Great view!","author":"Eddy","filesize":1240,"rating_score":"4.50",
+            "latitude":"42.936681","longitude":"0.141467","added_by":1,"level":8,
+            "md5sum":"3175a7347fd5d6348935ec955f52a9e3",
+            "categories":[{"id":2,"url":"https://...","page_url":"https://..."}],
+            "tags":[{"id":438,"name":"archiving","url_name":"archiving","lastmodified":"2021-05-03 06:38:21",
+                     "url":"https://...","page_url":"https://..."}]
+        }]}}
+        """#
+        let result = try JSONDecoder().decode(ImagesGetListJSON.self, from: Data(json.utf8))
+        
+        let image = try XCTUnwrap(result.data.first)
+        XCTAssertEqual(image.id, 12)
+        XCTAssertEqual(image.commentRaw, "Great view!")
+        XCTAssertEqual(image.fileSize, 1240)
+        XCTAssertEqual(image.privacyLevel?.int16Value, 8)
+        XCTAssertEqual(image.categories?.compactMap(\.id), [2])
+        XCTAssertEqual(image.tags?.compactMap({ $0.id?.int32Value }), [438])
+        
+        /// Properties which were not requested remain unknown
+        XCTAssertNil(image.title)
+        XCTAssertNil(image.datePosted)
+        XCTAssertNil(image.fullResPath)
+        XCTAssertNil(image.derivatives)
+    }
+    
+    /// Piwigo 17.0.0RC1 ignores the properties 'added_by', 'level' and 'md5sum'
     func testPwgImagesGetListWithoutPrivacyLevel() throws {
-        let json = #"{"stat":"ok","result":{"images":[{"id":2,"filesize":980,"derivatives":{}}]}}"#
+        let json = #"{"stat":"ok","result":{"images":[{"id":2,"filesize":980}]}}"#
         let result = try JSONDecoder().decode(ImagesGetListJSON.self, from: Data(json.utf8))
         
         XCTAssertEqual(result.data.count, 1)
         XCTAssertNil(result.data[0].privacyLevel)
-        XCTAssertEqual(result.data[0].md5checksum, "")
+        XCTAssertNil(result.data[0].md5checksum)
     }
     
     func testPwgImagesGetListWithoutImages() throws {
@@ -752,7 +781,7 @@ final class PwgAPITesting: XCTestCase {
         XCTAssertEqual(result.paging?.perPage, 2)
         XCTAssertEqual(result.paging?.count, 40)
         XCTAssertEqual(result.data.first?.datePosted, "2018-08-23 19:28:43")
-        XCTAssertEqual(result.data.last?.derivatives.largeImage?.height?.intValue, 670)
+        XCTAssertEqual(result.data.last?.derivatives?.largeImage?.height?.intValue, 670)
     }
     
     func testPwgUsersFavoritesAddDecoding() {

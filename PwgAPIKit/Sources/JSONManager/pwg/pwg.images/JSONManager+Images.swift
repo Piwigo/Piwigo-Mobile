@@ -42,14 +42,14 @@ public extension JSONManager {
         return pwgData.data
     }
     
-    /// Returns the details of several images with a single request, in the order of the given IDs (since Piwigo 17).
+    /// Returns the properties of several images with a single request, in the order of the given IDs (since Piwigo 17).
     /// - The images which do not exist, are not visible to the user or belong to no album are left out
     ///   by the server without error: compare the returned IDs with the requested ones.
-    /// - The server returns error 1003 when more than pwgImagesGetListMaxCount images are requested
-    ///   (default limit of the server) and error 501 when it does not provide the method.
+    /// - The server returns error 1003 when more images are requested than it accepts
+    ///   (see content.maxNberOfImages) and error 501 when it does not provide the method.
     /// - Background tasks pass allowsCostlyNetworkAccess false so that expensive and constrained networks are not used.
     @concurrent
-    func getInfos(forIDs imageIds: [Int64],
+    func getInfos(forIDs imageIds: [Int64], content: pwgImagesGetListContent,
                   allowsCostlyNetworkAccess: Bool = true) async throws(PwgKitError) -> [ImageGetInfo] {
         // The server returns an error when the list is empty
         if imageIds.isEmpty { return [] }
@@ -57,7 +57,7 @@ public extension JSONManager {
         // Prepare parameters
         /// The IDs are sent in a single variable because PHP limits the number of variables (max_input_vars).
         let paramsDict: [String : Any] = ["image_id" : imageIds.map({ String($0) }).joined(separator: ","),
-                                          "display"  : pwgImagesGetListDisplay]
+                                          "display"  : content.properties.joined(separator: ",")]
 
         // Launch request
         let pwgData = try await postRequest(withMethod: pwgImagesGetList, paramDict: paramsDict,
