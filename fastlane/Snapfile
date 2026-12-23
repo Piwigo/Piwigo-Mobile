@@ -72,20 +72,20 @@ devices([
 
 # List of languages
 languages([
-"ar-SA",
-"zh-Hans",
-"zh-Hant",
-"cs",
-"da",
-"nl-NL",
-"fr-FR",
-"de-DE",
-"hu",
-"it",
-"id",
-"ja",
-"pl",
-"pt-BR",
+#"ar-SA",
+#"zh-Hans",
+#"zh-Hant",
+#"cs",
+#"da",
+#"nl-NL",
+#"fr-FR",
+#"de-DE",
+#"hu",
+#"it",
+#"id",
+#"ja",
+#"pl",
+#"pt-BR",
 "pt-PT",
 "ru",
 "es-ES",
@@ -105,7 +105,7 @@ output_directory("fastlane/screenshots")
 concurrent_simulators(false)
 localize_simulator(true)      # sets the simulator system language (e.g. localized date in iPad status bar)
 skip_open_summary(true)
-number_of_retries(0)
+number_of_retries(1)
 clear_previous_screenshots(false)
 
 # Add photos to the Photos app in the simulator
