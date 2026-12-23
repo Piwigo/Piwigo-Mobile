@@ -1,6 +1,4 @@
-• Megjeleníti a fényképek, videók és PDF-fájlok metaadatait, más alkalmazásokból is az új Metaadatok művelettel
-• Hozzáadja vagy módosítja a fényképek helyét, egyenként vagy többet egyszerre
-• Szinkronizálja a fényképek címét, szerzőjét, dátumát, leírását és címkéit a fájljaik metaadataival
-• Térképen jeleníti meg a fényképeket, hely szerint csoportosítva
-• Piwigo 13 vagy újabb szükséges
+• Támogatja az emojikat a címekben, leírásokban, címkékben és fájlnevekben Piwigo 17 vagy újabb verzióval
+• A fényképek információ gombja mögé gyűjti a térképet, a tulajdonságokat és a metaadatok szinkronizálását
+• Átméretezhetővé teszi a metaadatok paneljét iPaden, és javítja az összecsukható iPhone-okon
 • Hibajavítások és a felület fejlesztése

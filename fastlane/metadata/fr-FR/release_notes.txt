@@ -1,6 +1,4 @@
-• Présentation des métadonnées des photos, vidéos et fichiers PDF, également depuis d'autres apps avec la nouvelle action Métadonnées
-• Ajout ou ajustement de la position des photos, une par une ou plusieurs à la fois
-• Synchronisation du titre, de l'auteur, de la date, de la description et des tags des photos avec les métadonnées de leurs fichiers
-• Présentation des photos sur une carte, regroupées par lieu
-• Piwigo 13 ou ultérieur requis
+• Prise en charge des emojis dans les titres, descriptions, tags et noms de fichiers avec Piwigo 17 ou ultérieur
+• Regroupement de la carte, des propriétés et de Synchroniser les métadonnées derrière le bouton d'information des photos
+• Panneau des métadonnées redimensionnable sur iPad et amélioré sur les iPhone pliables
 • Correction de bogues et améliorations de l'interface

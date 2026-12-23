@@ -1,6 +1,4 @@
-• Viser metadata for fotos, videoer og PDF-filer, også fra andre apps med den nye handling Metadata
-• Tilføjer eller justerer placeringen af fotos, ét ad gangen eller flere på én gang
-• Synkroniserer titel, forfatter, dato, beskrivelse og tags for fotos med metadataene i deres filer
-• Viser fotos på et kort, grupperet efter sted
-• Kræver Piwigo 13 eller nyere
+• Understøtter emojis i titler, beskrivelser, tags og filnavne med Piwigo 17 eller nyere
+• Samler kortet, egenskaberne og Synkroniser metadata bag infoknappen for fotos
+• Gør det muligt at ændre størrelsen på metadatapanelet på iPad og forbedrer det på foldbare iPhones
 • Fejlrettelser og forbedringer af brugerfladen

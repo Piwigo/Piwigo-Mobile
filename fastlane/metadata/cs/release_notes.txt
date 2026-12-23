@@ -1,6 +1,4 @@
-• Zobrazuje metadata fotografií, videí a souborů PDF, nově i z jiných aplikací pomocí akce Metadata
-• Přidává nebo upravuje polohu fotografií, jednotlivě nebo hromadně
-• Synchronizuje název, autora, datum, popis a štítky fotografií s metadaty jejich souborů
-• Zobrazuje fotografie na mapě, seskupené podle místa
-• Vyžaduje Piwigo 13 nebo novější
+• Podporuje emoji v názvech, popisech, štítcích a názvech souborů s Piwigo 17 nebo novějším
+• Soustřeďuje mapu, vlastnosti a synchronizaci metadat pod informační tlačítko fotografií
+• Umožňuje měnit velikost panelu metadat na iPadu a vylepšuje ho na skládacích iPhonech
 • Opravuje chyby a vylepšuje rozhraní

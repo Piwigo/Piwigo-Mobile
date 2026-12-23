@@ -1,6 +1,4 @@
-• Toont de metadata van foto's, video's en pdf-bestanden, ook vanuit andere apps met de nieuwe actie Metadata
-• Voegt de locatie van foto's toe of past die aan, één voor één of meerdere tegelijk
-• Synchroniseert de titel, auteur, datum, beschrijving en tags van foto's met de metadata van hun bestanden
-• Toont de foto's op een kaart, gegroepeerd per plaats
-• Vereist Piwigo 13 of nieuwer
+• Ondersteunt emoji's in titels, beschrijvingen, tags en bestandsnamen met Piwigo 17 of nieuwer
+• Brengt de kaart, de eigenschappen en Metadata synchroniseren samen achter de infoknop van foto's
+• Maakt het metadatapaneel op iPad aanpasbaar in grootte en verbetert het op opvouwbare iPhones
 • Fouten verholpen en interface verbeterd

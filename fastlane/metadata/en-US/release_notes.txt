@@ -1,6 +1,4 @@
-• Presents the metadata of photos, videos and PDF files, also from other apps with the new Metadata action
-• Adds or adjusts the location of photos, one by one or several at once
-• Syncs the title, author, date, description and tags of photos with the metadata of their files
-• Presents the photos on a map, grouped by place
-• Requires Piwigo 13 or later
+• Supports emojis in titles, descriptions, tags and file names with Piwigo 17 or later
+• Gathers the map, the properties and Sync Metadata behind the info button of photos
+• Makes the metadata panel resizable on iPad and improves it on foldable iPhones
 • Fixes bugs and improves the interface

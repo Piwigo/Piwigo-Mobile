@@ -1,6 +1,4 @@
-• Zeigt die Metadaten von Fotos, Videos und PDF-Dateien, auch aus anderen Apps mit der neuen Aktion „Metadaten“
-• Fügt den Ort von Fotos hinzu oder passt ihn an, einzeln oder für mehrere auf einmal
-• Gleicht Titel, Autor, Datum, Beschreibung und Schlagwörter der Fotos mit den Metadaten ihrer Dateien ab
-• Zeigt die Fotos auf einer Karte, nach Ort gruppiert
-• Erfordert Piwigo 13 oder neuer
+• Unterstützt Emojis in Titeln, Beschreibungen, Schlagwörtern und Dateinamen mit Piwigo 17 oder neuer
+• Fasst die Karte, die Eigenschaften und „Metadaten synchronisieren“ hinter der Info-Taste der Fotos zusammen
+• Ermöglicht das Ändern der Größe des Metadatenbereichs auf dem iPad und verbessert ihn auf klappbaren iPhones
 • Fehlerbehebungen und Verbesserungen der Benutzeroberfläche

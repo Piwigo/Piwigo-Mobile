@@ -1,6 +1,4 @@
-• Mostra i metadati di foto, video e file PDF, anche da altre app con la nuova azione Metadati
-• Aggiunge o regola la posizione delle foto, una alla volta o più insieme
-• Sincronizza titolo, autore, data, descrizione e tag delle foto con i metadati dei loro file
-• Mostra le foto su una mappa, raggruppate per luogo
-• Richiede Piwigo 13 o successivo
+• Supporta le emoji in titoli, descrizioni, tag e nomi dei file con Piwigo 17 o successivo
+• Riunisce la mappa, le proprietà e Sincronizza metadati dietro il pulsante delle informazioni delle foto
+• Permette di ridimensionare il pannello dei metadati su iPad e lo migliora sugli iPhone pieghevoli
 • Correzioni di bug e miglioramenti dell'interfaccia

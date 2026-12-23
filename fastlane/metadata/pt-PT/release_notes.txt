@@ -1,6 +1,4 @@
-• Apresenta os metadados de fotografias, vídeos e ficheiros PDF, também a partir de outras apps com a nova ação Metadados
-• Adiciona ou ajusta a localização das fotografias, uma a uma ou várias de uma vez
-• Sincroniza o título, o autor, a data, a descrição e as etiquetas das fotografias com os metadados dos seus ficheiros
-• Apresenta as fotografias num mapa, agrupadas por local
-• Requer Piwigo 13 ou posterior
+• Suporta emojis em títulos, descrições, etiquetas e nomes de ficheiros com o Piwigo 17 ou posterior
+• Reúne o mapa, as propriedades e Sincronizar metadados no botão de informações das fotografias
+• Permite redimensionar o painel de metadados no iPad e melhora-o nos iPhones dobráveis
 • Corrige erros e melhora a interface

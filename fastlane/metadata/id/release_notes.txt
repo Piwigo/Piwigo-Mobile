@@ -1,6 +1,4 @@
-• Menampilkan metadata foto, video, dan file PDF, juga dari app lain dengan tindakan Metadata yang baru
-• Menambahkan atau menyesuaikan lokasi foto, satu per satu atau beberapa sekaligus
-• Menyinkronkan judul, penulis, tanggal, deskripsi, dan tag foto dengan metadata filenya
-• Menampilkan foto di peta, dikelompokkan menurut tempat
-• Memerlukan Piwigo 13 atau lebih baru
+• Mendukung emoji di judul, deskripsi, tag, dan nama file dengan Piwigo 17 atau lebih baru
+• Mengumpulkan peta, properti, dan Sinkronkan Metadata di balik tombol info foto
+• Memungkinkan pengubahan ukuran panel metadata di iPad dan menyempurnakannya di iPhone lipat
 • Perbaikan bug dan peningkatan antarmuka

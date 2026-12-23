@@ -1,6 +1,4 @@
-• Wyświetla metadane zdjęć, filmów i plików PDF, także z innych aplikacji za pomocą nowej czynności Metadane
-• Dodaje lub dostosowuje lokalizację zdjęć, pojedynczo lub kilku naraz
-• Synchronizuje tytuł, autora, datę, opis i tagi zdjęć z metadanymi ich plików
-• Wyświetla zdjęcia na mapie, pogrupowane według miejsca
-• Wymaga Piwigo 13 lub nowszego
+• Obsługuje emoji w tytułach, opisach, tagach i nazwach plików z Piwigo 17 lub nowszym
+• Gromadzi mapę, właściwości i synchronizację metadanych pod przyciskiem informacji zdjęć
+• Umożliwia zmianę rozmiaru panelu metadanych na iPadzie i ulepsza go na składanych iPhone'ach
 • Poprawki błędów i ulepszenia interfejsu
