@@ -314,8 +314,8 @@ extension UploadManager {
             uploadData.imageId     = imageId
             uploadData.imageTitle  = getInfos.title?.utf8mb4Encoded ?? ""
             uploadData.author      = getInfos.author?.utf8mb4Encoded ?? ""
-            if let privacyLevelStr = getInfos.privacyLevel {
-                uploadData.privacyLevel = pwgPrivacy(rawValue: Int16(privacyLevelStr) ?? pwgPrivacy.unknown.rawValue) ?? pwgPrivacy.unknown
+            if let privacyLevel = getInfos.privacyLevel {
+                uploadData.privacyLevel = pwgPrivacy(rawValue: privacyLevel.int16Value ?? pwgPrivacy.unknown.rawValue) ?? pwgPrivacy.unknown
             }
             uploadData.comment     = getInfos.comment?.utf8mb4Encoded ?? ""
             if let tags = getInfos.tags {

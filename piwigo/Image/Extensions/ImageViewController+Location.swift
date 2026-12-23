@@ -142,7 +142,7 @@ extension ImageViewController
                 let replacement = ImageFileReplacement(
                     imageID: imageID, albumID: albumID, fileURL: modifiedURL, fileName: info.fileName ?? fileName,
                     title: info.title ?? "", author: info.author ?? "", comment: info.commentRaw ?? info.comment ?? "",
-                    dateCreated: info.dateCreated ?? "", privacyLevel: info.privacyLevel ?? "0",
+                    dateCreated: info.dateCreated ?? "", privacyLevel: info.privacyLevel?.stringValue ?? "0",
                     tagIDs: (info.tags ?? []).compactMap { $0.id?.int64Value }.map(String.init).joined(separator: ","))
                 var uploadError: PwgKitError?
                 do throws(PwgKitError) {

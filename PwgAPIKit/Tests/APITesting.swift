@@ -334,6 +334,74 @@ final class PwgAPITesting: XCTestCase {
         XCTAssertEqual(result.data.pageUrl, "https://.../picture.php?/2")
     }
     
+    func testPwgImagesGetListDecoding() {
+        
+        // Case of a successful request
+        let bundle = Bundle.module
+        guard let url = bundle.url(forResource: pwgImagesGetList, withExtension: "json"),
+              let data = try? Data(contentsOf: url) else {
+            XCTFail("Could not load resource file")
+            return
+        }
+        
+        let decoder = JSONDecoder()
+        guard let result = try? decoder.decode(ImagesGetListJSON.self, from: data) else {
+            XCTFail()
+            return
+        }
+        
+        XCTAssertEqual(result.status, "ok")
+        /// The images are returned in the order of the requested IDs
+        XCTAssertEqual(result.data.compactMap(\.id), [12, 2])
+        
+        let image = result.data[0]
+        XCTAssertEqual(image.fileSize, 1240)
+        XCTAssertEqual(image.md5checksum, "3175a7347fd5d6348935ec955f52a9e3")
+        XCTAssertEqual(image.privacyLevel?.int16Value, 8)
+        XCTAssertEqual(image.addedBy?.int16Value, 1)
+        XCTAssertEqual(image.ratingScore, "4.50")
+        XCTAssertEqual(image.latitude?.doubleValue, 42.936681)
+        XCTAssertEqual(image.categories?.compactMap(\.id), [2, 15])
+        XCTAssertEqual(image.tags?.compactMap({ $0.id?.int32Value }), [438, 12])
+        XCTAssertEqual(image.derivatives.largeImage?.height?.intValue, 756)
+        XCTAssertEqual(image.pageUrl, "https://.../picture.php?/12")
+        
+        /// Default values replace the unknown ones
+        let image2 = result.data[1]
+        XCTAssertEqual(image2.comment, "")
+        XCTAssertEqual(image2.dateCreated, "1900-01-01 00:00:00")
+        XCTAssertEqual(image2.latitude?.doubleValue, 0.0)
+        XCTAssertEqual(image2.privacyLevel?.int16Value, 0)
+        XCTAssertEqual(image2.tags?.isEmpty, true)
+    }
+    
+    /// Piwigo 17.0.0RC1 ignores the fields 'added_by', 'level' and 'md5sum'
+    func testPwgImagesGetListWithoutPrivacyLevel() throws {
+        let json = #"{"stat":"ok","result":{"images":[{"id":2,"filesize":980,"derivatives":{}}]}}"#
+        let result = try JSONDecoder().decode(ImagesGetListJSON.self, from: Data(json.utf8))
+        
+        XCTAssertEqual(result.data.count, 1)
+        XCTAssertNil(result.data[0].privacyLevel)
+        XCTAssertEqual(result.data[0].md5checksum, "")
+    }
+    
+    func testPwgImagesGetListWithoutImages() throws {
+        // None of the requested images is accessible to the user
+        let json = #"{"stat":"ok","result":{"images":[]}}"#
+        let result = try JSONDecoder().decode(ImagesGetListJSON.self, from: Data(json.utf8))
+        XCTAssertTrue(result.data.isEmpty)
+    }
+    
+    func testPwgImagesGetListTooManyImages() {
+        let json = #"{"stat":"fail","err":1003,"message":"Too many image ids, the maximum is 500"}"#
+        XCTAssertThrowsError(try JSONDecoder().decode(ImagesGetListJSON.self, from: Data(json.utf8))) { error in
+            guard case let DecodingError.dataCorrupted(context) = error,
+                  case let .pwgError(code, _) = context.underlyingError as? PwgKitError
+            else { return XCTFail("Unexpected error \(error)") }
+            XCTAssertEqual(code, 1003)
+        }
+    }
+    
     func testPwgImagesSetInfoDecoding() {
         
         // Case of a successful request

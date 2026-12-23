@@ -10,7 +10,7 @@ import Foundation
 public struct ImageGetInfo: Decodable, Sendable
 {
     // C: Retrieved by pwg.categories.getImages
-    // I: Retrieved by pwg.images.getInfo
+    // I: Retrieved by pwg.images.getInfo and pwg.images.getList
     public let id: Int64?                       //C// 1042
     public var title: String?                   //C// "Title"
     public var comment: String?                 //C// "…" i.e. text potentially containing HTML encoded characters, selected language
@@ -29,7 +29,7 @@ public struct ImageGetInfo: Decodable, Sendable
     public let fullResPath: String?             //C+I// "https://…image.jpg"
      
     public var author: String?                  //I// "Eddy"
-    public var privacyLevel: String?            //I// "0"
+    public var privacyLevel: StringOrInt?       //I// "0", or 0 with pwg.images.getList
     public var tags: [TagGetInfo]?              //I// See TagGetInfo
     public var ratingScore: String?             //I// "1.0"
     public var fileSize: Int64?                 //I// 3025
@@ -90,7 +90,7 @@ extension ImageGetInfo {
                   datePosted: posted, dateCreated: created,
                   isFavorite: false, pageUrl: "", downloadUrl: "",
                   fullResWidth: 0, fullResHeight: 0, fullResPath: "",
-                  author: author, privacyLevel: privacyLevel,
+                  author: author, privacyLevel: .string(privacyLevel),
                   tags: nil, ratingScore: nil,
                   fileSize: nil, md5checksum: nil,
                   categories: nil, derivatives: derivatives,
@@ -117,7 +117,7 @@ extension ImageGetInfo {
         }
         if self.pageUrl == nil { self.pageUrl = "" }
         if self.downloadUrl == nil { self.downloadUrl = "" }
-        if self.privacyLevel == nil { self.privacyLevel = "0" }
+        if self.privacyLevel == nil { self.privacyLevel = .string("0") }
         if self.tags == nil { self.tags = [TagGetInfo]() }
         if self.ratingScore == nil { self.ratingScore = "" }
         if self.fileSize == nil { self.fileSize = Int64.zero }

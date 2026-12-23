@@ -184,7 +184,7 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         }
         
         // Privacy level
-        let level = Int16(imageData.privacyLevel ?? "") ?? pwgPrivacy.unknown.rawValue
+        let level = imageData.privacyLevel?.int16Value ?? pwgPrivacy.unknown.rawValue
         let newPrivacy = (pwgPrivacy(rawValue: level) ?? .unknown).rawValue
         if newPrivacy != -1, privacyLevel != newPrivacy {
             privacyLevel = newPrivacy

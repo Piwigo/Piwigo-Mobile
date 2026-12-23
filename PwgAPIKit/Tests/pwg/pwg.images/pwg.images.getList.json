@@ -1,0 +1,205 @@
+{
+    "stat": "ok",
+    "result": {
+        "images": [
+            {
+                "id": 12,
+                "width": 2049,
+                "height": 1537,
+                "hit": 3,
+                "file": "Pic du Midi 2.jpg",
+                "name": "Pic du Midi 2",
+                "comment": "Great view from Pic du Midi!",
+                "comment_raw": "Great view from Pic du Midi!",
+                "date_creation": "2016-07-25 21:26:52",
+                "date_available": "2017-08-31 22:44:40",
+                "author": "Eddy",
+                "filesize": 1240,
+                "rating_score": "4.50",
+                "latitude": "42.936681",
+                "longitude": "0.141467",
+                "added_by": 1,
+                "level": 8,
+                "md5sum": "3175a7347fd5d6348935ec955f52a9e3",
+                "page_url": "https://.../picture.php?/12",
+                "element_url": "https://.../upload/2017/08/31/20170831224440-25ec0230.jpg",
+                "download_url": "https://.../action.php?id=12&part=e&download",
+                "derivatives": {
+                    "square": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224440-25ec0230-sq.jpg",
+                        "width": 120,
+                        "height": 120
+                    },
+                    "thumb": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224440-25ec0230-th.jpg",
+                        "width": 144,
+                        "height": 108
+                    },
+                    "2small": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224440-25ec0230-2s.jpg",
+                        "width": 240,
+                        "height": 180
+                    },
+                    "xsmall": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224440-25ec0230-xs.jpg",
+                        "width": 432,
+                        "height": 324
+                    },
+                    "small": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224440-25ec0230-sm.jpg",
+                        "width": 576,
+                        "height": 432
+                    },
+                    "medium": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224440-25ec0230-me.jpg",
+                        "width": 792,
+                        "height": 594
+                    },
+                    "large": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224440-25ec0230-la.jpg",
+                        "width": 1008,
+                        "height": 756
+                    },
+                    "xlarge": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224440-25ec0230-xl.jpg",
+                        "width": 1224,
+                        "height": 918
+                    },
+                    "xxlarge": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224440-25ec0230-xx.jpg",
+                        "width": 1656,
+                        "height": 1242
+                    },
+                    "3xlarge": {
+                        "url": "https://.../upload/2017/08/31/20170831224440-25ec0230.jpg",
+                        "width": 2049,
+                        "height": 1537
+                    },
+                    "4xlarge": {
+                        "url": "https://.../upload/2017/08/31/20170831224440-25ec0230.jpg",
+                        "width": 2049,
+                        "height": 1537
+                    }
+                },
+                "categories": [
+                    {
+                        "id": 2,
+                        "url": "https://.../index.php?/category/2",
+                        "page_url": "https://.../picture.php?/12/category/2"
+                    },
+                    {
+                        "id": 15,
+                        "url": "https://.../index.php?/category/15",
+                        "page_url": "https://.../picture.php?/12/category/15"
+                    }
+                ],
+                "tags": [
+                    {
+                        "id": 438,
+                        "name": "archiving",
+                        "url_name": "archiving",
+                        "lastmodified": "2021-05-03 06:38:21",
+                        "url": "https://.../index.php?/tags/438-archiving",
+                        "page_url": "https://.../picture.php?/12/tags/438-archiving"
+                    },
+                    {
+                        "id": 12,
+                        "name": "mountain",
+                        "url_name": "mountain",
+                        "lastmodified": "2021-05-03 06:38:21",
+                        "url": "https://.../index.php?/tags/12-mountain",
+                        "page_url": "https://.../picture.php?/12/tags/12-mountain"
+                    }
+                ]
+            },
+            {
+                "id": 2,
+                "width": 2049,
+                "height": 1537,
+                "hit": 3,
+                "file": "Clouds.jpg",
+                "name": "Clouds",
+                "comment": null,
+                "comment_raw": null,
+                "date_creation": null,
+                "date_available": "2017-08-31 22:44:40",
+                "author": null,
+                "filesize": 980,
+                "rating_score": null,
+                "latitude": null,
+                "longitude": null,
+                "added_by": 1,
+                "level": 0,
+                "md5sum": "0d5a7f3b1c9e48d2a6b4f8071e3c5d92",
+                "page_url": "https://.../picture.php?/2",
+                "element_url": "https://.../upload/2017/08/31/20170831224512-0d5a7f3b.jpg",
+                "download_url": "https://.../action.php?id=2&part=e&download",
+                "derivatives": {
+                    "square": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224512-0d5a7f3b-sq.jpg",
+                        "width": 120,
+                        "height": 120
+                    },
+                    "thumb": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224512-0d5a7f3b-th.jpg",
+                        "width": 144,
+                        "height": 108
+                    },
+                    "2small": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224512-0d5a7f3b-2s.jpg",
+                        "width": 240,
+                        "height": 180
+                    },
+                    "xsmall": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224512-0d5a7f3b-xs.jpg",
+                        "width": 432,
+                        "height": 324
+                    },
+                    "small": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224512-0d5a7f3b-sm.jpg",
+                        "width": 576,
+                        "height": 432
+                    },
+                    "medium": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224512-0d5a7f3b-me.jpg",
+                        "width": 792,
+                        "height": 594
+                    },
+                    "large": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224512-0d5a7f3b-la.jpg",
+                        "width": 1008,
+                        "height": 756
+                    },
+                    "xlarge": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224512-0d5a7f3b-xl.jpg",
+                        "width": 1224,
+                        "height": 918
+                    },
+                    "xxlarge": {
+                        "url": "https://.../_data/i/upload/2017/08/31/20170831224512-0d5a7f3b-xx.jpg",
+                        "width": 1656,
+                        "height": 1242
+                    },
+                    "3xlarge": {
+                        "url": "https://.../upload/2017/08/31/20170831224512-0d5a7f3b.jpg",
+                        "width": 2049,
+                        "height": 1537
+                    },
+                    "4xlarge": {
+                        "url": "https://.../upload/2017/08/31/20170831224512-0d5a7f3b.jpg",
+                        "width": 2049,
+                        "height": 1537
+                    }
+                },
+                "categories": [
+                    {
+                        "id": 2,
+                        "url": "https://.../index.php?/category/2",
+                        "page_url": "https://.../picture.php?/2/category/2"
+                    }
+                ],
+                "tags": []
+            }
+        ]
+    }
+}
