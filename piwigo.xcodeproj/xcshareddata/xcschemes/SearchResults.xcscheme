@@ -16,6 +16,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AD5EA2C00000000000000008"
                BuildableName = "SearchResults.xctest"
+               BlueprintName = "SearchResults"
                ReferencedContainer = "container:piwigo.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -51,6 +52,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AD5EA2C00000000000000008"
                BuildableName = "SearchResults.xctest"
+               BlueprintName = "SearchResults"
                ReferencedContainer = "container:piwigo.xcodeproj">
             </BuildableReference>
          </TestableReference>

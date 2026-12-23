@@ -48,8 +48,11 @@ public final class DataController: Sendable {
     }
     
     @MainActor
-    public lazy var mainContext: NSManagedObjectContext = {
-        let context = self.persistentContainer.viewContext
+    public var mainContext: NSManagedObjectContext { Self.viewContext }
+
+    @MainActor
+    private static let viewContext: NSManagedObjectContext = {
+        let context = DataController.shared.persistentContainer.viewContext
         context.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
         context.automaticallyMergesChangesFromParent = true
         context.shouldDeleteInaccessibleFaults = true

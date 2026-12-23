@@ -109,18 +109,22 @@ extension LocalImagesViewController: UICollectionViewDataSource
 // MARK: UICollectionViewDataSourcePrefetching Methods
 extension LocalImagesViewController: UICollectionViewDataSourcePrefetching
 {
+    /// NSCache is thread-safe, but isn't declared Sendable.
+    private struct SharedAssetCache: @unchecked Sendable {
+        let cache: NSCache<NSNumber, PHAsset>
+    }
+    
     /// Reads the assets of the cells about to appear in the background: a cold read of the fetch result loads
     /// 200 assets at once (4 to 12 ms), which the main thread should not wait for while scrolling.
     func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) {
         let indices = indexPaths.map { getImageIndex(for: $0) }
         let assets = PhotoLibraryAssets(fetchedImages)
-        /// NSCache is thread-safe.
-        nonisolated(unsafe) let cache = assetCache
+        let shared = SharedAssetCache(cache: assetCache)
         Task.detached(priority: .userInitiated) {
             for index in indices where index < assets.count {
                 autoreleasepool {
-                    if unsafe cache.object(forKey: index as NSNumber) == nil {
-                        unsafe cache.setObject(assets.result.object(at: index), forKey: index as NSNumber)
+                    if shared.cache.object(forKey: index as NSNumber) == nil {
+                        shared.cache.setObject(assets.result.object(at: index), forKey: index as NSNumber)
                     }
                 }
             }

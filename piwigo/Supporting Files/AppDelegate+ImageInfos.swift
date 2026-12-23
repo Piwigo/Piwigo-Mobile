@@ -132,8 +132,7 @@ extension AppDelegate
     }
 
     nonisolated private func handleImageInfos(task: BGProcessingTask) {
-        /// BGTask isn't Sendable, but its expiration handler and completion may be set and called from any thread.
-        nonisolated(unsafe) let task = task
+        let shared = SharedBackgroundTask(task: task)
 
         // Launch image details task
         let infosTask = Task(priority: .utility) {
@@ -163,7 +162,7 @@ extension AppDelegate
                 self.scheduleImageInfos()
 
                 // Inform the background task scheduler that the task is complete.
-                unsafe task.setTaskCompleted(success: success)
+                shared.task.setTaskCompleted(success: success)
             }
 
             do {
@@ -236,7 +235,7 @@ extension AppDelegate
 
         // Task expiration management
         /// Called by BackgroundTasks on an arbitrary thread, hence @Sendable (nonisolated).
-        unsafe task.expirationHandler = { @Sendable in
+        task.expirationHandler = { @Sendable in
             // Flags the task as cancelled.
             infosTask.cancel()
             AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' expiration handler fired.")

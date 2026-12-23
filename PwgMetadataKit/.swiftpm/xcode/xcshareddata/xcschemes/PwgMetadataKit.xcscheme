@@ -17,6 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "PwgMetadataKit"
                BuildableName = "PwgMetadataKit"
+               BlueprintName = "PwgMetadataKit"
                ReferencedContainer = "container:">
             </BuildableReference>
          </BuildActionEntry>
@@ -52,6 +53,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "PwgMetadataKit"
             BuildableName = "PwgMetadataKit"
+            BlueprintName = "PwgMetadataKit"
             ReferencedContainer = "container:">
          </BuildableReference>
       </MacroExpansion>
