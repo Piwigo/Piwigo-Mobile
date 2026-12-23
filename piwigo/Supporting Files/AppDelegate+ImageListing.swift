@@ -128,7 +128,7 @@ extension AppDelegate
                     return
                 }
 
-                // Albums whose images were never listed, grouped so that each group fills a page
+                // Albums whose images are not all in cache, grouped so that each group fills a page
                 /// The server caps the number of images per page (500 by default).
                 let perPage = 500
                 let albums = AlbumProvider().getAlbumsMissingImages(inContext: bckgContext)

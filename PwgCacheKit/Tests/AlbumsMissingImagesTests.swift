@@ -11,7 +11,7 @@ import XCTest
 
 /**
  Checks how the background image listing task selects, sorts and groups the albums
- whose images were never listed.
+ whose images are not all in cache.
  */
 final class AlbumsMissingImagesTests: XCTestCase {
 
@@ -23,16 +23,17 @@ final class AlbumsMissingImagesTests: XCTestCase {
 
     // MARK: - Selection
 
-    func testSelectsAlbumsHavingLessThanHalfOfTheirImagesInCache() {
+    func testSelectsAlbumsWhoseImagesAreNotAllInCache() {
         let albums: [CachedAlbum] = [
             (1, 10, 0, "1", "1"),       // never listed
             (2, 10, 4, "2", "2"),       // images linked when listing other albums
-            (3, 10, 5, "3", "3"),       // half of the images in cache: listed by the album view
+            (3, 10, 9, "3", "3"),       // a single image is missing
             (4, 10, 10, "4", "4"),      // listed
             (5, 1, 0, "5", "5"),        // a single image, never listed
             (6, 1, 1, "6", "6"),        // a single image, listed
+            (7, 10, 11, "7", "7"),      // more images than expected, e.g. removed on the server
         ]
-        XCTAssertEqual(ids(AlbumProvider.albumsMissingImages(albums, recentBranches: [])), [1, 2, 5])
+        XCTAssertEqual(ids(AlbumProvider.albumsMissingImages(albums, recentBranches: [])), [1, 2, 3, 5])
     }
 
     func testSortsAlbumsInTheOrderOfTheAlbumTree() {

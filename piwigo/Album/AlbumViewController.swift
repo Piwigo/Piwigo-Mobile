@@ -601,7 +601,10 @@ final class AlbumViewController: UIViewController
         let nbImages = nberOfImages()
         let isSmartAlbum = self.categoryId < 0
         let expectedNbImages = self.albumData.nbImages
-        let missingImages = (expectedNbImages > 0) && (nbImages < expectedNbImages / 2)
+        let missingImages = (expectedNbImages > 0) && (nbImages < expectedNbImages)
+        /// The images linked to this album when listing another album are already presented:
+        /// the HUD is only shown when less than half of the images are in cache.
+        let missingMostImages = missingImages && (2 * nbImages < expectedNbImages)
         if navigationController?.topViewController !== self {
             // Only the album which is presented fetches data
             /// Restoring a scene pushes every album of the restored path and each of them
@@ -616,7 +619,7 @@ final class AlbumViewController: UIViewController
         {
             // Fetch album/image data after checking session
             // and refresh the list of shared albums if needed
-            self.startFetchingAlbumAndImages(withHUD: isSmartAlbum || missingImages)
+            self.startFetchingAlbumAndImages(withHUD: isSmartAlbum || missingMostImages)
         }
         else {
             // Refresh the share of this album, which also tells whether this user

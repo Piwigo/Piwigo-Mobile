@@ -157,10 +157,10 @@ public final class AlbumProvider: Sendable {
 
 
     // MARK: - Albums Missing Images
-    /// Returns the IDs of the albums of the current user whose images were never listed,
-    /// i.e. albums containing images but having less than half of them in cache
+    /// Returns the IDs of the albums of the current user whose images are not all in cache
     /// (the criterion used by the album view to fetch images before presenting them).
-    /// Images linked to an album when listing another album are counted.
+    /// Images linked to an album when listing another album are counted: some images of an album
+    /// may therefore be in cache although the album was never listed.
     /// The albums sharing a parent album with recently visited albums come first,
     /// then the others in the order of the album tree.
     public func getAlbumsMissingImages(inContext taskContext: NSManagedObjectContext) -> [(pwgID: Int32, nbImages: Int64)] {
@@ -190,7 +190,7 @@ public final class AlbumProvider: Sendable {
     static func albumsMissingImages(_ albums: [(pwgID: Int32, nbImages: Int64, nbCachedImages: Int, upperIds: String, globalRank: String)],
                                     recentBranches: Set<Int32>) -> [(pwgID: Int32, nbImages: Int64)] {
         return albums
-            .filter({ Int64($0.nbCachedImages) < $0.nbImages / 2 || $0.nbCachedImages == 0 })
+            .filter({ Int64($0.nbCachedImages) < $0.nbImages })
             .map { album -> (album: (pwgID: Int32, nbImages: Int64), isRecent: Bool, rank: String) in
                 let upperIds = Set(album.upperIds.components(separatedBy: ",").compactMap({ Int32($0) }))
                 return ((album.pwgID, album.nbImages), upperIds.isDisjoint(with: recentBranches) == false, album.globalRank)

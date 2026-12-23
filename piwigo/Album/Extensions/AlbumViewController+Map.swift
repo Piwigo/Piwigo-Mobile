@@ -193,7 +193,7 @@ final class AlbumMapViewController: UIViewController
         ])
     }
 
-    /// Whether photos of the cache may still appear on the map: albums whose images were never listed,
+    /// Whether photos of the cache may still appear on the map: albums whose images were not all listed,
     /// or images whose details were never fetched (see the background tasks image listing and image details).
     /// Once both are complete, photos missing from the map have no location, e.g. their metadata were stripped.
     nonisolated static func isLocatingPhotos(in context: NSManagedObjectContext) -> Bool {
@@ -210,13 +210,13 @@ final class AlbumMapViewController: UIViewController
             imageRequest.fetchLimit = 1
             if ((try? context.count(for: imageRequest)) ?? 0) > 0 { return true }
 
-            // Albums having less than half of their images in cache (criterion of AlbumProvider.getAlbumsMissingImages)
+            // Albums whose images are not all in cache (criterion of AlbumProvider.getAlbumsMissingImages)
             let albumRequest = Album.fetchRequest()
             albumRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
                 NSPredicate(format: "user.server.path == %@", serverPath),
                 NSPredicate(format: "user.username == %@", username),
                 NSPredicate(format: "pwgID > 0 AND nbImages > 0"),
-                NSPredicate(format: "images.@count == 0 OR images.@count < nbImages / 2")
+                NSPredicate(format: "images.@count < nbImages")
             ])
             albumRequest.fetchLimit = 1
             return ((try? context.count(for: albumRequest)) ?? 0) > 0
