@@ -92,7 +92,7 @@ public final class JSONManager: @unchecked Sendable {
                         let pwgData = try decoder.decode(T.self, from: jsonData)
                         
                         // Log returned data
-                        let countsOfBytes = httpResponse.allHeaderFields.count * MemoryLayout<Dictionary<String, Any>>.stride + jsonData.count * MemoryLayout<Data>.stride
+                        let countsOfBytes = jsonData.count
 #if DEBUG
                         let dataStr = String(decoding: jsonData.prefix(100), as: UTF8.self) + "…"
                         //                let dataStr = String(decoding: jsonData, as: UTF8.self)
@@ -205,7 +205,7 @@ public final class JSONManager: @unchecked Sendable {
         let dataStr = String(decoding: jsonData, as: UTF8.self)
         JSONManager.logger.notice("\(method) returned the invalid JSON data: \(dataStr)")
 #else
-        let countsOfBytes = jsonData.count * MemoryLayout<Data>.stride
+        let countsOfBytes = jsonData.count
         JSONManager.logger.notice("\(method) returned \(countsOfBytes) bytes of invalid JSON data.")
 #endif
         

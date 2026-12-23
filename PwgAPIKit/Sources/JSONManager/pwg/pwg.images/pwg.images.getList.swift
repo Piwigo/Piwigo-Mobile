@@ -41,9 +41,9 @@ public enum pwgImagesGetListContent: Sendable {
     public var maxNberOfImages: Int {
         switch self {
         case .details:
-            return 500      // To be defined from tests
+            return 500      // About 370 bytes per image, i.e. 180 kB per request
         case .all:
-            return 500      // To be defined from tests
+            return 500      // As when listing images with pwg.categories.getImages in the background
         }
     }
 }

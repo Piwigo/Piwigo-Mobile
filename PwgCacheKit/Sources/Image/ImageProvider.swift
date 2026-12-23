@@ -480,16 +480,18 @@ public final class ImageProvider: @unchecked Sendable {
     // MARK: - Images Missing Details
     /**
      Returns the IDs of the images of the current user whose details should be fetched
-     with pwg.images.getInfo, in the order in which they should be fetched:
+     with pwg.images.getInfo or pwg.images.getList, in the order in which they should be fetched.
+     Unknown:
      — the images whose details are unknown (file size unknown) belonging to the recently
        visited albums, the most recent album first, then to their parent albums,
-     — the other images whose details are unknown,
+     — the other images whose details are unknown.
+     Outdated:
      — the images whose details were fetched before the given age, the oldest first.
-     At most limit IDs are returned: the queries stop as soon as enough images are collected.
+     At most limit IDs are returned in total: the queries stop as soon as enough images are collected.
      */
     public func getIDsOfImagesMissingDetails(refreshingDetailsOlderThan maxAge: TimeInterval, limit: Int,
-                                             inContext taskContext: NSManagedObjectContext) -> [Int64] {
-        return taskContext.performAndWait { () -> [Int64] in
+                                             inContext taskContext: NSManagedObjectContext) -> (unknown: [Int64], outdated: [Int64]) {
+        return taskContext.performAndWait { () -> (unknown: [Int64], outdated: [Int64]) in
             let serverPath = ServerVars.shared.serverPath
             let username = ServerVars.shared.username
 
@@ -539,11 +541,12 @@ public final class ImageProvider: @unchecked Sendable {
                                 sortedBy: #keyPath(Image.pwgID)))
             }
             append(imageIDs(matching: unknown, sortedBy: #keyPath(Image.pwgID)))
+            let nberOfUnknown = orderedIDs.count
 
             let oldestDate = Date(timeIntervalSinceNow: -maxAge) as NSDate
             append(imageIDs(matching: NSPredicate(format: "fileSize != 0 AND dateGetInfos < %@", oldestDate),
                             sortedBy: #keyPath(Image.dateGetInfos)))
-            return orderedIDs
+            return (Array(orderedIDs.prefix(nberOfUnknown)), Array(orderedIDs.dropFirst(nberOfUnknown)))
         }
     }
 

@@ -131,4 +131,32 @@ final class ImagesMissingDetailsTests: XCTestCase {
         try storeImages([2: 0], ofUser: "user", onServer: "https://other.test")
         XCTAssertFalse(hasImagesMissingDetails())
     }
+
+    /// The details of the two groups are requested with different lists of properties (see pwgImagesGetListContent)
+    func testSeparatesUnknownFromOutdatedDetails() throws {
+        try storeImages([1: 0, 2: 2048, 3: 0, 4: 1024], ofUser: "user", onServer: "https://example.test")
+        // Image 4 was fetched just now, the date of the others is the oldest one
+        let context = container.newBackgroundContext()
+        try context.performAndWait {
+            let images = try context.fetch(ImageProvider().fetchRequestOfImage(inContext: context, withIds: [4]))
+            try XCTUnwrap(images.first).dateGetInfos = Date.timeIntervalSinceReferenceDate
+            try context.save()
+        }
+
+        func IDs(limit: Int) -> (unknown: [Int64], outdated: [Int64]) {
+            ImageProvider().getIDsOfImagesMissingDetails(refreshingDetailsOlderThan: 3600, limit: limit,
+                                                         inContext: container.newBackgroundContext())
+        }
+        XCTAssertEqual(IDs(limit: 10).unknown, [1, 3])
+        XCTAssertEqual(IDs(limit: 10).outdated, [2])
+        XCTAssertEqual(IDs(limit: 2).unknown, [1, 3])
+        XCTAssertEqual(IDs(limit: 2).outdated, [])
+    }
+
+    /// Runs of the background task request up to 10,000 images since Piwigo 17
+    func testIgnoresManyImages() throws {
+        try storeImages([1: 0, 20_000: 0], ofUser: "user", onServer: "https://example.test")
+        XCTAssertTrue(hasImagesMissingDetails(ignoring: Set(1...10_000)))
+        XCTAssertFalse(hasImagesMissingDetails(ignoring: Set(1...9_999).union([20_000])))
+    }
 }

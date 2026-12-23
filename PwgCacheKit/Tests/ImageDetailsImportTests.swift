@@ -267,4 +267,16 @@ final class ImageDetailsImportTests: XCTestCase {
             XCTAssertEqual(image.tags?.isEmpty ?? true, true)
         }
     }
+
+    /// Details which were just fetched are refreshed when the maximum age is null, e.g. for testing the background task
+    func testFetchedDetailsBecomeOutdated() throws {
+        try storeImage()
+        _ = try importDetails(Self.details)
+        let provider = ImageProvider(), context = container.newBackgroundContext()
+        let now = provider.getIDsOfImagesMissingDetails(refreshingDetailsOlderThan: 0, limit: 10, inContext: context)
+        XCTAssertEqual(now.unknown, [])
+        XCTAssertEqual(now.outdated, [1])
+        let later = provider.getIDsOfImagesMissingDetails(refreshingDetailsOlderThan: 3600, limit: 10, inContext: context)
+        XCTAssertEqual(later.outdated, [])
+    }
 }

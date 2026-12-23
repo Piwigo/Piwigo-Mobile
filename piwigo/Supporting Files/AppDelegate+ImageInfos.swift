@@ -21,24 +21,33 @@ let pwgBackgroundImageInfosTask = "\(Bundle.main.bundleIdentifier!).imageInfos"
 /// Age of the image details refreshed by the background task (about 6 months)
 let pwgImageInfosMaxAge: TimeInterval = 183 * 24 * 3600
 
-/// Pause between two pwg.images.getInfo requests so that the server is not overloaded
+/// Pause between two pwg.images.getInfo or pwg.images.getList requests so that the server is not overloaded
 let pwgImageInfosDelay: UInt64 = 250_000_000     // 0.25 s in nanoseconds
 
-/// Maximum number of images processed by a run: those which can be fetched in 10 minutes,
+/// Maximum number of images processed by a run before Piwigo 17: those which can be fetched in 10 minutes,
 /// longer than iOS grants to a background task, so that the list remains small
 let pwgImageInfosMaxPerRun = Int(10 * 60 * 1e9 / Double(pwgImageInfosDelay))
+
+/// Maximum number of images processed by a run since Piwigo 17, which returns the details of several images per request
+let pwgImageListInfosMaxPerRun = 10_000
+
+/// Number of images imported between two checks of the expiration of the task
+let pwgImageInfosImportSize = 25
 
 extension AppDelegate
 {
     // MARK: - Background Task | Image Details
-    /* Fetches the details of the images in cache with pwg.images.getInfo, one image after
-       the other, so that the map and the image details are complete without the user
-       displaying each image. The images of the recently visited albums come first, then
-       those of their parent albums, then the other images, and finally the images whose
-       details are older than about 6 months.
+    /* Fetches the details of the images in cache with pwg.images.getList, several images per
+       request (since Piwigo 17), or with pwg.images.getInfo, one image after the other, so that
+       the map and the image details are complete without the user displaying each image.
+       The images of the recently visited albums come first, then those of their parent albums,
+       then the other images, and finally the images whose details are older than about 6 months.
        Runs when the device is charging and not on networks marked as expensive by iOS
-       or in Low Data Mode. Will adopt a method returning the details of several images
-       when the Piwigo server provides one (see https://github.com/Piwigo/Piwigo/issues/981).
+       or in Low Data Mode.
+
+       With pwg.images.getList, only the properties not returned by pwg.categories.getImages are
+       requested for the images whose details are unknown. All properties are requested for refreshing
+       old details (see pwgImagesGetListContent).
 
        The task is rescheduled until no image is left without details. It is then scheduled
        again only after images were added to the cache by the background task listing images,
@@ -140,6 +149,7 @@ extension AppDelegate
             // Remember when the task started to log its duration
             let startTime = Date.timeIntervalSinceReferenceDate
             var nberOfImages = 0, nberOfSkippedImages = 0, nberOfPendingImages = 0
+            var nberOfRequests = 0, requestsDuration = TimeInterval.zero
             var isPausedForUploads = false
             /// IDs of the images whose details were requested, nil until the images are selected
             var requestedIDs: Set<Int64>?
@@ -175,12 +185,14 @@ extension AppDelegate
                 }
 
                 // Images whose details are unknown or old, in order of priority
+                /// "17.0.0RC1" is ordered after "17.0.0".
+                let usesGetList = ServerVars.shared.pwgVersion.compare("17.0.0", options: .numeric) != .orderedAscending
                 let imageIDs = ImageProvider().getIDsOfImagesMissingDetails(refreshingDetailsOlderThan: pwgImageInfosMaxAge,
-                                                                            limit: pwgImageInfosMaxPerRun,
+                                                                            limit: usesGetList ? pwgImageListInfosMaxPerRun : pwgImageInfosMaxPerRun,
                                                                             inContext: bckgContext)
-                nberOfPendingImages = imageIDs.count
+                nberOfPendingImages = imageIDs.unknown.count + imageIDs.outdated.count
                 requestedIDs = []
-                if imageIDs.isEmpty {
+                if nberOfPendingImages == 0 {
                     success = true
                     AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)' completed: no image missing details.")
                     return
@@ -190,9 +202,19 @@ extension AppDelegate
                 try await UploadManager.shared.checkSession(ofUser: &userData)
                 if Task.isCancelled { return }
 
-                // Fetch the details of one image after the other
+                // Group the images by request
+                var requests = [(imageIDs: [Int64], content: pwgImagesGetListContent)]()
+                for (IDs, content) in [(imageIDs.unknown, pwgImagesGetListContent.details),
+                                       (imageIDs.outdated, .all)] {
+                    let size = usesGetList ? content.maxNberOfImages : 1
+                    for start in stride(from: 0, to: IDs.count, by: size) {
+                        requests.append((Array(IDs[start..<min(start + size, IDs.count)]), content))
+                    }
+                }
+
+                // Fetch the details of the images, one request after the other
                 let imageProvider = ImageProvider()
-                for (index, imageID) in imageIDs.enumerated() {
+                for (index, request) in requests.enumerated() {
                     // Pause between two requests
                     if index > 0 {
                         try? await Task.sleep(nanoseconds: pwgImageInfosDelay)
@@ -203,8 +225,39 @@ extension AppDelegate
                         isPausedForUploads = true
                         break
                     }
+                    let requestStart = Date.timeIntervalSinceReferenceDate
+                    if usesGetList {
+                        // Any error concerns the request and not one of the images ► Stop
+                        let imagesData = try await JSONManager.shared.getInfos(forIDs: request.imageIDs, content: request.content,
+                                                                               allowsCostlyNetworkAccess: false)
+                        nberOfRequests += 1
+                        requestsDuration += Date.timeIntervalSinceReferenceDate - requestStart
+                        if Task.isCancelled { break }
+                        switch request.content {
+                        case .details:
+                            try await imageProvider.importDetails(imagesData)
+                        case .all:
+                            /// Imported in small groups so that the task stops soon after its expiration:
+                            /// importing 500 images takes about 7 s on an iPad.
+                            for start in stride(from: 0, to: imagesData.count, by: pwgImageInfosImportSize) {
+                                if Task.isCancelled { break }
+                                let end = min(start + pwgImageInfosImportSize, imagesData.count)
+                                try await imageProvider.importImagesOfSeveralAlbums(Array(imagesData[start..<end]))
+                            }
+                        }
+                        // The import may have been interrupted
+                        if Task.isCancelled { break }
+                        nberOfImages += imagesData.count
+                        /// The server leaves out the images which it would refuse (e.g. deleted since).
+                        nberOfSkippedImages += max(0, request.imageIDs.count - imagesData.count)
+                        requestedIDs?.formUnion(request.imageIDs)
+                        continue
+                    }
+                    guard let imageID = request.imageIDs.first else { continue }
                     do throws(PwgKitError) {
                         let imageData = try await JSONManager.shared.getInfos(forID: imageID, allowsCostlyNetworkAccess: false)
+                        nberOfRequests += 1
+                        requestsDuration += Date.timeIntervalSinceReferenceDate - requestStart
                         if Task.isCancelled { break }
                         try await imageProvider.importImagesOfSeveralAlbums([imageData])
                         nberOfImages += 1
@@ -225,7 +278,7 @@ extension AppDelegate
                 success = Task.isCancelled == false && isPausedForUploads == false
                 let duration = Date.timeIntervalSinceReferenceDate - startTime
                 let outcome = success ? "completed with success" : isPausedForUploads ? "paused because images are being uploaded" : "interrupted"
-                AppDelegate.logger.notice(unsafe "Background task '\(pwgBackgroundImageInfosTask)' \(outcome) (\(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s).")
+                AppDelegate.logger.notice(unsafe "Background task '\(pwgBackgroundImageInfosTask)' \(outcome) (\(nberOfImages) of \(nberOfPendingImages) images, \(nberOfSkippedImages) skipped, in \(String(format: "%.1f", duration)) s, \(nberOfRequests) requests answered in \(String(format: "%.1f", requestsDuration)) s).")
             }
             catch {
                 let duration = Date.timeIntervalSinceReferenceDate - startTime
