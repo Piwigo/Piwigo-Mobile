@@ -90,9 +90,6 @@ public enum ImageFileReplacer
                 body.append(MultipartFormData.field(named: "username", value: username, using: boundary))
                 body.append(MultipartFormData.field(named: "password", value: password, using: boundary))
             }
-            if ServerVars.shared.pwgToken.isEmpty == false {
-                body.append(MultipartFormData.field(named: "pwg_token", value: ServerVars.shared.pwgToken, using: boundary))
-            }
 
             // Parameters of the method: image_id makes the server replace the file of the image
             body.append(MultipartFormData.field(named: "chunk", value: "\(chunk)", using: boundary))
@@ -112,12 +109,7 @@ public enum ImageFileReplacer
                                                fileData: chunkData, using: boundary))
             body.append(MultipartFormData.closing(using: boundary))
 
-            var request = URLRequest(url: uploadURL)
-            request.httpMethod = "POST"
-            request.timeoutInterval = 120
-            request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-            request.setAPIKeyHTTPHeader(for: pwgImagesUploadAsync)
-
+            let request = uploadRequest(to: uploadURL, boundary: boundary)
             let (data, statusCode) = try await send(request, body: body)
             try check(reply: data, statusCode: statusCode, isLastChunk: chunk == chunks - 1)
             progress(Float(chunk + 1) / Float(chunks))
@@ -174,6 +166,22 @@ public enum ImageFileReplacer
 
 
     // MARK: - Requests
+    /// The server logs in again with the credentials sent with each chunk, which regenerates the identifier
+    /// of the session. Were the cookies handled, the app would adopt that new session but keep the token of
+    /// the previous one, and the server would refuse the next requests needing a token with a 403 error.
+    /// The session of the user is therefore neither sent nor updated, as with makeBckgSession().
+    static func uploadRequest(to url: URL, boundary: String) -> URLRequest {
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 120
+        request.httpShouldHandleCookies = false
+        /// Avoids a reject by ModSecurity if it is set to reject requests not containing cookies
+        request.setValue("pwg_method=uploadAsync", forHTTPHeaderField: "Cookie")
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setAPIKeyHTTPHeader(for: pwgImagesUploadAsync)
+        return request
+    }
+
     private static func send(_ request: URLRequest, body: Data) async throws(PwgKitError) -> (Data, Int) {
         do {
             return try await withCheckedThrowingContinuation { continuation in

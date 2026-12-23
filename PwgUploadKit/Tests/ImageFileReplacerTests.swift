@@ -34,4 +34,14 @@ final class ImageFileReplacerTests: XCTestCase {
         XCTAssertNil(ImageFileReplacer.firstJSONObject(in: Data(#"{"stat":"ok","result":{"id":1"#.utf8)))
         XCTAssertNil(ImageFileReplacer.firstJSONObject(in: Data()))
     }
+
+    /// The server opens another session for each chunk: adopting it would make the token of the app obsolete
+    func testRequestLeavesTheSessionOfTheUserUntouched() throws {
+        let url = try XCTUnwrap(URL(string: "https://example.com/ws.php?format=json&method=pwg.images.uploadAsync"))
+        let request = ImageFileReplacer.uploadRequest(to: url, boundary: "abc")
+        XCTAssertFalse(request.httpShouldHandleCookies)
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Cookie"), "pwg_method=uploadAsync")
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "multipart/form-data; boundary=abc")
+    }
 }
