@@ -26,6 +26,8 @@ extension AppDelegate
        Runs when the device is charging and not on networks marked as expensive by iOS
        or in Low Data Mode. Images and album links are only added, never removed:
        the album view keeps removing the images deleted from the server.
+       Scheduled when the app enters the background and after each album data refresh,
+       and rescheduled by itself only when albums remain to be listed.
 
        For testing the background task:
        - Build and run the app on a device, then background it to schedule the task.
@@ -100,12 +102,17 @@ extension AppDelegate
             var nberOfAlbums = 0, nberOfImages = 0, nberOfNewImages = 0
             /// An import which fails may have added images beforehand, whose number is then unknown
             var isImporting = false
+            /// Albums left to an album view, whose images might not all be fetched
+            var hasSkippedAlbums = false
 
             // Defer finishing code to manage unhandled errors or crashes
             var success = false
             defer {
-                // Schedule the next listing (albums might remain)
-                self.scheduleImageListing()
+                // Schedule the next listing only if albums might remain
+                /// Otherwise scheduled after the next album data refresh or when the app enters the background
+                if success == false || hasSkippedAlbums {
+                    self.scheduleImageListing()
+                }
 
                 // Request the details of the images added to the cache, even if the listing was interrupted
                 if nberOfNewImages > 0 || isImporting {
@@ -148,6 +155,7 @@ extension AppDelegate
                 for batch in batches {
                     // Leave the albums being fetched by an album view
                     let albumIDs = batch.filter({ AlbumVars.shared.isFetchingAlbumData.contains($0) == false })
+                    if albumIDs.count < batch.count { hasSkippedAlbums = true }
                     if albumIDs.isEmpty { continue }
 
                     // Fetch and import all pages of images

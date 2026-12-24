@@ -93,6 +93,11 @@ extension AppDelegate
                 // Schedule the next refresh (in a day if this one succeeded)
                 self.scheduleAlbumRefresh()
                 
+                // The refresh may have revealed albums missing images
+                if success {
+                    self.scheduleImageListing()
+                }
+                
                 // Inform the background task scheduler that the task is complete.
                 shared.task.setTaskCompleted(success: success)
             }
