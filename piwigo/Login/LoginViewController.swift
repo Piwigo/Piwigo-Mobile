@@ -61,7 +61,8 @@ final class LoginViewController: UIViewController {
 
         // Server URL text field
         serverTextField.placeholder = String(localized: "login_serverPlaceholder", comment: "example.com")
-        serverTextField.text = ServerVars.shared.service
+        /// Former versions could save an incomplete address, e.g. "https://https"
+        serverTextField.text = ServerAddress(ServerVars.shared.service)?.service ?? "https://"
         serverTextField.layer.cornerRadius = TableViewUtilities.rowCornerRadius
 
         // Username text field
@@ -146,7 +147,9 @@ final class LoginViewController: UIViewController {
         isAlreadyTryingToLogin = false
 
         // Inform user if the connection is not secure
-        websiteNotSecure.isHidden = ServerVars.shared.serverProtocol == "https://"
+        /// The presented address may differ from the saved one (see Smart App Banner)
+        websiteNotSecure.isHidden = true
+        _ = checkServerAddress(serverTextField.text)
     }
     
     override func viewDidAppear(_ animated: Bool) {
@@ -208,6 +211,21 @@ final class LoginViewController: UIViewController {
         // User pressed "Login"
         view.endEditing(true)
 
+        // Check server address and cancel login if address not provided
+        let serverURL = serverTextField.text ?? ""
+        if ["", "https://", "http://"].contains(serverURL.trimmingCharacters(in: .whitespaces)) {
+            let title = String(localized: "loginEmptyServer_title", comment: "Enter a Web Address")
+            let message = String(localized: "loginEmptyServer_message", comment: "Please select a protocol and enter a Piwigo web address in order to proceed.")
+            dismissPiwigoError(withTitle: title, message: message) { }
+            return
+        }
+
+        // Save server address and cancel login if address incorrect
+        if saveServerAddress(serverURL) == false {
+            showIncorrectWebAddressAlert()
+            return
+        }
+
         // Default settings
         isAlreadyTryingToLogin = true
         ServerVars.shared.usesCommunityPluginV29 = false
@@ -217,14 +235,6 @@ final class LoginViewController: UIViewController {
         NetworkVars.shared.usesAPIkeys = false
         AlbumVars.shared.canShareAlbums = nil
         
-        // Check server address and cancel login if address not provided
-        if let serverURL = serverTextField.text, serverURL.isEmpty {
-            let title = String(localized: "loginEmptyServer_title", comment: "Enter a Web Address")
-            let message = String(localized: "loginEmptyServer_message", comment: "Please select a protocol and enter a Piwigo web address in order to proceed.")
-            dismissPiwigoError(withTitle: title, message: message) { }
-            return
-        }
-
         // Display HUD during login
         let buttonTitle = String(localized: "internetCancelledConnection_button", comment: "Cancel Connection")
         showHUD(withTitle: String(localized: "login_loggingIn", comment: "Logging In..."),
@@ -632,91 +642,58 @@ final class LoginViewController: UIViewController {
 
     @MainActor
     @objc func hideLoading() {
+        // No longer trying to login
+        isAlreadyTryingToLogin = false
+
         // Hide and remove login HUD
         hideHUD() { }
     }
 
 
     // MARK: - Utilities
-    func saveServerAddress(_ serverString: String?) -> Bool {
-        // Check server address
-        guard var serverString = serverString, serverString.isEmpty == false
+    /// Returns false if the server address is not valid.
+    /// The address is not saved so that this method can be called while the user is typing it.
+    func checkServerAddress(_ serverString: String?) -> Bool {
+        guard let address = ServerAddress(serverString)
         else { return false }
 
-        // Remove extra "/" at the end of the server address
-        while serverString.hasSuffix("/") {
-            serverString.removeLast()
-        }
-
-        // Remove extra " " at the end of the server address
-        while serverString.hasSuffix(" ") {
-            serverString.removeLast()
-        }
-
-        // Add default scheme if needed
-        if serverString.contains("http://") == false,
-           serverString.contains("https://") == false {
-            serverString = "https://" + serverString
-        }
-
-        // User may have entered an incorrect URLs (would lead to a crash)
-        guard let serverURL = URL(string: serverString) else { return false }
-
-        // Is the port provided ?
-//        debugPrint("sheme:\(serverURL.scheme), user:\(serverURL.user), pwd:\(serverURL.password), host:\(serverURL.host), port:\(serverURL.port), path:\(serverURL.path)")
-        if serverURL.port != nil {
-            // Port provided => Adopt user choice but check protocol
-            // Save server address and protocol
-            switch serverURL.port {
-            case 80:
-                ServerVars.shared.serverProtocol = "http://"
-                if #available(iOS 16.0, *) {
-                    serverString = serverString.replacing("https://", with: "http://")
-                } else {
-                    // Fallback on earlier versions
-                    serverString = serverString.replacingOccurrences(of: "https://", with: "http://")
-                }
-            case 443:
-                ServerVars.shared.serverProtocol = "https://"
-                if #available(iOS 16.0, *) {
-                    serverString = serverString.replacing("http://", with: "https://")
-                } else {
-                    // Fallback on earlier versions
-                    serverString = serverString.replacingOccurrences(of: "http://", with: "https://")
-                }
-            default:
-                ServerVars.shared.serverProtocol = "\(serverURL.scheme ?? "https")://"
-            }
-
-            // Hide/show warning
-            if ServerVars.shared.serverProtocol == "https://" {
-                // Hide security message below credentials if needed
-                websiteNotSecure.isHidden = true
-            } else {
-                // Show security message below credentials if needed
-                websiteNotSecure.isHidden = false
-            }
-
-            // Save server address and protocol to disk
-            ServerVars.shared.serverPath = "\(serverURL.host ?? ""):\(serverURL.port ?? 0)\(serverURL.path)"
-            return true
-        }
-
-        // Store scheme
-        ServerVars.shared.serverProtocol = "\(serverURL.scheme ?? "https")://"
-
-        // Hide/show warning
-        if ServerVars.shared.serverProtocol == "https://" {
-            // Hide security message below credentials if needed
-            websiteNotSecure.isHidden = true
-        } else {
-            // Show security message below credentials if needed
-            websiteNotSecure.isHidden = false
-        }
-
-        // Save server address and protocol to disk
-        ServerVars.shared.serverPath = "\(serverURL.host ?? "")\(serverURL.path)"
+        // Hide/show security message below credentials if needed
+        websiteNotSecure.isHidden = address.scheme == "https://"
         return true
+    }
+
+    /// Saves the server address and protocol to disk. Returns false if the address is not valid.
+    func saveServerAddress(_ serverString: String?) -> Bool {
+        guard checkServerAddress(serverString), let address = ServerAddress(serverString)
+        else { return false }
+
+        ServerVars.shared.serverProtocol = address.scheme
+        ServerVars.shared.serverPath = address.path
+        return true
+    }
+
+    /// Fills the text fields with the data provided by the Smart App Banner of a Piwigo website.
+    /// The address is saved when the user launches the login.
+    @MainActor
+    func prefill(with address: ServerAddress, username: String) {
+        // Don't change the credentials during a login
+        if isAlreadyTryingToLogin { return }
+        
+        // Load the view if the app is being launched
+        loadViewIfNeeded()
+        view.endEditing(true)
+        
+        // Keep the username when a guest was visiting the website of the known server
+        let isKnownServer = address.path == ServerVars.shared.serverPath
+        let login = username.isEmpty && isKnownServer ? ServerVars.shared.login : username
+        
+        // Don't propose the password if the website asks to downgrade the security of the connection
+        let isSecure = address.scheme == "https://" || address.service == ServerVars.shared.service
+        
+        serverTextField.text = address.service
+        userTextField.text = login
+        passwordTextField.text = isSecure ? KeychainUtilities.password(forService: address.path, account: login) : ""
+        loginButton.isEnabled = checkServerAddress(address.service)
     }
 
     @MainActor

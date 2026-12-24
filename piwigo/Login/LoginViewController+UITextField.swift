@@ -57,9 +57,9 @@ extension LoginViewController: UITextFieldDelegate
         let finalString = (textField.text as NSString?)?.replacingCharacters(in: range, with: string)
 
         if textField == serverTextField {
-            // URL valid ► Save server address
             // URL invalid ► Disable Login button
-            loginButton.isEnabled = saveServerAddress(finalString)
+            /// The address is saved when the user stops editing it
+            loginButton.isEnabled = checkServerAddress(finalString)
         }
         else if let httpAlertController = httpAlertController {
             // Requesting autorisation to access non secure web site

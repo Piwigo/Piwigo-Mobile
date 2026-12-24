@@ -586,13 +586,25 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     // MARK: - Application Deep Link Support
     /// piwigo://shareExtension/albumID=23 (piwigo-debug:// for the debug version)
+    /// https://example.com/piwigo/?username=john (from the Smart App Banner of a Piwigo website)
     enum DeepLink: Sendable {
         case shareExtension(albumIDs: [Int32], date: String)
+        case smartAppBanner(address: ServerAddress, username: String)
         
         init?(url: URL) {
+            guard let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            else { return nil }
+            
+            // Address of a Piwigo website, with the username unless visited as guest?
+            if ["https", "http"].contains(comps.scheme?.lowercased()) {
+                guard let address = ServerAddress(url.absoluteString) else { return nil }
+                let username = comps.queryItems?.first(where: { $0.name == "username" })?.value ?? ""
+                self = .smartAppBanner(address: address, username: username)
+                return
+            }
+            
             // Submitted to the right app?
-            guard let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
-                  comps.scheme == pwgURLScheme else { return nil }
+            guard comps.scheme == pwgURLScheme else { return nil }
             
             // What should be done?
             switch comps.host {
@@ -625,6 +637,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         
         // What should be done?
         switch link {
+        case .smartAppBanner(address: let address, username: let username):
+            // Ignored if the user is already logged in
+            guard let loginVC = window?.rootViewController?.children.first as? LoginViewController
+            else { return }
+            loginVC.prefill(with: address, username: username)
+            
         case .shareExtension(albumIDs: let albumIDs, date: let shareDate):
             // Get top most view controller
             guard let topMostVC = window?.windowScene?.topMostViewController()

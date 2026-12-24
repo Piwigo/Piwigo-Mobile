@@ -573,6 +573,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         nav.setNavigationBarHidden(true, animated: false)
         window.rootViewController = nav
 
+        // App launched cold from the Smart App Banner of a Piwigo website?
+        if let sceneDelegate = window.windowScene?.delegate as? SceneDelegate {
+            for context in sceneDelegate.savedUrlContexts {
+                if case .smartAppBanner(let address, let username) = SceneDelegate.DeepLink(url: context.url) {
+                    loginVC.prefill(with: address, username: username)
+                }
+            }
+        }
+
         // Transition to login view
         UIView.transition(with: window, duration: 0.3,
                           options: .transitionCrossDissolve,
@@ -633,6 +642,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 for context in sceneDelegate.savedUrlContexts {
                     sceneDelegate.handleUrlContext(context.url)
                 }
+                // Don't handle these links again after the next login
+                sceneDelegate.savedUrlContexts = []
             }
         }
         

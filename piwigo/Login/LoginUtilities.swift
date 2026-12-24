@@ -20,6 +20,55 @@ enum pwgLoginContext {
     case incorrectURL
 }
 
+/// Address of a Piwigo server, split as it is stored in ServerVars
+struct ServerAddress: Equatable, Sendable
+{
+    let scheme: String      // i.e. "https://" or "http://"
+    let path: String        // e.g. "example.com:8080/piwigo"
+    
+    var service: String { scheme + path }
+    
+    /// Returns nil if the string does not contain the name of a server,
+    /// e.g. when only the scheme is provided or while the user is typing it.
+    init?(_ string: String?) {
+        // Remove the scheme and adopt "https://" by default
+        /// The scheme is repeated when an address is pasted after the one already in the text field.
+        /// In that case, we adopt the scheme of the pasted address.
+        var address = (string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        var scheme = "https://"
+        while let known = ["https://", "http://"].first(where: { address.lowercased().hasPrefix($0) }) {
+            scheme = known
+            address.removeFirst(known.count)
+        }
+        
+        // Extract the host, the port and the path, i.e. without query
+        /// A host named "http" or "https" is a scheme which is not completely typed.
+        guard let url = URL(string: scheme + address),
+              var host = url.host, host.isEmpty == false,
+              ["http", "https"].contains(host.lowercased()) == false
+        else { return nil }
+        if host.contains(":"), host.hasPrefix("[") == false {
+            host = "[\(host)]"      // IPv6 address
+        }
+        
+        // Remove extra "/" at the end of the server address
+        var path = url.path
+        while path.hasSuffix("/") {
+            path.removeLast()
+        }
+        
+        // Port provided => Adopt user choice but check protocol
+        switch url.port {
+        case .none:
+            self.scheme = scheme
+            self.path = host + path
+        case .some(let port):
+            self.scheme = port == 80 ? "http://" : port == 443 ? "https://" : scheme
+            self.path = "\(host):\(port)\(path)"
+        }
+    }
+}
+
 struct LoginUtilities
 {
     // MARK: - Login Business
