@@ -47,7 +47,10 @@ extension AppDelegate
 
        With pwg.images.getList, only the properties not returned by pwg.categories.getImages are
        requested for the images whose details are unknown. All properties are requested for refreshing
-       old details (see pwgImagesGetListContent).
+       old details (see pwgImagesGetListContent). When the server refuses a request for being
+       too large, the limit given in its error message is adopted for the rest of the run only:
+       the administrator may change it and the user may switch to another server.
+       Without usable limit, the details are fetched with pwg.images.getInfo.
 
        The task is rescheduled until no image is left without details. It is then scheduled
        again only after images were added to the cache by the background task listing images,
@@ -202,38 +205,48 @@ extension AppDelegate
                 try await UploadManager.shared.checkSession(ofUser: &userData)
                 if Task.isCancelled { return }
 
-                // Group the images by request
-                var requests = [(imageIDs: [Int64], content: pwgImagesGetListContent)]()
-                for (IDs, content) in [(imageIDs.unknown, pwgImagesGetListContent.details),
-                                       (imageIDs.outdated, .all)] {
-                    let size = usesGetList ? content.maxNberOfImages : 1
-                    for start in stride(from: 0, to: IDs.count, by: size) {
-                        requests.append((Array(IDs[start..<min(start + size, IDs.count)]), content))
-                    }
-                }
+                // Number of images requested at once with pwg.images.getList, nil when using pwg.images.getInfo
+                var nberPerRequest = usesGetList ? pwgImagesGetListContent.maxNberOfImages : nil
 
                 // Fetch the details of the images, one request after the other
                 let imageProvider = ImageProvider()
-                for (index, request) in requests.enumerated() {
+                var unknownIDs = imageIDs.unknown[...], outdatedIDs = imageIDs.outdated[...]
+                var isFirstRequest = true
+                while unknownIDs.isEmpty == false || outdatedIDs.isEmpty == false {
                     // Pause between two requests
-                    if index > 0 {
+                    if isFirstRequest == false {
                         try? await Task.sleep(nanoseconds: pwgImageInfosDelay)
                     }
+                    isFirstRequest = false
                     if Task.isCancelled { break }
                     // Pause while images are being uploaded, the next run resumes with the remaining images
                     if UploadVars.shared.isUploadTaskActive {
                         isPausedForUploads = true
                         break
                     }
+                    // Next images whose details are unknown, then those whose details are old
+                    let content: pwgImagesGetListContent = unknownIDs.isEmpty ? .all : .details
+                    let nextIDs = Array((unknownIDs.isEmpty ? outdatedIDs : unknownIDs).prefix(nberPerRequest ?? 1))
                     let requestStart = Date.timeIntervalSinceReferenceDate
-                    if usesGetList {
-                        // Any error concerns the request and not one of the images ► Stop
-                        let imagesData = try await JSONManager.shared.getInfos(forIDs: request.imageIDs, content: request.content,
+                    if nberPerRequest != nil {
+                        let imagesData: [ImageGetInfo]
+                        do throws(PwgKitError) {
+                            imagesData = try await JSONManager.shared.getInfos(forIDs: nextIDs, content: content,
                                                                                allowsCostlyNetworkAccess: false)
+                        }
+                        catch {
+                            // Too many images requested? ► Adopt the limit of the server
+                            /// Any other error concerns the request and not one of the images ► Stop
+                            guard case .pwgError(code: 1003, let message) = error else { throw error }
+                            nberPerRequest = pwgImagesGetListContent.maxNberOfImages(fromErrorMessage: message,
+                                                                                     afterRefusalOf: nextIDs.count)
+                            AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)': \(nextIDs.count) images per request refused by the server, continues with \(nberPerRequest.map({ "\($0)" }) ?? "pwg.images.getInfo").")
+                            continue
+                        }
                         nberOfRequests += 1
                         requestsDuration += Date.timeIntervalSinceReferenceDate - requestStart
                         if Task.isCancelled { break }
-                        switch request.content {
+                        switch content {
                         case .details:
                             try await imageProvider.importDetails(imagesData)
                         case .all:
@@ -249,11 +262,16 @@ extension AppDelegate
                         if Task.isCancelled { break }
                         nberOfImages += imagesData.count
                         /// The server leaves out the images which it would refuse (e.g. deleted since).
-                        nberOfSkippedImages += max(0, request.imageIDs.count - imagesData.count)
-                        requestedIDs?.formUnion(request.imageIDs)
+                        nberOfSkippedImages += max(0, nextIDs.count - imagesData.count)
+                        requestedIDs?.formUnion(nextIDs)
+                        if unknownIDs.isEmpty {
+                            outdatedIDs.removeFirst(nextIDs.count)
+                        } else {
+                            unknownIDs.removeFirst(nextIDs.count)
+                        }
                         continue
                     }
-                    guard let imageID = request.imageIDs.first else { continue }
+                    guard let imageID = unknownIDs.popFirst() ?? outdatedIDs.popFirst() else { break }
                     do throws(PwgKitError) {
                         let imageData = try await JSONManager.shared.getInfos(forID: imageID, allowsCostlyNetworkAccess: false)
                         nberOfRequests += 1

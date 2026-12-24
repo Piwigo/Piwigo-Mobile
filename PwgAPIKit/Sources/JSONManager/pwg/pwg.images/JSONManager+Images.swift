@@ -46,7 +46,7 @@ public extension JSONManager {
     /// - The images which do not exist, are not visible to the user or belong to no album are left out
     ///   by the server without error: compare the returned IDs with the requested ones.
     /// - The server returns error 1003 when more images are requested than it accepts
-    ///   (see content.maxNberOfImages) and error 501 when it does not provide the method.
+    ///   (see pwgImagesGetListContent.maxNberOfImages) and error 501 when it does not provide the method.
     /// - Background tasks pass allowsCostlyNetworkAccess false so that expensive and constrained networks are not used.
     @concurrent
     func getInfos(forIDs imageIds: [Int64], content: pwgImagesGetListContent,

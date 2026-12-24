@@ -27,4 +27,33 @@ final class ImagesGetListContentTests: XCTestCase {
         XCTAssertTrue(details.isStrictSubset(of: pwgImagesGetListContent.all.properties))
         XCTAssertFalse(details.contains("derivatives"))
     }
+
+    /// Error returned by the server when too many images are requested
+    func testLimitIsReadFromError1003() throws {
+        let json = #"{"stat":"fail","err":1003,"message":"Too many image ids, the maximum is 60"}"#
+        XCTAssertThrowsError(try JSONDecoder().decode(ImagesGetListJSON.self, from: Data(json.utf8))) { error in
+            guard case DecodingError.dataCorrupted(let context) = error,
+                  let pwgError = context.underlyingError as? PwgKitError,
+                  case .pwgError(code: 1003, let message) = pwgError
+            else { return XCTFail("Unexpected error: \(error)") }
+            XCTAssertEqual(pwgImagesGetListContent.maxNberOfImages(fromErrorMessage: message, afterRefusalOf: 500), 60)
+            XCTAssertEqual(pwgImagesGetListContent.maxNberOfImages(fromErrorMessage: message, afterRefusalOf: 61), 60)
+        }
+    }
+
+    func testLowestLimit() {
+        let message = "Too many image ids, the maximum is 1"
+        XCTAssertEqual(pwgImagesGetListContent.maxNberOfImages(fromErrorMessage: message, afterRefusalOf: 500), 1)
+        XCTAssertEqual(pwgImagesGetListContent.maxNberOfImages(fromErrorMessage: message, afterRefusalOf: 2), 1)
+    }
+
+    /// The same images must not be requested again and again: pwg.images.getInfo is then called
+    func testUnusableLimits() {
+        for message in ["", "Too many image ids", "Too many image ids, the maximum is ",
+                        "Too many image ids, the maximum is 0",         // No image accepted
+                        "Too many image ids, the maximum is 500",       // Refused although within the limit
+                        "Too many image ids, the maximum is 99999999999999999999"] {
+            XCTAssertNil(pwgImagesGetListContent.maxNberOfImages(fromErrorMessage: message, afterRefusalOf: 500), message)
+        }
+    }
 }

@@ -36,15 +36,20 @@ public enum pwgImagesGetListContent: Sendable {
         }
     }
     
-    /// Maximum number of images per request
-    /// Must not exceed the limit of the server, 500 by default (see $conf['ws_max_images_per_page']).
-    public var maxNberOfImages: Int {
-        switch self {
-        case .details:
-            return 500      // About 370 bytes per image, i.e. 180 kB per request
-        case .all:
-            return 500      // As when listing images with pwg.categories.getImages in the background
-        }
+    /// Maximum number of images per request accepted by default (see $conf['ws_max_images_per_page'])
+    /// 500 images represent about 180 kB with .details and 1.2 MB with .all.
+    public static let maxNberOfImages = 500
+    
+    /// Returns the maximum number of images per request found in the message of error 1003, returned when
+    /// the administrator lowered the limit, e.g. "Too many image ids, the maximum is 60" (not translated).
+    /// - nberOfImages is the number of images of the refused request.
+    /// - Returns nil if the message does not provide a usable limit, i.e. between 1 and nberOfImages - 1:
+    ///   pwg.images.getInfo should then be called instead.
+    public static func maxNberOfImages(fromErrorMessage message: String, afterRefusalOf nberOfImages: Int) -> Int? {
+        guard let number = message.split(whereSeparator: { ("0"..."9").contains($0) == false }).last,
+              let limit = Int(number), limit > 0, limit < nberOfImages
+        else { return nil }
+        return limit
     }
 }
 
