@@ -35,7 +35,7 @@ extension AlbumViewController {
         // Update menu
         // Not all users can select/deselect images
         var children = [UIMenuElement?]()
-        if userData.canDownloadImages() || userData.canManageFavorites() || userData.hasUploadRights(forCatID: categoryId) {
+        if userData.canDownloadImages() || userData.canManageFavorites() {
             children = [selectMenu(enabled: albumData.nbImages != 0),
                         albumSectionMenu(), viewOptionsMenu()]
         } else {

@@ -39,7 +39,8 @@ extension EditImageParamsViewController: UITableViewDataSource
         case .thumbnails:
             guard let cell = tableView.dequeueReusableCell(withIdentifier: "EditImageThumbTableViewCell", for: indexPath) as? EditImageThumbTableViewCell
             else { preconditionFailure("Could not load a EditImageThumbTableViewCell") }
-            cell.config(withImages: images)
+            // Only admins can rename the original files
+            cell.config(withImages: images, renameOption: userData.hasAdminRights)
             cell.delegate = self
             tableViewCell = cell
             

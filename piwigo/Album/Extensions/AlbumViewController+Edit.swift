@@ -28,6 +28,16 @@ extension AlbumViewController
     }
 
 
+    /// Presented instead of the action menu to Community users
+    func getEditParamsBarButton() -> UIBarButtonItem {
+        let button = UIBarButtonItem(image: UIImage(systemName: "pencil"), style: .plain,
+                                     target: self, action: #selector(editSelection))
+        button.accessibilityIdentifier = "editProperties"
+        button.accessibilityLabel = String(localized: "imageOptions_properties", comment: "Modify Properties")
+        return button
+    }
+
+
     // MARK: Edit Images Parameters
     @objc func editSelection() {
         initSelection(ofImagesWithIDs: selectedImageIDs, beforeAction: .edit, contextually: false)

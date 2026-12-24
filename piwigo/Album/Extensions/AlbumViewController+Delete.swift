@@ -30,12 +30,24 @@ extension AlbumViewController
 
     @MainActor
     func askDeleteConfirmation(forImagesWithID imageIDs: Set<Int64>, contextually: Bool) {
+        // Who added the images is now known: can the user delete all of them?
+        /// Community users can only delete the images they have uploaded
+        let imagesToDelete = (images.fetchedObjects ?? []).filter({ imageIDs.contains($0.pwgID) })
+        let addedByIDs = Set(imagesToDelete.map({ $0.addedBy }))
+        if imagesToDelete.isEmpty ||
+            userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: addedByIDs) == false {
+            if contextually {
+                setEnableStateOfButtons(true)
+            } else {
+                updateBarsInSelectMode()
+            }
+            return
+        }
+        
         // Split orphaned and non-orphaned images
         var toRemove = Set<Image>()
         var toDelete = Set<Image>()
-        for imageID in imageIDs {
-            guard let image = (images.fetchedObjects ?? []).first(where: {$0.pwgID == imageID})
-            else { continue }
+        for image in imagesToDelete {
             if image.albumsOfCurrentUser.filter({$0.pwgID > 0}).count == 1 {
                 toDelete.insert(image)
             } else {
@@ -45,7 +57,8 @@ extension AlbumViewController
         let totalNberToDelete = toDelete.count + toRemove.count
 
         // We cannot propose to remove images from a smart album
-        if albumData.pwgID < 0 {
+        // and only admins can remove images from an album
+        if albumData.pwgID < 0 || userData.hasAdminRights == false {
             toDelete.formUnion(toRemove)
             toRemove = []
         }
@@ -83,7 +96,7 @@ extension AlbumViewController
 
                 // Display HUD during server update
                 var msgHUD = ""
-                if imageIDs.count > 1 {
+                if toDelete.count > 1 {
                     msgHUD = String(localized: "deleteSeveralImagesHUD_deleting", comment: "Deleting Photos/Videos…")
                 } else if let imageData = toDelete.first, imageData.isVideo {
                     msgHUD = String(localized: "deleteSingleVideoHUD_deleting", comment: "Deleting Video…")
@@ -143,7 +156,7 @@ extension AlbumViewController
         alert.overrideUserInterfaceStyle = UIVars.shared.isDarkPaletteActive ? .dark : .light
         if inSelectionMode, contextually == false {
             alert.popoverPresentationController?.barButtonItem = deleteBarButton
-        } else if let imageID = imageIDs.first,
+        } else if let imageID = imagesToDelete.first?.pwgID,
                   let visibleCells = collectionView?.visibleCells,
                   let cell = visibleCells.first(where: { ($0 as? ImageCollectionViewCell)?.imageData.pwgID == imageID}) {
             alert.popoverPresentationController?.sourceView = cell.contentView
@@ -154,7 +167,7 @@ extension AlbumViewController
         }
     }
 
-    /// For calling Piwigo server in version 2.10 to 13.x, or on behalf of a Community user
+    /// For calling Piwigo server in version 2.10 to 13.x
     @MainActor
     func removeImages(_ toRemove: Set<Image>, andThenDelete toDelete: Set<Image>, total: Float) {
         var imagesToRemove = toRemove
@@ -205,7 +218,7 @@ extension AlbumViewController
         }
     }
     
-    /// For calling Piwigo server in version 2.10 to 13.x, or on behalf of a Community user
+    /// For calling Piwigo server in version 2.10 to 13.x
     @MainActor
     private func removeImages(_ toRemove: Set<Image>, andThenDelete toDelete: Set<Image>,
                               total: Float, error: PwgKitError) {

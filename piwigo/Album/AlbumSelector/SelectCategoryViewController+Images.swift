@@ -14,7 +14,7 @@ import PwgCacheKit
 extension SelectCategoryViewController
 {
     // MARK: - Copy Images Methods
-    /// For calling Piwigo server in version 2.10 to 13.x, or on behalf of a Community user
+    /// For calling Piwigo server in version 2.10 to 13.x
     @MainActor
     func copyImages(toAlbum albumData: Album) {
         // Check image data
@@ -136,7 +136,7 @@ extension SelectCategoryViewController
     
     
     // MARK: - Move Images Methods
-    /// For calling Piwigo server in version 2.10 to 13.x, or on behalf of a Community user
+    /// For calling Piwigo server in version 2.10 to 13.x
     @MainActor
     func moveImages(toAlbum albumData: Album) {
         // Add category ID to list of recently used albums

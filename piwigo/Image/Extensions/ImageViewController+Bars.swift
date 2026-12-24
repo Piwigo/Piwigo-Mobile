@@ -21,21 +21,24 @@ extension ImageViewController {
         favoriteBarButton = getFavoriteBarButton()
         infoBarButton = getInfoBarButton()
         
-        // Admin user can do everything except may be downloading images (i.e. sharing images)
-        // Community user can only be allowed to edit properties of images he/she has uploaded.
+        // The action button proposes to admins:
+        /// - to copy or move images to other albums
+        /// - to set the image as album thumbnail
+        /// - to rotate a photo clockwise or counterclockwise,
+        /// - to adjust the location of a photo,
+        /// - to share the URL of the page presenting the image (in the group of the edition)
+        /// - to go to another album containing that image (in the group of the albums)
+        // and to the other users:
+        /// - to share the URL of the page presenting the image
+        /// - to go to another album containing that image
+        /// Neither action requires admin, upload or download rights.
+        let children: [UIMenu?] = userData.hasAdminRights ? [editMenu(), albumMenu()] : [shareMenu(), goToMenu()]
+        actionBarButton = getActionBarButton(with: UIMenu(title: "", children: children.compactMap({$0})))
+        
+        // The Trash button is presented to admins and to Community users who have uploaded the image.
         /// This requires 'user_id' and 'added_by' values of images for checking rights.
         /// 'user_id' is deduced after a first upload, unknown before or after a clear of the data cache
         if userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: [imageData.addedBy]) {
-            // The action button proposes:
-            /// - to copy or move images to other albums
-            /// - to set the image as album thumbnail
-            /// - to rotate a photo clockwise or counterclockwise,
-            /// - to edit image parameters,
-            /// - to share the URL of the page presenting the image (in the group of the edition)
-            /// - to go to another album containing that image (in the group of the albums)
-            let menu = UIMenu(title: "", children: [editMenu(), albumMenu()].compactMap({$0}))
-            actionBarButton = getActionBarButton(with: menu)
-            
             // Configure the navigation bar and toolbar
             if #available(iOS 26.0, *) {
                 updateNavBarForAdmin()
@@ -44,13 +47,6 @@ extension ImageViewController {
                 updateLegacyNavBarForAdmin()
             }
         } else {
-            // The action button proposes:
-            /// - to go to another album containing that image
-            /// - to share the URL of the page presenting the image
-            /// Neither action requires admin, upload or download rights.
-            let menu = UIMenu(title: "", children: [shareMenu(), goToMenu()].compactMap({$0}))
-            actionBarButton = getActionBarButton(with: menu)
-            
             // Configure the navigation bar and toolbar
             if #available(iOS 26.0, *) {
                 updateNavBarForStdUserOrGuest()

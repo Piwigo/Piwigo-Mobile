@@ -13,18 +13,14 @@ import PwgKit
 // MARK: Menus
 extension ImageViewController
 {
-    // MARK: - Albums
+    // MARK: - Albums (admins only)
     /// - for copying images to another album
     /// - for moving images to another album
     /// - for setting an image as album thumbnail
     /// - for going to another album containing that image
     @MainActor
     func albumMenu() -> UIMenu {
-        var children: [UIMenuElement?] = [copyAction(), moveAction()]
-        if userData.hasAdminRights {
-            children.append(setAsThumbnailAction())
-        }
-        children.append(goToAlbumMenu())
+        let children: [UIMenuElement?] = [copyAction(), moveAction(), setAsThumbnailAction(), goToAlbumMenu()]
         return UIMenu(title: "", image: nil,
                       identifier: UIMenu.Identifier("org.piwigo.image.albumMenu"),
                       options: .displayInline,
@@ -46,7 +42,7 @@ extension ImageViewController
     }
 
 
-    // MARK: - Image Edition
+    // MARK: - Image Edition (admins only)
     /// - for rotating image (not video, nor EPS, PDF, and GIF whose animation would be lost)
     /// - for adding or adjusting the location of a photo
     /// - for sharing the URL of the page presenting the image on the Piwigo server
@@ -67,7 +63,7 @@ extension ImageViewController
 
     // MARK: - Image Sharing
     /// - for sharing the URL of the page presenting the image on the Piwigo server,
-    ///   to the users who cannot edit the image (the edit menu proposes it to the others)
+    ///   to the users who are not admins (the edit menu proposes it to the others)
     @MainActor
     func shareMenu() -> UIMenu {
         return UIMenu(title: "", image: nil,

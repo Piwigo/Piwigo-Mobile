@@ -28,6 +28,7 @@ final class EditImageThumbTableViewCell: UITableViewCell, UICollectionViewDelega
     @IBOutlet private var editImageThumbCollectionView: UICollectionView!
 
     private var images: [Image]?
+    private var canRename = false
     private var startingScrollingOffset = CGPoint.zero
     /// The first photo fully visible, reported to the delegate when it changes
     private var shownImageID: Int64?
@@ -43,7 +44,8 @@ final class EditImageThumbTableViewCell: UITableViewCell, UICollectionViewDelega
         }
     }
 
-    func config(withImages imageSelection: [Image]?) {
+    func config(withImages imageSelection: [Image]?, renameOption canRename: Bool) {
+        self.canRename = canRename
         // Data
         images = imageSelection
         shownImageID = nil
@@ -80,7 +82,8 @@ extension EditImageThumbTableViewCell: UICollectionViewDataSource
             #endif
             return EditImageThumbCollectionViewCell()
         }
-        cell.config(withImage: images?[indexPath.row], removeOption: ((images?.count ?? 0) > 1))
+        cell.config(withImage: images?[indexPath.row], removeOption: ((images?.count ?? 0) > 1),
+                    renameOption: canRename)
         cell.delegate = self
         return cell
     }

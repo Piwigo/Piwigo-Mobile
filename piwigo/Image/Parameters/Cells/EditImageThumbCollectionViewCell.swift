@@ -75,7 +75,7 @@ final class EditImageThumbCollectionViewCell: UICollectionViewCell
         imageTime.textColor = PwgColor.leftLabel
     }
 
-    func config(withImage imageData: Image?, removeOption hasRemove: Bool) {
+    func config(withImage imageData: Image?, removeOption hasRemove: Bool, renameOption canRename: Bool) {
         // Colors
         applyColorPalette()
         
@@ -90,7 +90,7 @@ final class EditImageThumbCollectionViewCell: UICollectionViewCell
         if imageData.fileName.isEmpty == false {
             imageFile.text = imageData.fileName
         }
-        editButtonView.isHidden = imageData.fileName.isEmpty  // Button for renaming file
+        editButtonView.isHidden = imageData.fileName.isEmpty || !canRename  // Button for renaming file
 
         // Show button for removing image from selection if needed
         removeButtonView.isHidden = !hasRemove

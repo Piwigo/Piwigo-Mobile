@@ -143,11 +143,10 @@ extension UserProperties
         
         // Because the 'addedBy' attribute of an image is known only after retrieving complete data,
         // and because the user ID is known only after a first upload (if the cache is not cleared),
-        // we allow Community users to try to edit image properties or copy/move/delete images
+        // we allow Community users to try to edit image properties or delete images
         // when we do not have enough information.
-        if addedByIDs.isEmpty || self.pwgID == 0 { return true }
-        // Images added by current user?
-        if addedByIDs == [self.pwgID] { return true }
-        return false
+        if self.pwgID == 0 { return true }
+        // Images added by current user, or by an unknown user (ID = 0)?
+        return addedByIDs.subtracting([0, self.pwgID]).isEmpty
     }
 }

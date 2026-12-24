@@ -310,12 +310,12 @@ extension AlbumViewController: UICollectionViewDelegate
             }
             
             // Not all users can select/deselect images
-            if canShareImages || userData.canManageFavorites() || userData.hasUploadRights(forCatID: categoryId) {
+            if canShareImages || userData.canManageFavorites() {
                 if self.selectedImages.keys.contains(imageID) {
-                    // Image not selected ► Propose to select it
+                    // Image selected ► Propose to deselect it
                     children.append(deselectImageAction(forCell: cell, at: indexPath))
                 } else {
-                    // Image selected ► Propose to deselect it
+                    // Image not selected ► Propose to select it
                     children.append(selectImageAction(forCell: cell, at: indexPath))
                 }
             }
@@ -325,8 +325,10 @@ extension AlbumViewController: UICollectionViewDelegate
                 children.append(setAsAlbumCoverAction(with: imageData))
             }
             
-            // User with admin or upload rights can delete images
-            if userData.hasUploadRights(forCatID: categoryId) {
+            // Admins can delete all images
+            // Community users can only delete images they have uploaded
+            if userData.hasEditRights(forImagesAddedToAlbum: categoryId,
+                                      byUserWithIDs: [imageData.addedBy]) {
                 children.append(deleteImageMenu(forImageID: imageID))
             }
         }

@@ -62,13 +62,13 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
         if let cell = editImageParamsTableView.cellForRow(at: descriptionIndexPath) as? TextViewTableViewCell {
             cell.setPlaceholder(descriptionPlaceholder)
         }
-        if userData.hasAdminRights, shouldUpdateTags == false,
+        if shouldUpdateTags == false,
            let cell = editImageParamsTableView.cellForRow(at: tagsIndexPath) as? LabelTableViewCell {
             let detail = tagsDetail
             cell.detailLabel.text = detail.text
             cell.detailLabel.textColor = detail.isPlaceholder ? PwgColor.placeHolder : PwgColor.rightLabel
         }
-        if shouldUpdatePrivacyLevel == false,
+        if userData.hasAdminRights, shouldUpdatePrivacyLevel == false,
            let cell = editImageParamsTableView.cellForRow(at: privacyIndexPath) as? LabelTableViewCell {
             let detail = privacyDetail
             cell.detailLabel.text = detail.text

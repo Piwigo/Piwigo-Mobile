@@ -196,6 +196,14 @@ extension AlbumViewController
         }
     }
 
+    /// The IDs of the users who added the images may have been unknown when the images were selected
+    private func updateUploaders(ofSelectedImagesWithIDs imageIDs: Set<Int64>) {
+        for image in images.fetchedObjects ?? []
+        where imageIDs.contains(image.pwgID) && selectedImages.keys.contains(image.pwgID) {
+            selectedImages[image.pwgID] = image.addedBy
+        }
+    }
+
     func deselectImages(withIDs imageIDs: Set<Int64>) {
         imageIDs.forEach { self.selectedImages.removeValue(forKey: $0) }
         self.selectedVideosIDs.subtract(imageIDs)
@@ -204,7 +212,7 @@ extension AlbumViewController
 
     func updateSelectButton(ofSection section: Int) -> SelectButtonState {
         // No selector for users not allowed to share images or manage favorites
-        if (userData.canDownloadImages() || userData.canManageFavorites() || userData.hasUploadRights(forCatID: categoryId)) == false {
+        if (userData.canDownloadImages() || userData.canManageFavorites()) == false {
             return .none
         }
 
@@ -315,12 +323,19 @@ extension AlbumViewController
     private func performAction(_ action: pwgImageAction, withImageIDs imageIDs: Set<Int64>, contextually: Bool) {
         switch action {
         case .edit          /* Edit images parameters */:
+            // Who added the images is now known: can the user edit all of them?
+            updateUploaders(ofSelectedImagesWithIDs: imageIDs)
+            guard canEditSelection else {
+                updateBarsInSelectMode()
+                return
+            }
             editImages(withIDs: imageIDs)
         case .editLocation  /* Add or adjust the location of photos */:
             editLocation(ofImagesWithIDs: imageIDs)
         case .syncMetadata  /* Compare properties with metadata */:
             syncMetadata(ofImagesWithIDs: imageIDs)
         case .delete        /* Distinguish orphanes and ask for confirmation */:
+            updateUploaders(ofSelectedImagesWithIDs: imageIDs)
             askDeleteConfirmation(forImagesWithID: imageIDs, contextually: contextually)
         case .share         /* Check Photo Library access rights */:
             // Display or update HUD

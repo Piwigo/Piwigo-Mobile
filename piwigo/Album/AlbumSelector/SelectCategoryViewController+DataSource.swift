@@ -104,11 +104,10 @@ extension SelectCategoryViewController: UITableViewDataSource
             }
         }
         
-        // No button if the user does not have upload rights, except when choosing where photos will go
+        // No button if the user does not have upload rights, except when choosing the auto-upload album
         // because a sub-album may accept photos while its parent album does not
         var buttonState: pwgCategoryCellButtonState = .none
-        if [.setAutoUploadAlbum, .copyImage, .copyImages, .moveImage, .moveImages].contains(wantedAction) ||
-            userData.hasAdminRights || userData.hasUploadRights(forCatID: albumData.pwgID) {
+        if wantedAction == .setAutoUploadAlbum || userData.hasUploadRights(forCatID: albumData.pwgID) {
             buttonState = albumsShowingSubAlbums.contains(albumData.pwgID) ? .hideSubAlbum : .showSubAlbum
         }
         
@@ -182,8 +181,8 @@ extension SelectCategoryViewController: UITableViewDataSource
             } else {
                 cell.configure(with: albumData, atDepth: depth, andButtonState: buttonState)
             }
-            // Albums containing the images or without upload rights are not selectable
-            if canCopyOrMoveImages(toAlbumWithID: albumData.pwgID) == false {
+            // Albums containing the images are not selectable
+            if commonCatIDs.contains(albumData.pwgID) {
                 cell.albumLabel.textColor = PwgColor.rightLabel
             }
 

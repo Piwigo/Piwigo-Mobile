@@ -296,12 +296,6 @@ final class SelectCategoryViewController: UIViewController {
         return true
     }
 
-    /// Images can be copied or moved to an album if they do not all belong to it already,
-    /// and if the user is allowed to upload photos to it (Community users have limited rights).
-    func canCopyOrMoveImages(toAlbumWithID albumID: Int32) -> Bool {
-        return commonCatIDs.contains(albumID) == false && userData.hasUploadRights(forCatID: albumID)
-    }
-
     
     // MARK: - View
     @IBOutlet var categoriesTableView: UITableView!

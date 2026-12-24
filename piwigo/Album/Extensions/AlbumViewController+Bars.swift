@@ -346,6 +346,14 @@ extension AlbumViewController
     
     
     // MARK: - Select Mode
+    /// Admins can edit and delete all images. Community users can only edit and delete the images they have uploaded.
+    /// This requires 'user_id' and 'added_by' values of images for checking rights.
+    /// 'user_id' is deduced after a first upload, unknown before or after a clear of the data cache
+    /// True when all selected images can be edited and deleted
+    var canEditSelection: Bool {
+        return userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: selectedAddedByIDs)
+    }
+    
     @MainActor
     func initBarsInSelectMode() {
         // Hide back or Settings button
@@ -354,12 +362,10 @@ extension AlbumViewController
         // Share button depends on Piwigo server version, user role and image data
         shareBarButton = getShareBarButton()
 
-        // Admin user can do everything except may be downloading images (i.e. sharing images)
-        // Community user can only be allowed to edit properties of images he/she has uploaded.
-        /// This requires 'user_id' and 'added_by' values of images for checking rights.
-        /// 'user_id' is deduced after a first upload, unknown before or after a clear of the data cache
-        if userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: selectedAddedByIDs) {
-            initBarsInSelectModeForAdmin()
+        // Users with upload rights get the Trash button and a button for editing images,
+        // whatever the selection is. Both are greyed when the selection does not allow their use.
+        if userData.hasUploadRights(forCatID: categoryId) {
+            initBarsInSelectModeForUploader()
         } else {
             initBarsInSelectModeForStdUserOrGuest()
         }
@@ -369,20 +375,25 @@ extension AlbumViewController
     }
     
     @MainActor
-    private func initBarsInSelectModeForAdmin() {
-        // The action button proposes:
-        /// - to edit image parameters
-        /// - to rotate a photo clockwise or counterclockwise,
-        /// - to copy or move images to other albums
-        let menu = UIMenu(title: "", children: [imagesMenu(), albumMenu()])
-        if #available(iOS 26.0, *) {
-            actionBarButton = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), menu: menu)
+    private func initBarsInSelectModeForUploader() {
+        if userData.hasAdminRights {
+            // The action button proposes:
+            /// - to edit image parameters
+            /// - to rotate a photo clockwise or counterclockwise,
+            /// - to copy or move images to other albums
+            let menu = UIMenu(title: "", children: [imagesMenu(), albumMenu()])
+            if #available(iOS 26.0, *) {
+                actionBarButton = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), menu: menu)
+            } else {
+                // Fallback on previous version
+                actionBarButton = UIBarButtonItem(image: UIImage(systemName: "ellipsis.circle.fill"), menu: menu)
+            }
+            actionBarButton?.accessibilityIdentifier = "actions"
+            actionBarButton?.accessibilityLabel = String(localized: "moreOptions_title", comment: "More")
         } else {
-            // Fallback on previous version
-            actionBarButton = UIBarButtonItem(image: UIImage(systemName: "ellipsis.circle.fill"), menu: menu)
+            // Community users can only edit the properties of the images
+            actionBarButton = getEditParamsBarButton()
         }
-        actionBarButton?.accessibilityIdentifier = "actions"
-        actionBarButton?.accessibilityLabel = String(localized: "moreOptions_title", comment: "More")
 
         if view.layoutTraitCollection.hasCompactWidthRegularHeight {
             // Left side of navigation bar
@@ -450,45 +461,35 @@ extension AlbumViewController
         let hasImagesSelected = !selectedImages.isEmpty
         cancelBarButton.isEnabled = true
 
-        // Admin user can do everything except may be downloading images (i.e. sharing images)
-        // Community user can only be allowed to edit properties of images he/she has uploaded.
-        /// This requires 'user_id' and 'added_by' values of images for checking rights.
-        /// 'user_id' is deduced after a first upload, unknown before or after a clear of the data cache
-        if userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: selectedAddedByIDs) {
-            selectBarButton?.isEnabled = hasImagesSelected
-            actionBarButton?.isEnabled = hasImagesSelected
-            shareBarButton?.isEnabled = hasImagesSelected
-            deleteBarButton.isEnabled = hasImagesSelected
-            favoriteBarButton?.isEnabled = hasImagesSelected
-            let areFavorites = selectedImageIDs == selectedFavoriteIDs
-            favoriteBarButton?.setFavoriteImage(for: areFavorites)
-            favoriteBarButton?.action = areFavorites ? #selector(unfavoriteSelection) : #selector(favoriteSelection)
+        // Sharing images and managing favorites do not require edit rights
+        shareBarButton?.isEnabled = hasImagesSelected
+        favoriteBarButton?.isEnabled = hasImagesSelected
+        let areFavorites = selectedImageIDs == selectedFavoriteIDs
+        favoriteBarButton?.setFavoriteImage(for: areFavorites)
+        favoriteBarButton?.action = areFavorites ? #selector(unfavoriteSelection) : #selector(favoriteSelection)
 
-            // Update menu
-            let children = [imagesMenu(), albumMenu()].compactMap({$0})
-            let updatedMenu = actionBarButton?.menu?.replacingChildren(children)
-            actionBarButton?.menu = updatedMenu
-        } else {
-            selectBarButton?.isEnabled = false
-            actionBarButton?.isEnabled = false
-            deleteBarButton.isEnabled = false
-            shareBarButton?.isEnabled = hasImagesSelected
-            favoriteBarButton?.isEnabled = hasImagesSelected
-            let areFavorites = selectedImageIDs == selectedFavoriteIDs
-            favoriteBarButton?.setFavoriteImage(for: areFavorites)
-            favoriteBarButton?.action = areFavorites ? #selector(unfavoriteSelection) : #selector(favoriteSelection)
+        // Images can be edited and deleted if the user has edit rights on all of them.
+        selectBarButton?.isEnabled = hasImagesSelected
+        deleteBarButton.isEnabled = hasImagesSelected && canEditSelection
+        actionBarButton?.isEnabled = hasImagesSelected && canEditSelection
+        
+        // Update menu presented to admins
+        if let menu = actionBarButton?.menu {
+            actionBarButton?.menu = menu.replacingChildren([imagesMenu(), albumMenu()])
         }
     }
     
     // Buttons are disabled (greyed) when:
     /// - retrieving image data
     /// - executing an action
+    /// The buttons for editing and deleting images remain disabled if the selection does not allow their use.
     func setEnableStateOfButtons(_ state: Bool) {
+        let hasImagesSelected = !selectedImages.isEmpty
         cancelBarButton.isEnabled = state
-        actionBarButton?.isEnabled = state
-        deleteBarButton.isEnabled = state
-        shareBarButton?.isEnabled = state
-        favoriteBarButton?.isEnabled = state
+        actionBarButton?.isEnabled = state && hasImagesSelected && canEditSelection
+        deleteBarButton.isEnabled = state && hasImagesSelected && canEditSelection
+        shareBarButton?.isEnabled = state && hasImagesSelected
+        favoriteBarButton?.isEnabled = state && hasImagesSelected
     }
         
     

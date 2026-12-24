@@ -106,12 +106,11 @@ extension ImageViewController {
     @MainActor
     func configureMetadata(of metadataVC: ImageMetadataViewController) {
         metadataVC.onContentChange = { [weak self] in self?.metadataContentDidChange() }
-        /// The location can be adjusted from the table by the users who can edit the photo
-        let canAdjustLocation = userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: [imageData.addedBy])
-            && canEditLocation(of: imageData)
+        /// The location can be adjusted from the table by admins
+        let canAdjustLocation = userData.hasAdminRights && canEditLocation(of: imageData)
         metadataVC.onAdjustLocation = canAdjustLocation ? { [weak self] in self?.editLocation() } : nil
-        /// The original file is renamed in place by the users who can edit the image
-        let canRename = userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: [imageData.addedBy])
+        /// The original file is renamed in place by admins
+        let canRename = userData.hasAdminRights
         let imageID = imageData.pwgID
         metadataVC.onRenameFile = canRename ? { [weak self] name in
             self?.renameOriginalFile(ofImageWithID: imageID, to: name)
@@ -125,7 +124,7 @@ extension ImageViewController {
     }
 
     /// The segmented control proposes the properties held by Piwigo to the users who can edit them,
-    /// and the Sync button the comparison of these properties with the metadata of a photo
+    /// and the Sync button the comparison of these properties with the metadata of a photo to admins
     @MainActor
     private func configureSwitch(_ switchVC: MetadataSwitchViewController) {
         guard let imageData else { return }
@@ -139,7 +138,7 @@ extension ImageViewController {
             card.title = switchVC.contentTitle
         }
         switchVC.configure(image: imageData, userData: userData, canEdit: canEdit,
-                           canSync: canEdit && canSyncMetadata, delegate: self)
+                           canSync: userData.hasAdminRights && canSyncMetadata, delegate: self)
     }
 
     /// Reads the EXIF, GPS, IPTC and WebP metadata of the files in cache, which keep those of the original

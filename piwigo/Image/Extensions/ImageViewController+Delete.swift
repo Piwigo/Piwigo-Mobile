@@ -54,9 +54,9 @@ extension ImageViewController
         // Add actions
         alert.addAction(cancelAction)
         alert.addAction(deleteAction)
-        if categoryId > 0, let albums = imageData?.albumsOfCurrentUser.filter({$0.pwgID > 0}), albums.count > 1 {
+        if userData.hasAdminRights, categoryId > 0, let albums = imageData?.albumsOfCurrentUser.filter({$0.pwgID > 0}), albums.count > 1 {
             // This image is used in another album
-            // Proposes to remove it from the current album, unless it was selected from a smart album
+            // Proposes admins to remove it from the current album, unless it was selected from a smart album
             alert.addAction(removeAction)
         }
 
@@ -331,11 +331,10 @@ extension ImageViewController: SelectCategoryImageRemovedDelegate
             self.imageData = imageData
             // Set title view
             self.setTitleViewFromImageData()
+            // Update buttons, the rights may differ from those on the previous image
+            self.updateNavBar()
             // Re-enable buttons
             self.setEnableStateOfButtons(true)
-            // Reset favorites button
-            // pwg.users.favorites… methods available from Piwigo version 2.10
-            self.favoriteBarButton = getFavoriteBarButton()
             // Scroll album collection view to keep the selected image centred on the screen
             self.imgDetailDelegate?.didSelectImage(atIndexPath: indexPath)
         }
