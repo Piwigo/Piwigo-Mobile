@@ -104,9 +104,11 @@ extension SelectCategoryViewController: UITableViewDataSource
             }
         }
         
-        // No button if the user does not have upload rights
+        // No button if the user does not have upload rights, except when choosing where photos will go
+        // because a sub-album may accept photos while its parent album does not
         var buttonState: pwgCategoryCellButtonState = .none
-        if userData.hasAdminRights || userData.hasUploadRights(forCatID: albumData.pwgID) {
+        if [.setAutoUploadAlbum, .copyImage, .copyImages, .moveImage, .moveImages].contains(wantedAction) ||
+            userData.hasAdminRights || userData.hasUploadRights(forCatID: albumData.pwgID) {
             buttonState = albumsShowingSubAlbums.contains(albumData.pwgID) ? .hideSubAlbum : .showSubAlbum
         }
         
@@ -169,6 +171,10 @@ extension SelectCategoryViewController: UITableViewDataSource
             } else {
                 cell.configure(with: albumData, atDepth: depth, andButtonState: buttonState)
             }
+            // Albums without upload rights are not selectable
+            if userData.hasUploadRights(forCatID: albumData.pwgID) == false {
+                cell.albumLabel.textColor = PwgColor.rightLabel
+            }
         case .copyImage, .copyImages, .moveImage, .moveImages:
             // Don't present sub-albums in Recent Albums section
             if hasRecentAlbums && (indexPath.section == 0) {
@@ -176,8 +182,8 @@ extension SelectCategoryViewController: UITableViewDataSource
             } else {
                 cell.configure(with: albumData, atDepth: depth, andButtonState: buttonState)
             }
-            // Albums containing the image are not selectable
-            if commonCatIDs.contains(albumData.pwgID) {
+            // Albums containing the images or without upload rights are not selectable
+            if canCopyOrMoveImages(toAlbumWithID: albumData.pwgID) == false {
                 cell.albumLabel.textColor = PwgColor.rightLabel
             }
 

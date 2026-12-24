@@ -125,14 +125,18 @@ extension SelectCategoryViewController: UITableViewDelegate
             if albumData.pwgID == 0 {
                 return false
             }
+            // Albums without upload rights are not selectable
+            if userData.hasUploadRights(forCatID: albumData.pwgID) == false {
+                return false
+            }
             
         case .copyImage, .copyImages, .moveImage, .moveImages:
             // The root album is not selectable (should not be presented but in case…)
             if albumData.pwgID == 0 {
                 return false
             }
-            // Albums containing all the images are not selectable
-            if commonCatIDs.contains(albumData.pwgID) {
+            // Albums containing all the images or without upload rights are not selectable
+            if canCopyOrMoveImages(toAlbumWithID: albumData.pwgID) == false {
                 return false
             }
             
@@ -248,6 +252,8 @@ extension SelectCategoryViewController: UITableViewDelegate
         case .setAutoUploadAlbum:
             // Do nothing if this is the root album
             if albumData.pwgID == 0 { return }
+            // Do nothing if the user has no upload rights
+            if userData.hasUploadRights(forCatID: albumData.pwgID) == false { return }
             
             // Return the selected album ID
             delegate?.didSelectCategory(withId: albumData.pwgID)
@@ -256,8 +262,8 @@ extension SelectCategoryViewController: UITableViewDelegate
         case .copyImage:
             // Do nothing if this is the root album
             if albumData.pwgID == 0 { return }
-            // Do nothing if the image already belongs to the selected album
-            if commonCatIDs.contains(albumData.pwgID) { return }
+            // Do nothing if the image already belongs to the selected album or if the user has no upload rights
+            if canCopyOrMoveImages(toAlbumWithID: albumData.pwgID) == false { return }
 
             // Ask user to confirm
             let title = String(localized: "copyImage_title", comment:"Copy to Album")
@@ -282,8 +288,8 @@ extension SelectCategoryViewController: UITableViewDelegate
         case .moveImage:
             // Do nothing if this is the root album
             if albumData.pwgID == 0 { return }
-            // Do nothing if the image already belongs to the selected album
-            if commonCatIDs.contains(albumData.pwgID) { return }
+            // Do nothing if the image already belongs to the selected album or if the user has no upload rights
+            if canCopyOrMoveImages(toAlbumWithID: albumData.pwgID) == false { return }
 
             // Ask user to confirm
             let title = String(localized: "moveImage_title", comment:"Move to Album")
@@ -308,8 +314,8 @@ extension SelectCategoryViewController: UITableViewDelegate
         case .copyImages:
             // Do nothing if this is the root album
             if albumData.pwgID == 0 { return }
-            // Do nothing if the images already belong to the selected album
-            if commonCatIDs.contains(albumData.pwgID) { return }
+            // Do nothing if the images already belong to the selected album or if the user has no upload rights
+            if canCopyOrMoveImages(toAlbumWithID: albumData.pwgID) == false { return }
 
             // Ask user to confirm
             let title = String(localized: "copyImage_title", comment:"Copy to Album")
@@ -334,8 +340,8 @@ extension SelectCategoryViewController: UITableViewDelegate
         case .moveImages:
             // Do nothing if this is the root album
             if albumData.pwgID == 0 { return }
-            // Do nothing if the images already belong to the selected album
-            if commonCatIDs.contains(albumData.pwgID) { return }
+            // Do nothing if the images already belong to the selected album or if the user has no upload rights
+            if canCopyOrMoveImages(toAlbumWithID: albumData.pwgID) == false { return }
 
             // Ask user to confirm
             let title = String(localized: "moveImage_title", comment:"Move to Album")

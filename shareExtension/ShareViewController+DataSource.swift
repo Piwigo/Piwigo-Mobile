@@ -11,6 +11,7 @@ import Foundation
 import UIKit
 import PwgKit
 import PwgCacheKit
+import PwgUIKit
 
 // MARK: - UITableView - Diffable Data Source
 extension ShareViewController
@@ -81,19 +82,22 @@ extension ShareViewController: UITableViewDataSource
             }
         }
         
-        // No button if the user does not have upload rights
-        var buttonState: pwgShareCellButtonState = .none
-        if userData.hasAdminRights || userData.hasUploadRights(forCatID: albumData.pwgID) {
-            buttonState = albumsShowingSubAlbums.contains(albumData.pwgID) ? .hideSubAlbum : .showSubAlbum
-        }
+        // Always propose to show sub-albums because a sub-album may accept photos
+        // while its parent album does not
+        let buttonState: pwgShareCellButtonState = albumsShowingSubAlbums.contains(albumData.pwgID) ? .hideSubAlbum : .showSubAlbum
         
         // How should we present the category
         cell.delegate = self
-        // Don't present sub-albums in first section
-        if indexPath.section == 0 {
+        // Don't present sub-albums in Recent Albums section
+        if hasRecentAlbums && (indexPath.section == 0) {
             cell.configure(with: albumData, atDepth: depth, andButtonState: .none)
         } else {
             cell.configure(with: albumData, atDepth: depth, andButtonState: buttonState)
+        }
+        
+        // Albums without upload rights are not selectable
+        if userData.hasUploadRights(forCatID: albumData.pwgID) == false {
+            cell.albumLabel.textColor = PwgColor.rightLabel
         }
         
         cell.isAccessibilityElement = true

@@ -65,7 +65,8 @@ extension ShareViewController: UITableViewDelegate
         let albumData: Album = album(at: indexPath)
         
         // The root album is not selectable (should not be presented but in case…)
-        return albumData.pwgID == 0 ? false : true
+        // Albums without upload rights are not selectable
+        return albumData.pwgID != 0 && userData.hasUploadRights(forCatID: albumData.pwgID)
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -77,6 +78,8 @@ extension ShareViewController: UITableViewDelegate
         
         // Do nothing if this is the root album
         if albumData.pwgID == 0 { return }
+        // Do nothing if the user has no upload rights
+        if userData.hasUploadRights(forCatID: albumData.pwgID) == false { return }
         
         // Ask user to confirm
         let title = String(localized: "uploadToAlbum_title", comment:"Upload to Album")

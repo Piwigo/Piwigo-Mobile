@@ -296,6 +296,12 @@ final class SelectCategoryViewController: UIViewController {
         return true
     }
 
+    /// Images can be copied or moved to an album if they do not all belong to it already,
+    /// and if the user is allowed to upload photos to it (Community users have limited rights).
+    func canCopyOrMoveImages(toAlbumWithID albumID: Int32) -> Bool {
+        return commonCatIDs.contains(albumID) == false && userData.hasUploadRights(forCatID: albumID)
+    }
+
     
     // MARK: - View
     @IBOutlet var categoriesTableView: UITableView!
@@ -423,12 +429,15 @@ final class SelectCategoryViewController: UIViewController {
                                                                        inParentWithId: pwgSmartAlbum.root.rawValue,
                                                                        recursively: true, thumbnailSize: thumnailSize)
                 // Update cache
-                try await AlbumProvider().importAlbums(pwgData, recursively: true, inParent: pwgSmartAlbum.root.rawValue)
+                /// The upload rights of Community users are updated by the import.
+                let importedUserData = try await AlbumProvider().importAlbums(pwgData, recursively: true,
+                                                                              inParent: pwgSmartAlbum.root.rawValue)
 
                 // Remember when album data was fetched recursively
                 AppVars.shared.dateOfLatestRecursiveAlbumDataFetch = Date()
 
                 await MainActor.run { [self] in
+                    self.userData = importedUserData
                     self.navigationController?.hideHUD {
                         self.categoriesTableView.reloadData()
                     }
