@@ -52,6 +52,7 @@ final class ClearCache
             ServerVars.shared.usesSetCategory = false
             ServerVars.shared.usesShareAlbum = false
             ServerVars.shared.usesImageRotate = false
+            ServerVars.shared.maxNberOfImagesPerRequest = 500
             NetworkVars.shared.usesAPIkeys = false
             
             // Disable Auto-Uploading and clear settings

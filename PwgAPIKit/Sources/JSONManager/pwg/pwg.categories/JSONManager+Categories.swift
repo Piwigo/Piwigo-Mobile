@@ -208,6 +208,7 @@ public extension JSONManager {
                                                  jsonObjectClientExpectsToReceive: CategoriesGetImagesJSON.self,
                                                  countOfBytesClientExpectsToReceive: NSURLSessionTransferSizeUnknown)
         if let paging = pwgData.paging {
+            rememberMaxNberOfImages(requested: perPage, applied: Int(paging.perPage))
             return (paging, pwgData.data)
         }
         throw .unexpectedError
@@ -235,8 +236,16 @@ public extension JSONManager {
                                                  countOfBytesClientExpectsToReceive: NSURLSessionTransferSizeUnknown,
                                                  allowsCostlyNetworkAccess: false)
         if let paging = pwgData.paging {
+            rememberMaxNberOfImages(requested: perPage, applied: Int(paging.perPage))
             return (paging, pwgData.data)
         }
         throw .unexpectedError
+    }
+
+    /// The limit is common to all methods returning images, including pwg.images.getList which
+    /// returns an error when it is exceeded.
+    private func rememberMaxNberOfImages(requested: Int, applied: Int) {
+        ServerVars.shared.maxNberOfImagesPerRequest = PageData
+            .maxNberOfImages(known: ServerVars.shared.maxNberOfImagesPerRequest, requested: requested, applied: applied)
     }
 }

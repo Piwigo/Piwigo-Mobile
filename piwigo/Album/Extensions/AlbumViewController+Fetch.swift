@@ -270,7 +270,7 @@ extension AlbumViewController
         Task {
             do throws(PwgKitError) {
                 // Fetch images
-                let (fetchedImageIds, totalCount, hasDownloadRight) =
+                let (fetchedImageIds, totalCount, hasDownloadRight, appliedPerPage) =
                 try await fetchImages(ofAlbumWithId: albumData.pwgID, withQuery: query, sort: sortOption,
                                       fromPage: onPage, perPage: perPage)
                 
@@ -280,8 +280,17 @@ extension AlbumViewController
                     userData.downloadRights = hasDownloadRight
                     try? userProvider.updateDownloadRights(hasDownloadRight, inContext: mainContext)
                     
-                    // Smart album?
+                    // Did the server reduce the number of images per page?
+                    /// The images of the missing pages would otherwise be removed from the album.
                     var newLastPage = lastPage
+                    if appliedPerPage > 0, appliedPerPage < perPage {
+                        perPage = appliedPerPage
+                        if albumData.pwgID > 0, onPage == 0 {
+                            newLastPage = PageData.lastPage(forNberOfImages: albumData.nbImages, perPage: perPage)
+                        }
+                    }
+                    
+                    // Smart album?
                     if albumData.pwgID < 0, onPage == 0 {
                         // Re-calculate number of pages for some smart albums
                         if [pwgSmartAlbum.visits.rawValue, pwgSmartAlbum.best.rawValue].contains(albumData.pwgID) {
@@ -383,7 +392,7 @@ extension AlbumViewController
     }
     
     private func fetchImages(ofAlbumWithId albumId: Int32, withQuery query: String,
-                             sort: pwgImageSort, fromPage page:Int, perPage: Int) async throws(PwgKitError) -> (Set<Int64>, Int64, Bool) {
+                             sort: pwgImageSort, fromPage page:Int, perPage: Int) async throws(PwgKitError) -> (Set<Int64>, Int64, Bool, Int) {
         #if DEBUG
         debugPrint("••> Fetch images of album \(albumId) at page \(page)…")
         #endif
@@ -426,7 +435,7 @@ extension AlbumViewController
                data.firstIndex(where: { $0.downloadUrl == nil }) == nil {
                 hasDownloadRight = true
             }
-            return (fetchedImageIds, totalCount, hasDownloadRight)
+            return (fetchedImageIds, totalCount, hasDownloadRight, Int(paging.perPage))
         }
         catch {
             throw error
@@ -575,9 +584,12 @@ extension AlbumViewController
                                 fromPage onPage: Int, toPage lastPage: Int, perPage: Int) async {
         let favoritesId = pwgSmartAlbum.favorites.rawValue
         do {
-            let (fetchedImageIds, totalCount, _) =
+            let (fetchedImageIds, totalCount, _, appliedPerPage) =
             try await fetchImages(ofAlbumWithId: favoritesId, withQuery: "", sort: sortOption,
                                   fromPage: onPage, perPage: perPage)
+            
+            // Did the server reduce the number of images per page?
+            let perPage = appliedPerPage > 0 ? min(perPage, appliedPerPage) : perPage
             
             // Re-calculate number of pages
             var newLastPage = lastPage

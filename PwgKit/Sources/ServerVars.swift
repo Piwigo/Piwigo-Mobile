@@ -202,6 +202,12 @@ public final class ServerVars: @unchecked Sendable {
     /// - User's default language
     public var language = ""
         
+    /// - Maximum number of images per request accepted by the server, as far as known
+    ///   (500 by default, see $conf['ws_max_images_per_page']). Not stored because the administrator
+    ///   may change it at any time. Updated from the paging data returned with images
+    ///   and when a request is refused, reset when the session is closed.
+    public var maxNberOfImagesPerRequest = 500
+    
     /// - Available image sizes, known once the server has answered the login request
     public var areImageSizesKnown = false
     public var hasSquareSizeImages = false

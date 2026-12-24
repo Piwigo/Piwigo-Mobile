@@ -47,9 +47,10 @@ extension AppDelegate
 
        With pwg.images.getList, only the properties not returned by pwg.categories.getImages are
        requested for the images whose details are unknown. All properties are requested for refreshing
-       old details (see pwgImagesGetListContent). When the server refuses a request for being
-       too large, the limit given in its error message is adopted for the rest of the run only:
-       the administrator may change it and the user may switch to another server.
+       old details (see pwgImagesGetListContent). The number of images per request does not exceed
+       the limit applied by the server when listing images. If the server nevertheless refuses a request
+       for being too large, the limit given in its error message is adopted. The limit is only kept
+       in memory: the administrator may change it and the user may switch to another server.
        Without usable limit, the details are fetched with pwg.images.getInfo.
 
        The task is rescheduled until no image is left without details. It is then scheduled
@@ -206,7 +207,8 @@ extension AppDelegate
                 if Task.isCancelled { return }
 
                 // Number of images requested at once with pwg.images.getList, nil when using pwg.images.getInfo
-                var nberPerRequest = usesGetList ? pwgImagesGetListContent.maxNberOfImages : nil
+                var nberPerRequest = usesGetList
+                    ? min(pwgImagesGetListContent.maxNberOfImages, ServerVars.shared.maxNberOfImagesPerRequest) : nil
 
                 // Fetch the details of the images, one request after the other
                 let imageProvider = ImageProvider()
@@ -240,6 +242,9 @@ extension AppDelegate
                             guard case .pwgError(code: 1003, let message) = error else { throw error }
                             nberPerRequest = pwgImagesGetListContent.maxNberOfImages(fromErrorMessage: message,
                                                                                      afterRefusalOf: nextIDs.count)
+                            if let nberPerRequest {
+                                ServerVars.shared.maxNberOfImagesPerRequest = nberPerRequest
+                            }
                             AppDelegate.logger.notice("Background task '\(pwgBackgroundImageInfosTask)': \(nextIDs.count) images per request refused by the server, continues with \(nberPerRequest.map({ "\($0)" }) ?? "pwg.images.getInfo").")
                             continue
                         }

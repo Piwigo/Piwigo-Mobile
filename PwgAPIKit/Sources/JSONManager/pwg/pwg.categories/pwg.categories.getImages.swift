@@ -78,4 +78,21 @@ public struct PageData: Decodable, Sendable
         case page, perPage = "per_page"
         case count, totalCount = "total_count"
     }
+    
+    /// Returns the maximum number of images per request of the server deduced from the number of images
+    /// per page which was requested and the one applied by the server, which reduces it silently
+    static func maxNberOfImages(known: Int, requested: Int, applied: Int) -> Int {
+        // Ignore meaningless values
+        guard applied > 0 else { return known }
+        // Reduced by the server ► This is the limit
+        if applied < requested { return applied }
+        // Accepted by the server ► The limit might have been raised
+        return max(known, applied)
+    }
+    
+    /// Index of the last page of an album containing the given number of images
+    public static func lastPage(forNberOfImages nberOfImages: Int64, perPage: Int) -> Int {
+        guard nberOfImages > 0, perPage > 0 else { return 0 }
+        return Int((nberOfImages - 1) / Int64(perPage))
+    }
 }
