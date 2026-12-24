@@ -34,7 +34,9 @@ public final nonisolated class User: NSManagedObject, Identifiable {
         }
         
         // Piwigo ID
-        if userProperties.pwgID != self.pwgID {
+        /// The login sequence and the session checks do not know the ID of a non-admin user,
+        /// which is deduced from the images he/she uploads ► never forget a known ID.
+        if userProperties.pwgID != Int16.zero, userProperties.pwgID != self.pwgID {
             self.pwgID = userProperties.pwgID
         }
         
