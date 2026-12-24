@@ -37,7 +37,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta app también funciona con las siguientes extensiones de un servidor Piwigo:\n• Community: permite a los usuarios crear álbumes y añadir fotos\n• rotateImage: te permite girar imágenes\n• Share Album: permite compartir álbumes privados con personas que no tienen cuenta\n• piwigo-two_factor: añade la autenticación de dos factores (2FA)\n• piwigo-videojs: añade compatibilidad con vídeo"
+            "value" : "Esta app también funciona con las siguientes extensiones del servidor Piwigo:\n• Community: permite a los usuarios crear álbumes y añadir fotos\n• rotateImage: permite girar imágenes\n• Share Album: permite compartir álbumes privados con personas que no tienen cuenta\n• piwigo-two_factor: añade la autenticación de dos factores (2FA)\n• piwigo-videojs: añade compatibilidad con vídeo"
           }
         },
         "fr" : {
@@ -162,7 +162,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piwigo para iPhone y iPad lleva tu galería de fotos Piwigo en el bolsillo: explora, organiza, sube y comparte tus fotos, vídeos y archivos PDF estés donde estés. Requiere un servidor Piwigo, versión 13.0 o posterior.\n\n• Explorar tus álbumes\n• Crear, renombrar, mover y eliminar álbumes\n• Buscar, descargar y eliminar fotos, vídeos y archivos PDF\n• Copiarlos y moverlos entre álbumes\n• Ver sus metadatos\n• Añadir o ajustar la ubicación de las fotos\n• Mantener las propiedades de las fotos sincronizadas con los metadatos de sus archivos\n• Añadirlos a tus favoritos o quitarlos de ellos\n• Elegir una foto como portada de un álbum\n• Subir fotos y vídeos:\n   – con el tamaño y la calidad que elijas\n   – con título, descripción, autor, etiquetas y metadatos EXIF\n   – con o sin ubicación GPS\n• Subir archivos PDF con título, descripción, autor y etiquetas\n• Compartir álbumes, fotos, vídeos y archivos PDF\n\nPiwigo te permite crear tu propia galería de fotos en la web. Ofrece álbumes, etiquetas, geolocalización, amplias opciones de personalización, subida de fotos por los visitantes, control de la privacidad, un calendario y estadísticas.\n\nPiwigo es gratuito y de código abierto."
+            "value" : "Piwigo para iPhone e iPad pone tu galería de fotos Piwigo en tu bolsillo: explora, organiza, sube y comparte tus fotos, vídeos y archivos PDF estés donde estés. Requiere un servidor Piwigo, versión 13.0 o posterior.\n\nPiwigo para iPhone e iPad te permite:\n\n• Explorar tus álbumes\n• Crear, renombrar, mover y eliminar álbumes\n• Buscar, descargar y eliminar fotos, vídeos y archivos PDF\n• Copiarlos y moverlos entre álbumes\n• Ver sus metadatos\n• Añadir o ajustar la ubicación de las fotos\n• Mantener las propiedades de las fotos sincronizadas con los metadatos de sus archivos\n• Añadirlos a tus favoritos o quitarlos de ellos\n• Elegir una foto como portada de un álbum\n• Subir fotos y vídeos:\n   – con el tamaño y la calidad que elijas\n   – con título, descripción, autor, etiquetas y metadatos EXIF\n   – con o sin ubicación GPS\n• Subir archivos PDF con título, descripción, autor y etiquetas\n• Compartir álbumes, fotos, vídeos y archivos PDF\n\nPiwigo te permite crear tu propia galería de fotos en la web. Ofrece álbumes, etiquetas, geolocalización, amplias opciones de personalización, subida de fotos por los visitantes, control de la privacidad, un calendario y estadísticas.\n\nPiwigo es gratuito y de código abierto."
           }
         },
         "fr" : {
@@ -204,7 +204,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piwigo na iPhone'a i iPada to Twoja galeria zdjęć Piwigo zawsze pod ręką: przeglądaj, porządkuj, przesyłaj i udostępniaj zdjęcia, filmy i pliki PDF, gdziekolwiek jesteś. Wymaga serwera Piwigo w wersji 13.0 lub nowszej.\n\n• Przeglądaj swoje albumy\n• Twórz, zmieniaj nazwy, przenoś i usuwaj albumy\n• Wyszukuj, pobieraj i usuwaj zdjęcia, filmy i pliki PDF\n• Kopiuj je i przenoś między albumami\n• Wyświetlaj ich metadane\n• Dodawaj lub zmieniaj lokalizację zdjęć\n• Synchronizuj właściwości zdjęć z metadanymi ich plików\n• Dodawaj je do Ulubionych lub je z nich usuwaj\n• Wybierz zdjęcie jako okładkę albumu\n• Przesyłaj zdjęcia i filmy:\n   – w wybranym rozmiarze i jakości\n   – z tytułem, opisem, autorem, znacznikami i metadanymi EXIF\n   – z lokalizacją GPS lub bez niej\n• Przesyłaj pliki PDF z tytułem, opisem, autorem i znacznikami\n• Udostępniaj albumy, zdjęcia, filmy i pliki PDF\n\nPiwigo umożliwia Ci tworzenie własnej galerii zdjęć w sieci. Oferuje albumy, znaczniki, geolokalizację, rozbudowane możliwości personalizacji, przesyłanie przez gości, ustawienia prywatności, kalendarz i statystyki.\n\nPiwigo jest oprogramowaniem bezpłatnym i otwartym."
+            "value" : "Piwigo na iPhona i iPada to Twoja galeria zdjęć Piwigo zawsze pod ręką: przeglądaj, porządkuj, przesyłaj i udostępniaj zdjęcia, filmy i pliki PDF, gdziekolwiek jesteś. Wymaga serwera Piwigo w wersji 13.0 lub nowszej.\n\n• Przeglądaj swoje albumy\n• Twórz, zmieniaj nazwy, przenoś i usuwaj albumy\n• Wyszukuj, pobieraj i usuwaj zdjęcia, filmy i pliki PDF\n• Kopiuj je i przenoś między albumami\n• Wyświetlaj ich metadane\n• Dodawaj lub zmieniaj lokalizację zdjęć\n• Synchronizuj właściwości zdjęć z metadanymi ich plików\n• Dodawaj je do Ulubionych lub je z nich usuwaj\n• Wybierz zdjęcie jako okładkę albumu\n• Przesyłaj zdjęcia i filmy:\n   – w wybranym rozmiarze i jakości\n   – z tytułem, opisem, autorem, znacznikami i metadanymi EXIF\n   – z lokalizacją GPS lub bez niej\n• Przesyłaj pliki PDF z tytułem, opisem, autorem i znacznikami\n• Udostępniaj albumy, zdjęcia, filmy i pliki PDF\n\nPiwigo umożliwia Ci tworzenie własnej galerii zdjęć w sieci. Oferuje albumy, znaczniki, geolokalizację, rozbudowane możliwości personalizacji, przesyłanie przez gości, ustawienia prywatności, kalendarz i statystyki.\n\nPiwigo jest oprogramowaniem bezpłatnym i otwartym."
           }
         },
         "pt-BR" : {
@@ -412,7 +412,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nube,álbum,sincronizar,vídeo,subir,descargar,galería,autoalojado,backup,PDF,geotag,mapa,compartir"
+            "value" : "nube,álbum,sincronización,vídeo,subir,descargar,galería,autoalojado,backup,PDF,geotag,mapa,compartir"
           }
         },
         "fr" : {
