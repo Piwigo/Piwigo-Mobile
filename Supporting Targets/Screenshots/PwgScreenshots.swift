@@ -80,10 +80,7 @@ final class PwgScreenshots: XCTestCase {
             app.buttons["discover"].firstMatch.tap()
         }
         app.buttons["Map"].tap()
-        sleep(5);
-        if #unavailable(iOS 26) {
-            sleep(2)
-        }
+        sleep(10);
         if duoFoldedOrOtherDevice(app, deviceType) {
             snapshot("02")
         }
