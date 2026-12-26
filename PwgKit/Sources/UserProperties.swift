@@ -51,6 +51,12 @@ extension UserProperties
         return [.webmaster, .admin].contains(self.role)
     }
     
+    /// Registered user, i.e. neither an administrator nor a guest, of a server on which the Community plugin
+    /// is installed. The images uploaded by such a user may be moderated.
+    public var isCommunityUser: Bool {
+        return ServerVars.shared.usesCommunityPluginV29 && [.normal, .generic].contains(self.role)
+    }
+    
     /// pwg.images.setCategory is reserved for administrators (since Piwigo 14). The Community plugin does not
     /// open it to its users, who must associate their photos to albums with pwg.images.setInfo.
     public var canSetCategory: Bool {

@@ -128,8 +128,7 @@ extension UploadManager {
             let imageIds = uploadDataArrayForAlbum.map({ $0.imageId })
             
             // Images uploaded by a Community user are moderated
-            let isCommunityUser = ServerVars.shared.usesCommunityPluginV29
-                && pwgUserStatus(rawValue: userData.status) == .normal
+            let isCommunityUser = userData.isCommunityUser
             let album = AlbumOfUser(userURIstr: userURIstr, albumId: albumId)
             
             // Images pending moderation?
@@ -231,10 +230,7 @@ extension UploadManager {
         // Community user?
         var userData = try UserProvider().getPropertiesOfUser(withURIstr: firstUploadData.userURIstr,
                                                               inContext: self.uploadBckgContext)
-        if (ServerVars.shared.usesCommunityPluginV29
-            && pwgUserStatus(rawValue: userData.status) == .normal) == false {
-            return
-        }
+        if userData.isCommunityUser == false { return }
         
         // Check session
         try await checkSession(ofUser: &userData)
