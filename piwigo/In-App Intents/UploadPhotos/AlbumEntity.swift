@@ -79,8 +79,8 @@ struct AlbumQuery: EntityStringQuery {
             return albums.map { AlbumEntity(pwgID: $0.pwgID, serverPath: serverPath, name: $0.name) }
         }
 
-        // User with normal rights?
-        if pwgUserStatus(rawValue: userData.status) != .normal { return [] }
+        // Community user?
+        if userData.isCommunityUser == false { return [] }
         let uploadRights = userData.uploadRights.components(separatedBy: ",").compactMap { Int32($0) }
         return albums
             .filter { uploadRights.contains($0.pwgID) }
