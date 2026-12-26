@@ -44,9 +44,10 @@ public final class UploadManager {
     var isDeletingAssets = false
     
     // Moderation applied to the images uploaded by a Community user to an album during the
-    // current series of uploads. No API method tells whether the user has low or high trust,
-    // and the trust may differ from album to album, so it is learned from the state returned
-    // by the moderation of the first image uploaded to the album (see emptyLounge(for:)).
+    // current series of uploads. The trust of the user may differ from album to album and is
+    // only known once an image is uploaded: community.images.uploadCompleted then returns the
+    // images pending moderation (low trust), and does not list those validated at once (high
+    // trust). It is called for the first image uploaded to the album (see emptyLounge(for:)).
     var moderationOfAlbums = [AlbumOfUser : CommunityModeration]()
     
     private init() {
