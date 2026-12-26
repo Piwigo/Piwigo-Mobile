@@ -25,7 +25,6 @@ import PwgUIKit
 final class EditImageParamsViewController: UIViewController
 {
     var images = [Image]()
-    var hasTagCreationRights = false
     weak var delegate: (any EditImageParamsDelegate)?
     
     @IBOutlet weak var editImageParamsTableView: UITableView!
