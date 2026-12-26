@@ -364,7 +364,8 @@ extension AlbumViewController
 
         // Users with upload rights get the Trash button and a button for editing images,
         // whatever the selection is. Both are greyed when the selection does not allow their use.
-        if userData.hasUploadRights(forCatID: categoryId) {
+        // Generic users do not get them because they can neither edit nor delete images.
+        if userData.hasUploadRights(forCatID: categoryId), userData.role != .generic {
             initBarsInSelectModeForUploader()
         } else {
             initBarsInSelectModeForStdUserOrGuest()

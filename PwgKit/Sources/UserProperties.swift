@@ -126,9 +126,10 @@ extension UserProperties
     public func hasEditRights(forImagesAddedToAlbum categoryID: Int32, byUserWithIDs addedByIDs: Set<Int16>) -> Bool {
         // Admin user?
         if self.hasAdminRights { return true }
-        // Guest user?
-        if self.role == .guest { return false }
-        // Community user (.generic or .normal) ?
+        // Guest or generic user?
+        /// A generic user may upload photos and create albums, but neither edit nor delete photos.
+        if [.guest, .generic].contains(self.role) { return false }
+        // Community user (.normal) ?
         if ServerVars.shared.usesCommunityPluginV29 == false { return false }
         switch categoryID {
         case Int32.min ... -1:  // Smart albums
