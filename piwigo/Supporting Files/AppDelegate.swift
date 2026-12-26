@@ -99,6 +99,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         /// Will have to check if pwg.images.uploadAsync is available
         #if !targetEnvironment(simulator)
         registerBgTasks()
+        #elseif DEBUG
+        // Refresh the cache on request of the UI tests producing the screenshots
+        registerScreenshotsCacheRefresh()
         #endif
 
         // Register network connection changes

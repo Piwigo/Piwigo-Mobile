@@ -9,6 +9,12 @@
 import XCTest
 import UIKit
 
+/// Darwin notifications exchanged with the app, which runs in another process.
+/// The same names are defined in AppDelegate+Screenshots.swift.
+private let pwgScreenshotsRefreshCache = "org.piwigo.screenshots.refreshCache"
+private let pwgScreenshotsRefreshFailed = "org.piwigo.screenshots.refreshCache.failed"
+private let pwgScreenshotsRefreshFinished = "org.piwigo.screenshots.refreshCache.finished"
+
 final class PwgScreenshots: XCTestCase {
     
     // Runs on the main actor so that the app is launched before the test method starts
@@ -42,9 +48,14 @@ final class PwgScreenshots: XCTestCase {
         let deviceType = UIDevice().modelName
         sleep(3)
         
-        // Force an album fetch
+        // Wait until the root album is displayed, i.e. until the user is logged in
         let albumCollection = app.collectionViews["org.piwigo.albumCollectionView"]
         _ = albumCollection.waitForExistence(timeout: 10)
+        
+        // Refresh album data, list missing images and fetch image details
+        refreshCache()
+        
+        // Force an album fetch
         albumCollection.pullToRefresh()
         sleep(3)
         
@@ -410,6 +421,29 @@ final class PwgScreenshots: XCTestCase {
 //        if duoFoldedOrOtherDevice(app, deviceType) {
 //            snapshot("09")
 //        }
+    }
+
+    /// Asks the app to refresh its cache and waits until it is done: album data, images of the albums
+    /// whose images were never fetched, and details of the images in cache.
+    /// The first run may take several minutes, in particular before Piwigo 17 which returns
+    /// the details of one image per request. The next runs only fetch what is missing.
+    @MainActor
+    private func refreshCache(timeout: TimeInterval = 45 * 60) {
+        // Listen to the app before posting the request
+        let failed = XCTDarwinNotificationExpectation(notificationName: pwgScreenshotsRefreshFailed)
+        let finished = XCTDarwinNotificationExpectation(notificationName: pwgScreenshotsRefreshFinished)
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFNotificationName(pwgScreenshotsRefreshCache as CFString),
+                                             nil, nil, true)
+        
+        // Wait for the app
+        guard XCTWaiter().wait(for: [finished], timeout: timeout) == .completed else {
+            XCTFail("The app did not refresh its cache in \(Int(timeout / 60)) minutes.")
+            return
+        }
+        if XCTWaiter().wait(for: [failed], timeout: 1) == .completed {
+            XCTFail("The app failed to refresh its cache, see the logs of the app.")
+        }
     }
 
     /// Returns true when the iPhone Duo shows the app on its outer (folded) screen.

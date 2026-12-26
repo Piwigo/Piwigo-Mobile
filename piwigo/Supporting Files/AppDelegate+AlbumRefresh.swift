@@ -78,65 +78,74 @@ extension AppDelegate
         }
     }
     
+    /// Fetches the data of all albums recursively and imports them into the cache.
+    /// Called by the background task, and by the app before producing screenshots (see AppDelegate+Screenshots).
+    /// - Returns: true if the work was completed with success.
+    nonisolated func refreshAlbumData() async -> Bool {
+        // Remember when the task started to log its duration
+        let startTime = Date.timeIntervalSinceReferenceDate
+        
+        // Defer finishing code to manage unhandled errors or crashes
+        var success = false
+        defer {
+            #if !targetEnvironment(simulator)
+            // Schedule the next refresh (in a day if this one succeeded)
+            self.scheduleAlbumRefresh()
+            
+            // The refresh may have revealed albums missing images
+            if success {
+                self.scheduleImageListing()
+            }
+            #endif
+        }
+        
+        do {
+            // Retrieve the current user account data
+            let bckgContext = DataController.shared.newTaskContext()
+            guard var userData = try? UserProvider().getPropertiesOfCurrentUser(inContext: bckgContext)
+            else {
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundAlbumRefreshTask)' stopped: no user account.")
+                return success
+            }
+            
+            // Re-login if the session was closed
+            try await UploadManager.shared.checkSession(ofUser: &userData)
+            if Task.isCancelled { return success }
+            
+            // Fetch data of all albums at once
+            let thumbnailSize = pwgImageSize(rawValue: AlbumVars.shared.defaultAlbumThumbnailSize) ?? .medium
+            let pwgData = try await JSONManager.shared.fetchAlbums(forUserWithAdminRights: userData.hasAdminRights,
+                                                                   inParentWithId: 0, recursively: true,
+                                                                   thumbnailSize: thumbnailSize)
+            if Task.isCancelled { return success }
+            
+            // Import the album data into the cache
+            try await AlbumProvider().importAlbums(pwgData, recursively: true, inParent: 0)
+            
+            // Remember when all album data was last refreshed with success
+            CacheVars.shared.dateOfLastAlbumRefresh = Date.timeIntervalSinceReferenceDate
+            
+            // Inform that the task is completed with success
+            /// 1.7 s to retrieve the data of 582 albums with the Piwigo 16.4 test server
+            success = true
+            let duration = Date.timeIntervalSinceReferenceDate - startTime
+            AppDelegate.logger.notice(unsafe "Background task '\(pwgBackgroundAlbumRefreshTask)' completed with success (\(pwgData.count) albums in \(String(format: "%.1f", duration)) s).")
+        }
+        catch {
+            AppDelegate.logger.notice("Background task '\(pwgBackgroundAlbumRefreshTask)' failed: \(error.localizedDescription)")
+        }
+        return success
+    }
+
     nonisolated private func handleAlbumRefresh(task: BGProcessingTask) {
         let shared = SharedBackgroundTask(task: task)
         
         // Launch album data refresh task
         let refreshTask = Task(priority: .utility) {
-            
-            // Remember when the task started to log its duration
-            let startTime = Date.timeIntervalSinceReferenceDate
-            
-            // Defer finishing code to manage unhandled errors or crashes
-            var success = false
-            defer {
-                // Schedule the next refresh (in a day if this one succeeded)
-                self.scheduleAlbumRefresh()
-                
-                // The refresh may have revealed albums missing images
-                if success {
-                    self.scheduleImageListing()
-                }
-                
-                // Inform the background task scheduler that the task is complete.
-                shared.task.setTaskCompleted(success: success)
-            }
-            
-            do {
-                // Retrieve the current user account data
-                let bckgContext = DataController.shared.newTaskContext()
-                guard var userData = try? UserProvider().getPropertiesOfCurrentUser(inContext: bckgContext)
-                else {
-                    AppDelegate.logger.notice("Background task '\(pwgBackgroundAlbumRefreshTask)' stopped: no user account.")
-                    return
-                }
-                
-                // Re-login if the session was closed
-                try await UploadManager.shared.checkSession(ofUser: &userData)
-                if Task.isCancelled { return }
-                
-                // Fetch data of all albums at once
-                let thumbnailSize = pwgImageSize(rawValue: AlbumVars.shared.defaultAlbumThumbnailSize) ?? .medium
-                let pwgData = try await JSONManager.shared.fetchAlbums(forUserWithAdminRights: userData.hasAdminRights,
-                                                                       inParentWithId: 0, recursively: true,
-                                                                       thumbnailSize: thumbnailSize)
-                if Task.isCancelled { return }
-                
-                // Import the album data into the cache
-                try await AlbumProvider().importAlbums(pwgData, recursively: true, inParent: 0)
-                
-                // Remember when all album data was last refreshed with success
-                CacheVars.shared.dateOfLastAlbumRefresh = Date.timeIntervalSinceReferenceDate
-                
-                // Inform that the task is completed with success
-                /// 1.7 s to retrieve the data of 582 albums with the Piwigo 16.4 test server
-                success = true
-                let duration = Date.timeIntervalSinceReferenceDate - startTime
-                AppDelegate.logger.notice(unsafe "Background task '\(pwgBackgroundAlbumRefreshTask)' completed with success (\(pwgData.count) albums in \(String(format: "%.1f", duration)) s).")
-            }
-            catch {
-                AppDelegate.logger.notice("Background task '\(pwgBackgroundAlbumRefreshTask)' failed: \(error.localizedDescription)")
-            }
+            let success = await self.refreshAlbumData()
+
+            // Inform the background task scheduler that the task is complete.
+            shared.task.setTaskCompleted(success: success)
         }
         
         // Task expiration management
