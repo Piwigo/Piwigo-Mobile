@@ -86,16 +86,16 @@ public extension JSONManager {
         }
     }
     
+    /// Only sends the name and the description which are provided, the server keeps the other one unchanged.
     @concurrent
-    func setInfos(_ albumId: Int32, withName name:String, description: String) async throws(PwgKitError) {
+    func setInfos(_ albumId: Int32, withName name: String?, description: String?) async throws(PwgKitError) {
         
         // Prepare parameters
         /// token required for updating HTML in name/comment
-        let paramsDict: [String : Any] = ["category_id" : albumId,
-                                          "name"        : name,
-                                          "comment"     : description,
-                                          "pwg_token"   : ServerVars.shared.pwgToken
-        ]
+        var paramsDict: [String : Any] = ["category_id" : albumId,
+                                          "pwg_token"   : ServerVars.shared.pwgToken]
+        if let name { paramsDict["name"] = name }
+        if let description { paramsDict["comment"] = description }
         
         // Update album data
         _ = try await postRequest(withMethod: pwgCategoriesSetInfo, paramDict: paramsDict,

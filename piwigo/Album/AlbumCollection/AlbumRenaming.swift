@@ -33,6 +33,8 @@ final class AlbumRenaming: NSObject
     
     private var renameAlert: UIAlertController?
     private var renameAction: UIAlertAction?
+    /// Description initially presented by the text field, to which the edited one is compared
+    private var originalDescription = ""
     private enum textFieldTag: Int {
         case albumName = 1000, albumDescription
     }
@@ -43,6 +45,13 @@ final class AlbumRenaming: NSObject
 
     
     // MARK: - Rename Album
+    /// The description stored by the server when it is known (since Piwigo 16), as the one rendered
+    /// for the user may be limited to one language: saving it would erase the other languages.
+    @MainActor
+    private var descriptionToEdit: String {
+        return album.commentRaw.isEmpty ? album.commentStr : album.commentRaw
+    }
+    
     @MainActor
     func displayAlert(completion: @escaping (Bool) -> Void)
     {
@@ -66,7 +75,7 @@ final class AlbumRenaming: NSObject
 
         renameAlert?.addTextField(configurationHandler: { [self] textField in
             textField.placeholder = String(localized: "createNewAlbumDescription_placeholder", comment: "Description")
-            let attributedStr = NSMutableAttributedString(attributedString: album.comment)
+            let attributedStr = NSMutableAttributedString(attributedString: descriptionToEdit.attributedPlain)
             let wholeRange = NSRange(location: 0, length: attributedStr.string.count)
             let style = NSMutableParagraphStyle()
             style.alignment = NSTextAlignment.left
@@ -77,6 +86,7 @@ final class AlbumRenaming: NSObject
             ]
             attributedStr.addAttributes(attributes, range: wholeRange)
             textField.attributedText = attributedStr
+            originalDescription = textField.text ?? ""
             textField.clearButtonMode = .always
             textField.keyboardType = .default
             textField.keyboardAppearance = UIVars.shared.isDarkPaletteActive ? .dark : .default
@@ -124,6 +134,16 @@ final class AlbumRenaming: NSObject
         guard let albumName = albumName,
               let albumComment = albumComment else { return }
 
+        // Only send what changed: the name and the description presented by the app are rendered
+        // for the user, sending them back unchanged would erase the other languages.
+        let newName = albumName == album.name ? nil : albumName
+        let newComment = albumComment == originalDescription ? nil : albumComment
+        if newName == nil, newComment == nil {
+            completion(true)
+            return
+        }
+        let albumID = album.pwgID
+
         // Display HUD during the update
         topViewController.showHUD(withTitle: String(localized: "renameCategoryHUD_label", comment: "Renaming Album…"))
 
@@ -134,22 +154,33 @@ final class AlbumRenaming: NSObject
                 try await LoginUtilities().checkSessionOfCurrentUser()
                 
                 // Update album data
-                try await JSONManager.shared.setInfos(album.pwgID, withName: albumName, description: albumComment)
+                try await JSONManager.shared.setInfos(albumID, withName: newName, description: newComment)
+                
+                // Get the new name and description rendered by the server
+                /// The album is updated at this stage: a failure is ignored and the name and description
+                /// are presented as typed until the next update of the cache.
+                var renderedAlbum: CategoryGetInfo?
+                if ServerVars.shared.pwgVersion.compare("16.0.0", options: .numeric) != .orderedAscending {
+                    renderedAlbum = try? await JSONManager.shared.getAlbums(inParentWithId: albumID, recursively: false,
+                                                                            thumbnailSize: .thumb)
+                        .first(where: { $0.id == albumID })
+                }
                 
                 // Update cache and UI
-                await MainActor.run { [self] in
+                await MainActor.run { [self, renderedAlbum] in
                     // Hide swipe buttons
                     completion(true)
 
                     // Update album in cache and cell
-                    if album.name != albumName {
-                        album.name = albumName
+                    if let newName {
+                        album.name = renderedAlbum?.name?.utf8mb4Encoded ?? newName
                     }
-                    if album.commentRaw != albumComment {
-                        album.commentStr = albumComment
-                        album.commentRaw = albumComment
-                        album.comment = albumComment.attributedPlain
-                        album.commentHTML = albumComment.attributedHTML
+                    if let newComment {
+                        let commentStr = renderedAlbum?.comment?.utf8mb4Encoded ?? newComment
+                        album.commentStr = commentStr
+                        album.commentRaw = newComment
+                        album.comment = commentStr.attributedPlain
+                        album.commentHTML = commentStr.attributedHTML
                     }
                     mainContext.saveIfNeeded()
 
@@ -207,7 +238,7 @@ extension AlbumRenaming: UITextFieldDelegate
         else { return false }
         
         // Compare the old and new album descriptions
-        return (album.commentStr != newAlbumDesc)
+        return (originalDescription != newAlbumDesc)
     }
 
     func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
