@@ -72,12 +72,13 @@ public extension JSONManager {
                                             countOfBytesClientExpectsToReceive: 1000)
         
         // Return the IDs of the images pending moderation
+        /// A listed image is considered as pending unless the server tells that it is validated.
         var pendingIDs = Set<Int64>()
-        pwgData.data.forEach { (pendingData) in
-            if let imageIDstr = pendingData.id, let imageID = Int64(imageIDstr),
-               pendingData.state == "moderation_pending" {
-                pendingIDs.insert(imageID)
-            }
+        for pendingData in pwgData.data where pendingData.state != "validated" {
+            /// An image which cannot be identified must not be taken for a validated one.
+            guard let imageID = pendingData.id?.int64Value
+            else { throw .unexpectedData }
+            pendingIDs.insert(imageID)
         }
         return pendingIDs
     }

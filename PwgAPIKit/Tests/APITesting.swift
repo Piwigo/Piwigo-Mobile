@@ -53,7 +53,21 @@ final class PwgAPITesting: XCTestCase {
         }
         
         XCTAssertEqual(result.status, "ok")
-        XCTAssertTrue(result.data.contains(where: { $0.id == "51768" }))
+        XCTAssertTrue(result.data.contains(where: { $0.id?.int64Value == 51768 }))
+        
+        // Case of images validated at once
+        let validated = Data(#"{"stat":"ok","result":{"pending":[]}}"#.utf8)
+        XCTAssertEqual(try decoder.decode(CommunityImagesUploadCompletedJSON.self, from: validated).data.count, 0)
+        
+        // Case of a server returning integers
+        let integers = Data(#"{"stat":"ok","result":{"pending":[{"id":51768,"level":16,"added_by":4,"state":"moderation_pending","notified_on":null}]}}"#.utf8)
+        XCTAssertEqual(try decoder.decode(CommunityImagesUploadCompletedJSON.self, from: integers).data.first?.id?.int64Value, 51768)
+        
+        // Cases of a missing or unreadable list, which must not be considered as empty
+        for result in [#"{}"#, #"[]"#, #"null"#, #"{"pending":null}"#, #"{"pending":"51768"}"#, #"{"pending":[51768]}"#] {
+            let unreadable = Data(#"{"stat":"ok","result":\#(result)}"#.utf8)
+            XCTAssertThrowsError(try decoder.decode(CommunityImagesUploadCompletedJSON.self, from: unreadable), result)
+        }
     }
     
     func testCommunitySessionGetStatusDecoding() {

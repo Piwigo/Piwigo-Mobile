@@ -47,13 +47,10 @@ public struct CommunityImagesUploadCompletedJSON: Decodable, Sendable {
 //            dump(resultContainer)
             
             // Decodes pending properties from the data and store them in the array
-            do {
-                // Use ComImageProperties struct
-                try data = resultContainer.decode([ComImageProperties].self, forKey: .pending)
-            }
-            catch {
-                // Returns an empty array => No pending images
-            }
+            /// The server always returns the list, which is empty when there is no pending image.
+            /// A missing or unreadable list is therefore an error: considering it as empty would
+            /// present images pending moderation as validated.
+            data = try resultContainer.decode([ComImageProperties].self, forKey: .pending)
         }
         else if (status == "fail")
         {
@@ -85,11 +82,11 @@ public struct CommunityImagesUploadCompletedJSON: Decodable, Sendable {
 */
 public struct ComImageProperties: Decodable, Sendable
 {
-    public let id: String?                  // 1
+    public let id: StringOrInt?             // 1 or "1"
     public let state: String?               // "moderation_pending" or "validated"
 
     // The following data is not stored in cache
-    public let level: String?               // "16"
-    public let added_by: String?            // "4"
+    public let level: StringOrInt?          // 16 or "16"
+    public let added_by: StringOrInt?       // 4 or "4"
     public let notified_on: String?         // ??
 }
