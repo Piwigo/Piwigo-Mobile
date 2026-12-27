@@ -50,6 +50,16 @@ public final class UploadManager {
     // trust). It is called for the first image uploaded to the album (see emptyLounge(for:)).
     var moderationOfAlbums = [AlbumOfUser : CommunityModeration]()
     
+    // Submissions in progress whose reply will tell the trust of the user in the album.
+    // Several images are uploaded at once: the others wait for that reply instead of being submitted
+    // too, which would send one email per image to the administrators (see emptyLounge(for:)).
+    var submissionsLearningTrust = [AlbumOfUser : Task<Set<Int64>?, Never>]()
+    
+    // Images uploaded by a Community user with high trust which are already shown in their album
+    // but not yet submitted. They are submitted at the end of the series so that the administrators
+    // are informed of all uploaded images, see endSeriesOfUploadsIfNeeded().
+    var shownImagesToSubmit = [AlbumOfUser : Set<Int64>]()
+    
     // Number of failed transfers which are about to be retried automatically.
     // The current series of uploads is not over while there are some.
     var nberOfTransfersAwaitingRetry = 0
