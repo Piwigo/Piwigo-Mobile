@@ -7626,6 +7626,131 @@
         }
       }
     },
+    "imageNotAccessible_error" : {
+      "comment" : "This photo/video is already on the server, but you do not have access to it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه الصورة/الفيديو موجودة بالفعل على الخادم، ولكن ليس لديك حق الوصول إليها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato fotka/video již na serveru je, ale nemáte k ní přístup."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette foto/denne video findes allerede på serveren, men du har ikke adgang."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto/Video ist bereits auf dem Server, aber Sie haben keinen Zugriff darauf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This photo/video is already on the server, but you do not have access to it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta foto o este vídeo ya está en el servidor, pero no tiene acceso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette photo/vidéo est déjà sur le serveur, mais vous n’y avez pas accès."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a fénykép/videó már a szerveren van, de nincs hozzáférése."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto/video ini sudah ada di server, tetapi Anda tidak memiliki akses."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa foto/video è già sul server, ma non hai i permessi per accedervi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この写真/動画はすでにサーバーにありますが、アクセス権がありません。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze foto/video staat al op de server, maar je hebt er geen toegang toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zdjęcie/film jest już na serwerze, ale nie masz do niego dostępu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta foto/vídeo já está no servidor, mas você não tem acesso."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta fotografia/vídeo já está no servidor, mas não tem acesso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это фото/видео уже есть на сервере, но у вас нет к нему доступа."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotot/videon finns redan på servern, men du har inte åtkomst."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це фото чи відео вже є на сервері, але ви не маєте до нього доступу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此照片/视频已在服务器上，但您无权访问。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此照片/影片已在伺服器上，但您沒有存取權限。"
+          }
+        }
+      }
+    },
     "internetErrorGeneral_broken" : {
       "comment" : "Sorry, the communication was broken.\nTry logging in again.",
       "localizations" : {

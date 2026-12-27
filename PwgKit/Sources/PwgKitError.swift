@@ -79,6 +79,7 @@ public enum PwgKitError: Error, Sendable {
     case autoUploadSourceInvalid
     case autoUploadDestinationInvalid
     case emptyingLoungeFailed
+    case imageNotAccessible
     
     // Network errors
     case wrongServerURL
@@ -120,6 +121,28 @@ extension PwgKitError {
              .invalidCredentials,
              .invalidStatusCode(statusCode: 401),
              .invalidStatusCode(statusCode: 403):
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// The object does not exist on the server, or is not visible to the user.
+    public var objectNotFound: Bool {
+        switch self {
+        case .invalidStatusCode(statusCode: 404),
+             .pwgError(code: 404, _):
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// The user is not allowed to call the method, or to call it with the provided parameters.
+    public var accessDenied: Bool {
+        switch self {
+        case .invalidStatusCode(statusCode: 401),
+             .pwgError(code: 401, _):
             return true
         default:
             return false
@@ -508,6 +531,9 @@ extension PwgKitError: LocalizedError {
         case .emptyingLoungeFailed:
             return String(localized: "EmptyingLoungeFailed", bundle: .pwgKit,
                           comment: "Failed to empty the lounge.")
+        case .imageNotAccessible:
+            return String(localized: "imageNotAccessible_error", bundle: .pwgKit,
+                          comment: "This photo/video is already on the server, but you do not have access to it.")
         
         // Network errors
         case .wrongServerURL:

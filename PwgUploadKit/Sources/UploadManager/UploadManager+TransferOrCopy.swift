@@ -224,6 +224,48 @@ extension UploadManager {
         return .foreground
     }
     
+    /// Associates an image stored on the server to the destination album of an upload request.
+    fileprivate func associateImage(withID imageID: Int64, for properties: UploadProperties) async throws(PwgKitError)
+    {
+        let userData = try UserProvider().getPropertiesOfUser(withURIstr: properties.userURIstr,
+                                                              inContext: DataController.shared.newTaskContext())
+        if userData.canSetCategory {
+            // Associate image on behalf of an administrator (since Piwigo 14)
+            try await JSONManager.shared.setCategory(properties.category, forImageIDs: [imageID], withAction: .associate)
+        }
+        else {
+            // Associate image before Piwigo 14 or on behalf of a Community user
+            try await JSONManager.shared.associateImage(withID: imageID, toAlbumWithID: properties.category)
+        }
+    }
+    
+    /// Associates to the destination album an image which is stored on the server but not visible
+    /// to the user, because it is pending moderation or because of its privacy level.
+    /// The server returns the ID of such an image when searching for its MD5 checksum, but answers
+    /// that it does not exist when its data are requested. The albums to which it belongs are
+    /// therefore unknown, but associating it again to the same album is harmless.
+    /// The image is neither added to the cache nor counted because it is not shown in the album.
+    fileprivate func associateHiddenImage(withID imageID: Int64, for properties: UploadProperties,
+                                          withID uploadID: NSManagedObjectID) async throws(PwgKitError)
+    {
+        UploadManager.logger.notice("\(uploadID.uriRepresentation().lastPathComponent) • Image #\(imageID) already on the server but not visible to the user")
+        do {
+            try await associateImage(withID: imageID, for: properties)
+        }
+        catch {
+            /// Community users may only edit the images which they uploaded, and generic users those
+            /// uploaded during the current session. Retrying or logging in again would not help.
+            throw error.accessDenied ? .imageNotAccessible : error
+        }
+        
+        // Update UploadQueue cell and button shown in root album (or default album)
+        await MainActor.run {
+            let uploadInfo: [String : Any] = ["fileKey" : properties.fileKey,
+                                              "progressFraction" : 1.0]
+            NotificationCenter.default.post(name: .pwgUploadProgress, object: nil, userInfo: uploadInfo)
+        }
+    }
+    
     func copyImageWithID(_ imageID: Int64, for properties: UploadProperties,
                          withID uploadID: NSManagedObjectID) async throws(PwgKitError)
     {
@@ -235,7 +277,16 @@ extension UploadManager {
         }
         
         // Retrieve complete image data from server
-        let imageData = try await JSONManager.shared.getInfos(forID: imageID)
+        let imageData: ImageGetInfo
+        do {
+            imageData = try await JSONManager.shared.getInfos(forID: imageID)
+        }
+        catch {
+            // The image exists but is hidden, e.g. because it is pending moderation?
+            guard error.objectNotFound else { throw error }
+            try await associateHiddenImage(withID: imageID, for: properties, withID: uploadID)
+            return
+        }
         
         // Should we associate the image to the album?
         let categoryIds = Set( (imageData.categories ?? []).compactMap({ $0.id }) )
@@ -250,16 +301,7 @@ extension UploadManager {
         
         // Associate the image to the album if needed
         if shouldAssociate {
-            let userData = try UserProvider().getPropertiesOfUser(withURIstr: properties.userURIstr,
-                                                                  inContext: DataController.shared.newTaskContext())
-            if userData.canSetCategory {
-                // Associate image on behalf of an administrator (since Piwigo 14)
-                try await JSONManager.shared.setCategory(properties.category, forImageIDs: [imageID], withAction: .associate)
-            }
-            else {
-                // Associate image before Piwigo 14 or on behalf of a Community user
-                try await JSONManager.shared.associateImage(withID: imageID, toAlbumWithID: properties.category)
-            }
+            try await associateImage(withID: imageID, for: properties)
             
             // Retrieve image data from server and update cache
             let pwgData = try await JSONManager.shared.getInfos(forID: imageID)
