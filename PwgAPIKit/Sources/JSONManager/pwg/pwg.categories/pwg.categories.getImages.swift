@@ -11,6 +11,12 @@ import PwgKit
 
 public let pwgCategoriesGetImages = "pwg.categories.getImages"
 
+/// Properties requested from the servers providing the 'display' parameter (since Piwigo 17.0.0RC1),
+/// i.e. those returned by default and the description stored in the database.
+/// Servers ignore this parameter with the methods which do not support it,
+/// e.g. pwg.tags.getImages and pwg.users.favorites.getList of Piwigo 17.0.0RC1.
+let pwgCategoriesGetImagesDisplay = "basics,comment_raw"
+
 // MARK: Piwigo JSON Structures
 public struct CategoriesGetImagesJSON: Decodable, Sendable {
 
@@ -27,6 +33,15 @@ public struct CategoriesGetImagesJSON: Decodable, Sendable {
 
     private enum ResultCodingKeys: String, CodingKey {
         case paging, images
+    }
+
+    /// Tells whether the server returned the raw description of an image, which may be null
+    private struct RawComment: Decodable {
+        let isReturned: Bool
+        
+        init(from decoder: any Decoder) throws {
+            isReturned = try decoder.container(keyedBy: ImageGetInfo.CodingKeys.self).contains(.commentRaw)
+        }
     }
 
     public init(from decoder: any Decoder) throws
@@ -47,6 +62,13 @@ public struct CategoriesGetImagesJSON: Decodable, Sendable {
             
             // Images data
             data = try resultContainer.decode([ImageGetInfo].self, forKey: .images)
+            
+            // Raw descriptions returned by the server but null are empty, those not returned remain nil
+            let rawComments = try resultContainer.decode([RawComment].self, forKey: .images)
+            for (index, rawComment) in rawComments.enumerated()
+            where rawComment.isReturned && data[index].commentRaw == nil {
+                data[index].commentRaw = ""
+            }
         }
         else if (status == "fail")
         {

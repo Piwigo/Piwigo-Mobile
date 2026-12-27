@@ -243,6 +243,16 @@ final class ImageDetailsImportTests: XCTestCase {
         }
     }
 
+    /// Since Piwigo 17, pwg.categories.getImages also returns the raw description, empty if there is none
+    func testAlbumRefreshUpdatesRawDescription() throws {
+        try storeImage()
+        _ = try importDetails(Self.details)
+        try importImage(#"{"id":1,"name":"Title","comment":"New","comment_raw":"New raw","file":"photo.jpg"}"#)
+        try checkImage { XCTAssertEqual($0.commentRaw, "New raw") }
+        try importImage(#"{"id":1,"name":"Title","comment":"","comment_raw":"","file":"photo.jpg"}"#)
+        try checkImage { XCTAssertEqual($0.commentRaw, "") }
+    }
+
     /// pwg.tags.getImages only returns the requested tags
     func testTagRefreshKeepsOtherTags() throws {
         try storeImage()

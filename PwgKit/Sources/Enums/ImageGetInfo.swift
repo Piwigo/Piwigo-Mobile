@@ -101,7 +101,8 @@ extension ImageGetInfo {
     public mutating func fixingUnknowns() {
         if self.title == nil { self.title = "" }
         if self.comment == nil { self.comment = "" }
-        if self.commentRaw == nil { self.commentRaw = "" }
+        /// commentRaw remains nil when the server did not return it, i.e. before Piwigo 16:
+        /// an empty string means that the image has no description.
         if self.visits == nil { self.visits = 0 }
         if self.fileName == nil { self.fileName = "" }
         if self.addedBy == nil { self.addedBy = .integer(0) }

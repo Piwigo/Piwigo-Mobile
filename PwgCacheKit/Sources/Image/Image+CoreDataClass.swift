@@ -301,8 +301,9 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
     /// - Parameter isDetailed: true if the data was returned by one of these methods. A missing description
     /// or location was then removed on the server, and the tags are all those of the image.
     private func updateProperties(with imageData: ImageGetInfo, isDetailed: Bool, user: User) {
-        // Raw description
-        if imageData.commentRaw?.isEmpty == false || isDetailed {
+        // Raw description (also returned with the images of an album since Piwigo 17)
+        /// nil when it was not returned, empty when the image has no description
+        if imageData.commentRaw != nil || isDetailed {
             let newCommentRaw = imageData.commentRaw?.utf8mb4Encoded ?? ""
             if commentRaw != newCommentRaw {
                 commentRaw = newCommentRaw

@@ -305,6 +305,19 @@ final class PwgAPITesting: XCTestCase {
         XCTAssertEqual(result.data.last?.derivatives?.largeImage?.height?.intValue, 756)
     }
     
+    /// The raw description is returned since Piwigo 17: null means that the image has no description
+    func testPwgCategoriesGetImagesRawDescription() throws {
+        let json = #"""
+        {"stat":"ok","result":{"paging":{"page":0,"per_page":100,"count":3,"total_count":"3"},"images":[
+         {"id":1,"comment":"Bonjour","comment_raw":"[lang=fr]Bonjour[/lang][lang=en]Hello[/lang]"},
+         {"id":2,"comment":null,"comment_raw":null},
+         {"id":3,"comment":"Hello"}]}}
+        """#
+        let result = try JSONDecoder().decode(CategoriesGetImagesJSON.self, from: Data(json.utf8))
+        XCTAssertEqual(result.data.map(\.commentRaw),
+                       ["[lang=fr]Bonjour[/lang][lang=en]Hello[/lang]", "", nil])
+    }
+    
     // MARK: - pwg.images…
     func testPwgImagesExist() {
         

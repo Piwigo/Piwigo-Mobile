@@ -203,6 +203,9 @@ public extension JSONManager {
         default:    // Standard Piwigo album
             paramsDict["cat_id"] = albumId
         }
+        if ServerVars.shared.pwgVersion.compare("17.0.0", options: .numeric) != .orderedAscending {
+            paramsDict["display"] = pwgCategoriesGetImagesDisplay
+        }
         
         let pwgData = try await self.postRequest(withMethod: method, paramDict: paramsDict,
                                                  jsonObjectClientExpectsToReceive: CategoriesGetImagesJSON.self,
@@ -223,13 +226,16 @@ public extension JSONManager {
                    perPage: Int) async throws(PwgKitError) -> (PageData,[ImageGetInfo]) {
         // Prepare parameters
         /// cat_id is sent as an array (cat_id[]=…), the server refuses a comma separated list.
-        let paramsDict: [String : Any] = [
+        var paramsDict: [String : Any] = [
             "cat_id"    : albumIDs.map({ NSNumber(value: $0) }),
             "recursive" : false,
             "per_page"  : perPage,
             "page"      : page,
             "order"     : pwgImageSort.idAscending.param
         ]
+        if ServerVars.shared.pwgVersion.compare("17.0.0", options: .numeric) != .orderedAscending {
+            paramsDict["display"] = pwgCategoriesGetImagesDisplay
+        }
 
         let pwgData = try await self.postRequest(withMethod: pwgCategoriesGetImages, paramDict: paramsDict,
                                                  jsonObjectClientExpectsToReceive: CategoriesGetImagesJSON.self,

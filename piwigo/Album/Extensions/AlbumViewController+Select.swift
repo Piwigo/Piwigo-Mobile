@@ -362,6 +362,26 @@ extension AlbumViewController
         }
     }
 
+    /// The description to edit is the one stored by the server, which is returned with the images of an album
+    /// since Piwigo 17 only, and not with tagged and favorite images by all versions.
+    /// It must be retrieved when it is unknown, or known for more than a day as it may have changed since.
+    @MainActor
+    private func needsRawComment(ofImage image: Image) -> Bool {
+        guard EditImageParamsViewController.serverReturnsRawComment,
+              image.commentStr.isEmpty == false || image.commentRaw.isEmpty == false
+        else { return false }
+        if image.commentRaw.isEmpty { return true }
+        
+        // When was the description retrieved?
+        var dateOfComment = image.dateGetInfos
+        if ServerVars.shared.pwgVersion.compare("17.0.0", options: .numeric) != .orderedAscending,
+           albumData.pwgID != pwgSmartAlbum.favorites.rawValue,
+           albumData.pwgID > pwgSmartAlbum.tagged.rawValue {
+            dateOfComment = max(dateOfComment, albumData.dateGetImages)
+        }
+        return Date.timeIntervalSinceReferenceDate - dateOfComment > TimeInterval(86400)
+    }
+
     @MainActor
     private func prepareDataRetrieval(ofImagesWithIDs imageIDs: Set<Int64>,
                                       beforeAction action: pwgImageAction, contextually: Bool) {
@@ -371,7 +391,8 @@ extension AlbumViewController
         for imageID in imageIDs {
             guard let imageToCheck = imagesToCheck.first(where: {$0.pwgID == imageID})
             else { continue }
-            if imageToCheck.fileSize != Int64.zero {
+            if imageToCheck.fileSize != Int64.zero,
+               action != .edit || needsRawComment(ofImage: imageToCheck) == false {
                 imageIDsToRetrieve.remove(imageID)
             }
         }

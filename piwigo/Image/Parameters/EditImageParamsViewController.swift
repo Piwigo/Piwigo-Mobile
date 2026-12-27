@@ -329,8 +329,8 @@ final class EditImageParamsViewController: UIViewController
         
         // Common comment?
         shouldUpdateComment = false
-        commonComment = images[0].commentStr
-        commentsDiffer = images.contains(where: { $0.commentStr != commonComment })
+        commonComment = comment(of: images[0])
+        commentsDiffer = images.contains(where: { comment(of: $0) != commonComment })
         if commentsDiffer {
             // Images comments are different, display no comment
             commonComment = ""
@@ -339,6 +339,20 @@ final class EditImageParamsViewController: UIViewController
     }
     
     // MARK: - Title, Author and Description
+    /// Since Piwigo 16, the server returns the description stored in its database in addition to the one
+    /// rendered by the plugins for the current user, e.g. in a single language with Extended Description
+    static var serverReturnsRawComment: Bool {
+        ServerVars.shared.pwgVersion.compare("16.0.0", options: .numeric) != .orderedAscending
+    }
+    
+    /// The description of a photo to edit, i.e. the one stored by the server when it is known:
+    /// saving the rendered description would erase the other languages.
+    func comment(of image: Image) -> String {
+        guard Self.serverReturnsRawComment, image.commentRaw.isEmpty == false
+        else { return image.commentStr }
+        return image.commentRaw
+    }
+    
     /// The title of a photo, empty if it has none
     func title(of image: Image) -> String {
         return image.titleStr == "NSNotFound" ? "" : image.titleStr
@@ -374,7 +388,7 @@ final class EditImageParamsViewController: UIViewController
     /// Without description, the text view presents no placeholder
     var descriptionPlaceholder: String {
         guard commonComment.isEmpty, shouldUpdateComment == false else { return "" }
-        return shownImage.commentStr
+        return comment(of: shownImage)
     }
     
     /// The tags of the row and whether they are those of the photo shown, presented as a placeholder.
@@ -492,14 +506,25 @@ final class EditImageParamsViewController: UIViewController
         /// The cache will be updated by the parent view controller.
         /// The dictionary only holds strings and numbers, and is not modified after being sent.
         nonisolated(unsafe) let params = paramsDict
+        let hasNewComment = paramsDict["comment"] != nil
+        let imageID = images[index].pwgID
         Task {
             do throws(PwgKitError) {
                 // Set image properties
                 unsafe try await JSONManager.shared.setInfos(with: params)
                 
-                await MainActor.run {
+                // Get the new description rendered by the server, if any
+                /// The properties are saved at this stage: a failure is ignored and the description
+                /// is presented as typed until the next update of the cache.
+                var renderedComment: String?
+                if hasNewComment, Self.serverReturnsRawComment {
+                    renderedComment = try? await JSONManager.shared.getInfos(forID: imageID).comment
+                }
+                
+                await MainActor.run { [renderedComment] in
                     // Update cache
-                    self.updateProperties(ofImage: images[index], withParameters: paramsDict)
+                    self.updateProperties(ofImage: images[index], withParameters: paramsDict,
+                                          renderedComment: renderedComment)
                     
                     // Next image?
                     self.updateHUD(withProgress: Float(index + 1) / Float(images.count))
@@ -553,7 +578,7 @@ final class EditImageParamsViewController: UIViewController
         
         // Update image description?
         /// token required for updating HTML in title/comment
-        if shouldUpdateComment, commonComment != imageData.commentStr {
+        if shouldUpdateComment, commonComment != comment(of: imageData) {
             paramsDict["comment"] = commonComment.encodedForServer
             paramsDict["pwg_token"] = ServerVars.shared.pwgToken
         }
@@ -592,7 +617,8 @@ final class EditImageParamsViewController: UIViewController
     }
     
     @MainActor
-    private func updateProperties(ofImage imageData: Image, withParameters paramsDict: [String : Any]) {
+    private func updateProperties(ofImage imageData: Image, withParameters paramsDict: [String : Any],
+                                  renderedComment: String?) {
         // Update image title?
         if shouldUpdateTitle,
            let newTitle = paramsDict["name"] as? String {
@@ -658,8 +684,8 @@ final class EditImageParamsViewController: UIViewController
         
         // Update image description?
         if let newComment = paramsDict["comment"] as? String {
-            imageData.commentStr = newComment.utf8mb4Encoded
-            imageData.commentRaw = imageData.commentStr
+            imageData.commentRaw = newComment.utf8mb4Encoded
+            imageData.commentStr = renderedComment?.utf8mb4Encoded ?? imageData.commentRaw
             imageData.comment = imageData.commentStr.attributedPlain
             imageData.commentHTML = imageData.commentStr.attributedHTML
         }
