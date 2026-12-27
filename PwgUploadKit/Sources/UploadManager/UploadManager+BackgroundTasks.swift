@@ -127,7 +127,8 @@ extension UploadManager
             
             // Finish transfers
             if !toFinish.isEmpty && !shouldStopUploadTask() && !Task.isCancelled {
-                await UploadManager.shared.finishTransferOfUpload(withIDs: toFinish, inTaskType: .bckgProcessingTask)
+                await UploadManager.shared.finishTransferOfUpload(withIDs: toFinish, inTaskType: .bckgProcessingTask,
+                                                                  addingImagesToCache: true)
                 toFinish.removeAll()
             }
             
@@ -341,7 +342,8 @@ extension UploadManager
             
             // Finish transfers
             if !toFinish.isEmpty && !shouldStopUploadTask() && !Task.isCancelled {
-                await UploadManager.shared.finishTransferOfUpload(withIDs: toFinish, inTaskType: .bckgContinuedProcessingTask)
+                await UploadManager.shared.finishTransferOfUpload(withIDs: toFinish, inTaskType: .bckgContinuedProcessingTask,
+                                                                  addingImagesToCache: true)
                 toFinish.removeAll()
             }
             

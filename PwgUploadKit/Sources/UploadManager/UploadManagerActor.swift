@@ -117,7 +117,8 @@ public actor UploadManagerActor {
         if uploadIDsToFinish.isEmpty == false {
             let uploadIDs = uploadIDsToFinish
             uploadIDsToFinish.removeAll()
-            await UploadManager.shared.finishTransferOfUpload(withIDs: uploadIDs, inTaskType: .foreground)
+            await UploadManager.shared.finishTransferOfUpload(withIDs: uploadIDs, inTaskType: .foreground,
+                                                              addingImagesToCache: true)
         }
         
         // Second, transfer image if any and allowed

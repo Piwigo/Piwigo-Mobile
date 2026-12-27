@@ -19,9 +19,13 @@ extension UploadManager {
     // MARK: - Tasks Executed after Uploading
     /// Returns the IDs of the uploaded images which may be shown in their album,
     /// i.e. not those of a Community user which are pending moderation.
+    /// These images are added to the cache when addingImagesToCache is true, which is required
+    /// when the caller does not do it, i.e. when the requests are finished after a relaunch of
+    /// the app or at the start of a background task instead of when their transfer completes.
     @discardableResult
     func finishTransferOfUpload(withIDs uploadIDs: [NSManagedObjectID],
-                                inTaskType taskType: UploadTaskType) async -> Set<Int64> {
+                                inTaskType taskType: UploadTaskType,
+                                addingImagesToCache: Bool = false) async -> Set<Int64> {
         
         // Retrieve upload request properties
         var uploadDataArray: [NSManagedObjectID : UploadProperties] = [:]
@@ -72,6 +76,12 @@ extension UploadManager {
         // Update number of uploads to complete, badge and default album view button
         self.updateNberOfUploadsToComplete()
         
+        // Show the uploaded images in their album if needed
+        /// Performed before processing the next upload, which may take a while.
+        if addingImagesToCache {
+            await addImagesToCache(of: uploadDataArray.values.filter({ visibleImageIDs.contains($0.imageId) }))
+        }
+        
         // Moderate uploaded images if this upload was the last one of the series
         await endSeriesOfUploadsIfNeeded()
         
@@ -89,6 +99,30 @@ extension UploadManager {
         }
         
         return visibleImageIDs
+    }
+    
+    
+    // MARK: - Add Uploaded Images to Cache
+    /// Adds to the cache the images whose upload was finished without the data returned by
+    /// pwg.images.uploadAsync, so that they are shown in their album without refreshing it.
+    fileprivate func addImagesToCache(of uploadDataArray: [UploadProperties]) async {
+        for uploadData in uploadDataArray {
+            do {
+                // Retrieve complete image data from the server now that the lounge is emptied
+                var imageData = try await JSONManager.shared.getInfos(forID: uploadData.imageId)
+                imageData.fixingUnknowns()
+                await ImageProvider().didUploadImage(imageData, inAlbumId: uploadData.category)
+                
+                // An upload is an occasion to retrieve the ID of a Community user
+                try? UserProvider().updateID(imageData.addedBy?.int16Value ?? 0,
+                                             ofUserWithURIstr: uploadData.userURIstr,
+                                             inContext: self.uploadBckgContext)
+            }
+            catch {
+                // The image will be shown once the album is refreshed
+                UploadManager.logger.notice("Image #\(uploadData.imageId) • Could not be added to the cache: \(error.localizedDescription)")
+            }
+        }
     }
     
     
