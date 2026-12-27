@@ -116,6 +116,42 @@ public extension JSONManager {
                                                      countOfBytesClientExpectsToReceive: 1000)
     }
     
+    /// Returns the IDs of all albums belonging to the given parent album, sorted as in the web UI.
+    /// Contrary to pwg.categories.getList, it includes the private albums which the admin is not allowed to see.
+    @concurrent
+    func getIDsOfAllAlbums(inParentWithId parentId: Int32) async throws(PwgKitError) -> [Int32] {
+        // Prepare parameters
+        /// Both parameters are ignored before Piwigo 15, which returns all albums of the server.
+        let paramsDict: [String : Any] = ["cat_id"    : parentId,
+                                          "recursive" : false]
+        
+        // Launch the HTTP(S) request
+        let pwgData = try await postRequest(withMethod: pwgCategoriesGetAdminList, paramDict: paramsDict,
+                                            jsonObjectClientExpectsToReceive: CategoriesGetAdminListJSON.self,
+                                            countOfBytesClientExpectsToReceive: NSURLSessionTransferSizeUnknown)
+        return pwgData.data.filter({ $0.parentId == parentId }).compactMap(\.id.int32Value)
+    }
+    
+    /// Changes the order of the albums belonging to the given parent album.
+    /// The albums which are not mentioned, e.g. because the admin is not allowed to see them, keep their position.
+    @concurrent
+    func setRank(ofAlbumsWithIds albumIds: [Int32], inParentWithId parentId: Int32) async throws(PwgKitError) {
+        // The server rejects the request if an album of the parent album is missing
+        let currentIds = try await getIDsOfAllAlbums(inParentWithId: parentId)
+        let newIds = currentIds.reordered(following: albumIds)
+        
+        // Already sorted?
+        if newIds == currentIds { return }
+        
+        // Prepare parameters
+        let paramsDict: [String : Any] = ["category_id" : newIds.map({ NSNumber(value: $0) })]
+        
+        // Change album order
+        _ = try await postRequest(withMethod: pwgCategoriesSetRank, paramDict: paramsDict,
+                                  jsonObjectClientExpectsToReceive: CategoriesSetRankJSON.self,
+                                  countOfBytesClientExpectsToReceive: 1000)
+    }
+    
     @concurrent
     func deleteCategory(withID catID: Int32, inMode mode: pwgAlbumDeletionMode) async throws(PwgKitError) {
         // Prepare parameters

@@ -1,0 +1,21 @@
+{
+    "stat" : "ok",
+    "result" : {
+        "categories" : [
+            {
+                "id" : "11", "name" : "Animals", "comment" : "", "uppercats" : "11", "global_rank" : "1",
+                "dir" : null, "status" : "public", "image_order" : null, "nb_images" : 0, "fullname" : "Animals"
+            },
+            {
+                "id" : "41", "name" : "Insects", "comment" : null, "uppercats" : "11,41", "global_rank" : "1.1",
+                "dir" : null, "status" : "private", "image_order" : null, "nb_images" : "6", "fullname" : "Animals / Insects"
+            },
+            {
+                "id" : 32, "name" : "Spiders", "comment" : "", "uppercats" : "11,41,32", "global_rank" : "1.1.1",
+                "dir" : null, "status" : "public", "image_order" : null, "nb_images" : "2", "fullname" : "Animals / Insects / Spiders"
+            }
+        ],
+        "limit" : 1000,
+        "limit_reached" : false
+    }
+}

@@ -17,6 +17,9 @@ extension AlbumViewController: UICollectionViewDelegate
 {
     // MARK: - Present Album or Image
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        // Albums and images cannot be opened while the admin is reordering albums
+        if inReorderMode { return }
+        
         // Retrieve object ID
         guard let objectID = self.diffableDataSource.itemIdentifier(for: indexPath)
         else { return }
@@ -106,6 +109,9 @@ extension AlbumViewController: UICollectionViewDelegate
     func collectionView(_ collectionView: UICollectionView,
                         contextMenuConfigurationForItemAt indexPath: IndexPath,
                         point: CGPoint) -> UIContextMenuConfiguration? {
+        // A long press moves the album in reorder mode
+        if inReorderMode { return nil }
+        
         // Only users with upload rights can add photos and share albums
         /// AlbumDescCollectionViewCell is a subclass of AlbumCollectionViewCell
         if collectionView.cellForItem(at: indexPath) is AlbumCollectionViewCell,
@@ -135,6 +141,9 @@ extension AlbumViewController: UICollectionViewDelegate
     func collectionView(_ collectionView: UICollectionView,
                         contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                         point: CGPoint) -> UIContextMenuConfiguration? {
+        // A long press moves the album in reorder mode
+        if inReorderMode { return nil }
+        
         // Manages only one album or image
         guard indexPaths.count == 1, let indexPath = indexPaths.first
         else { return nil }
@@ -183,7 +192,7 @@ extension AlbumViewController: UICollectionViewDelegate
         return UIMenu(title: "", children: children.compactMap({$0}))
     }
     
-    /// Section gathering the commands renaming, moving and sharing the album.
+    /// Section gathering the commands renaming, moving and sharing the album, and reordering the albums.
     /// The items of the inline share menu are added to it so that no separator splits them.
     private func editAlbumMenu(_ indexPath: IndexPath) -> UIMenu? {
         var children = [UIMenuElement]()
@@ -193,6 +202,9 @@ extension AlbumViewController: UICollectionViewDelegate
         }
         if let shareMenu = shareAlbumMenu(forAlbumAt: indexPath) as? UIMenu {
             children.append(contentsOf: shareMenu.children)
+        }
+        if canReorderAlbums {
+            children.append(reorderAlbumsAction())
         }
         if children.isEmpty { return nil }
         let menuId = UIMenu.Identifier("org.piwigo.editAlbum")
@@ -252,6 +264,15 @@ extension AlbumViewController: UICollectionViewDelegate
                 self.pushAlbumView(moveVC) { _ in }
             }
         }
+    }
+    
+    private func reorderAlbumsAction() -> UIAction {
+        let action = UIAction(title: String(localized: "categoryCellOption_reorder", comment: "Reorder Albums"),
+                              image: UIImage(systemName: "arrow.up.arrow.down")) { [weak self] _ in
+            self?.startReorderingAlbums()
+        }
+        action.accessibilityIdentifier = "reorderAlbumsAction"
+        return action
     }
     
     private func deleteAlbumMenu(_ indexPath: IndexPath) -> UIMenu? {

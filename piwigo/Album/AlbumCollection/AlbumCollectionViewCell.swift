@@ -24,6 +24,9 @@ class AlbumCollectionViewCell: UICollectionViewCell {
     @IBOutlet weak var numberOfImages: UILabel!
     @IBOutlet weak var legendHeight: NSLayoutConstraint!
     
+    private var inReorderMode = false
+    private var reorderHandle: UIView?      // Created when entering the reorder mode
+    
     func config(withAlbum album: Album?) {
         // Store album data
         self.album = album
@@ -95,6 +98,7 @@ class AlbumCollectionViewCell: UICollectionViewCell {
         recentlyModified?.tintColor = UIColor.white
         recentlyModified?.layer.shadowColor = UIColor.black.cgColor
         recentlyModified?.layer.shadowOpacity = 1.0
+        applyColorPaletteToReorderHandle()
     }
     
     private func getNberOfImages(fromAlbumData albumData: Album?) -> String {
@@ -126,10 +130,142 @@ class AlbumCollectionViewCell: UICollectionViewCell {
 //        }
         
         // Reset cell
+        setLifted(false, animated: false)
+        contentView.layer.removeAnimation(forKey: "shake")
         self.imageURL = nil
         self.albumName.text = Localized.loading
         self.numberOfImages.text = ""
         self.recentlyModified.isHidden = true
         self.albumThumbnail.image = pwgImageType.album.placeHolder
+    }
+}
+
+
+// MARK: - Album Reorder Mode
+extension AlbumCollectionViewCell
+{
+    /// Scale of the cells in reorder mode
+    private static let reorderScale: CGFloat = 0.95
+    
+    /// Handle showing that the album can be dragged, in the corner opposite to the icon of recent albums
+    private func getReorderHandle() -> UIView {
+        // Round background
+        let handle = UIView()
+        handle.isUserInteractionEnabled = false
+        handle.layer.cornerRadius = 15
+        handle.alpha = 0
+        handle.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(handle)
+        
+        // Symbol
+        let config = UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+        let symbol = UIImageView(image: UIImage(systemName: "line.3.horizontal", withConfiguration: config))
+        symbol.translatesAutoresizingMaskIntoConstraints = false
+        handle.addSubview(symbol)
+        
+        NSLayoutConstraint.activate([
+            handle.widthAnchor.constraint(equalToConstant: 30),
+            handle.heightAnchor.constraint(equalToConstant: 30),
+            handle.topAnchor.constraint(equalTo: albumThumbnail.topAnchor, constant: 8),
+            handle.trailingAnchor.constraint(equalTo: albumThumbnail.trailingAnchor, constant: -8),
+            symbol.centerXAnchor.constraint(equalTo: handle.centerXAnchor),
+            symbol.centerYAnchor.constraint(equalTo: handle.centerYAnchor)
+        ])
+        return handle
+    }
+    
+    /// The handle adopts the colours of the banner. The symbol inherits the tint colour of the handle.
+    private func applyColorPaletteToReorderHandle() {
+        reorderHandle?.backgroundColor = PwgColor.cellBackground
+        reorderHandle?.tintColor = PwgColor.gray
+    }
+    
+    /// Shrinks the cell and shows its handle in reorder mode.
+    func setReorderMode(_ isActive: Bool, animated: Bool) {
+        guard inReorderMode != isActive else { return }
+        inReorderMode = isActive
+        
+        // The rounded corners belong to the cell, not to its content which is shrunk
+        contentView.layer.cornerRadius = layer.cornerRadius
+        setContentScale(isActive ? Self.reorderScale : 1.0, animated: animated)
+        
+        // The shadow of a lifted album is drawn outside the cell
+        clipsToBounds = !isActive
+        
+        // Show or hide handle
+        if isActive, reorderHandle == nil {
+            reorderHandle = getReorderHandle()
+            applyColorPaletteToReorderHandle()
+            contentView.layoutIfNeeded()
+        }
+        UIView.animate(withDuration: animated ? 0.25 : 0) { [self] in
+            reorderHandle?.alpha = isActive ? 1 : 0
+        }
+    }
+    
+    /// The album being dragged recovers its full size and casts a shadow as if it were lifted.
+    func setLifted(_ isLifted: Bool, animated: Bool) {
+        setContentScale(inReorderMode && !isLifted ? Self.reorderScale : 1.0, animated: animated)
+        setShadow(isLifted, animated: animated)
+    }
+    
+    private func setShadow(_ isVisible: Bool, animated: Bool) {
+        // Shadows are less visible above dark cells
+        let opacity: Float = isVisible ? (UIVars.shared.isDarkPaletteActive ? 0.9 : 0.4) : 0
+        guard layer.shadowOpacity != opacity else { return }
+        
+        if isVisible {
+            layer.shadowColor = UIColor.black.cgColor
+            layer.shadowRadius = 12
+            layer.shadowOffset = CGSize(width: 0, height: 6)
+            layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: 14).cgPath
+        }
+        if animated {
+            let animation = CABasicAnimation(keyPath: "shadowOpacity")
+            animation.fromValue = layer.presentation()?.shadowOpacity ?? layer.shadowOpacity
+            animation.toValue = opacity
+            animation.duration = 0.25
+            layer.add(animation, forKey: "shadowOpacity")
+        } else {
+            layer.removeAnimation(forKey: "shadowOpacity")
+        }
+        layer.shadowOpacity = opacity
+    }
+    
+    /// The collection view manages the transform of the cell and the frame of its content view,
+    /// so the content is scaled with the transform applied to the sublayers of the cell.
+    private func setContentScale(_ scale: CGFloat, animated: Bool) {
+        let newTransform = CATransform3DMakeScale(scale, scale, 1)
+        guard CATransform3DEqualToTransform(layer.sublayerTransform, newTransform) == false else { return }
+        
+        if animated, unsafe UIAccessibility.isReduceMotionEnabled == false {
+            let animation = CABasicAnimation(keyPath: "sublayerTransform")
+            animation.fromValue = layer.presentation()?.sublayerTransform ?? layer.sublayerTransform
+            animation.toValue = newTransform
+            animation.duration = 0.25
+            animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            layer.add(animation, forKey: "contentScale")
+        } else {
+            layer.removeAnimation(forKey: "contentScale")
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer.sublayerTransform = newTransform
+        CATransaction.commit()
+    }
+    
+    /// Shakes the cell once for about a second to draw attention to the reorder mode.
+    func shake() {
+        guard unsafe UIAccessibility.isReduceMotionEnabled == false else { return }
+        
+        // One degree at most, less for wide cells whose edges would move too much
+        let angle = min(CGFloat.pi / 180, 4 / max(bounds.width, 1))
+        let animation = CAKeyframeAnimation(keyPath: "transform.rotation.z")
+        animation.values = [0, angle, -angle, angle, -angle, angle, -angle, angle / 2, 0]
+        animation.duration = 1.0
+        // Wait until the contextual menu is dismissed, neighbouring cells being out of step
+        animation.beginTime = contentView.layer.convertTime(CACurrentMediaTime(), from: nil)
+            + 0.4 + Double.random(in: 0...0.1)
+        contentView.layer.add(animation, forKey: "shake")
     }
 }

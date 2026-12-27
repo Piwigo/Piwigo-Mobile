@@ -11,8 +11,8 @@ import Photos
 
 // Swift Package Version
 public enum PwgAPIKit {
-    public static let version = "4.1.4"
-    public static let build = 684
+    public static let version = "4.2.0"
+    public static let build = 685
 }
 
 // Bundle for PwgAPIKit localized strings

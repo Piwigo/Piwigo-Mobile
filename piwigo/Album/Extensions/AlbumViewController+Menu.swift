@@ -611,6 +611,9 @@ extension AlbumViewController: @MainActor ImageHeaderDelegate
     }
     
     func didSelectImagesOfSection(_ section: Int) {
+        // Images cannot be selected while the admin is reordering albums
+        if inReorderMode { return }
+        
         // Is the selection mode active?
         if inSelectionMode == false {
             // Hide buttons

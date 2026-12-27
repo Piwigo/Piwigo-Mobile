@@ -266,6 +266,7 @@
 		AD7D41602B4436AB0095A070 /* AutoUploadViewController+UITableViewDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7D415F2B4436AB0095A070 /* AutoUploadViewController+UITableViewDataSource.swift */; };
 		AD7DE08E2A843C1200C1424E /* ImageViewController+Video.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7DE08D2A843C1200C1424E /* ImageViewController+Video.swift */; };
 		AD7DE0902A8587E600C1424E /* Notification.Name+AppTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7DE08F2A8587E600C1424E /* Notification.Name+AppTools.swift */; };
+		AD7E0C292EFF100100A1B2C3 /* AlbumViewController+Reorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7E0C282EFF100100A1B2C3 /* AlbumViewController+Reorder.swift */; };
 		AD7E9AE72A6D7AEA0079BE8F /* PlayerViewControllerCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7E9AE62A6D7AEA0079BE8F /* PlayerViewControllerCoordinator.swift */; };
 		AD7E9AE92A6D7B330079BE8F /* Video.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7E9AE82A6D7B330079BE8F /* Video.swift */; };
 		AD7E9AEB2A6D7BDC0079BE8F /* PlaybackController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD7E9AEA2A6D7BDC0079BE8F /* PlaybackController.swift */; };
@@ -847,6 +848,7 @@
 		AD7D415F2B4436AB0095A070 /* AutoUploadViewController+UITableViewDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AutoUploadViewController+UITableViewDataSource.swift"; sourceTree = "<group>"; };
 		AD7DE08D2A843C1200C1424E /* ImageViewController+Video.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImageViewController+Video.swift"; sourceTree = "<group>"; };
 		AD7DE08F2A8587E600C1424E /* Notification.Name+AppTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Notification.Name+AppTools.swift"; sourceTree = "<group>"; };
+		AD7E0C282EFF100100A1B2C3 /* AlbumViewController+Reorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AlbumViewController+Reorder.swift"; sourceTree = "<group>"; };
 		AD7E9AE62A6D7AEA0079BE8F /* PlayerViewControllerCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerViewControllerCoordinator.swift; sourceTree = "<group>"; };
 		AD7E9AE82A6D7B330079BE8F /* Video.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Video.swift; sourceTree = "<group>"; };
 		AD7E9AEA2A6D7BDC0079BE8F /* PlaybackController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackController.swift; sourceTree = "<group>"; };
@@ -1911,6 +1913,7 @@
 				AD2611290000000000000003 /* AlbumViewController+Metadata.swift */,
 				AD2611290000000000000005 /* AlbumViewController+Map.swift */,
 				ADBE0C242BE9624C00F16A50 /* AlbumViewController+CopyMove.swift */,
+				AD7E0C282EFF100100A1B2C3 /* AlbumViewController+Reorder.swift */,
 				ADBE0C282BE9631900F16A50 /* AlbumViewController+Rotate.swift */,
 				ADBE0C2A2BE9635800F16A50 /* AlbumViewController+Share.swift */,
 				ADBE0C2C2BE963CD00F16A50 /* AlbumViewController+Delete.swift */,
@@ -2630,6 +2633,7 @@
 				AD3B2C622A2932110001B8B0 /* DataMigrationViewController.swift in Sources */,
 				ADBDD9392441AFCF00F19DFC /* ButtonTableViewCell.swift in Sources */,
 				AD7D132A2DFEE9F700EEE90D /* AutoUploadError.swift in Sources */,
+				AD7E0C292EFF100100A1B2C3 /* AlbumViewController+Reorder.swift in Sources */,
 				ADBE0C292BE9631900F16A50 /* AlbumViewController+Rotate.swift in Sources */,
 				ADACD2992C31BD0900F8790B /* JsonViewController.swift in Sources */,
 				AD0B63012DEB5BAA001E9684 /* UploadSettingsViewController+UITableViewDelegate.swift in Sources */,
@@ -3581,7 +3585,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
-				MARKETING_VERSION = 4.5.1;
+				MARKETING_VERSION = 4.6;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu99 gnu++11";
 				MTL_ENABLE_DEBUG_INFO = YES;
@@ -3650,7 +3654,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
-				MARKETING_VERSION = 4.5.1;
+				MARKETING_VERSION = 4.6;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGES = "objective-c objective-c++";
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu99 gnu++11";
 				MTL_ENABLE_DEBUG_INFO = NO;

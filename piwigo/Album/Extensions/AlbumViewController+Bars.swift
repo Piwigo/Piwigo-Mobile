@@ -20,6 +20,12 @@ extension AlbumViewController
     /// the bar buttons at zero width, which produces unsatisfiable constraint warnings.
     @MainActor
     func initBarsInPreviewMode(animated: Bool = true) {
+        // Keep the Cancel and Save buttons while the admin is reordering albums
+        if inReorderMode {
+            initBarsInReorderMode(animated: animated)
+            return
+        }
+        
         if #available(iOS 26.0, *) {
             initBarsInModernPreviewMode(animated: animated)
         }
@@ -31,6 +37,12 @@ extension AlbumViewController
     
     @MainActor
     func updateBarsInPreviewMode() {
+        // Keep the Cancel and Save buttons while the admin is reordering albums
+        if inReorderMode {
+            updateBarsInReorderMode()
+            return
+        }
+        
         // Right side of navigation bar
         if #available(iOS 26.0, *) {
             updateBarsInModernPreviewMode()
@@ -550,7 +562,10 @@ extension AlbumViewController
         
         // Subtitle
         var subTitle: String = ""
-        if AlbumVars.shared.isFetchingAlbumData.contains(categoryId) {
+        if inReorderMode {
+            subTitle = String(localized: "reorderAlbums_drag", comment: "Drag to reorder")
+        }
+        else if AlbumVars.shared.isFetchingAlbumData.contains(categoryId) {
             // Inform user that the app is fetching album data
             if progress == 0 {
                 subTitle = String(localized: "categoryUpdating", comment: "Updating…")
@@ -624,7 +639,10 @@ extension AlbumViewController
         var subtitle = ""
         let isAccessibilityCategory = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
         if view.layoutTraitCollection.hasCompactHeight == false {
-            if AlbumVars.shared.isFetchingAlbumData.contains(categoryId) && !isAccessibilityCategory {
+            if inReorderMode && !isAccessibilityCategory {
+                subtitle = String(localized: "reorderAlbums_drag", comment: "Drag to reorder")
+            }
+            else if AlbumVars.shared.isFetchingAlbumData.contains(categoryId) && !isAccessibilityCategory {
                 // Inform user that the app is fetching album data
                 if progress == 0 {
                     subtitle = String(localized: "categoryUpdating", comment: "Updating…")

@@ -72,6 +72,9 @@ extension AlbumViewController
         // Update main header if necessary
         setTableViewMainHeader()
         
+        // Keep buttons hidden while the admin is reordering albums
+        if inReorderMode { return }
+        
         // Show/hide upload queue button
         if #available(iOS 26.0, *) {
             // Update upload queue button only in root and regular albums

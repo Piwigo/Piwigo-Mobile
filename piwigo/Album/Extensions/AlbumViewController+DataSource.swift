@@ -43,6 +43,9 @@ extension AlbumViewController
                 // Disable album cells in Image selection mode
                 cell.contentView.alpha = self.inSelectionMode ? 0.5 : 1.0
                 cell.isUserInteractionEnabled = !self.inSelectionMode
+                
+                // Shrink album cells and show handles in album reorder mode
+                cell.setReorderMode(self.inReorderMode, animated: false)
                 return cell
             }
             else if let image = try? self.mainContext.existingObject(with: objectID) as? Image {
@@ -61,6 +64,9 @@ extension AlbumViewController
                 // The image being retrieved in a background task,
                 // config() must be called after setting all other parameters
                 cell.config(withImageData: image, size: self.imageSize, sortOption: self.sortOption)
+                
+                // Dim image cells in album reorder mode
+                cell.contentView.alpha = self.inReorderMode ? 0.5 : 1.0
                 //                debugPrint("••> Adds image cell at \(indexPath.item): \(cell.bounds.size)")
                 return cell
             } else {
@@ -117,6 +123,9 @@ extension AlbumViewController
                         header.config(with: imagesInSection, sortKey: sortKey, section: indexPath.section, selectState: selectState)
                     }
                     header.imageHeaderDelegate = self
+                    
+                    // Images cannot be selected in album reorder mode
+                    header.selectButton.isHidden = self.inReorderMode
                     return header
                 case UICollectionView.elementKindSectionFooter:
                     guard let footer = collectionView.dequeueReusableSupplementaryView(ofKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: "ImageFooterReusableView", for: indexPath) as? ImageFooterReusableView
@@ -129,6 +138,17 @@ extension AlbumViewController
                 }
             }
             return emptyView
+        }
+        
+        // Albums can be moved by admins in reorder mode
+        dataSource.reorderingHandlers.canReorderItem = { [weak self] objectID in
+            guard let self, self.inReorderMode else { return false }
+            return self.presentedAlbumIDs.contains(objectID)
+        }
+        dataSource.reorderingHandlers.didReorder = { [weak self] transaction in
+            guard let self else { return }
+            self.currentSnapshot = transaction.finalSnapshot
+            self.updateBarsInReorderMode()
         }
         return dataSource
     }

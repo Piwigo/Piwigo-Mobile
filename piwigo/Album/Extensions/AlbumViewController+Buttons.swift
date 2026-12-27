@@ -74,6 +74,9 @@ extension AlbumViewController
     }
     
     func updateButtons() {
+        // Keep buttons hidden while the admin is reordering albums
+        if inReorderMode { return }
+        
         // Admin user can do everything except may be downloading images (i.e. sharing images)
         // Community user may have or not:
         /// - album creation rights in some albums

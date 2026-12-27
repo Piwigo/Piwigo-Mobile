@@ -10,6 +10,7 @@ import CoreData
 import Foundation
 import UIKit
 import PwgKit
+import PwgAPIKit
 import PwgCacheKit
 
 // MARK: NSFetchedResultsControllerDelegate Methods
@@ -27,6 +28,18 @@ extension AlbumViewController: @MainActor NSFetchedResultsControllerDelegate
         // Data source configured?
         guard let dataSource = collectionView?.dataSource as? DataSource
         else { preconditionFailure("The data source has not implemented snapshot support while it should.") }
+        
+        // A snapshot must not be applied while an album is being dragged
+        /// Changes which do not affect the list of albums are ignored so that the drag is not interrupted.
+        if inReorderMode, controller == albums {
+            let albumIDs = (snapshot as Snapshot).itemIdentifiers
+            if Set(albumIDs) == Set(presentedAlbumIDs) {
+                updateVisibleAlbums()
+                updateBarsInReorderMode()
+                return
+            }
+        }
+        cancelAlbumDrag()
         
         // Album or Image controller?
         let snapshot = snapshot as Snapshot
@@ -51,7 +64,12 @@ extension AlbumViewController: @MainActor NSFetchedResultsControllerDelegate
                     currentSnapshot.appendSections(snapshot.sectionIdentifiers)
                 }
                 // Add sub-album IDs
-                currentSnapshot.appendItems(snapshot.itemIdentifiers, toSection: pwgAlbumGroup.none.sectionKey)
+                /// The order chosen by the admin is kept in reorder mode: albums deleted
+                /// in the meantime are removed and new ones are added.
+                let albumIDs = inReorderMode
+                    ? snapshot.itemIdentifiers.reordered(following: presentedAlbumIDs)
+                    : snapshot.itemIdentifiers
+                currentSnapshot.appendItems(albumIDs, toSection: pwgAlbumGroup.none.sectionKey)
             }
             
             // Update non-inserted, moved or deleted visible cells
@@ -115,6 +133,11 @@ extension AlbumViewController: @MainActor NSFetchedResultsControllerDelegate
         let shouldAnimate = (collectionView?.numberOfSections ?? 0) != 0
         dataSource.apply(currentSnapshot as Snapshot, animatingDifferences: shouldAnimate)
         
+        // Update Save button if needed
+        if inReorderMode {
+            updateBarsInReorderMode()
+        }
+        
         // Update headers if needed
         self.updateHeaders()
         
@@ -125,5 +148,16 @@ extension AlbumViewController: @MainActor NSFetchedResultsControllerDelegate
         // Do not show "No album in your Piwigo" in Search view
         let hasItems = (categoryId == pwgSmartAlbum.search.rawValue) || (currentSnapshot.numberOfItems != 0)
         noAlbumLabel.isHidden = hasItems
+    }
+    
+    /// Updates the visible album cells, e.g. when the number of photos did change.
+    private func updateVisibleAlbums() {
+        for indexPath in collectionView.indexPathsForVisibleItems {
+            if let cell = collectionView.cellForItem(at: indexPath) as? AlbumCollectionViewCell,
+               let objectID = diffableDataSource.itemIdentifier(for: indexPath),
+               let album = try? mainContext.existingObject(with: objectID) as? Album {
+                cell.config(withAlbum: album)
+            }
+        }
     }
 }

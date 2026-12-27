@@ -89,6 +89,10 @@ final class AlbumViewController: UIViewController
     var selectBarButton: UIBarButtonItem?
     lazy var cancelBarButton: UIBarButtonItem = getCancelBarButton()
     
+    // Bar buttons for album reorder mode
+    lazy var cancelReorderBarButton: UIBarButtonItem = getCancelReorderBarButton()
+    lazy var saveReorderBarButton: UIBarButtonItem = getSaveReorderBarButton()
+    
     
     // MARK: - Buttons
     // Exclusively before iOS 26
@@ -128,6 +132,14 @@ final class AlbumViewController: UIViewController
     var selectedFavoriteIDs = Set<Int64>()                  // IDs of selected images which are favorites
     var selectedVideosIDs = Set<Int64>()                    // IDs of images which are videos
     var selectedSections = [Int : SelectButtonState]()      // State of Select buttons
+    
+    
+    // MARK: - Album Reordering
+    var inReorderMode = false                               // True when the admin can drag albums
+    var isSavingAlbumOrder = false                          // True while the new order is sent to the server
+    var isDraggingAlbum = false                             // True while an album follows the finger
+    var dragAlbumOffset = CGPoint.zero                      // Position of the cell centre relative to the finger
+    lazy var dragAlbumRecognizer: UILongPressGestureRecognizer = getDragAlbumRecognizer()
     
     
     // MARK: - Cached Values
@@ -314,6 +326,9 @@ final class AlbumViewController: UIViewController
         imageSeriesRecognizer.cancelsTouchesInView = false
         imageSeriesRecognizer.delegate = self
         collectionView?.addGestureRecognizer(imageSeriesRecognizer)
+        
+        // Long press gesture for dragging albums (only enabled in reorder mode)
+        collectionView?.addGestureRecognizer(dragAlbumRecognizer)
         
         // Initialise "no album / no photo" label
         if albumData.pwgID == Int64.zero {
@@ -916,6 +931,12 @@ final class AlbumViewController: UIViewController
     }
 
     @objc func refresh(_ refreshControl: UIRefreshControl?) {
+        // Do not fetch data while the admin is reordering albums
+        if inReorderMode {
+            self.collectionView?.refreshControl?.endRefreshing()
+            return
+        }
+        
         // Already being fetching album data?
         if AlbumVars.shared.isFetchingAlbumData.intersection([0, categoryId]).isEmpty == false {
             #if DEBUG
