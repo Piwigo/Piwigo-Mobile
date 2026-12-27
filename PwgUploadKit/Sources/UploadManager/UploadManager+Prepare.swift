@@ -140,6 +140,9 @@ extension UploadManager
             }
             UploadManager.logger.notice("\(uploadID.uriRepresentation().lastPathComponent) • Preparation failed with \(String(describing: error)) —> state '\(String(describing: uploadData.requestState))'")
             try? UploadProvider().updateUpload(withID: uploadID, properties: uploadData, inContext: self.uploadBckgContext)
+            
+            // Moderate uploaded images if this request was the last one of the series
+            await endSeriesOfUploadsIfNeeded()
         }
         
         // In foreground, process next upload if any

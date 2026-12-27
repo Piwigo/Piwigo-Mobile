@@ -72,14 +72,11 @@ extension UploadManager {
         // Update number of uploads to complete, badge and default album view button
         self.updateNberOfUploadsToComplete()
         
+        // Moderate uploaded images if this upload was the last one of the series
+        await endSeriesOfUploadsIfNeeded()
+        
         // No more image to transfer?
         if UploadVars.shared.nberOfUploadsToComplete == 0 {
-            // Moderate uploaded images if needed
-            try? await moderateUploadedImagesIfNeeded()
-            
-            // The moderation of the next series will be learned again
-            moderationOfAlbums.removeAll()
-            
             // Suggest to delete uploaded images if needed
             if UploadVars.shared.isApplicationActive {
                 suggestToDeleteUploadedImages(withPendingUploads: 0)
@@ -105,7 +102,7 @@ extension UploadManager {
      only shown once the state returned by the moderation of the first image of the series
      uploaded to the album shows that the user has high trust in that album. When it shows that
      the images are pending moderation, the lounge of the remaining images is emptied and the
-     moderator informed at the end of the series, see moderateUploadedImagesIfNeeded().
+     moderator informed at the end of the series, see endSeriesOfUploadsIfNeeded().
      
      Returns the IDs of the images which may be shown in their album,
      and of those which were submitted to the moderator or need not be.
@@ -208,8 +205,49 @@ extension UploadManager {
     }
     
     
+    // MARK: - End of Series
+    /// Submits the images uploaded by a Community user to the moderator once the series is over.
+    /// To be called whenever a request may have been the last one of the series, i.e. when it is
+    /// completed, copied, failed or deleted, and when uploads are resumed so that the images which
+    /// could not be submitted earlier are not forgotten.
+    func endSeriesOfUploadsIfNeeded() async {
+        // Wait until fix completed
+        guard ServerVars.shared.fixUserIsAPIKeyV412 == false else { return }
+        
+        // Is the series over?
+        guard isSeriesOfUploadsCompleted else { return }
+        
+        // Already submitting images?
+        /// Images uploaded in the meantime will be submitted afterwards.
+        if isEndingSeries {
+            shouldEndSeriesAgain = true
+            return
+        }
+        isEndingSeries = true
+        defer { isEndingSeries = false }
+        
+        // Moderate uploaded images if needed
+        repeat {
+            shouldEndSeriesAgain = false
+            do {
+                try await moderateUploadedImagesIfNeeded()
+            }
+            catch {
+                // The images will be submitted at the end of the next series or when resuming uploads
+                UploadManager.logger.notice("Could not submit uploaded images to the moderator: \(error.localizedDescription)")
+            }
+        } while shouldEndSeriesAgain && isSeriesOfUploadsCompleted
+        
+        // The moderation of the next series will be learned again
+        /// unless it already started while the images were being submitted.
+        if isSeriesOfUploadsCompleted {
+            moderationOfAlbums.removeAll()
+        }
+    }
+    
+    
     // MARK: - Moderate Images Uploaded by Community User
-    func moderateUploadedImagesIfNeeded() async throws(PwgKitError) -> Void
+    fileprivate func moderateUploadedImagesIfNeeded() async throws(PwgKitError) -> Void
     {
         // Are there uploaded images to moderate?
         // Considers only uploads to the server to which the user is logged in
@@ -269,7 +307,14 @@ extension UploadManager {
             
             // Moderate updated images
             /// The images validated at once are not listed by the server.
-            let _ = try await JSONManager.shared.moderateImages(withIds: imageIDs, inCategory: categoryId)
+            do {
+                let _ = try await JSONManager.shared.moderateImages(withIds: imageIDs, inCategory: categoryId)
+            }
+            catch {
+                // The images uploaded to the other albums should be submitted nevertheless
+                UploadManager.logger.notice("Album #\(categoryId) • Could not submit uploaded images to the moderator: \(error.localizedDescription)")
+                continue
+            }
             
             // Update upload requests
             categoryUploadData.forEach { (uploadID, uploadData) in

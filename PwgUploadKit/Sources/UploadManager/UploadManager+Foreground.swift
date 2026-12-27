@@ -77,6 +77,9 @@ extension UploadManager
         // or immediately if there is no pending upload request, if any
         suggestToDeleteUploadedImages(withPendingUploads: UploadVars.shared.nberOfUploadsToComplete)
         
+        // Submit to the moderator the images of a previous series which could not be, if any
+        await endSeriesOfUploadsIfNeeded()
+        
         // Launch upload activities if needed
         await UploadManagerActor.shared.processNextUpload()
     }
@@ -276,6 +279,9 @@ extension UploadManager
         
         // Update counter and app badge
         self.updateNberOfUploadsToComplete()
+        
+        // Moderate uploaded images if the deleted requests were the last ones of the series
+        await endSeriesOfUploadsIfNeeded()
     }
     
     

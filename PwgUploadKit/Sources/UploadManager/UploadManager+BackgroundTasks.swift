@@ -70,6 +70,9 @@ extension UploadManager
         // Logs stats
         UploadManager.logger.notice("Resuming uploads: \(toTransfer.count) file(s) to transfer, \(toPrepare.count) upload(s) to prepare")
         
+        // Submit to the moderator the images of a previous series which could not be, if any
+        await endSeriesOfUploadsIfNeeded()
+        
         // Returns object IDs of upload requests to transfer and prepare
         return (toFinish, toTransfer, toPrepare)
     }
@@ -281,6 +284,11 @@ extension UploadManager
             // Propose to delete uploaded images of the photo Library once a day
             // or immediately if there is no pending upload request, if any
             suggestToDeleteUploadedImages(withPendingUploads: UploadVars.shared.nberOfUploadsToComplete)
+            
+            // Submit to the moderator the images of a previous series which could not be, if any
+            Task(priority: .utility) { @UploadManagerActor in
+                await self.endSeriesOfUploadsIfNeeded()
+            }
             return
         }
         

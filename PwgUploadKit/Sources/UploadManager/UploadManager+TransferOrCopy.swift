@@ -144,6 +144,10 @@ extension UploadManager {
             try? UploadProvider().updateUpload(withID: uploadID, properties: uploadData, inContext: self.uploadBckgContext)
         }
         
+        // Moderate uploaded images if this request was the last one of the series,
+        // i.e. if the image was copied or if the transfer failed
+        await endSeriesOfUploadsIfNeeded()
+        
         // In foreground, process next upload if any
         if taskType.isForeground {
             await UploadManagerActor.shared.processNextUpload()
@@ -169,18 +173,32 @@ extension UploadManager {
     func retryTransferOfUpload(withID uploadID: NSManagedObjectID,
                                inTaskType taskType: UploadTaskType) async -> Bool {
         // Did the request exhaust its retries?
+        /// The series is not over while a request is waiting for its retry.
+        nberOfTransfersAwaitingRetry += 1
         guard let nberOfRetries = await UploadManagerActor.shared.grantRetry(toUploadWithID: uploadID)
-        else { return false }
+        else {
+            nberOfTransfersAwaitingRetry -= 1
+            await endSeriesOfUploadsIfNeeded()
+            return false
+        }
         
         // Let the server recover before trying again
         try? await Task.sleep(nanoseconds: UInt64(nberOfRetries) * 2_000_000_000)
-        guard Task.isCancelled == false else { return false }
+        nberOfTransfersAwaitingRetry -= 1
+        guard Task.isCancelled == false
+        else {
+            await endSeriesOfUploadsIfNeeded()
+            return false
+        }
         
         // Re-arm the request, unless something else changed its state in the meantime
         guard var uploadData = try? UploadProvider().getPropertiesOfUpload(withID: uploadID,
                                                                            inContext: self.uploadBckgContext),
               uploadData.requestState == .uploadingError
-        else { return false }
+        else {
+            await endSeriesOfUploadsIfNeeded()
+            return false
+        }
         uploadData.requestState = .prepared
         uploadData.requestError = ""
         try? UploadProvider().updateUpload(withID: uploadID, properties: uploadData, inContext: self.uploadBckgContext)

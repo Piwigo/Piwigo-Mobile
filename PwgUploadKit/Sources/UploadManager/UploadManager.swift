@@ -50,6 +50,15 @@ public final class UploadManager {
     // trust). It is called for the first image uploaded to the album (see emptyLounge(for:)).
     var moderationOfAlbums = [AlbumOfUser : CommunityModeration]()
     
+    // Number of failed transfers which are about to be retried automatically.
+    // The current series of uploads is not over while there are some.
+    var nberOfTransfersAwaitingRetry = 0
+    
+    // Prevents the images uploaded during a series from being submitted twice to the moderator:
+    // several requests may complete or fail while the submission is in progress.
+    var isEndingSeries = false
+    var shouldEndSeriesAgain = false
+    
     private init() {
         // Disable auto-upload option
         NotificationCenter.default.addObserver(forName: Notification.Name.pwgDisableAutoUpload, object: nil, queue: nil) { [weak self] _ in
@@ -104,6 +113,16 @@ public final class UploadManager {
         let states: [pwgUploadState] = [.uploading, .uploaded]
         let (inTransfer, _) = UploadProvider().getIDsOfPendingUploads(onlyInStates: states, inContext: self.uploadBckgContext)
         return inTransfer.count
+    }
+    
+    /// Is there no upload request left which will progress without the intervention of the user?
+    /// The requests which failed remain pending until the user retries or deletes them, and
+    /// should therefore not prevent the current series of uploads from ending.
+    var isSeriesOfUploadsCompleted: Bool {
+        if nberOfTransfersAwaitingRetry > 0 { return false }
+        let states: [pwgUploadState] = [.waiting, .preparing, .prepared, .uploading, .uploaded, .finishing]
+        let (inProgress, _) = UploadProvider().getIDsOfPendingUploads(onlyInStates: states, inContext: self.uploadBckgContext)
+        return inProgress.isEmpty
     }
     
     /// Number of pending upload requests
