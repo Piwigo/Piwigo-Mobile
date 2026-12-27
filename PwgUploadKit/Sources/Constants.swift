@@ -12,8 +12,8 @@ import UniformTypeIdentifiers
 
 // Swift Package Version
 public enum PwgUploadKit {
-    public static let version = "3.0.6"
-    public static let build = 497
+    public static let version = "3.0.7"
+    public static let build = 498
 }
 
 // Bundle for PwgUploadKit localized strings

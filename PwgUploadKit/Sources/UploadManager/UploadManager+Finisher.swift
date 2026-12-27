@@ -225,17 +225,23 @@ extension UploadManager {
             /// therefore adopted as a whole, and a server which does not return one leaves the
             /// uploaded images to be counted. Since that count includes the images pending
             /// moderation, it is only adopted when the uploaded images are visible.
-            if let nbImages {
-                try? AlbumProvider().updateAlbums(withNberOfImages: nbImages, ofAlbumWithID: albumId,
-                                                  belongingToUser: userURIstr,
-                                                  inContext: self.uploadBckgContext)
-            } else {
-                try? AlbumProvider().updateAlbums(addingImages: Int64(imageIds.count), toAlbumWithID: albumId,
-                                                  belongingToUser: userURIstr,
-                                                  inContext: self.uploadBckgContext)
-            }
+            updateNberOfImages(nbImages, orAdding: imageIds.count, inAlbum: album)
         }
         return (visibleImageIDs, moderatedImageIDs)
+    }
+    
+    /// Adopts the number of images returned by the server when the lounge was emptied,
+    /// or counts the uploaded images when the server did not return it.
+    fileprivate func updateNberOfImages(_ nbImages: Int64?, orAdding nberOfUploads: Int, inAlbum album: AlbumOfUser) {
+        if let nbImages {
+            try? AlbumProvider().updateAlbums(withNberOfImages: nbImages, ofAlbumWithID: album.albumId,
+                                              belongingToUser: album.userURIstr,
+                                              inContext: self.uploadBckgContext)
+        } else {
+            try? AlbumProvider().updateAlbums(addingImages: Int64(nberOfUploads), toAlbumWithID: album.albumId,
+                                              belongingToUser: album.userURIstr,
+                                              inContext: self.uploadBckgContext)
+        }
     }
     
     
@@ -328,11 +334,13 @@ extension UploadManager {
             let imageIDs = String(categoryUploadData.map({ "\($1.imageId)," }).reduce("", +).dropLast())
             
             // Empty the lounge of the images uploaded to albums in which the user has low trust
-            /// The server count of images is not adopted since it includes the images pending moderation.
             /// Images already added to the album are ignored by the server.
+            var nbImages: Int64?
+            var isLoungeEmptied = false
             do {
-                try await JSONManager.shared.processImages(withIds: categoryUploadData.map({ $1.imageId }),
-                                                           inCategory: categoryId)
+                nbImages = try await JSONManager.shared.processImages(withIds: categoryUploadData.map({ $1.imageId }),
+                                                                      inCategory: categoryId)
+                isLoungeEmptied = true
             }
             catch {
                 // The server will add the images to the album after some delay
@@ -341,8 +349,9 @@ extension UploadManager {
             
             // Moderate updated images
             /// The images validated at once are not listed by the server.
+            let pendingIDs: Set<Int64>
             do {
-                let _ = try await JSONManager.shared.moderateImages(withIds: imageIDs, inCategory: categoryId)
+                pendingIDs = try await JSONManager.shared.moderateImages(withIds: imageIDs, inCategory: categoryId)
             }
             catch {
                 // The images uploaded to the other albums should be submitted nevertheless
@@ -358,6 +367,21 @@ extension UploadManager {
                 try? UploadProvider().updateUpload(withID: uploadID, properties: newUploadData,
                                                    inContext: self.uploadBckgContext)
             }
+            
+            // Show the images validated at once in their album
+            /// These images were kept hidden until now because the trust of the user in that album
+            /// was unknown, e.g. because the lounge could not be emptied or because the submission
+            /// of the first image failed.
+            let validatedUploadData = categoryUploadData.map({ $1 }).filter({ pendingIDs.contains($0.imageId) == false })
+            if validatedUploadData.isEmpty { continue }
+            
+            /// The server count includes the images pending moderation, so it is only adopted when
+            /// all images were validated.
+            if isLoungeEmptied, validatedUploadData.count == categoryUploadData.count {
+                updateNberOfImages(nbImages, orAdding: validatedUploadData.count,
+                                   inAlbum: AlbumOfUser(userURIstr: userData.URIstr, albumId: categoryId))
+            }
+            await addImagesToCache(of: validatedUploadData)
         }
     }
 }
