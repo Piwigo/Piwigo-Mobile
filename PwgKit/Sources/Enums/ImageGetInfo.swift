@@ -12,9 +12,9 @@ public struct ImageGetInfo: Decodable, Sendable
     // C: Retrieved by pwg.categories.getImages
     // I: Retrieved by pwg.images.getInfo and pwg.images.getList
     public let id: Int64?                       //C// 1042
-    public var title: String?                   //C// "Title"
-    public var comment: String?                 //C// "…" i.e. text potentially containing HTML encoded characters, selected language
-    public var commentRaw: String?              //I// "…" i.e. text potentially containing HTML encoded characters, all languages
+    public var title: String?                   //C// "Title", plain text version in selected language since Piwigo 16
+    public var comment: String?                 //C// "…" i.e. text potentially containing HTML encoded characters, selected language since Piwigo 16
+    public var commentRaw: String?              //I// "…" i.e. text potentially containing HTML encoded characters, all languages since Piwigo 16
     public var visits: Int32?                   //C// 0
     public var fileName: String?                //C// "Image.jpg"
     public var addedBy: StringOrInt?            //I// "1"

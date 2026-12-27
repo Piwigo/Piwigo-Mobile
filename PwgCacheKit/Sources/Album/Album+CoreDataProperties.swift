@@ -21,8 +21,8 @@ extension Album {
     @NSManaged public var pwgID: Int32
     @NSManaged public var name: String
     @NSManaged public var status: Int16                     // See pwgAlbumStatus enum (.privateStatus, .publicStatus,…)
-    @NSManaged public var commentRaw: String                // Potentially containing HTML encoded characters, selected language
-    @NSManaged public var commentStr: String                // Potentially containing HTML encoded characters, all languages
+    @NSManaged public var commentRaw: String                // Potentially containing HTML encoded characters, selected language since Piwigo 16
+    @NSManaged public var commentStr: String                // Potentially containing HTML encoded characters, all languages since Piwigo 16
     @NSManaged public var comment: NSAttributedString       // Plain version
     @NSManaged public var commentHTML: NSAttributedString   // HTML version
     @NSManaged public var pageUrl: NSURL?                   // Album page URL
