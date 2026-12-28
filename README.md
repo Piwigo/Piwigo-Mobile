@@ -7,7 +7,9 @@
 [![OpenedIssues](https://img.shields.io/github/issues-raw/Piwigo/Piwigo-Mobile.svg?style=flat)](https://github.com/Piwigo/Piwigo-Mobile/issues)
 [![eMail](https://img.shields.io/badge/email-ios@piwigo.org-orange.svg?style=flat)](mailto:ios@piwigo.org?SUBJECT=About%20Piwigo%20Mobile%20for%20iOS)
 
-Piwigo Mobile is a native application for iPhone and iPad which brings your Piwigo photo gallery to your pocket: browse, organize, upload and share your photos, videos and PDF files wherever you are. It requires a [Piwigo](http://piwigo.org) server, a **free and open source** web photo gallery, built by an active community of users and developers. [Piwigo](https://piwigo.org) lets you build your own photo gallery on the web. It offers albums, tags, geolocation, extensive customisation, uploads by visitors, privacy controls, a calendar and statistics.
+Piwigo Mobile is a native application for iPhone and iPad which brings your [Piwigo](http://piwigo.org) photo gallery to your pocket: browse, organize, upload and share your photos, videos and PDF files wherever you are. 
+
+It requires a [Piwigo](http://piwigo.org) server, a **free and open source** web photo gallery, built by an active community of users and developers. [Piwigo](https://piwigo.org) lets you build your own photo gallery on the web. It offers albums, tags, geolocation, extensive customisation, uploads by visitors, privacy controls, a calendar and statistics.
 
 [![Available on the App Store](https://raw.githubusercontent.com/Piwigo/Piwigo-Mobile/master/Assets/Images%20-%20Readme/Download_on_the_App_Store_Badge.svg)](https://itunes.apple.com/app/piwigo/id472225196?mt=8)
 
