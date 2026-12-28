@@ -7,7 +7,7 @@
 [![OpenedIssues](https://img.shields.io/github/issues-raw/Piwigo/Piwigo-Mobile.svg?style=flat)](https://github.com/Piwigo/Piwigo-Mobile/issues)
 [![eMail](https://img.shields.io/badge/email-ios@piwigo.org-orange.svg?style=flat)](mailto:ios@piwigo.org?SUBJECT=About%20Piwigo%20Mobile%20for%20iOS)
 
-Piwigo Mobile is a native iOS and iPadOS application for [Piwigo](http://piwigo.org), a **free and open source** web photo gallery, built by an active community of users and developers. [Piwigo](https://piwigo.org) lets you build your own photo gallery on the web. It offers albums, tags, geolocation, extensive customisation, uploads by visitors, privacy controls, a calendar and statistics.
+Piwigo Mobile is a native application for iPhone and iPad which brings your Piwigo photo gallery to your pocket: browse, organize, upload and share your photos, videos and PDF files wherever you are. It requires a [Piwigo](http://piwigo.org) server, a **free and open source** web photo gallery, built by an active community of users and developers. [Piwigo](https://piwigo.org) lets you build your own photo gallery on the web. It offers albums, tags, geolocation, extensive customisation, uploads by visitors, privacy controls, a calendar and statistics.
 
 [![Available on the App Store](https://raw.githubusercontent.com/Piwigo/Piwigo-Mobile/master/Assets/Images%20-%20Readme/Download_on_the_App_Store_Badge.svg)](https://itunes.apple.com/app/piwigo/id472225196?mt=8)
 
@@ -59,7 +59,7 @@ Piwigo Mobile is available from the [App Store](https://itunes.apple.com/app/piw
 - [Danish](https://crowdin.com/project/piwigo-mobile/da#), [English (U.S.)](https://crowdin.com/project/piwigo-mobile), [French](https://crowdin.com/project/piwigo-mobile/fr#) and [Polish](https://crowdin.com/project/piwigo-mobile/pl#) since [v2.1](https://github.com/Piwigo/Piwigo-Mobile/releases/tag/v2.1).
 
 ## Beta Testers Wanted
-If you'd like to beta test new versions of Piwigo Mobile before they are released to the general public please just email [iOS@piwigo.org](mailto:iOS@piwigo.org?subject=Beta%20Testing%20Programme).
+If you'd like to beta test new versions of Piwigo Mobile before they are released to the general public please just email [iOS@piwigo.org](mailto:iOS@piwigo.org?subject=Beta%20Testing%20Programme). The current version of Piwigo Mobile requires a server version 13.0 or later.
 
 ## License [![License: MIT](https://img.shields.io/github/license/Piwigo/Piwigo-Mobile.svg)](http://opensource.org/licenses/MIT)
 The MIT License (MIT)
