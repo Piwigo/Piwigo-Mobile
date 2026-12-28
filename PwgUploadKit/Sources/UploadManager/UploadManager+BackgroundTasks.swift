@@ -41,6 +41,7 @@ extension UploadManager
         
         // Clear upload requests which encountered an error
         let (_,_) = await clearFailedUploads(except: activeUploadsURIstr)
+        await UploadManagerActor.shared.forgetAllRetries()
         
         // Update number of uploads to complete, badge and default album view button
         self.updateNberOfUploadsToComplete()
@@ -184,11 +185,8 @@ extension UploadManager
     /// task cannot complete — and the app be suspended — while a video is still being exported.
     /// Should iOS expire the task, cancellation propagates to the jobs in flight, which report
     /// their request as retryable.
-    /// `onPreparation` is called after each prepared request with the number of requests which
-    /// were appended to the queue, so that the caller may update its progress bar.
     private func prepareUploads(withIDs uploadIDs: [NSManagedObjectID],
-                                inTaskType taskType: UploadTaskType,
-                                onPreparation: (_ nberOfNewRequests: Int) -> Void = { _ in }) async
+                                inTaskType taskType: UploadTaskType) async
     {
         var toPrepare = uploadIDs
         let maxNberOfJobs = maxNberOfConcurrentPreparations(inTaskType: taskType)
@@ -235,9 +233,6 @@ extension UploadManager
                     toPrepare.append(contentsOf: uploadIDsToAdd)
                     UploadManager.logger.notice("Added \(uploadIDsToAdd.count) upload requests to '\(taskType.rawValue)'.")
                 }
-                
-                // Let the caller update its progress bar
-                onPreparation(uploadIDsToAdd.count)
             }
             
             // Await the jobs still in flight before returning
@@ -274,8 +269,12 @@ extension UploadManager
     #if os(iOS) && !targetEnvironment(macCatalyst)
     @available(iOS 26.0, *)
     public func runContinuedUploadTask() {
+        // Is there something to upload?
+        let states = UploadProvider().getStatesOfPendingUploads(inContext: self.uploadBckgContext)
+        let hasUploads = UploadSeriesProgress<NSManagedObjectID>.hasUploadsToProcess(amongStates: states)
+        
         // Should we postpone uploads?
-        if (UploadVars.shared.nberOfUploadsToComplete == 0 && !UploadVars.shared.isAutoUploadActive) ||
+        if (hasUploads == false && !UploadVars.shared.isAutoUploadActive) ||
             UploadVars.shared.isContinuedProcessingTaskActive ||
             UploadVars.shared.isPaused ||
             ProcessInfo.processInfo.isLowPowerModeEnabled ||
@@ -318,12 +317,15 @@ extension UploadManager
         
         // Launch upload task
         let uploadTask = Task(priority: .utility) { @UploadManagerActor in
+            // Uploads which fail will be retried at the end
+            self.willRetryFailedUploads = true
             
             // Defer finishing code to managed unhandled error or crashes
             var success = false
             defer {
                 // Task completed w/ or w/o success
                 UploadVars.shared.isContinuedProcessingTaskActive = false
+                self.willRetryFailedUploads = false
                 
                 // Perform last actions according to app state
                 self.finishUploadContinuedProcessingTask()
@@ -335,10 +337,18 @@ extension UploadManager
             // Get IDs of a first batch of upload requests (limited to 25, i.e. a few hundreds URLSessionTasks)
             var (toFinish, toTransfer, toPrepare) = await UploadManager.shared.initialiseBckgTask()
             
-            // Task progress initialisation
-            let title = "Piwigo"
-            task.progress.totalUnitCount = Int64(toTransfer.count + toPrepare.count)
-            task.progress.completedUnitCount = 0
+            // Report the progress until the task completes
+            /// The transfers are performed by iOS and progress while other files are being prepared.
+            var progress = UploadSeriesProgress<NSManagedObjectID>()
+            self.updateProgress(&progress, of: task)
+            let progressTask = Task(priority: .utility) { @UploadManagerActor in
+                while true {
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    if Task.isCancelled { return }
+                    self.updateProgress(&progress, of: task)
+                }
+            }
+            defer { progressTask.cancel() }
             
             // Finish transfers
             if !toFinish.isEmpty && !shouldStopUploadTask() && !Task.isCancelled {
@@ -355,33 +365,37 @@ extension UploadManager
                 // Launch transfer
                 let uploadID = toTransfer.removeFirst()
                 await UploadManager.shared.transferOrCopyFileOfUpload(withID: uploadID, inTaskType: .bckgContinuedProcessingTask)
-
-                // Update progress bar
-                task.progress.completedUnitCount += 1
-                let diff = task.progress.totalUnitCount - task.progress.completedUnitCount
-                let subtitle = String(localized: "backgroundTask_remaining \(diff)", bundle: .pwgUploadKit,
-                                      comment: "%lld uploads remaining")
-                task.updateTitle(title, subtitle: subtitle)
             }
             
             // Prepare uploads and launch transfers
-            await UploadManager.shared.prepareUploads(withIDs: toPrepare, inTaskType: .bckgContinuedProcessingTask) { nberOfNewRequests in
-                // Did the user submit additional upload requests? ► Update total count
-                if nberOfNewRequests > 0 {
-                    task.progress.totalUnitCount += Int64(nberOfNewRequests)
-                    UploadManager.logger.notice("User submitted \(nberOfNewRequests) additional upload requests to '\(pwgBackgroundContinuedUploadTask)'.")
-                }
-                
-                // Update progress bar
-                task.progress.completedUnitCount += 1
-                let diff = task.progress.totalUnitCount - task.progress.completedUnitCount
-                let subtitle = String(localized: "backgroundTask_remaining \(diff)", bundle: .pwgUploadKit,
-                                      comment: "%lld uploads remaining")
-                task.updateTitle(title, subtitle: subtitle)
-            }
+            await UploadManager.shared.prepareUploads(withIDs: toPrepare, inTaskType: .bckgContinuedProcessingTask)
             
-            // Task cancelled? Low-Power mode enabled? Wi-Fi required? Device in high thermal state?
-            if Task.isCancelled {
+            // Wait for the end of the transfers launched above
+            /// No suspension point below, so that a request submitted by the user is either
+            /// handled by this task or by the next one.
+            let isCompleted = await self.waitForEndOfTransfers()
+            self.willRetryFailedUploads = false
+            self.updateProgress(&progress, of: task)
+            
+            // Completed? Task cancelled? Low-Power mode enabled? Wi-Fi required? Device in high thermal state?
+            if isCompleted, progress.nberOfFailedUploads > 0 {
+                // Inform that some uploads failed
+                /// They are listed in the upload queue. Those worth retrying will be resumed at the next launch
+                /// of the app or of a background task.
+                UploadManager.logger.notice("Background task '\(pwgBackgroundContinuedUploadTask)' stopped: \(progress.nberOfCompletedUploads) upload(s) completed, \(progress.nberOfFailedUploads) failed.")
+                let subtitle = String(localized: "backgroundTask_failed \(progress.nberOfFailedUploads)", bundle: .pwgUploadKit,
+                                      comment: "%lld uploads failed")
+                task.updateTitle(task.title, subtitle: subtitle)
+            }
+            else if isCompleted {
+                // Inform that the task is completed with success
+                success = true
+                UploadManager.logger.notice("Background task '\(pwgBackgroundContinuedUploadTask)' completed with success.")
+                let subtitle = String(localized: "backgroundTask_completed \(progress.nberOfCompletedUploads)", bundle: .pwgUploadKit,
+                                      comment: "%lld uploads completed")
+                task.updateTitle(task.title, subtitle: subtitle)
+            }
+            else if Task.isCancelled {
                 // Inform that the task is stopped
                 UploadManager.logger.notice("Background task '\(pwgBackgroundContinuedUploadTask)' cancelled by iOS.")
                 let subtitle = String(localized: "backgroundTask_cancelled", bundle: .pwgUploadKit,
@@ -410,11 +424,11 @@ extension UploadManager
                 task.updateTitle(task.title, subtitle: subtitle)
             }
             else {
-                // Inform that the task is completed with success
-                success = true
-                UploadManager.logger.notice("Background task '\(pwgBackgroundContinuedUploadTask)' completed with success.")
-                let subtitle = String(localized: "backgroundTask_completed \(task.progress.completedUnitCount)", bundle: .pwgUploadKit,
-                                      comment: "%lld uploads completed")
+                // Inform that the task is stopped
+                /// The remaining requests will be resumed at the next launch or activation of the app.
+                UploadManager.logger.notice("Background task '\(pwgBackgroundContinuedUploadTask)' stopped: \(progress.nberOfRemainingUploads) upload(s) not progressing anymore.")
+                let subtitle = String(localized: "backgroundTask_cancelled", bundle: .pwgUploadKit,
+                                      comment: "Uploads interrupted. Please restart the app.")
                 task.updateTitle(task.title, subtitle: subtitle)
             }
         }
@@ -426,6 +440,147 @@ extension UploadManager
             uploadTask.cancel()
             UploadManager.logger.notice("Background task '\(pwgBackgroundContinuedUploadTask)' expiration handler fired.")
         }
+    }
+    
+    /// Updates the progress bar and the number of uploads remaining shown in the Dynamic Island.
+    @available(iOS 26.0, *)
+    private func updateProgress(_ progress: inout UploadSeriesProgress<NSManagedObjectID>,
+                                of task: BGContinuedProcessingTask) {
+        // Update progress
+        let states = UploadProvider().getStatesOfPendingUploads(inContext: self.uploadBckgContext)
+        let transfers = Dictionary(transferCounters.map({ ($0.uid, $0.progress) }), uniquingKeysWith: { first, _ in first })
+        let nberOfRetries = willRetryFailedUploads
+            ? states.values.count(where: { UploadSeriesProgress<NSManagedObjectID>.statesToRetry.contains($0) })
+            : nberOfTransfersAwaitingRetry
+        progress.update(withStates: states, nberOfRetries: nberOfRetries) { uploadID in
+            transfers[uploadID.uriRepresentation().lastPathComponent] ?? 0
+        }
+        task.progress.totalUnitCount = progress.totalUnitCount
+        task.progress.completedUnitCount = progress.completedUnitCount
+        
+        // Update subtitle if needed
+        if progress.nberOfRemainingUploads == 0 { return }
+        let subtitle = String(localized: "backgroundTask_remaining \(progress.nberOfRemainingUploads)", bundle: .pwgUploadKit,
+                              comment: "%lld uploads remaining")
+        if task.subtitle != subtitle {
+            task.updateTitle(task.title, subtitle: subtitle)
+        }
+    }
+    
+    /// Waits until all files are transferred and the responses of the server handled, and processes
+    /// the requests that the user submitted or retried in the meantime.
+    /// Retries the uploads which failed while the slow transfers continue, and then a few times
+    /// if needed once the others are completed.
+    /// Returns true when there is nothing left to do, even if some uploads failed, and false if the task should stop before, or if the remaining requests do not progress anymore.
+    private func waitForEndOfTransfers() async -> Bool {
+        // No upload was launched if the fix is not completed, see initialiseBckgTask()
+        if ServerVars.shared.fixUserIsAPIKeyV412 { return true }
+        
+        let maxIdleTime: TimeInterval = 60
+        var lastStates: [NSManagedObjectID : pwgUploadState] = [:]
+        var dateOfLastActivity = Date.now
+        var retryPolicy = FinalRetryPolicy()
+        var earlyRetryPolicy = EarlyRetryPolicy()
+        while true {
+            // Transfer or finish the uploads retried by the user
+            if UploadVars.shared.isPaused == false {
+                for uploadID in await UploadManagerActor.shared.dequeueUploadsToTransfer() {
+                    if shouldStopUploadTask() || Task.isCancelled { break }
+                    if getState(ofUploadWithID: uploadID) == .uploaded {
+                        await finishTransferOfUpload(withIDs: [uploadID], inTaskType: .bckgContinuedProcessingTask,
+                                                     addingImagesToCache: true)
+                    } else {
+                        await transferOrCopyFileOfUpload(withID: uploadID, inTaskType: .bckgContinuedProcessingTask)
+                    }
+                }
+            }
+            
+            // Get IDs of the uploads being transferred by iOS
+            let transferTasks = await UploadSessionManager.shared.allTasks()
+            let transferredURIstrs = transferTasks
+                .filter({ $0.state == .running })
+                .compactMap({ $0.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID) })
+            
+            // Completed?
+            /// No suspension point between this check and the end of the method
+            let allStates = UploadProvider().getStatesOfPendingUploads(inContext: self.uploadBckgContext)
+            let states = allStates
+                .filter({ UploadSeriesProgress<NSManagedObjectID>.statesInProgress.contains($0.value) })
+            let isHandlingOutcomes = nberOfOutcomesBeingHandled > 0 || nberOfTransfersAwaitingRetry > 0
+            let nberOfFailures = getIDsOfUploadsToRetry(amongStates: allStates).count
+            if states.isEmpty, isHandlingOutcomes == false, nberOfFailures == 0 { return true }
+            
+            // Low-Power mode activated? No required Wi-Fi? Task cancelled? Device in high thermal state?
+            if shouldStopUploadTask() || Task.isCancelled { return false }
+            
+            // Retry the uploads which failed now that the others are completed
+            if states.isEmpty, isHandlingOutcomes == false {
+                guard UploadVars.shared.isPaused == false,
+                      let pause = retryPolicy.pauseBeforeRetrying(nberOfFailures: nberOfFailures)
+                else { return true }
+                try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
+                if shouldStopUploadTask() || Task.isCancelled { return false }
+                /// The user may have deleted or resumed some of them during the pause
+                let latestStates = UploadProvider().getStatesOfPendingUploads(inContext: self.uploadBckgContext)
+                await retryFailedUploads(withIDs: getIDsOfUploadsToRetry(amongStates: latestStates))
+                dateOfLastActivity = Date.now
+                continue
+            }
+            
+            // Retry the uploads which failed without waiting for the end of slow transfers
+            /// Those which still have tasks, e.g. chunks being cancelled, are left for a next round, and no
+            /// round starts while immediate retries are pending, so that a file is never transferred twice at once.
+            if isHandlingOutcomes == false, UploadVars.shared.isPaused == false {
+                let busyURIstrs = Set(transferTasks
+                    .filter({ $0.state != .completed })
+                    .compactMap({ $0.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID) }))
+                let toRetry = getIDsOfUploadsToRetry(amongStates: allStates)
+                    .filter({ busyURIstrs.contains($0.uriRepresentation().absoluteString) == false })
+                if earlyRetryPolicy.shouldRetry(nberOfFailures: toRetry.count, at: Date.now) {
+                    await retryFailedUploads(withIDs: toRetry)
+                    dateOfLastActivity = Date.now
+                    continue
+                }
+            }
+            
+            // Prepare the uploads submitted by the user in the meantime
+            if states.values.contains(.waiting), UploadVars.shared.isPaused == false {
+                let toPrepare = UploadProvider().getIDsOfPendingUploads(onlyInStates: [.waiting], inContext: self.uploadBckgContext).0
+                await prepareUploads(withIDs: Array(toPrepare.prefix(maxNberOfUploadsPerBckgTask)),
+                                     inTaskType: .bckgContinuedProcessingTask)
+            }
+            
+            // Are the remaining uploads still progressing?
+            /// A request may be left in the 'uploading' state without URLSession task, e.g. when
+            /// the disk is full. It should not keep the task running for ever.
+            let uploadURIstrs = Set(states.keys.map({ $0.uriRepresentation().absoluteString }))
+            if isHandlingOutcomes || states != lastStates || uploadURIstrs.isDisjoint(with: transferredURIstrs) == false {
+                dateOfLastActivity = Date.now
+            }
+            else if Date.now.timeIntervalSince(dateOfLastActivity) > maxIdleTime {
+                return false
+            }
+            lastStates = states
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+        }
+    }
+    
+    private func getIDsOfUploadsToRetry(amongStates states: [NSManagedObjectID : pwgUploadState]) -> [NSManagedObjectID] {
+        return states.filter({ UploadSeriesProgress<NSManagedObjectID>.statesToRetry.contains($0.value) }).map({ $0.key })
+    }
+    
+    /// Re-arms the uploads which failed in a way worth retrying. They are then processed by waitForEndOfTransfers().
+    /// The requests which exhausted their immediate retries are attempted once only, so that a round
+    /// remains short when the server is down.
+    private func retryFailedUploads(withIDs uploadIDs: [NSManagedObjectID]) async {
+        if uploadIDs.isEmpty { return }
+        UploadManager.logger.notice("Retrying \(uploadIDs.count) failed upload(s) before the end of '\(pwgBackgroundContinuedUploadTask)'.")
+        let cleared = UploadProvider().clearFailedUploads(uploadIDs, inContext: self.uploadBckgContext)
+        await UploadManagerActor.shared.addUploadsToTransfer(withIDs: cleared.toTransfer)
+    }
+    
+    private func getState(ofUploadWithID uploadID: NSManagedObjectID) -> pwgUploadState? {
+        return try? UploadProvider().getPropertiesOfUpload(withID: uploadID, inContext: self.uploadBckgContext)?.requestState
     }
     
     @available(iOS 26.0, *)

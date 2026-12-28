@@ -69,6 +69,13 @@ public actor UploadManagerActor {
         uploadIDsToFinish.append(contentsOf: uploadIDsToAdd)
     }
     
+    /// Returns the uploads queued for transfer and removes them from the queue. Allows the continued
+    /// background task to transfer the requests that the user retried while it was running.
+    func dequeueUploadsToTransfer() -> [NSManagedObjectID] {
+        defer { uploadIDsToTransfer.removeAll() }
+        return uploadIDsToTransfer
+    }
+    
     public func removeUploads(withIDs uploadIDs: [NSManagedObjectID]) async {
         // Remove upload request from queue
         uploadIDsToPrepare.removeAll(where: { uploadIDs.contains($0) })
@@ -99,6 +106,12 @@ public actor UploadManagerActor {
     /// Forgets the retries granted to a request whose transfer completed.
     public func forgetRetries(ofUploadWithID uploadID: NSManagedObjectID) {
         nberOfRetries[uploadID] = nil
+    }
+    
+    /// Forgets the retries granted to all requests, so that those which exhausted them
+    /// during a previous background task are granted new ones by the next task.
+    func forgetAllRetries() {
+        nberOfRetries.removeAll()
     }
     
     

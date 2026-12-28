@@ -36,9 +36,10 @@ extension UploadManager {
         catch { throw .otherError(innerError: error) }
         
         // Calculate number of chunks
-        let chunkSize = ServerVars.shared.customUploadChunkSize * 1000
-        let chunksDiv: Float = Float(imageData.count) / Float(chunkSize)
-        let chunks = Int(chunksDiv.rounded(.up))
+        let fileChunks = FileChunks(fileSize: imageData.count,
+                                    maxChunkSize: ServerVars.shared.customUploadChunkSize * 1000)
+        let chunkSize = fileChunks.size
+        let chunks = fileChunks.count
         let chunksStr = "\(chunks)"
         if chunks == 0 || uploadData.fileName.isEmpty ||
             uploadData.md5Sum.isEmpty || uploadData.category == 0 {
@@ -142,6 +143,10 @@ extension UploadManager {
     }
     
     func didCompleteBckgUploadTask(_ task: URLSessionTask, withError error: PwgKitError?) async {
+        // Prevents the continued background task from completing in the meantime
+        nberOfOutcomesBeingHandled += 1
+        defer { nberOfOutcomesBeingHandled -= 1 }
+        
         // Retrieve task parameters
         guard let objectURIstr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID),
               let identifier = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPimageID),
@@ -170,7 +175,12 @@ extension UploadManager {
         
         // Communication error?
         if let error {
-            uploadData.requestState = .uploadingError
+            // The server will always refuse a file whose format it does not accept
+            if case .invalidStatusCode(statusCode: 415) = error {
+                uploadData.requestState = .formatError
+            } else {
+                uploadData.requestState = .uploadingError
+            }
             uploadData.requestError = error.localizedDescription
             UploadManager.logger.notice("\(objectIDstr) • Task \(task.taskIdentifier) failed with communication error: \(error.localizedDescription)")
             try? UploadProvider().updateUpload(withID: uploadID, properties: uploadData, inContext: self.uploadBckgContext)
@@ -215,6 +225,10 @@ extension UploadManager {
     }
     
     func didCompleteBckgUploadTask(_ task: URLSessionTask, withData data: Data) async {
+        // Prevents the continued background task from completing in the meantime
+        nberOfOutcomesBeingHandled += 1
+        defer { nberOfOutcomesBeingHandled -= 1 }
+        
         // Retrieve task parameters
         guard let objectURIstr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID),
               let identifier = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPimageID)
@@ -231,7 +245,7 @@ extension UploadManager {
         }
         
         // Don't escaladate the issue…
-        if [.uploadingError, .uploadingFail].contains(uploadData.requestState) {
+        if [.uploadingError, .uploadingFail, .formatError].contains(uploadData.requestState) {
             return
         }
         
@@ -290,13 +304,38 @@ extension UploadManager {
                     }
                 }
                 
+                // Was it the last chunk?
+                /// It is only sent once the server holds all the others, so its response should have been
+                /// the image. The server may have merged the chunks while replying to another request, e.g.
+                /// one cancelled above. No other response will come: the retry searches for the image with
+                /// its MD5 checksum, and transfers the file again only if the server does not have it.
+                if let chunksStr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPchunks),
+                   let chunks = Int(chunksStr), chunks > 1,
+                   task.originalRequest?.value(forHTTPHeaderField: pwgHTTPchunk) == chunksStr {
+                    UploadManager.logger.notice("\(objectIDstr) • Last chunk sent but image not returned by the server")
+                    // Another response may have completed the upload in the meantime
+                    guard var latestData = try? UploadProvider().getPropertiesOfUpload(withID: uploadID, inContext: self.uploadBckgContext),
+                          latestData.requestState == .uploading
+                    else { return }
+                    latestData.requestState = .uploadingError
+                    latestData.requestError = PwgKitError.unexpectedData.localizedDescription
+                    try? UploadProvider().updateUpload(withID: uploadID, properties: latestData, inContext: self.uploadBckgContext)
+                    await retryTransferOfUpload(withID: uploadID, inTaskType: currentTaskType)
+                    return
+                }
+                
                 // Send the last chunk now that the server holds all the others
                 /// It completes the series, so it is the only request which will ask the server
                 /// to merge the chunks, see transferInBackground().
                 if let chunksStr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPchunks),
                    let chunks = Int(chunksStr), chunks > 1,
                    uploadedChunks.isSuperset(of: Set(1..<chunks)) {
-                    resumeLastChunkOfUpload(withID: uploadID, uploadData: uploadData, chunks: chunks)
+                    let hasLastChunkTask = uploadTasks.contains(where: {
+                        $0.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID) == objectURIstr &&
+                        $0.originalRequest?.value(forHTTPHeaderField: pwgHTTPchunk) == chunksStr
+                    })
+                    resumeLastChunkOfUpload(withID: uploadID, uploadData: uploadData, chunks: chunks,
+                                            hasTask: hasLastChunkTask)
                 }
                 return
             }
@@ -486,15 +525,21 @@ extension UploadManager {
     
     /// Resumes the task of the last chunk, which transferInBackground() held back so that the
     /// server is never asked to merge the same series of chunks twice.
+    /// - hasTask tells whether the background session already has a task for the last chunk.
     fileprivate func resumeLastChunkOfUpload(withID uploadID: NSManagedObjectID,
-                                             uploadData: UploadProperties, chunks: Int) {
+                                             uploadData: UploadProperties, chunks: Int, hasTask: Bool) {
         // Was it already sent?
         /// The counter is the list of the chunks which are still to be sent. It is updated
         /// below without suspension, so two responses cannot both resume the last chunk.
+        /// The list is unknown when iOS relaunched the app to deliver the response of a chunk.
+        /// The tasks of the session then tell whether the last chunk was already sent.
         let objectIDstr = uploadID.uriRepresentation().lastPathComponent
-        guard let counter = transferCounters.first(where: { $0.uid == objectIDstr }),
-              counter.chunksToSend.contains(chunks)
+        let chunksToSend = transferCounters.first(where: { $0.uid == objectIDstr })?.chunksToSend
+        guard chunksToSend?.contains(chunks) ?? (hasTask == false)
         else { return }
+        if chunksToSend == nil {
+            initIfNeededCounter(withID: objectIDstr)
+        }
         
         // Get the body stored in the Piwigo/Uploads directory by transferInBackground()
         let suffix = "." + chunkFormatter.string(from: NSNumber(value: chunks))!

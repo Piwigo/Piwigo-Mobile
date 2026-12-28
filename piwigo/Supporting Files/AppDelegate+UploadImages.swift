@@ -46,12 +46,22 @@ extension AppDelegate
                 return
             }
             
+            // Already uploading? ► Try again later in case the continued task is interrupted
+            /// Both tasks must not run together: this one would reset the requests being processed by the other.
+            if UploadVars.shared.isContinuedProcessingTaskActive {
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundUploadTask)' rescheduled because images are being uploaded.")
+                Task(priority: .utility) { @UploadManagerActor in
+                    UploadManager.shared.scheduleNextUpload()
+                }
+                task.setTaskCompleted(success: false)
+                return
+            }
+            
             // Are conditions appropriate?
-            if UploadVars.shared.isContinuedProcessingTaskActive,
-                ProcessInfo.processInfo.isLowPowerModeEnabled ||
+            if ProcessInfo.processInfo.isLowPowerModeEnabled ||
                 [.serious, .critical].contains(ProcessInfo.processInfo.thermalState) ||
                 (UploadVars.shared.wifiOnlyUploading && !ServerVars.shared.isConnectedToWiFi) {
-                AppDelegate.logger.notice("Background task '\(pwgBackgroundUploadTask)' halted because in Low-Power mode, Wi-Fi unavailable, device in high thermal state, or already uploading.")
+                AppDelegate.logger.notice("Background task '\(pwgBackgroundUploadTask)' halted because in Low-Power mode, Wi-Fi unavailable, or device in high thermal state.")
                 task.setTaskCompleted(success: false)
                 return
             }

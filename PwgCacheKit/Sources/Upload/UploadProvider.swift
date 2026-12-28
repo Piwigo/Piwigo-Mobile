@@ -372,6 +372,41 @@ public final class UploadProvider: Sendable {
     }
     
     /**
+        Retrieve the states of all pending upload requests, i.e. including those which failed.
+        Only the state is fetched so that this method can be called repeatedly to follow the uploads.
+     */
+    public func getStatesOfPendingUploads(inContext taskContext: NSManagedObjectContext) -> [NSManagedObjectID : pwgUploadState]
+    {
+        taskContext.performAndWait { () -> [NSManagedObjectID : pwgUploadState] in
+            
+            // Will return the ID and the state of the upload requests
+            let objectID = NSExpressionDescription()
+            objectID.name = "objectID"
+            objectID.expression = NSExpression.expressionForEvaluatedObject()
+            objectID.expressionResultType = .objectIDAttributeType
+            let fetchRequest = NSFetchRequest<NSDictionary>(entityName: "Upload")
+            fetchRequest.resultType = .dictionaryResultType
+            fetchRequest.propertiesToFetch = [objectID, "requestState"]
+            
+            // Retrieves only non-completed upload requests
+            let variables = ["serverPath" : ServerVars.shared.serverPath,
+                             "userName"   : ServerVars.shared.username]
+            fetchRequest.predicate = pendingPredicate.withSubstitutionVariables(variables)
+            
+            // Fetch states
+            var states: [NSManagedObjectID : pwgUploadState] = [:]
+            for result in (try? taskContext.fetch(fetchRequest)) ?? [] {
+                guard let uploadID = result["objectID"] as? NSManagedObjectID,
+                      let rawValue = (result["requestState"] as? NSNumber)?.int16Value,
+                      let state = pwgUploadState(rawValue: rawValue)
+                else { continue }
+                states[uploadID] = state
+            }
+            return states
+        }
+    }
+    
+    /**
         Retrieve IDs of upload pending requests in given states on the PwgUploadKit private queue
      */
     public func getIDsOfPendingUploads(onlyInStates states: [pwgUploadState] = [], onlyImages: [Int64] = [],

@@ -13,7 +13,7 @@ extension UploadManager {
     
     struct TransferCounter {
         var uid: String
-        var chunksToSend: Set<Int>      // List of chunks not yet sent
+        var chunksToSend: Set<Int>?     // List of chunks not yet sent, nil if unknown
         var totalBytes: Int64           // Bytes to upload
         var bytesSent: Int64            // Bytes sent
         var progress: Float {           // Overall progress fraction
@@ -25,7 +25,7 @@ extension UploadManager {
         
         init(identifier: String) {
             self.uid = identifier
-            self.chunksToSend = Set<Int>()
+            self.chunksToSend = nil
             self.totalBytes = Int64.zero
             self.bytesSent = Int64.zero
         }
@@ -52,7 +52,7 @@ extension UploadManager {
                 newCounter.chunksToSend = Set(1...chunks)
             }
             if let chunk {
-                newCounter.chunksToSend.remove(chunk)
+                newCounter.chunksToSend?.remove(chunk)
             }
             transferCounters.append(newCounter)
 #if DEBUG
@@ -86,7 +86,8 @@ extension UploadManager {
     // Remove chunk sent to server
     func removeChunk(_ chunk: Int, fromCounterWithID objectIDstr: String) {
         if let index = transferCounters.firstIndex(where: {$0.uid == objectIDstr}) {
-            transferCounters[index].chunksToSend.remove(chunk)
+            /// The other chunks were already sent if the list is unknown, see resumeLastChunkOfUpload()
+            transferCounters[index].chunksToSend = (transferCounters[index].chunksToSend ?? []).subtracting([chunk])
 #if DEBUG
 //            UploadManager.logger.notice("\(objectIDstr) • Remove chunk \(chunk) from counter")
 #endif

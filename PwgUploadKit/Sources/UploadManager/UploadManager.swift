@@ -64,6 +64,14 @@ public final class UploadManager {
     // The current series of uploads is not over while there are some.
     var nberOfTransfersAwaitingRetry = 0
     
+    // Number of outcomes of URLSession tasks being handled, e.g. a completed transfer whose image
+    // is being added to the cache. The continued background task waits for them before completing.
+    var nberOfOutcomesBeingHandled = 0
+    
+    /// Tells that the uploads which failed will be retried before the end of the continued background task,
+    /// i.e. that they remain to be completed
+    var willRetryFailedUploads = false
+    
     // Prevents the images uploaded during a series from being submitted twice to the moderator:
     // several requests may complete or fail while the submission is in progress.
     var isEndingSeries = false
