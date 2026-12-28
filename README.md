@@ -59,7 +59,7 @@ Piwigo Mobile is available from the [App Store](https://itunes.apple.com/app/piw
 - [Danish](https://crowdin.com/project/piwigo-mobile/da#), [English (U.S.)](https://crowdin.com/project/piwigo-mobile), [French](https://crowdin.com/project/piwigo-mobile/fr#) and [Polish](https://crowdin.com/project/piwigo-mobile/pl#) since [v2.1](https://github.com/Piwigo/Piwigo-Mobile/releases/tag/v2.1).
 
 ## Beta Testers Wanted
-If you'd like to beta test new versions of Strongbox before they are released to the general public please just email [iOS@piwigo.org](mailto:iOS@piwigo.org?subject=Beta%20Testing%20Programme).
+If you'd like to beta test new versions of Piwigo Mobile before they are released to the general public please just email [iOS@piwigo.org](mailto:iOS@piwigo.org?subject=Beta%20Testing%20Programme).
 
 ## License [![License: MIT](https://img.shields.io/github/license/Piwigo/Piwigo-Mobile.svg)](http://opensource.org/licenses/MIT)
 The MIT License (MIT)
