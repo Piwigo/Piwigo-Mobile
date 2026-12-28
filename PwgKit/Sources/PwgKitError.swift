@@ -149,6 +149,22 @@ extension PwgKitError {
         }
     }
 
+    /// The server could not be reached or the connection was interrupted.
+    /// Nothing is wrong with the request itself, so it is worth sending it again later.
+    public var connectionFailed: Bool {
+        switch self {
+        case .requestFailed(innerError: let error):
+            let codes: Set<URLError.Code> = [.timedOut, .networkConnectionLost, .notConnectedToInternet,
+                                             .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed,
+                                             .internationalRoamingOff, .callIsActive, .dataNotAllowed]
+            return codes.contains(error.code)
+        case .networkUnavailable:
+            return true
+        default:
+            return false
+        }
+    }
+
     public var requestCancelled: Bool {
         switch self {
         case .requestFailed(innerError: URLError.cancelled):

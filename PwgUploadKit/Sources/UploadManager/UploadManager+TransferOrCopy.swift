@@ -119,6 +119,13 @@ extension UploadManager {
                 uploadData.requestState = .uploadingError
                 uploadData.requestError = error.localizedDescription
                 
+            case _ where error.connectionFailed:
+                /// The connection was lost before the server could answer. The file is ready and was
+                /// not refused, so the request is retried and, should the network remain unavailable,
+                /// left in a state which allows the user to resume it.
+                uploadData.requestState = .uploadingError
+                uploadData.requestError = error.localizedDescription
+                
             case .missingAsset, .missingUploadData, .fileOperationFailed,
                  .missingUploadParameter, .wrongServerURL:
                 fallthrough
