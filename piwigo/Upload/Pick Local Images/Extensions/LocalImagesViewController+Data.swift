@@ -75,14 +75,29 @@ extension LocalImagesViewController
         return asset
     }
     
-    /// Scrolls to an image after the sections changed
-    func scrollTo(imageAt index: Int, animated: Bool = false) {
+    /// Scrolls to an image after the sections changed. The header of the section is also shown
+    /// when the image belongs to the first row, otherwise it would be hidden by the navigation bar.
+    func scrollTo(imageAt index: Int) {
         guard let position = layout.position(ofAssetAt: index),
               position.section < localImagesCollection.numberOfSections,
               position.item < localImagesCollection.numberOfItems(inSection: position.section)
         else { return }
-        localImagesCollection.scrollToItem(at: IndexPath(item: position.item, section: position.section),
-                                           at: .top, animated: animated)
+        let indexPath = IndexPath(item: position.item, section: position.section)
+        localImagesCollection.scrollToItem(at: indexPath, at: .top, animated: false)
+        
+        // Is the image in the first row of its section?
+        let firstIndexPath = IndexPath(item: 0, section: position.section)
+        guard let frame = localImagesCollection.layoutAttributesForItem(at: indexPath)?.frame,
+              let firstFrame = localImagesCollection.layoutAttributesForItem(at: firstIndexPath)?.frame,
+              frame.minY < firstFrame.maxY
+        else { return }
+        
+        // Show the header, unless it is already visible because the end of the collection is reached
+        /// The position of the header is not read from its attributes because it may be pinned.
+        let headerOffset = firstFrame.minY - imageHeaderHeight - localImagesCollection.adjustedContentInset.top
+        if headerOffset < localImagesCollection.contentOffset.y {
+            localImagesCollection.contentOffset.y = headerOffset
+        }
     }
     
     /// Index of the image shown at the top of the collection view
