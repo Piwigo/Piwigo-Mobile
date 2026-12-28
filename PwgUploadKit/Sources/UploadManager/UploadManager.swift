@@ -68,6 +68,10 @@ public final class UploadManager {
     // is being added to the cache. The continued background task waits for them before completing.
     var nberOfOutcomesBeingHandled = 0
     
+    // Date at which bytes were sent or a response received for the last time, whatever the upload.
+    // The continued background task restarts the transfers when none of them progresses.
+    var dateOfLastTransferActivity = Date.distantPast
+    
     /// Tells that the uploads which failed will be retried before the end of the continued background task,
     /// i.e. that they remain to be completed
     var willRetryFailedUploads = false

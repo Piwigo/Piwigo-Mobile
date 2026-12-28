@@ -128,7 +128,8 @@ extension UploadSessionsDelegate: URLSessionTaskDelegate {
         }
         
         // Log task completion
-        if let pwgError, taskDescription.contains(pwgHTTPCancelled) == false {
+        if let pwgError, taskDescription.contains(pwgHTTPCancelled) == false,
+           taskDescription.contains(pwgHTTPRestarted) == false {
             UploadSessionsDelegate.logger.notice("\(objectIDstr) • Task \(task.taskIdentifier) of chunk \(chunk)/\(chunks) failed with error \(String(describing: pwgError.localizedDescription)).")
         } else {
             UploadSessionsDelegate.logger.notice("\(objectIDstr) • Task \(task.taskIdentifier) of chunk \(chunk)/\(chunks) completed.")

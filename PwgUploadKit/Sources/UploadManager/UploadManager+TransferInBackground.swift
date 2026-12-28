@@ -155,6 +155,11 @@ extension UploadManager {
         else { preconditionFailure("••> Could not extract HTTP header fields !!!!!!") }
         let objectIDstr = URL(string: objectURIstr)?.lastPathComponent ?? objectURIstr
 
+        // Was this task replaced by another one sending the same chunk?
+        /// The file of the chunk is needed by the new task, see restartStalledTransfers().
+        if (task.taskDescription ?? "").contains(pwgHTTPRestarted) { return }
+        dateOfLastTransferActivity = Date.now
+        
         // Do not report the error if the task was cancelled by the app
         if (task.taskDescription ?? "").contains(pwgHTTPCancelled) {
             // Delete chunk file from Piwigo/Uploads directory
@@ -225,6 +230,8 @@ extension UploadManager {
     }
     
     func didCompleteBckgUploadTask(_ task: URLSessionTask, withData data: Data) async {
+        dateOfLastTransferActivity = Date.now
+        
         // Prevents the continued background task from completing in the meantime
         nberOfOutcomesBeingHandled += 1
         defer { nberOfOutcomesBeingHandled -= 1 }
@@ -313,6 +320,17 @@ extension UploadManager {
                    let chunks = Int(chunksStr), chunks > 1,
                    task.originalRequest?.value(forHTTPHeaderField: pwgHTTPchunk) == chunksStr {
                     UploadManager.logger.notice("\(objectIDstr) • Last chunk sent but image not returned by the server")
+                    // Give time to the server to finish creating the image
+                    /// The file would be stored twice if it was transferred again in the meantime.
+                    for pause in ImageSearchPolicy.pauses(uploadedChunks: uploadedChunks, chunks: chunks) {
+                        try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
+                        if Task.isCancelled { break }
+                        if let imageID = try? await JSONManager.shared.getIDofImage(withMD5: uploadData.md5Sum) {
+                            UploadManager.logger.notice("\(objectIDstr) • Image #\(imageID) found on the server")
+                            break
+                        }
+                    }
+                    
                     // Another response may have completed the upload in the meantime
                     guard var latestData = try? UploadProvider().getPropertiesOfUpload(withID: uploadID, inContext: self.uploadBckgContext),
                           latestData.requestState == .uploading
@@ -541,32 +559,71 @@ extension UploadManager {
             initIfNeededCounter(withID: objectIDstr)
         }
         
-        // Get the body stored in the Piwigo/Uploads directory by transferInBackground()
-        let suffix = "." + chunkFormatter.string(from: NSNumber(value: chunks))!
-        let fileURL = getUploadFileURL(for: uploadData, withSuffix: suffix)
-        guard let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL.path),
-              let bytesToSend = (attributes[.size] as? NSNumber)?.int64Value
+        // Resume task
+        guard let file = getStoredChunk(chunks, of: uploadData)
         else {
             UploadManager.logger.notice("\(objectIDstr) • Could not retrieve the file of chunk \(chunks)/\(chunks)")
             return
         }
+        resumeTask(sendingChunk: chunks, of: chunks, storedIn: file, uploadData: uploadData, withID: uploadID)
+        self.removeChunk(chunks, fromCounterWithID: objectIDstr)
+    }
+    
+    /// Sends again the chunks whose transfer is stalled. iOS would do it too, but only after minutes.
+    /// The server stores a chunk received twice only once, and does not create a second image when it
+    /// receives the last chunk again, see FileChunks.
+    func restartStalledTransfers(ofTasks tasks: [URLSessionTask]) {
+        var nberOfRestarts = 0
+        for task in tasks where task.state == .running {
+            // Retrieve upload request properties
+            guard let objectURIstr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPuploadID),
+                  let objectURI = URL(string: objectURIstr),
+                  let chunkStr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPchunk), let chunk = Int(chunkStr),
+                  let chunksStr = task.originalRequest?.value(forHTTPHeaderField: pwgHTTPchunks), let chunks = Int(chunksStr),
+                  let uploadID = uploadBckgContext.persistentStoreCoordinator?.managedObjectID(forURIRepresentation: objectURI),
+                  let uploadData = try? UploadProvider().getPropertiesOfUpload(withID: uploadID, inContext: self.uploadBckgContext),
+                  uploadData.requestState == .uploading,
+                  let file = getStoredChunk(chunk, of: uploadData)
+            else { continue }
+            
+            // Replace the task
+            self.removeBytes(task.countOfBytesSent, fromCounterWithID: objectURI.lastPathComponent)
+            task.taskDescription = "\(pwgUploadBckgSessionID) \(pwgHTTPRestarted)"
+            task.cancel()
+            resumeTask(sendingChunk: chunk, of: chunks, storedIn: file, uploadData: uploadData, withID: uploadID)
+            nberOfRestarts += 1
+        }
+        UploadManager.logger.notice("No transfer activity: \(nberOfRestarts) of \(tasks.count) task(s) restarted")
+    }
+    
+    /// Returns the body stored in the Piwigo/Uploads directory by transferInBackground()
+    fileprivate func getStoredChunk(_ chunk: Int, of uploadData: UploadProperties) -> (url: URL, size: Int64)? {
+        let suffix = "." + chunkFormatter.string(from: NSNumber(value: chunk))!
+        let fileURL = getUploadFileURL(for: uploadData, withSuffix: suffix)
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: fileURL.path),
+              let size = (attributes[.size] as? NSNumber)?.int64Value
+        else { return nil }
+        return (fileURL, size)
+    }
+    
+    fileprivate func resumeTask(sendingChunk chunk: Int, of chunks: Int, storedIn file: (url: URL, size: Int64),
+                                uploadData: UploadProperties, withID uploadID: NSManagedObjectID) {
         
         // Prepare URL Request Object
         /// The boundary is derived from the checksum, i.e. it is the one adopted for the body.
         guard let uploadUrl = URL(string: ServerVars.shared.service + "/ws.php?format=json&method=\(pwgImagesUploadAsync)")
         else { preconditionFailure("!!! Invalid uploadAsync URL") }
         let boundary = MultipartFormData.boundary(from: uploadData.md5Sum)
-        let request = getHttpRequestForChunk("\(chunks)", ofChunks: "\(chunks)", with: boundary,
+        let request = getHttpRequestForChunk("\(chunk)", ofChunks: "\(chunks)", with: boundary,
                                              for: uploadUrl, uploadData: uploadData, withID: uploadID)
         
         // Resume task
-        let task = UploadSessionManager.shared.bckgSession.uploadTask(with: request, fromFile: fileURL)
+        let task = UploadSessionManager.shared.bckgSession.uploadTask(with: request, fromFile: file.url)
         task.taskDescription = pwgUploadBckgSessionID
-        task.countOfBytesClientExpectsToSend = bytesToSend
+        task.countOfBytesClientExpectsToSend = file.size
         task.countOfBytesClientExpectsToReceive = 600
         task.resume()
-        self.removeChunk(chunks, fromCounterWithID: objectIDstr)
-        UploadManager.logger.notice("\(objectIDstr) • Task \(task.taskIdentifier) resumed (\(chunks)/\(chunks))")
+        UploadManager.logger.notice("\(uploadID.uriRepresentation().lastPathComponent) • Task \(task.taskIdentifier) resumed (\(chunk)/\(chunks))")
     }
     
     fileprivate func deleteChunk(_ chunk: Int, ofImageWith identifier: String) {

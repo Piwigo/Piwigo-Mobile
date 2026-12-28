@@ -481,6 +481,7 @@ extension UploadManager
         var dateOfLastActivity = Date.now
         var retryPolicy = FinalRetryPolicy()
         var earlyRetryPolicy = EarlyRetryPolicy()
+        var stalledTransferPolicy = StalledTransferPolicy()
         while true {
             // Transfer or finish the uploads retried by the user
             if UploadVars.shared.isPaused == false {
@@ -525,6 +526,12 @@ extension UploadManager
                 await retryFailedUploads(withIDs: getIDsOfUploadsToRetry(amongStates: latestStates))
                 dateOfLastActivity = Date.now
                 continue
+            }
+            
+            // Restart the transfers if none of them progresses
+            if transferredURIstrs.isEmpty == false,
+               stalledTransferPolicy.shouldRestart(dateOfLastActivity: dateOfLastTransferActivity, at: Date.now) {
+                restartStalledTransfers(ofTasks: transferTasks)
             }
             
             // Retry the uploads which failed without waiting for the end of slow transfers

@@ -25,6 +25,7 @@ public let pwgHTTPchunk     = "X-PWG-chunk"                 // Added to HTTP hea
 public let pwgHTTPchunks    = "X-PWG-chunks"                // Added to HTTP header
 public let pwgHTTPmd5sum    = "X-PWG-md5sum"                // Added to HTTP header
 public let pwgHTTPCancelled = "X-PWG-Cancelled"             // Appended to task description
+public let pwgHTTPRestarted = "X-PWG-Restarted"             // Appended to task description
 
 // URLSession delegate
 public let pwgUploadBckgSessionID = "org.piwigo.uploadBckgSession"

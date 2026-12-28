@@ -96,6 +96,7 @@ extension UploadManager {
     
     // Count how many bytes were sent
     func addBytes(_ bytes: Int64, toCounterWithID objectIDstr: String) -> Float {
+        dateOfLastTransferActivity = Date.now
         if let index = transferCounters.firstIndex(where: {$0.uid == objectIDstr}) {
             transferCounters[index].bytesSent += bytes
 #if DEBUG
@@ -116,6 +117,13 @@ extension UploadManager {
         }
     }
         
+    // Forget the bytes of a chunk which will be sent again
+    func removeBytes(_ bytes: Int64, fromCounterWithID objectIDstr: String) {
+        if let index = transferCounters.firstIndex(where: {$0.uid == objectIDstr}) {
+            transferCounters[index].bytesSent = max(0, transferCounters[index].bytesSent - bytes)
+        }
+    }
+    
     // Deallocate a counter upon upload completion
     func removeCounter(withID objectIDstr: String) {
         if let index = transferCounters.firstIndex(where: {$0.uid == objectIDstr}) {
