@@ -284,7 +284,7 @@ extension UploadManager {
         }
         
         // Retrieve complete image data from server
-        let imageData: ImageGetInfo
+        var imageData: ImageGetInfo
         do {
             imageData = try await JSONManager.shared.getInfos(forID: imageID)
         }
@@ -322,6 +322,13 @@ extension UploadManager {
             try? AlbumProvider().updateAlbums(addingImages: 1, toAlbumWithID: properties.category,
                                               belongingToUser: properties.userURIstr,
                                               inContext: self.uploadBckgContext)
+        }
+        else {
+            // Already in the album, e.g. because the server stored the file but its response was lost
+            /// The image may not be in cache yet. It would then not be shown in the album, and would be
+            /// forgotten when selecting all images. Importing it again is harmless.
+            imageData.fixingUnknowns()
+            await ImageProvider().didUploadImage(imageData, inAlbumId: properties.category)
         }
         
         // Update UploadQueue cell and button shown in root album (or default album)
