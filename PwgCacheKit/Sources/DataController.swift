@@ -198,7 +198,7 @@ extension NSManagedObjectContext {
 //                    .prefix(3)          // how many frames you want
 //                    .joined(separator: "\n")
 //                print("📍 Call stack:\n\(stack)")
-            try save()
+            try writeWithBackgroundTime { try save() }
         }
         catch let error as NSError {
             // Will try later…
@@ -217,7 +217,7 @@ extension NSManagedObjectContext {
 
         // Save changes
         do {
-            try save()
+            try writeWithBackgroundTime { try save() }
         }
         catch let error as NSError {
             // The caller decides what to do…

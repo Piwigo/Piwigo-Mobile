@@ -18,7 +18,7 @@ extension NSManagedObjectContext {
         batchDeleteRequest.resultType = .resultTypeObjectIDs
         do {
             // Execute the request.
-            let deleteResult = try execute(batchDeleteRequest) as? NSBatchDeleteResult
+            let deleteResult = try writeWithBackgroundTime { try execute(batchDeleteRequest) } as? NSBatchDeleteResult
             
             // Extract the IDs of the deleted managed objects from the request's result
             if let objectIDs = deleteResult?.result as? [NSManagedObjectID] {
@@ -40,7 +40,7 @@ extension NSManagedObjectContext {
         batchUpdateRequest.resultType = .updatedObjectIDsResultType
         do {
             // Execute the request.
-            let updateResult = try execute(batchUpdateRequest) as? NSBatchUpdateResult
+            let updateResult = try writeWithBackgroundTime { try execute(batchUpdateRequest) } as? NSBatchUpdateResult
             
             // Extract the IDs of the deleted managed objects from the request's result
             if let objectIDs = updateResult?.result as? [NSManagedObjectID] {

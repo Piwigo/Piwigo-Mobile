@@ -239,7 +239,7 @@ public final class LocationProvider: NSObject, Sendable {
             // Save all insertions and deletions from the context to the store.
             if taskContext.hasChanges {
                 do {
-                    try taskContext.save()
+                    try taskContext.writeWithBackgroundTime { try taskContext.save() }
                 }
                 catch {
                     #if DEBUG

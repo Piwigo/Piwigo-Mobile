@@ -56,6 +56,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         ValueTransformer.setValueTransformer(RelativeURLValueTransformer(), forName: .relativeUrlToDataTransformer)
         ValueTransformer.setValueTransformer(ResolutionValueTransformer(), forName: .resolutionToDataTransformer)
 
+        // Secure background time before writing to the persistent cache in the background
+        BackgroundTimeProvider.shared.backgroundTime = BackgroundTime(request: {
+            BackgroundTimeTask.request(to: application)
+        })
+        
         // Register notifications for displaying number of uploads to perform in app badge
         UNUserNotificationCenter.current().requestAuthorization(options: .badge) { granted, Error in
 //                if granted { debugPrint("request succeeded!") }

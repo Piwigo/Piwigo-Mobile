@@ -8,6 +8,7 @@
 
 import BackgroundTasks
 import Foundation
+import UIKit
 
 import PwgKit
 import PwgAPIKit
@@ -90,5 +91,48 @@ extension AppDelegate
                 unsafe UploadManager.shared.handleContinuedUpload(task: uncheckedTask)
             }
         }
+    }
+}
+
+
+// MARK: - Background Time
+/// Background time requested to iOS, given back once only: either when the work is done
+/// or when iOS announces that this time expires, because it would terminate the app otherwise.
+final class BackgroundTimeTask: @unchecked Sendable {
+    
+    private let application: UIApplication
+    private let lock = NSLock()
+    private var identifier: UIBackgroundTaskIdentifier = .invalid
+    private var isEnded = false
+    
+    private init(application: UIApplication) {
+        self.application = application
+    }
+    
+    /// Returns the function giving the time back, or nil if iOS refuses it.
+    static func request(to application: UIApplication) -> (@Sendable () -> Void)? {
+        let task = BackgroundTimeTask(application: application)
+        let identifier = application.beginBackgroundTask(withName: "Piwigo cache") { task.end() }
+        guard identifier != .invalid else { return nil }
+        task.didBegin(with: identifier)
+        return { task.end() }
+    }
+    
+    private func didBegin(with newIdentifier: UIBackgroundTaskIdentifier) {
+        // Did the time expire before its identifier was known?
+        let hasExpired = lock.withLock {
+            identifier = newIdentifier
+            return isEnded
+        }
+        if hasExpired { application.endBackgroundTask(newIdentifier) }
+    }
+    
+    private func end() {
+        let identifierToEnd = lock.withLock { () -> UIBackgroundTaskIdentifier in
+            if isEnded { return .invalid }
+            isEnded = true
+            return identifier
+        }
+        if identifierToEnd != .invalid { application.endBackgroundTask(identifierToEnd) }
     }
 }

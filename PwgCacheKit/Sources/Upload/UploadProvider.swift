@@ -668,7 +668,7 @@ public final class UploadProvider: Sendable {
                     }
                     
                     // Save modifications from the context’s parent store
-                    try taskContext.save()
+                    try taskContext.writeWithBackgroundTime { try taskContext.save() }
                     
                     // Reset the taskContext to free the cache and lower the memory footprint.
                     taskContext.reset()
