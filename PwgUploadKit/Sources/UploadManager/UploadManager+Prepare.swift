@@ -181,6 +181,10 @@ extension UploadManager
             // Set file type
             uploadData.fileType = pwgImageFileType.image.rawValue
             
+            // Adopt the extension matching the content of the file
+            uploadData.fileName = ImageFileExtension.correctedName(uploadData.fileName, forFileAt: fileURL)
+            let fileExt = URL(fileURLWithPath: uploadData.fileName).pathExtension.lowercased()
+            
             // Chek that the image format is accepted by the Piwigo server
             if ServerVars.shared.serverFileTypes.contains(fileExt) {
                 // Launch preparation job
@@ -353,7 +357,9 @@ extension UploadManager
         switch originalAsset.mediaType {
         case .image:
             // Create file from asset and get filename
-            let filename = try await writePhotoFromAsset(originalAsset, toFile: fileURL)
+            /// Photos may store an edited photo in another format while keeping the name of the original file.
+            var filename = try await writePhotoFromAsset(originalAsset, toFile: fileURL)
+            filename = ImageFileExtension.correctedName(filename, forFileAt: fileURL)
             
             // Update upload request
             uploadData.fileType = pwgImageFileType.image.rawValue
@@ -515,6 +521,7 @@ extension UploadManager
     
     /// - Rename Upload file if needed
     /// - Get MD5 checksum and MIME type
+    /// - Correct the extension of the file name if it does not match the content of an image file
     /// -> return updated upload properties w/ or w/o error
     func setMD5sumAndMIMEtype(using uploadData: inout UploadProperties,
                               forFileAtURL originalFileURL: URL) throws(PwgKitError)
@@ -552,6 +559,14 @@ extension UploadManager
         
         // Determine MD5 checksum of image file to upload
         uploadData.md5Sum = try fileURL.MD5checksum()
+        
+        // Adopt the extension matching the content of the file
+        /// The MIME type is deduced from the extension, so it cannot be used to check it.
+        let fileName = ImageFileExtension.correctedName(uploadData.fileName, forFileAt: fileURL)
+        if fileName != uploadData.fileName {
+            UploadManager.logger.notice("File \(uploadData.fileName) renamed \(fileName) to match its content")
+            uploadData.fileName = fileName
+        }
         
         // Get MIME type from file extension
         let fileExt = (URL(fileURLWithPath: uploadData.fileName).pathExtension).lowercased()
