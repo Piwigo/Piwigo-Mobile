@@ -452,26 +452,25 @@ final class EditImageParamsViewController: UIViewController
         timeOffset = commonDateCreated.timeIntervalSince(oldCreationDate)
         
         // Update all images
-        let index = 0
         Task {
             do throws(PwgKitError) {
                 // Check session
                 try await LoginUtilities().checkSessionOfCurrentUser()
                 
                 // Update image properties
-                self.updateImageProperties(fromIndex: index)
+                self.updateImageProperties(with: self.getRequests())
             }
             catch {
                 await self.hideHUD()
-                self.showUpdatePropertiesError(error, atIndex: index)
+                self.showUpdatePropertiesError(error, remainingRequests: [])
             }
         }
     }
     
     @MainActor
-    func updateImageProperties(fromIndex index: Int) {
+    private func updateImageProperties(with requests: [ImagesSetInfoRequest]) {
         // Any further image to update?
-        if index == images.count {
+        guard let request = requests.first else {
             // Done, save, hide HUD and dismiss controller
             self.updateHUDwithSuccess { [self] in
                 // Save changes
@@ -495,101 +494,143 @@ final class EditImageParamsViewController: UIViewController
             return
         }
         
-        // Photos whose properties are unchanged are not sent to the server
-        guard let paramsDict = getParameters(forImage: images[index]) else {
-            updateHUD(withProgress: Float(index + 1) / Float(images.count))
-            updateImageProperties(fromIndex: index + 1)
-            return
-        }
-        
         // Update image info on server
         /// The cache will be updated by the parent view controller.
-        /// The dictionary only holds strings and numbers, and is not modified after being sent.
-        nonisolated(unsafe) let params = paramsDict
-        let hasNewComment = paramsDict["comment"] != nil
-        let imageID = images[index].pwgID
+        let nextRequests = Array(requests.dropFirst())
         Task {
             do throws(PwgKitError) {
                 // Set image properties
-                unsafe try await JSONManager.shared.setInfos(with: params)
+                try await JSONManager.shared.setInfos(with: request)
                 
-                // Get the new description rendered by the server, if any
+                // Get the new descriptions rendered by the server, if any
                 /// The properties are saved at this stage: a failure is ignored and the description
                 /// is presented as typed until the next update of the cache.
-                var renderedComment: String?
-                if hasNewComment, Self.serverReturnsRawComment {
-                    renderedComment = try? await JSONManager.shared.getInfos(forID: imageID).comment
+                var renderedComments = [Int64 : String]()
+                if request.params["comment"] != nil, Self.serverReturnsRawComment {
+                    if request.imageIDs.count > 1 {
+                        renderedComments = (try? await JSONManager.shared.getRenderedComments(forIDs: request.imageIDs)) ?? [:]
+                    } else if let imageID = request.imageIDs.first {
+                        renderedComments[imageID] = try? await JSONManager.shared.getInfos(forID: imageID).comment
+                    }
                 }
                 
-                await MainActor.run { [renderedComment] in
-                    // Update cache
-                    self.updateProperties(ofImage: images[index], withParameters: paramsDict,
-                                          renderedComment: renderedComment)
-                    
-                    // Next image?
-                    self.updateHUD(withProgress: Float(index + 1) / Float(images.count))
-                    self.updateImageProperties(fromIndex: index + 1)
+                // Update cache
+                let imageIDs = Set(request.imageIDs)
+                let updatedImages = images.filter({ imageIDs.contains($0.pwgID) })
+                for imageData in updatedImages {
+                    self.updateProperties(ofImage: imageData, withParameters: request.params,
+                                          renderedComment: renderedComments[imageData.pwgID])
                 }
+                mainContext.saveIfNeeded()
+                
+                // Notify album/image view of modifications
+                updatedImages.forEach { self.delegate?.didChangeImageParameters($0) }
+                
+                // Next images?
+                let nberOfRemainingImages = nextRequests.reduce(0, { $0 + $1.imageIDs.count })
+                self.updateHUD(withProgress: 1 - Float(nberOfRemainingImages) / Float(images.count))
+                self.updateImageProperties(with: nextRequests)
             }
             catch {
+                // An image does not exist anymore? ► Update the others
+                if let halves = request.halves(after: error) {
+                    self.updateImageProperties(with: halves + nextRequests)
+                    return
+                }
                 await self.hideHUD()
-                self.showUpdatePropertiesError(error, atIndex: index)
+                self.showUpdatePropertiesError(error, remainingRequests: nextRequests)
             }
         }
     }
     
+    /// The requests changing the properties of the photos. Since Piwigo 17, the photos which must be given
+    /// the same values are updated at once. Photos whose properties are unchanged are not sent to the server.
+    private func getRequests() -> [ImagesSetInfoRequest] {
+        let maxNberOfImages = images.count > 1 ? ImagesSetInfoRequest.maxNberOfImages : 1
+        var commonChanges = [(imageID: Int64, params: [String : String])]()
+        var otherChanges = [(imageID: Int64, params: [String : String])]()
+        for imageData in images {
+            if maxNberOfImages > 1, userData.isKnownToEditImages(addedByUserWithID: imageData.addedBy) {
+                if let params = getParameters(forImage: imageData, amongOthers: true) {
+                    commonChanges.append((imageData.pwgID, params))
+                }
+            } else if let params = getParameters(forImage: imageData, amongOthers: false) {
+                otherChanges.append((imageData.pwgID, params))
+            }
+        }
+        return ImagesSetInfoRequest.requests(for: commonChanges, maxNberOfImages: maxNberOfImages)
+            + ImagesSetInfoRequest.requests(for: otherChanges, maxNberOfImages: 1)
+    }
+    
     /// The parameters changing the properties of a photo, nil when none of its properties change
-    private func getParameters(forImage imageData: Image) -> [String : Any]? {
-        // Image ID
-        var paramsDict: [String : Any] = ["image_id" : imageData.pwgID,
-                                          "single_value_mode"   : "replace",
-                                          "multiple_value_mode" : "replace"]
-        let baseCount = paramsDict.count
+    /// - Parameter amongOthers: true if the photo may be updated with others by a single request.
+    /// The parameters then include the values which the photo already has and the tags are added
+    /// instead of being replaced if possible, so that they are the same for as many photos as possible.
+    private func getParameters(forImage imageData: Image, amongOthers: Bool) -> [String : String]? {
+        // Properties to change
+        var paramsDict = [String : String]()
+        var hasChanges = false
+        func set(_ value: @autoclosure () -> String, forKey key: String, ifChanged isChanged: Bool) {
+            if isChanged || amongOthers { paramsDict[key] = value() }
+            if isChanged { hasChanges = true }
+        }
         
         // Update image title?
-        if shouldUpdateTitle, commonTitle != title(of: imageData) {
-            paramsDict["name"] = commonTitle.encodedForServer
+        if shouldUpdateTitle {
+            set(commonTitle.encodedForServer, forKey: "name", ifChanged: commonTitle != title(of: imageData))
         }
         
         // Update image author?
-        if shouldUpdateAuthor, commonAuthor != author(of: imageData) {
-            paramsDict["author"] = commonAuthor.encodedForServer
+        if shouldUpdateAuthor {
+            set(commonAuthor.encodedForServer, forKey: "author", ifChanged: commonAuthor != author(of: imageData))
         }
         
         // Update image creation date?
         if let dateCreated = newDateCreated(of: imageData) {
             paramsDict["date_creation"] = DateUtilities.string(from: dateCreated)
+            hasChanges = true
         }
         
         // Update image privacy level?
-        if shouldUpdatePrivacyLevel, commonPrivacyLevel != pwgPrivacy.unknown.rawValue,
-           commonPrivacyLevel != imageData.privacyLevel {
-            paramsDict["level"] = commonPrivacyLevel
+        if shouldUpdatePrivacyLevel, commonPrivacyLevel != pwgPrivacy.unknown.rawValue {
+            set(String(commonPrivacyLevel), forKey: "level", ifChanged: commonPrivacyLevel != imageData.privacyLevel)
         }
         
         // Update image tags?
         let tagChanges = tagChanges(of: imageData)
-        if tagChanges.added.isEmpty == false || tagChanges.removed.isEmpty == false {
+        let hasTagChanges = tagChanges.added.isEmpty == false || tagChanges.removed.isEmpty == false
+        var tagsMode = "replace"
+        if amongOthers, shouldUpdateTags, addedTags.isEmpty == false, removedTags.isEmpty {
+            // Add the tags to those of the photos, which may differ
+            tagsMode = "append"
+            set(addedTags.map(\.pwgID).sorted().map({ String($0) }).joined(separator: ","),
+                forKey: "tag_ids", ifChanged: hasTagChanges)
+        } else if hasTagChanges {
             let removedIDs = Set(tagChanges.removed.map(\.pwgID))
             var tagIDs = (imageData.tags ?? []).map(\.pwgID).filter { removedIDs.contains($0) == false }
             tagIDs += tagChanges.added.map(\.pwgID)
-            paramsDict["tag_ids"] = tagIDs.map { String($0) }.joined(separator: ",")
+            paramsDict["tag_ids"] = tagIDs.sorted().map({ String($0) }).joined(separator: ",")
+            hasChanges = true
         }
         
         // Update image description?
         /// token required for updating HTML in title/comment
-        if shouldUpdateComment, commonComment != comment(of: imageData) {
-            paramsDict["comment"] = commonComment.encodedForServer
-            paramsDict["pwg_token"] = ServerVars.shared.pwgToken
+        if shouldUpdateComment {
+            set(commonComment.encodedForServer, forKey: "comment", ifChanged: commonComment != comment(of: imageData))
+            if paramsDict["comment"] != nil {
+                paramsDict["pwg_token"] = ServerVars.shared.pwgToken
+            }
         }
         
         // Nothing to change?
-        if paramsDict.count == baseCount { return nil }
+        if hasChanges == false { return nil }
         
         // We should never set NSNotFound in the database
         if paramsDict["author"] == nil, imageData.author == "NSNotFound" {
             paramsDict["author"] = commonAuthor.encodedForServer
         }
+        paramsDict["single_value_mode"] = "replace"
+        paramsDict["multiple_value_mode"] = tagsMode
         return paramsDict
     }
     
@@ -617,11 +658,11 @@ final class EditImageParamsViewController: UIViewController
     }
     
     @MainActor
-    private func updateProperties(ofImage imageData: Image, withParameters paramsDict: [String : Any],
+    private func updateProperties(ofImage imageData: Image, withParameters paramsDict: [String : String],
                                   renderedComment: String?) {
         // Update image title?
         if shouldUpdateTitle,
-           let newTitle = paramsDict["name"] as? String {
+           let newTitle = paramsDict["name"] {
             imageData.titleStr = newTitle.utf8mb4Encoded
             imageData.title = imageData.titleStr.attributedPlain
         }
@@ -637,7 +678,7 @@ final class EditImageParamsViewController: UIViewController
         }
         
         // Update image privacy level?
-        if let level = paramsDict["level"] as? Int16 {
+        if let level = paramsDict["level"].flatMap({ Int16($0) }) {
             imageData.privacyLevel = level
         }
         
@@ -683,22 +724,16 @@ final class EditImageParamsViewController: UIViewController
         }
         
         // Update image description?
-        if let newComment = paramsDict["comment"] as? String {
+        if let newComment = paramsDict["comment"] {
             imageData.commentRaw = newComment.utf8mb4Encoded
             imageData.commentStr = renderedComment?.utf8mb4Encoded ?? imageData.commentRaw
             imageData.comment = imageData.commentStr.attributedPlain
             imageData.commentHTML = imageData.commentStr.attributedHTML
         }
-        
-        // Save changes
-        mainContext.saveIfNeeded()
-        
-        // Notify album/image view of modification
-        self.delegate?.didChangeImageParameters(imageData)
     }
     
     @MainActor
-    private func showUpdatePropertiesError(_ error: PwgKitError, atIndex index: Int) {
+    private func showUpdatePropertiesError(_ error: PwgKitError, remainingRequests: [ImagesSetInfoRequest]) {
         // If there are images left, propose in addition to bypass the one creating problems
         // Session logout required?
         if error.requiresLogout, userData.pwgID != 0 {
@@ -709,13 +744,13 @@ final class EditImageParamsViewController: UIViewController
         // Report error
         let title = String(localized: "editImageDetailsError_title", comment: "Failed to Update")
         let message = String(localized: "editImageDetailsError_message", comment: "Failed to update your changes with your server.")
-        if index + 1 < images.count {
+        if remainingRequests.isEmpty == false {
             cancelDismissPiwigoError(withTitle: title, message: message, errorMessage: error.localizedDescription) {
                 // Stop updating properties
             }
             dismiss: { [self] in
-                // Next image
-                self.updateImageProperties(fromIndex: index + 1)
+                // Next images
+                self.updateImageProperties(with: remainingRequests)
             }
         } else {
             dismissPiwigoError(withTitle: title, message: message,
