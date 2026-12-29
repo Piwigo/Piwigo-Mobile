@@ -51,13 +51,28 @@ public extension JSONManager {
     @concurrent
     func getInfos(forIDs imageIds: [Int64], content: pwgImagesGetListContent,
                   allowsCostlyNetworkAccess: Bool = true) async throws(PwgKitError) -> [ImageGetInfo] {
+        return try await getInfos(forIDs: imageIds, properties: content.properties,
+                                  allowsCostlyNetworkAccess: allowsCostlyNetworkAccess)
+    }
+    
+    /// Returns the descriptions of several images rendered by the server for the current user, by image ID (since Piwigo 17).
+    @concurrent
+    func getRenderedComments(forIDs imageIds: [Int64]) async throws(PwgKitError) -> [Int64 : String] {
+        let imagesData = try await getInfos(forIDs: imageIds, properties: ["comment"], allowsCostlyNetworkAccess: true)
+        return Dictionary(imagesData.compactMap({ data in data.id.map({ ($0, data.comment ?? "") }) }),
+                          uniquingKeysWith: { first, _ in first })
+    }
+    
+    @concurrent
+    private func getInfos(forIDs imageIds: [Int64], properties: [String],
+                          allowsCostlyNetworkAccess: Bool) async throws(PwgKitError) -> [ImageGetInfo] {
         // The server returns an error when the list is empty
         if imageIds.isEmpty { return [] }
         
         // Prepare parameters
         /// The IDs are sent in a single variable because PHP limits the number of variables (max_input_vars).
         let paramsDict: [String : Any] = ["image_id" : imageIds.map({ String($0) }).joined(separator: ","),
-                                          "display"  : content.properties.joined(separator: ",")]
+                                          "display"  : properties.joined(separator: ",")]
 
         // Launch request
         let pwgData = try await postRequest(withMethod: pwgImagesGetList, paramDict: paramsDict,
@@ -78,6 +93,18 @@ public extension JSONManager {
             // Could not set image parameters
             throw PwgKitError.unexpectedError
         }
+    }
+    
+    /// Gives the same properties to one or several images with a single request (several images since Piwigo 17).
+    /// - The server changes nothing if one of the images does not exist or if a parameter is invalid.
+    /// - Attention: The Community plugin ignores without error the images which were not added by the user.
+    @concurrent
+    func setInfos(with request: ImagesSetInfoRequest) async throws(PwgKitError) {
+        // Prepare parameters
+        /// The IDs are sent in a single variable because PHP limits the number of variables (max_input_vars).
+        var paramsDict: [String : Any] = request.params
+        paramsDict["image_id"] = request.imageIDs.map({ String($0) }).joined(separator: ",")
+        try await setInfos(with: paramsDict)
     }
     
     @concurrent

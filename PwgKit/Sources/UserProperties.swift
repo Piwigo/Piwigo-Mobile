@@ -143,6 +143,12 @@ extension UserProperties
         }
     }
     
+    /// True if the user may certainly edit an image, i.e. an administrator or the user who added it.
+    /// The Community plugin ignores without error the other images when several images are edited with a single request.
+    public func isKnownToEditImages(addedByUserWithID addedByID: Int16) -> Bool {
+        return self.hasAdminRights || (self.pwgID != 0 && self.pwgID == addedByID)
+    }
+    
     fileprivate func editRights(forImagesAddedToAlbum categoryID: Int32, byUserWithIDs addedByIDs: Set<Int16>) -> Bool {
         // First check that the user has upload rights to that album
         guard self.uploadRights.components(separatedBy: ",").contains(String(categoryID))
