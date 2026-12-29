@@ -29,7 +29,7 @@ public final class TagProvider: Sendable {
         // We shall perform at least one import in case where
         // the user did delete all tags or untag all photos
         guard tagPropertiesArray.isEmpty == false else {
-            _ = try importOneBatch([TagGetInfo](), tagIDs: tagToDeleteIDs)
+            _ = try importOneBatch([TagGetInfo](), tagIDs: tagToDeleteIDs, isLastBatch: true)
             return
         }
         
@@ -52,7 +52,8 @@ public final class TagProvider: Sendable {
             let tagsBatch = Array(tagPropertiesArray[range])
             
             // Stop the entire import if any batch is unsuccessful.
-            let tagIDs = try importOneBatch(tagsBatch, tagIDs: tagToDeleteIDs)
+            let tagIDs = try importOneBatch(tagsBatch, tagIDs: tagToDeleteIDs,
+                                            isLastBatch: batchNumber == numBatches - 1)
             tagToDeleteIDs = tagIDs
         }
     }
@@ -70,8 +71,9 @@ public final class TagProvider: Sendable {
      whether the import is successful.
 
      tagIDs is nil or contains the IDs of tags to delete.
+     isLastBatch is true when all tags of the server were given: the remaining ones are then deleted.
     */
-    public func importOneBatch(_ tagsBatch: [TagGetInfo], tagIDs: Set<Int32>?,
+    public func importOneBatch(_ tagsBatch: [TagGetInfo], tagIDs: Set<Int32>?, isLastBatch: Bool = false,
                                inContext taskContext: NSManagedObjectContext? = nil) throws(PwgKitError) -> Set<Int32> {
 
         // A caller which is already importing objects referring to these tags lends its own
@@ -159,7 +161,7 @@ public final class TagProvider: Sendable {
                 }
                 
                 // Delete remaining tags if this is the last iteration
-                if tagsBatch.count < batchSize,
+                if isLastBatch,
                    tagToDeleteIDs.isEmpty == false {
                     // Delete tags
                     let tagToDelete = tagToDeleteIDs.compactMap({ tagsByID[$0] })

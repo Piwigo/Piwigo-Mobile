@@ -121,6 +121,27 @@ final class TagImportTests: XCTestCase {
         }
     }
 
+    /// The tags deleted on the server are deleted with the last batch, even if this one is full (256 tags)
+    func testTagsDeletedOnServerAreDeletedWithTheLastBatch() throws {
+        let context = container.newBackgroundContext()
+        try context.performAndWait {
+            let server = Self.insertServer("https://example.test", into: context)
+            _ = try Self.insertTag(1000, count: 3, server: server, into: context)
+            try context.save()
+
+            let batch = (1...256).map { TagGetInfo(id: .integer($0), name: "Tag \($0)") }
+            let tagIDs = try TagProvider().importOneBatch(batch, tagIDs: nil, inContext: context)
+            try context.save()
+            XCTAssertEqual(tagIDs, [1000])
+            XCTAssertEqual(try Self.tags(ofServer: "https://example.test", in: context).count, 257)
+
+            _ = try TagProvider().importOneBatch(batch, tagIDs: tagIDs, isLastBatch: true, inContext: context)
+            try context.save()
+            let tags = try Self.tags(ofServer: "https://example.test", in: context)
+            XCTAssertEqual(tags.map(\.pwgID), Array(1...256))
+        }
+    }
+
     /// The copy kept is the one whose number of images is known, and it gets the images and uploads of the others
     func testCopiesInCacheAreMerged() throws {
         let context = container.newBackgroundContext()
