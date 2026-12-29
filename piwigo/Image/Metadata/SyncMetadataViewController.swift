@@ -177,14 +177,18 @@ final class SyncMetadataViewController: UIViewController
                 self.tagIDsByKey = tagIDsByKey
                 let tagNames = tags.compactMap { $0.name?.utf8mb4Encoded }
 
-                // Properties of the photos, four at a time
+                // Properties of the photos held by Piwigo, with as few requests as possible
+                let infos = await SyncMetadataFiles.infos(ofImagesWithIDs: sources.map(\.imageID))
+
+                // Properties of the files, four at a time
                 var results = [(Int64, Result<SyncMetadataItem, any Error>)]()
                 await withTaskGroup(of: (Int64, Result<SyncMetadataItem, any Error>).self) { group in
                     var pending = sources[...]
                     func addNext() {
                         guard let source = pending.popFirst() else { return }
+                        let info = infos[source.imageID]
                         group.addTask {
-                            (source.imageID, await SyncMetadataFiles.item(for: source, existingTags: tagNames,
+                            (source.imageID, await SyncMetadataFiles.item(for: source, info: info, existingTags: tagNames,
                                                                          canCreateTags: canCreateTags))
                         }
                     }
@@ -1496,12 +1500,38 @@ struct SyncMetadataItem: Sendable {
 
 enum SyncMetadataFiles
 {
-    /// Reads the properties of the photo held by Piwigo and those of its file
+    /// Retrieves the properties of several photos held by Piwigo with pwg.images.getList (since Piwigo 17).
+    /// - Returns: the properties by image ID, without those of the photos which must be retrieved one by one, i.e. all
+    /// photos before Piwigo 17 or if the request failed, and those left out by the server (e.g. deleted since).
     @concurrent
-    static func item(for source: SyncMetadataSource, existingTags: [String],
+    static func infos(ofImagesWithIDs imageIDs: [Int64]) async -> [Int64: ImageGetInfo] {
+        let maxNberOfImages = ImagesSetInfoRequest.maxNberOfImages
+        guard maxNberOfImages > 1, imageIDs.count > 1 else { return [:] }
+        var infos = [Int64: ImageGetInfo]()
+        for start in stride(from: 0, to: imageIDs.count, by: maxNberOfImages) {
+            let nextIDs = Array(imageIDs[start..<min(start + maxNberOfImages, imageIDs.count)])
+            guard let imagesData = try? await JSONManager.shared.getInfos(forIDs: nextIDs, content: .all) else { break }
+            for var imageData in imagesData {
+                guard let imageID = imageData.id else { continue }
+                // Same default values as with pwg.images.getInfo
+                imageData.fixingUnknowns()
+                infos[imageID] = imageData
+            }
+        }
+        return infos
+    }
+
+    /// Reads the properties of the photo held by Piwigo, unless they are already known, and those of its file
+    @concurrent
+    static func item(for source: SyncMetadataSource, info knownInfo: ImageGetInfo?, existingTags: [String],
                      canCreateTags: Bool) async -> Result<SyncMetadataItem, any Error> {
         do {
-            let info = try await JSONManager.shared.getInfos(forID: source.imageID)
+            let info: ImageGetInfo
+            if let knownInfo {
+                info = knownInfo
+            } else {
+                info = try await JSONManager.shared.getInfos(forID: source.imageID)
+            }
             let fileProperties = try await properties(of: source, fileSize: 1024 * (info.fileSize ?? 0))
             // getInfos replaces a missing date by the placeholder of unknown dates: dates before 8 January 1900 are no date
             var dateCreated = info.dateCreated ?? ""
