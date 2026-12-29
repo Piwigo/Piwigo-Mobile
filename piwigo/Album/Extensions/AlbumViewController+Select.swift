@@ -427,50 +427,90 @@ extension AlbumViewController
     
     @MainActor
     private func retrieveData(ofImagesWithID someIDs: Set<Int64>, among imageIDs: Set<Int64>,
-                              beforeAction action:pwgImageAction, contextually: Bool) {
-        // Get image ID if any
-        var remainingIDs = someIDs
-        guard let imageID = remainingIDs.first else {
-            if action == .share {
-                // Update or display HUD
-                self.performAction(action, withImageIDs: imageIDs, contextually: contextually)
-            } else {
-                self.navigationController?.hideHUD() { [self] in
-                    performAction(action, withImageIDs: imageIDs, contextually: contextually)
-                }
-            }
-            return
-        }
-        
+                              beforeAction action: pwgImageAction, contextually: Bool) {
         // Image data are not complete when retrieved using pwg.categories.getImages
         Task {
             do throws(PwgKitError) {
-                // Retrieve image data
-                let pwgData = try await JSONManager.shared.getInfos(forID: imageID)
+                // Retrieve the data of all images at once if possible (since Piwigo 17)
+                var remainingIDs = someIDs
+                if ServerVars.shared.pwgVersion.compare("17.0.0", options: .numeric) != .orderedAscending {
+                    remainingIDs = try await retrieveDataAtOnce(ofImagesWithID: someIDs, among: imageIDs)
+                }
                 
-                // Update image data in cache
-                // The provided sort option will not change the rankManual/rankRandom values.
-                try await ImageProvider().importImages([pwgData], inAlbum: self.albumData.pwgID, sort: .albumDefault)
-                
-                // Proceed with next image
-                await MainActor.run { [self] in
+                // Retrieve the data of the remaining images, one after the other
+                while let imageID = remainingIDs.first {
+                    // Retrieve image data
+                    let pwgData = try await JSONManager.shared.getInfos(forID: imageID)
+                    
+                    // Update image data in cache
+                    // The provided sort option will not change the rankManual/rankRandom values.
+                    try await ImageProvider().importImages([pwgData], inAlbum: albumData.pwgID, sort: .albumDefault)
+                    
                     // Image info retrieved
                     remainingIDs.remove(imageID)
-                    
-                    // Update HUD
-                    let progress: Float = Float(1) - Float(remainingIDs.count) / Float(imageIDs.count)
-                    self.navigationController?.updateHUD(withProgress: progress)
-                    
-                    // Next image
-                    retrieveData(ofImagesWithID: remainingIDs, among: imageIDs,
-                                 beforeAction: action, contextually: contextually)
+                    updateHUD(withNberOfRemainingImages: remainingIDs.count, among: imageIDs.count)
                 }
+                
+                // Perform the wanted action
+                /// The HUD is kept when sharing images because it will be updated.
+                if action != .share {
+                    await navigationController?.hideHUD()
+                }
+                performAction(action, withImageIDs: imageIDs, contextually: contextually)
             } catch {
-                await MainActor.run { [self] in
-                    retrieveImageDataError(error, contextually: contextually)
-                }
+                retrieveImageDataError(error, contextually: contextually)
             }
         }
+    }
+    
+    /// Retrieves the data of several images per request with pwg.images.getList (since Piwigo 17).
+    /// - Returns: the IDs of the images whose data must be retrieved with pwg.images.getInfo, i.e. those:
+    ///   - left out by the server without error (e.g. deleted since): pwg.images.getInfo will return the reason,
+    ///   - not requested because the server refused the request.
+    @MainActor
+    private func retrieveDataAtOnce(ofImagesWithID someIDs: Set<Int64>,
+                                    among imageIDs: Set<Int64>) async throws(PwgKitError) -> Set<Int64> {
+        var remainingIDs = someIDs
+        var IDsToRequest = Array(someIDs)[...]
+        var nberPerRequest = min(pwgImagesGetListContent.maxNberOfImages, ServerVars.shared.maxNberOfImagesPerRequest)
+        while IDsToRequest.isEmpty == false {
+            // Retrieve the data of the next images
+            let nextIDs = Array(IDsToRequest.prefix(max(1, nberPerRequest)))
+            let pwgData: [ImageGetInfo]
+            do throws(PwgKitError) {
+                pwgData = try await JSONManager.shared.getInfos(forIDs: nextIDs, content: .all)
+            }
+            catch {
+                // Request refused by the server?
+                guard case .pwgError(let code, let message) = error, error.requiresLogout == false
+                else { throw error }
+                // Too many images requested? ► Adopt the limit of the server
+                guard code == 1003,
+                      let limit = pwgImagesGetListContent.maxNberOfImages(fromErrorMessage: message,
+                                                                          afterRefusalOf: nextIDs.count)
+                else { return remainingIDs }
+                ServerVars.shared.maxNberOfImagesPerRequest = limit
+                nberPerRequest = limit
+                continue
+            }
+            IDsToRequest.removeFirst(nextIDs.count)
+            
+            // Update image data in cache, in small groups for updating the HUD
+            // The provided sort option will not change the rankManual/rankRandom values.
+            for start in stride(from: 0, to: pwgData.count, by: pwgImageInfosImportSize) {
+                let group = Array(pwgData[start..<min(start + pwgImageInfosImportSize, pwgData.count)])
+                try await ImageProvider().importImages(group, inAlbum: albumData.pwgID, sort: .albumDefault)
+                remainingIDs.subtract(group.compactMap({ $0.id }))
+                updateHUD(withNberOfRemainingImages: remainingIDs.count, among: imageIDs.count)
+            }
+        }
+        return remainingIDs
+    }
+    
+    @MainActor
+    private func updateHUD(withNberOfRemainingImages nberOfRemainingImages: Int, among nberOfImages: Int) {
+        let progress: Float = Float(1) - Float(nberOfRemainingImages) / Float(nberOfImages)
+        navigationController?.updateHUD(withProgress: progress)
     }
     
     @MainActor
