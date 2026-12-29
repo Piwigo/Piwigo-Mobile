@@ -639,40 +639,46 @@ final class SyncMetadataViewController: UIViewController
 
 
     // MARK: - Sync
+    /// What must be done for a photo
+    private struct SyncWork {
+        let item: SyncMetadataItem
+        let fileChanges: ImageFilePropertyChanges
+        let piwigoChanges: PiwigoPropertyChanges
+    }
+    
+    /// Creates the missing tags and sets the properties held by Piwigo, then replaces the files if values go to them.
+    /// The properties are set first: a Community user who may not edit a photo learns it before any download.
     @objc private func syncMetadata() {
-        let work = orderedItems.compactMap { item -> (SyncMetadataItem, ImageFilePropertyChanges, PiwigoPropertyChanges)? in
+        let work = orderedItems.compactMap { item -> SyncWork? in
             let (fileChanges, piwigoChanges) = changes(of: item)
-            return fileChanges.isEmpty && piwigoChanges.isEmpty ? nil : (item, fileChanges, piwigoChanges)
+            return fileChanges.isEmpty && piwigoChanges.isEmpty ? nil
+                : SyncWork(item: item, fileChanges: fileChanges, piwigoChanges: piwigoChanges)
         }
         guard work.isEmpty == false else { return }
 
         let title = String(localized: "syncMetadataHUD_syncing", comment: "Syncing Metadata…")
         showHUD(withTitle: title, inMode: .determinate)
         Task {
-            var failures = [(Int64, any Error)]()
             do {
                 try await LoginUtilities().checkSessionOfCurrentUser()
             } catch {
                 didFailSync([(0, error)], total: work.count)
                 return
             }
-            for (index, (item, fileChanges, piwigoChanges)) in work.enumerated() {
-                let start = Float(index) / Float(work.count), span = 1 / Float(work.count)
-                do {
-                    try await sync(item, fileChanges: fileChanges, piwigoChanges: piwigoChanges) { fraction in
-                        Task { @MainActor in self.updateHUD(withProgress: start + span * fraction) }
-                    }
-                    delegate?.didSyncMetadata(ofImageWithID: item.imageID)
-                } catch {
-                    // Logout required: no use trying the next photos
-                    if let error = error as? PwgKitError, error.requiresLogout {
-                        await hideHUD()
-                        ClearCache.closeSessionWithPwgError(from: self, error: error)
-                        return
-                    }
-                    failures.append((item.imageID, error))
-                }
-                updateHUD(withProgress: start + span)
+            var failures = [(Int64, any Error)]()
+            do throws(PwgKitError) {
+                // Properties held by Piwigo
+                try await syncProperties(of: work, failures: &failures)
+
+                // Files of the photos whose properties could be set
+                let failedIDs = Set(failures.map(\.0))
+                try await syncFiles(of: work.filter { failedIDs.contains($0.item.imageID) == false },
+                                    total: work.count, failures: &failures)
+            } catch {
+                // Logout required: no use trying the next photos
+                await hideHUD()
+                ClearCache.closeSessionWithPwgError(from: self, error: error)
+                return
             }
             if failures.isEmpty {
                 updateHUDwithSuccess { [self] in
@@ -686,52 +692,165 @@ final class SyncMetadataViewController: UIViewController
         }
     }
 
-    /// Creates the missing tags, sets the properties held by Piwigo, then replaces the file if values go to it.
-    /// The properties are set first: a Community user who may not edit the photo learns it before any download.
-    private func sync(_ item: SyncMetadataItem, fileChanges: ImageFilePropertyChanges, piwigoChanges: PiwigoPropertyChanges,
-                      progress: @escaping @Sendable (Float) -> Void) async throws {
+    /// Remembers the photos which could not be synced, or throws the error if the user is logged out
+    private func didFail(_ imageIDs: [Int64], with error: any Error,
+                         failures: inout [(Int64, any Error)]) throws(PwgKitError) {
+        if let error = error as? PwgKitError, error.requiresLogout { throw error }
+        failures += imageIDs.map { ($0, error) }
+    }
+
+    /// Sets the properties held by Piwigo. Since Piwigo 17, the photos which must be given the same values
+    /// are updated at once. The cache is updated unless the file will be replaced.
+    private func syncProperties(of work: [SyncWork], failures: inout [(Int64, any Error)]) async throws(PwgKitError) {
+        // Properties to set
+        let maxNberOfImages = work.count > 1 ? ImagesSetInfoRequest.maxNberOfImages : 1
+        var commonChanges = [(imageID: Int64, params: [String: String])]()
+        var otherChanges = [(imageID: Int64, params: [String: String])]()
+        for work in work {
+            let item = work.item
+            let canBeGrouped = maxNberOfImages > 1
+                && userData.isKnownToEditImages(addedByUserWithID: item.info.addedBy?.int16Value ?? 0)
+            do {
+                guard let params = try await parameters(for: work, amongOthers: canBeGrouped) else { continue }
+                if canBeGrouped {
+                    commonChanges.append((item.imageID, params))
+                } else {
+                    otherChanges.append((item.imageID, params))
+                }
+            } catch {
+                try didFail([item.imageID], with: error, failures: &failures)
+            }
+        }
+
+        // Set properties
+        let replacedIDs = Set(work.filter { $0.fileChanges.isEmpty == false }.map(\.item.imageID))
+        var requests = ImagesSetInfoRequest.requests(for: commonChanges, maxNberOfImages: maxNberOfImages)
+            + ImagesSetInfoRequest.requests(for: otherChanges, maxNberOfImages: 1)
+        var progress = Float.zero
+        /// Photos whose cached data must be updated, retrieved at once even if they were not given the same values
+        var updatedIDs = [Int64]()
+        while requests.isEmpty == false {
+            let request = requests.removeFirst()
+            do throws(PwgKitError) {
+                try await JSONManager.shared.setInfos(with: request)
+            } catch {
+                // A photo does not exist anymore? ► Update the others
+                if let halves = request.halves(after: error) {
+                    requests.insert(contentsOf: halves, at: 0)
+                    continue
+                }
+                try didFail(request.imageIDs, with: error, failures: &failures)
+                continue
+            }
+            updatedIDs += request.imageIDs.filter { replacedIDs.contains($0) == false }
+            while updatedIDs.count >= maxNberOfImages {
+                try await updateCache(ofImagesWithIDs: Array(updatedIDs.prefix(maxNberOfImages)), failures: &failures)
+                updatedIDs.removeFirst(maxNberOfImages)
+            }
+            for imageID in request.imageIDs {
+                progress += replacedIDs.contains(imageID) ? 0.1 : 1
+            }
+            updateHUD(withProgress: progress / Float(work.count))
+        }
+        try await updateCache(ofImagesWithIDs: updatedIDs, failures: &failures)
+    }
+
+    /// The parameters setting the properties of a photo held by Piwigo, nil if there is nothing to set.
+    /// Administrators create the missing tags.
+    /// - Parameter amongOthers: true if the photo may be updated with others by a single request.
+    /// The tags are then added instead of being replaced if possible, because the photos may already have different tags.
+    private func parameters(for work: SyncWork, amongOthers: Bool) async throws(PwgKitError) -> [String: String]? {
+        let piwigoChanges = work.piwigoChanges
+        /// A Community user's rights are checked by setting the current title when only the file changes,
+        /// so that nothing is downloaded for a photo the user may not edit.
+        if piwigoChanges.isEmpty, work.fileChanges.isEmpty || userData.hasAdminRights { return nil }
+
+        var params = ["single_value_mode": "replace", "multiple_value_mode": "replace"]
+        if let title = piwigoChanges.title { params["name"] = title.encodedForServer }
+        if let author = piwigoChanges.author { params["author"] = author.encodedForServer }
+        if let comment = piwigoChanges.comment {
+            params["comment"] = comment.encodedForServer
+            params["pwg_token"] = ServerVars.shared.pwgToken
+        }
+        if let date = piwigoChanges.dateCreated { params["date_creation"] = date }
+        if piwigoChanges.isEmpty { params["name"] = (work.item.info.title ?? "").encodedForServer }
+        guard var tags = piwigoChanges.tags else { return params }
+
         // Tags created by administrators
-        var tagIDs: [Int64]?
-        if let tags = piwigoChanges.tags {
-            for name in piwigoChanges.tagsToCreate where tagIDsByKey[MetadataSyncComparison.key(name)] == nil {
-                let tag = try await JSONManager.shared.addTag(with: name)
-                guard let id = tag.id?.int64Value else { throw PwgKitError.missingTagData }
-                tagIDsByKey[MetadataSyncComparison.key(name)] = id
-                _ = try? TagProvider().importOneBatch([tag], tagIDs: Set<Int32>())
+        for name in piwigoChanges.tagsToCreate where tagIDsByKey[MetadataSyncComparison.key(name)] == nil {
+            let tag = try await JSONManager.shared.addTag(with: name)
+            guard let id = tag.id?.int64Value else { throw PwgKitError.missingTagData }
+            tagIDsByKey[MetadataSyncComparison.key(name)] = id
+            _ = try? TagProvider().importOneBatch([tag], tagIDs: Set<Int32>())
+        }
+
+        // Only add the new tags if the photo keeps those it has
+        if amongOthers {
+            let currentKeys = Set(work.item.comparison.piwigo.tags.map(MetadataSyncComparison.key))
+            if currentKeys.isSubset(of: tags.map(MetadataSyncComparison.key)) {
+                tags.removeAll { currentKeys.contains(MetadataSyncComparison.key($0)) }
+                params["multiple_value_mode"] = "append"
             }
-            tagIDs = tags.compactMap { tagIDsByKey[MetadataSyncComparison.key($0)] }
         }
+        let tagIDs = Set(tags.compactMap { tagIDsByKey[MetadataSyncComparison.key($0)] })
+        params["tag_ids"] = tagIDs.sorted().map(String.init).joined(separator: ",")
+        return params
+    }
 
-        // Properties held by Piwigo. A Community user's rights are checked by setting the current title
-        /// when only the file changes, so that nothing is downloaded for a photo the user may not edit.
-        if piwigoChanges.isEmpty == false || (fileChanges.isEmpty == false && userData.hasAdminRights == false) {
-            var params: [String: Any] = ["image_id": item.imageID,
-                                         "single_value_mode": "replace", "multiple_value_mode": "replace"]
-            if let title = piwigoChanges.title { params["name"] = title.encodedForServer }
-            if let author = piwigoChanges.author { params["author"] = author.encodedForServer }
-            if let comment = piwigoChanges.comment {
-                params["comment"] = comment.encodedForServer
-                params["pwg_token"] = ServerVars.shared.pwgToken
+    /// Updates the cache with the properties set, as returned by the server
+    private func updateCache(ofImagesWithIDs imageIDs: [Int64],
+                             failures: inout [(Int64, any Error)]) async throws(PwgKitError) {
+        // All photos at once if possible (since Piwigo 17)
+        var remainingIDs = imageIDs
+        if imageIDs.count > 1,
+           let imagesData = try? await JSONManager.shared.getInfos(forIDs: imageIDs, content: .all),
+           (try? await ImageProvider().importImages(imagesData, inAlbum: albumID, sort: .albumDefault)) != nil {
+            let updatedIDs = Set(imagesData.compactMap(\.id))
+            remainingIDs.removeAll { updatedIDs.contains($0) }
+            for imageID in imageIDs where updatedIDs.contains(imageID) {
+                delegate?.didSyncMetadata(ofImageWithID: imageID)
             }
-            if let date = piwigoChanges.dateCreated { params["date_creation"] = date }
-            if let tagIDs { params["tag_ids"] = tagIDs.map(String.init).joined(separator: ",") }
-            if piwigoChanges.isEmpty { params["name"] = (item.info.title ?? "").encodedForServer }
-            try await JSONManager.shared.setInfos(with: params)
-        }
-        progress(0.1)
-
-        // File
-        var newInfo: ImageGetInfo
-        if fileChanges.isEmpty {
-            newInfo = try await JSONManager.shared.getInfos(forID: item.imageID)
-        } else {
-            newInfo = try await SyncMetadataFiles.replaceFile(of: item.source, with: fileChanges, albumID: albumID,
-                                                              progress: { progress(0.1 + 0.9 * $0) })
         }
 
-        // Cache: the checksum changed if the file was replaced, the files in cache are then deleted
+        // Photos which could not be retrieved with the others
+        for imageID in remainingIDs {
+            do throws(PwgKitError) {
+                let newInfo = try await JSONManager.shared.getInfos(forID: imageID)
+                try await updateCache(with: newInfo)
+            } catch {
+                try didFail([imageID], with: error, failures: &failures)
+            }
+        }
+    }
+
+    private func updateCache(with imageData: ImageGetInfo) async throws(PwgKitError) {
+        guard let imageID = imageData.id else { throw .missingImageData }
+        var newInfo = imageData
         newInfo.fixingUnknowns()
         try await ImageProvider().importImages([newInfo], inAlbum: albumID, sort: .albumDefault)
+        delegate?.didSyncMetadata(ofImageWithID: imageID)
+    }
+
+    /// Replaces the files to which values go, one after the other
+    private func syncFiles(of work: [SyncWork], total: Int, failures: inout [(Int64, any Error)]) async throws(PwgKitError) {
+        let work = work.filter { $0.fileChanges.isEmpty == false }
+        // The replacement of a file represents 90% of the work done for a photo
+        let span = 0.9 / Float(total)
+        let nberOfFiles = work.count
+        for (index, work) in work.enumerated() {
+            let start = 1 - span * Float(nberOfFiles - index)
+            do {
+                let newInfo = try await SyncMetadataFiles.replaceFile(of: work.item.source, with: work.fileChanges,
+                                                                      albumID: albumID) { fraction in
+                    Task { @MainActor in self.updateHUD(withProgress: start + span * fraction) }
+                }
+                // The checksum changed: the files in cache are deleted
+                try await updateCache(with: newInfo)
+            } catch {
+                try didFail([work.item.imageID], with: error, failures: &failures)
+            }
+            updateHUD(withProgress: start + span)
+        }
     }
 
     private func didFailSync(_ failures: [(Int64, any Error)], total: Int) {
