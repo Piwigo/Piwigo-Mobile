@@ -8,6 +8,8 @@
 import Foundation
 import PwgKit
 
+/// The ShareAlbum plugin returns its errors with the corresponding HTTP status code. Some of them are valid states
+/// (see sharealbum.errors.swift), so all requests below read the error replies.
 public extension JSONManager {
     // MARK: - Shared Albums
     /**
@@ -29,7 +31,8 @@ public extension JSONManager {
         // Launch the HTTP(S) request
         let pwgData = try await postRequest(withMethod: kShareAlbumGetList, paramDict: [:],
                                             jsonObjectClientExpectsToReceive: ShareAlbumGetListJSON.self,
-                                            countOfBytesClientExpectsToReceive: NSURLSessionTransferSizeUnknown)
+                                            countOfBytesClientExpectsToReceive: NSURLSessionTransferSizeUnknown,
+                                            readsErrorReply: true)
         return pwgData.data
     }
 
@@ -48,7 +51,8 @@ public extension JSONManager {
         // Launch the HTTP(S) request
         let pwgData = try await postRequest(withMethod: kShareAlbumgetInfo, paramDict: paramsDict,
                                             jsonObjectClientExpectsToReceive: ShareAlbumGetInfoJSON.self,
-                                            countOfBytesClientExpectsToReceive: 1000)
+                                            countOfBytesClientExpectsToReceive: 1000,
+                                            readsErrorReply: true)
         return pwgData.isShared ? pwgData.data : nil
     }
     
@@ -66,7 +70,8 @@ public extension JSONManager {
         // Launch the HTTP(S) request
         _ = try await postRequest(withMethod: kShareAlbumCreate, paramDict: paramsDict,
                                   jsonObjectClientExpectsToReceive: ShareAlbumCreateJSON.self,
-                                  countOfBytesClientExpectsToReceive: 1000)
+                                  countOfBytesClientExpectsToReceive: 1000,
+                                  readsErrorReply: true)
         
         // Retrieve the whole share (see getShare)
         return try await getShare(ofAlbumWithID: catID)
@@ -85,7 +90,8 @@ public extension JSONManager {
         // Launch the HTTP(S) request
         let pwgData = try await postRequest(withMethod: kShareAlbumRenew, paramDict: paramsDict,
                                             jsonObjectClientExpectsToReceive: ShareAlbumRenewJSON.self,
-                                            countOfBytesClientExpectsToReceive: 1000)
+                                            countOfBytesClientExpectsToReceive: 1000,
+                                            readsErrorReply: true)
         guard pwgData.isShared else { return nil }
         
         // Retrieve the whole share (see getShare)
@@ -104,6 +110,7 @@ public extension JSONManager {
         // Launch the HTTP(S) request
         _ = try await postRequest(withMethod: kShareAlbumCancel, paramDict: paramsDict,
                                   jsonObjectClientExpectsToReceive: ShareAlbumCancelJSON.self,
-                                  countOfBytesClientExpectsToReceive: 1000)
+                                  countOfBytesClientExpectsToReceive: 1000,
+                                  readsErrorReply: true)
     }
 }

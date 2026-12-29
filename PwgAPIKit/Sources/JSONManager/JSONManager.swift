@@ -20,11 +20,16 @@ public final class JSONManager: @unchecked Sendable {
     public static let shared = JSONManager()
 
     // Common functions for retrieving JSON data
+    /// Piwigo returns its errors 4xx and 5xx with the corresponding HTTP status code. They are reported
+    /// as .invalidStatusCode by default, i.e. without the message of Piwigo, and a 403 error requires a logout.
+    /// Set readsErrorReply to true for the methods whose errors are expected: the reply is then decoded,
+    /// so that the caller gets either .pwgError or an object when the error is a valid state.
     public nonisolated
     func postRequest<T: Decodable & Sendable>(withMethod method: String, paramDict: [String: Any],
                                               jsonObjectClientExpectsToReceive: T.Type,
                                               countOfBytesClientExpectsToReceive: Int64,
-                                              allowsCostlyNetworkAccess: Bool = true) async throws(PwgKitError) -> T {
+                                              allowsCostlyNetworkAccess: Bool = true,
+                                              readsErrorReply: Bool = false) async throws(PwgKitError) -> T {
 
         // Create POST request
         let url = URL(string: ServerVars.shared.service + "/ws.php?format=json&method=\(method)")
@@ -75,7 +80,13 @@ public final class JSONManager: @unchecked Sendable {
                     // Absence of HTTP error?
                     guard (200...299).contains(httpResponse.statusCode)
                     else {
-                        continuation.resume(throwing: PwgKitError.invalidStatusCode(statusCode: httpResponse.statusCode))
+                        let statusCode = httpResponse.statusCode
+                        if readsErrorReply {
+                            continuation.resume(with: JSONManager.result(ofErrorReply: jsonData, statusCode: statusCode,
+                                                                         expecting: T.self))
+                        } else {
+                            continuation.resume(throwing: PwgKitError.invalidStatusCode(statusCode: statusCode))
+                        }
                         return
                     }
                     
@@ -163,6 +174,35 @@ public final class JSONManager: @unchecked Sendable {
             let pwgError = PwgKitError.otherError(innerError: error)
             JSONManager.logger.error("\(method) failed: \(JSONManager.cause(of: pwgError))")
             throw pwgError
+        }
+    }
+
+    /// Status returned by Piwigo in all replies
+    private struct ReplyStatus: Decodable {
+        let stat: String
+    }
+
+    /// Returns the result of a request to which the server replied with an HTTP error:
+    /// - the decoded object when this error is a valid state for the method, e.g. an album which is not shared,
+    /// - the Piwigo error otherwise, or the HTTP error if the reply is not an error returned by Piwigo,
+    ///   e.g. a page returned by a proxy.
+    /// The 401 errors remain HTTP errors because they concern the session of the user, not the request.
+    internal static
+    func result<T: Decodable>(ofErrorReply reply: Data, statusCode: Int, expecting type: T.Type) -> Result<T, PwgKitError> {
+        let httpError = PwgKitError.invalidStatusCode(statusCode: statusCode)
+        let decoder = JSONDecoder()
+        guard statusCode != 401,
+              let status = try? decoder.decode(ReplyStatus.self, from: reply), status.stat == "fail"
+        else { return .failure(httpError) }
+        
+        do {
+            return .success(try decoder.decode(type, from: reply))
+        }
+        catch let DecodingError.dataCorrupted(context) {
+            return .failure(context.underlyingError as? PwgKitError ?? httpError)
+        }
+        catch {
+            return .failure(httpError)
         }
     }
 
