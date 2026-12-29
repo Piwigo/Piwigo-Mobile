@@ -115,10 +115,15 @@ public final class TagProvider: Sendable {
                 // Perform the fetch.
                 let cachedTags:[Tag] = try bckgContext.fetch(fetchRequest)
                 
+                // Index the tags by ID, after merging the copies created by former versions
+                /// The tags created below are added to the index because a tag is given several times
+                /// when it is carried by several images of the same batch.
+                var tagsByID = Self.mergeCopies(of: cachedTags, inContext: bckgContext)
+                
                 // Initialise set of tag IDs during the first iteration
                 if tagIDs == nil {
                     // Store IDs of present list of tags
-                    tagToDeleteIDs = Set(cachedTags.map({$0.pwgID}))
+                    tagToDeleteIDs = Set(tagsByID.keys)
                 } else {
                     // Resume IDs of tags to delete
                     tagToDeleteIDs = tagIDs ?? Set<Int32>()
@@ -127,11 +132,11 @@ public final class TagProvider: Sendable {
                 // Loop over new tags
                 for tagData in tagsBatch {
                     
-                    // Index of this new tag in cache
+                    // Is this tag already in cache?
                     guard let ID = tagData.id?.int32Value else { continue }
-                    if let index = cachedTags.firstIndex(where: { $0.pwgID == ID }) {
+                    if let cachedTag = tagsByID[ID] {
                         // Update the tag's properties using the raw data
-                        try cachedTags[index].update(with: tagData, server: server)
+                        try cachedTag.update(with: tagData, server: server)
                         
                         // Do not delete this tag during the last iteration of the import
                         tagToDeleteIDs.remove(ID)
@@ -143,6 +148,7 @@ public final class TagProvider: Sendable {
                         // Populate the Tag's properties using the raw data.
                         do {
                             try tag.update(with: tagData, server: server)
+                            tagsByID[ID] = tag
                         }
                         catch {
                             // Delete invalid Tag from the private queue context.
@@ -156,7 +162,7 @@ public final class TagProvider: Sendable {
                 if tagsBatch.count < batchSize,
                    tagToDeleteIDs.isEmpty == false {
                     // Delete tags
-                    let tagToDelete = cachedTags.filter({tagToDeleteIDs.contains($0.pwgID)})
+                    let tagToDelete = tagToDeleteIDs.compactMap({ tagsByID[$0] })
                     tagToDelete.forEach { tag in
                         #if DEBUG
                         debugPrint("••> delete tag with ID:\(tag.pwgID) and name:\(tag.name)")
@@ -180,6 +186,46 @@ public final class TagProvider: Sendable {
         catch let error as PwgKitError { throw error }
         catch let error as NSError { throw PwgKitError.CoreDataError(innerError: error)}
         catch let error { throw PwgKitError.otherError(innerError: error) }
+    }
+    
+    /**
+     Returns the given tags by ID, all belonging to the same server. When several tags have the same ID,
+     one is kept to which the images and uploads of the others are given, and the others are deleted.
+     
+     Before version 4.6, a tag which was not in cache was created as many times as there were images
+     carrying it in the batch being imported. Must be called on the queue of the context.
+     */
+    private static func mergeCopies(of cachedTags: [Tag], inContext taskContext: NSManagedObjectContext) -> [Int32 : Tag] {
+        return Dictionary(grouping: cachedTags, by: { $0.pwgID }).compactMapValues { copies in
+            guard copies.count > 1 else { return copies.first }
+            
+            // Keep the tag whose number of images is known
+            /// The oldest one otherwise, so that imports running at the same time keep the same tag.
+            let sortedCopies = copies.map({ (tag: $0, uri: $0.objectID.uriRepresentation().absoluteString) })
+                .sorted { first, second in
+                    let isFirstKnown = first.tag.numberOfImagesUnderTag != Int64.max
+                    let isSecondKnown = second.tag.numberOfImagesUnderTag != Int64.max
+                    if isFirstKnown != isSecondKnown { return isFirstKnown }
+                    return first.uri.compare(second.uri, options: .numeric) == .orderedAscending
+                }
+                .map(\.tag)
+            guard let keptTag = sortedCopies.first else { return nil }
+            
+            for copy in sortedCopies.dropFirst() {
+                if let images = copy.images, images.isEmpty == false {
+                    keptTag.addToImages(images)
+                    copy.removeFromImages(images)
+                }
+                if let uploads = copy.uploads, uploads.isEmpty == false {
+                    keptTag.addToUploads(uploads)
+                    copy.removeFromUploads(uploads)
+                }
+                // Remove it at once from the tags of the server, with which the images are then updated
+                copy.server = nil
+                taskContext.delete(copy)
+            }
+            return keptTag
+        }
     }
     
     
