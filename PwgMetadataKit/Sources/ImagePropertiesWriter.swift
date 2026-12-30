@@ -17,6 +17,7 @@ import UniformTypeIdentifiers
 public enum ImagePropertiesWriterError: Error, Sendable {
     case unreadableFile
     case unsupportedFormat
+    /// The file could not be written, or the changes are not those read in the file written
     case writeFailed
 }
 
@@ -59,7 +60,8 @@ public enum ImagePropertiesWriter
 
 
     // MARK: - Writing
-    /// Copies `source` to `destination` with the changes. The destination is replaced if it exists.
+    /// Copies `source` to `destination` with the changes. The destination is replaced if it exists,
+    /// only by a file in which the changes are read: ImageIO may ignore some of them without reporting an error.
     public static func write(_ changes: ImageFilePropertyChanges, from source: URL, to destination: URL) throws(ImagePropertiesWriterError) {
         guard canWriteProperties(inFileWithExtension: source.pathExtension) else { throw .unsupportedFormat }
 
@@ -67,8 +69,7 @@ public enum ImagePropertiesWriter
         if let location = changes.location {
             var others = changes
             others.location = nil
-            let located = others.isEmpty ? destination : destination.deletingLastPathComponent()
-                .appendingPathComponent(".location-" + UUID().uuidString + "." + destination.pathExtension)
+            let located = others.isEmpty ? destination : temporaryURL(for: destination)
             defer { if located != destination { try? FileManager.default.removeItem(at: located) } }
             do {
                 switch location {
@@ -95,29 +96,27 @@ public enum ImagePropertiesWriter
               CGImageSourceGetType(imageSource) != nil, CGImageSourceGetCount(imageSource) > 0
         else { throw .unreadableFile }
 
-        // Tags to merge with the existing metadata, kCFNull for the tags to remove
-        guard let metadata = CGImageMetadataCreateMutable() as CGMutableImageMetadata? else { throw .writeFailed }
+        // Tags to set, kCFNull for the tags to remove
+        var tags = [(path: String, value: CFTypeRef)]()
         func set(_ path: String, _ value: CFTypeRef) {
-            CGImageMetadataSetValueWithPath(metadata, nil, path as CFString, value)
+            tags.append((path, value))
         }
         func text(_ value: String) -> CFTypeRef {
             let text = value.trimmingCharacters(in: .whitespacesAndNewlines)
             return text.isEmpty ? kCFNull : text as CFString
         }
 
-        /// ImageIO writes the TIFF tags of a TIFF file from the XMP ones. Given twice, it drops the keywords and the date.
-        let isTiff = CGImageSourceGetType(imageSource).map { UTType($0 as String) == .tiff } ?? false
         if let title = changes.title {
             set("dc:title", text(title))
         }
         if let author = changes.author {
             let value = text(author)
             set("dc:creator", value === kCFNull ? value : [value] as CFArray)
-            if isTiff == false { set("tiff:Artist", value) }
+            set("tiff:Artist", value)
         }
         if let caption = changes.caption {
             set("dc:description", text(caption))
-            if isTiff == false { set("tiff:ImageDescription", text(caption)) }
+            set("tiff:ImageDescription", text(caption))
         }
         if let keywords = changes.keywords {
             let values = ImageFilePropertiesReader.keywords(keywords)
@@ -140,7 +139,90 @@ public enum ImagePropertiesWriter
             }
         }
 
-        // Copy of the image data with the merged metadata, which replaces the destination
-        guard ImageMetadataCopier.copy(imageSource, merging: metadata, to: destination) else { throw .writeFailed }
+        // Copy of the image data with the changed metadata, which replaces the destination
+        let isValid: (URL) -> Bool = { areWritten(changes, in: ImageFilePropertiesReader.read(from: $0)) }
+        let type = CGImageSourceGetType(imageSource).flatMap { UTType($0 as String) }
+        if let type, type.conforms(to: .heif) || type.conforms(to: .heic) {
+            // HEIF: ImageIO merges the XMP packet only, and removes nothing. The whole metadata is replaced.
+            let metadata = try metadata(of: imageSource, without: tags.map(\.path))
+            for tag in tags where tag.value !== kCFNull {
+                CGImageMetadataSetValueWithPath(metadata, nil, tag.path as CFString, tag.value)
+            }
+            guard ImageMetadataCopier.copy(imageSource, replacingWith: metadata, to: destination, isValid: isValid)
+            else { throw .writeFailed }
+        } else if type == .tiff {
+            /// ImageIO writes the TIFF tags of a TIFF file from the XMP ones. Given twice, it drops the keywords and the date.
+            // TIFF: ImageIO does not remove the texts merged, nor always replaces them. They are removed first.
+            let merged = tags.filter { $0.path.hasPrefix("tiff:") == false }
+            let texts = tags.map(\.path).filter { $0.hasPrefix("dc:") || $0.hasPrefix("tiff:") }
+            guard texts.isEmpty == false else {
+                try merge(merged, into: imageSource, to: destination, isValid: isValid)
+                return
+            }
+            let cleaned = temporaryURL(for: destination)
+            defer { try? FileManager.default.removeItem(at: cleaned) }
+            guard ImageMetadataCopier.copy(imageSource, replacingWith: try metadata(of: imageSource, without: texts), to: cleaned),
+                  let cleanedSource = CGImageSourceCreateWithURL(cleaned as CFURL, options)
+            else { throw .writeFailed }
+            try merge(merged, into: cleanedSource, to: destination, isValid: isValid)
+        } else {
+            // JPEG: without TIFF data in the file, ImageIO drops the keywords when it is given TIFF tags
+            let properties = CGImageSourceCopyPropertiesAtIndex(imageSource, 0, options) as? [String: Any]
+            let hasTiffData = properties?[kCGImagePropertyTIFFDictionary as String] != nil
+            try merge(tags.filter { hasTiffData || $0.path.hasPrefix("tiff:") == false },
+                      into: imageSource, to: destination, isValid: isValid)
+        }
+    }
+
+    /// A hidden file next to the destination, for the copies made in several steps
+    private static func temporaryURL(for destination: URL) -> URL {
+        return destination.deletingLastPathComponent()
+            .appendingPathComponent(".properties-" + UUID().uuidString + "." + destination.pathExtension)
+    }
+
+    private static func merge(_ tags: [(path: String, value: CFTypeRef)], into imageSource: CGImageSource, to destination: URL,
+                              isValid: (URL) -> Bool) throws(ImagePropertiesWriterError) {
+        let metadata = CGImageMetadataCreateMutable()
+        for tag in tags {
+            CGImageMetadataSetValueWithPath(metadata, nil, tag.path as CFString, tag.value)
+        }
+        guard ImageMetadataCopier.copy(imageSource, merging: metadata, to: destination, isValid: isValid)
+        else { throw .writeFailed }
+    }
+
+    /// All the metadata of an image except the tags given
+    private static func metadata(of imageSource: CGImageSource,
+                                 without paths: [String]) throws(ImagePropertiesWriterError) -> CGMutableImageMetadata {
+        guard let current = CGImageSourceCopyMetadataAtIndex(imageSource, 0, nil) else { return CGImageMetadataCreateMutable() }
+        guard let metadata = CGImageMetadataCreateMutableCopy(current) else { throw .writeFailed }
+        for path in paths {
+            CGImageMetadataRemoveTagWithPath(metadata, nil, path as CFString)
+        }
+        return metadata
+    }
+
+
+    // MARK: - Verification
+    /// True if the values of the changes are those read in the file written. The location is not compared:
+    /// it is written by ImageGpsWriter.
+    static func areWritten(_ changes: ImageFilePropertyChanges, in properties: ImageFileProperties?) -> Bool {
+        guard let properties else { return false }
+        /// XML parsers replace the line breaks by line feeds
+        func isWritten(_ value: String?, as read: String?) -> Bool {
+            guard let value else { return true }
+            func text(_ value: String?) -> String {
+                return (ImageFilePropertiesReader.cleaned(value) ?? "").replacingOccurrences(of: "\r\n", with: "\n")
+                    .replacingOccurrences(of: "\r", with: "\n")
+            }
+            return text(value) == text(read)
+        }
+        guard isWritten(changes.title, as: properties.title), isWritten(changes.author, as: properties.author),
+              isWritten(changes.caption, as: properties.caption)
+        else { return false }
+        if let keywords = changes.keywords, ImageFilePropertiesReader.keywords(keywords) != properties.keywords { return false }
+        if let dateTaken = changes.dateTaken {
+            guard let written = properties.dateTaken, written.isSameLocalTime(as: dateTaken) else { return false }
+        }
+        return true
     }
 }

@@ -24,22 +24,29 @@ enum ImageMetadataCopier
     }
 
     /// Copies `imageSource` to `destination` with `metadata` merged into its metadata.
-    /// The values set to kCFNull are removed. The destination is replaced if it exists.
-    /// - Returns: false if the copy could not be written
-    static func copy(_ imageSource: CGImageSource, merging metadata: CGImageMetadata, to destination: URL) -> Bool {
+    /// The values set to kCFNull are removed from the JPEG files. ImageIO does not remove those of the TIFF and HEIF
+    /// files, and does not change the EXIF data of the HEIF files: their metadata must be replaced.
+    /// The destination is replaced if it exists, unless `isValid` refuses the copy.
+    /// - Returns: false if the copy could not be written or was refused
+    static func copy(_ imageSource: CGImageSource, merging metadata: CGImageMetadata, to destination: URL,
+                     isValid: (URL) -> Bool = { _ in true }) -> Bool {
         return copy(imageSource, options: [kCGImageDestinationMetadata: metadata,
-                                           kCGImageDestinationMergeMetadata: true], to: destination)
+                                           kCGImageDestinationMergeMetadata: true], to: destination, isValid: isValid)
     }
 
     /// Copies `imageSource` to `destination` with `metadata` in place of its metadata: they must be those of the image,
     /// edited. ImageIO ignores the GPS tags merged into a HEIF file, but not those replaced.
-    /// Texts must not be changed this way: the ones written in several directories become inconsistent.
-    /// - Returns: false if the copy could not be written
-    static func copy(_ imageSource: CGImageSource, replacingWith metadata: CGImageMetadata, to destination: URL) -> Bool {
-        return copy(imageSource, options: [kCGImageDestinationMetadata: metadata], to: destination)
+    /// The tags whose value changes must be removed before being set: a tag keeps its type, and ImageIO crashes
+    /// on a text set in an existing alternative of languages, such as dc:title.
+    /// The destination is replaced if it exists, unless `isValid` refuses the copy.
+    /// - Returns: false if the copy could not be written or was refused
+    static func copy(_ imageSource: CGImageSource, replacingWith metadata: CGImageMetadata, to destination: URL,
+                     isValid: (URL) -> Bool = { _ in true }) -> Bool {
+        return copy(imageSource, options: [kCGImageDestinationMetadata: metadata], to: destination, isValid: isValid)
     }
 
-    private static func copy(_ imageSource: CGImageSource, options copyOptions: [CFString: Any], to destination: URL) -> Bool {
+    private static func copy(_ imageSource: CGImageSource, options copyOptions: [CFString: Any], to destination: URL,
+                             isValid: (URL) -> Bool) -> Bool {
         guard let type = CGImageSourceGetType(imageSource) else { return false }
         let temporary = destination.deletingLastPathComponent()
             .appendingPathComponent(".metadata-" + UUID().uuidString + "." + destination.pathExtension)
@@ -47,7 +54,8 @@ enum ImageMetadataCopier
                                                                      CGImageSourceGetCount(imageSource), nil)
         else { return false }
         var error: Unmanaged<CFError>?
-        guard CGImageDestinationCopyImageSource(imageDestination, imageSource, copyOptions as CFDictionary, &error)
+        guard CGImageDestinationCopyImageSource(imageDestination, imageSource, copyOptions as CFDictionary, &error),
+              isValid(temporary)
         else {
             try? FileManager.default.removeItem(at: temporary)
             return false

@@ -167,6 +167,147 @@ final class MetadataSyncTests: XCTestCase
         XCTAssertNil(exif[kCGImagePropertyExifDateTimeDigitized as String])
     }
 
+    /// Files whose texts are written in every directory, only in EXIF, or missing
+    private func makeImagesWithTexts() throws -> [URL] {
+        var urls = [URL]()
+        for (type, ext) in [(UTType.jpeg, "jpg"), (.heic, "heic"), (.tiff, "tif")] {
+            var full = cameraProperties
+            var tiff = full[kCGImagePropertyTIFFDictionary as String] as! [String: Any]
+            tiff[kCGImagePropertyTIFFImageDescription as String] = "Old description"
+            full[kCGImagePropertyTIFFDictionary as String] = tiff
+            full[kCGImagePropertyGPSDictionary as String] = [
+                kCGImagePropertyGPSLatitude as String: 52.0001, kCGImagePropertyGPSLatitudeRef as String: "N",
+                kCGImagePropertyGPSLongitude as String: 4.354, kCGImagePropertyGPSLongitudeRef as String: "E"]
+            full[kCGImagePropertyMakerAppleDictionary as String] = ["1": 14, "17": "ABCDEF"]
+            urls.append(try makeImage(properties: full, type: type, named: "full." + ext))
+            full[kCGImagePropertyIPTCDictionary as String] = nil
+            urls.append(try makeImage(properties: full, type: type, named: "exif." + ext))
+            urls.append(try makeImage(properties: [:], type: type, named: "bare." + ext))
+            urls.append(try makeImage(properties: [kCGImagePropertyOrientation as String: 6], type: type, named: "rotated." + ext))
+        }
+        return urls
+    }
+
+    /// The metadata which a change of the texts must keep
+    private func otherMetadata(of url: URL) -> [String: NSDictionary] {
+        var others = [String: NSDictionary]()
+        for key in [kCGImagePropertyExifDictionary, kCGImagePropertyGPSDictionary,
+                    kCGImagePropertyMakerAppleDictionary, kCGImagePropertyTIFFDictionary] {
+            var values = dictionary(key, of: url)
+            values[kCGImagePropertyTIFFArtist as String] = nil
+            values[kCGImagePropertyTIFFImageDescription as String] = nil
+            /// ImageIO drops the offset from UTC of the TIFF files, and adds the size of the tiles to the HEIF files
+            if url.pathExtension == "tif" { values[kCGImagePropertyExifOffsetTimeOriginal as String] = nil }
+            values[kCGImagePropertyTIFFTileWidth as String] = nil
+            values[kCGImagePropertyTIFFTileLength as String] = nil
+            others[key as String] = values as NSDictionary
+        }
+        others["Orientation"] = ["value": properties(of: url)[kCGImagePropertyOrientation as String] as? Int ?? 1]
+        return others
+    }
+
+    private func pixels(of url: URL) -> Data? {
+        let source = CGImageSourceCreateWithURL(url as CFURL, nil)!
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)?.dataProvider?.data as Data?
+    }
+
+    func testTextsAreReplacedThenRemovedInEveryFormat() throws {
+        let steps: [ImageFilePropertyChanges] = [
+            ImageFilePropertyChanges(author: "Author B"),
+            ImageFilePropertyChanges(title: "Été à Grenoble 😀", caption: "Two lines\nand a longer description"),
+            ImageFilePropertyChanges(title: "Title C", author: "Author C", caption: "Description C"),
+            ImageFilePropertyChanges(author: ""),
+            ImageFilePropertyChanges(title: "", caption: ""),
+            ImageFilePropertyChanges(title: "Title D", author: "Author D", caption: "Description D", keywords: ["one", "two"]),
+            ImageFilePropertyChanges(keywords: []),
+            ImageFilePropertyChanges(title: "", author: "", caption: "")]
+        for source in try makeImagesWithTexts() {
+            var expected = try XCTUnwrap(ImageFilePropertiesReader.read(from: source))
+            let others = otherMetadata(of: source), image = pixels(of: source)
+            XCTAssertNotNil(image)
+            var current = source
+            for (index, changes) in steps.enumerated() {
+                let name = "\(source.lastPathComponent), step \(index)"
+                let destination = directory.appendingPathComponent("step\(index)-" + source.lastPathComponent)
+                try ImagePropertiesWriter.write(changes, from: current, to: destination)
+                if let title = changes.title { expected.title = title.isEmpty ? nil : title }
+                if let author = changes.author { expected.author = author.isEmpty ? nil : author }
+                if let caption = changes.caption { expected.caption = caption.isEmpty ? nil : caption }
+                if let keywords = changes.keywords { expected.keywords = keywords }
+                let read = try XCTUnwrap(ImageFilePropertiesReader.read(from: destination))
+                XCTAssertEqual(read.title, expected.title, name)
+                XCTAssertEqual(read.author, expected.author, name)
+                XCTAssertEqual(read.caption, expected.caption, name)
+                XCTAssertEqual(read.keywords, expected.keywords, name)
+                XCTAssertEqual(read.dateTaken?.piwigoText, expected.dateTaken?.piwigoText, name)
+                XCTAssertEqual(read.location, expected.location, name)
+
+                // No directory keeps an old value
+                let tiff = dictionary(kCGImagePropertyTIFFDictionary, of: destination)
+                if let artist = tiff[kCGImagePropertyTIFFArtist as String] as? String {
+                    XCTAssertEqual(artist, expected.author, name)
+                }
+                if let description = tiff[kCGImagePropertyTIFFImageDescription as String] as? String {
+                    XCTAssertEqual(description, expected.caption, name)
+                }
+                if source.lastPathComponent.hasPrefix("bare") == false, source.lastPathComponent.hasPrefix("rotated") == false {
+                    let before = others, after = otherMetadata(of: destination)
+                    for key in before.keys { XCTAssertEqual(after[key], before[key], "\(name), \(key)") }
+                }
+                XCTAssertEqual(properties(of: destination)[kCGImagePropertyOrientation as String] as? Int ?? 1,
+                               properties(of: source)[kCGImagePropertyOrientation as String] as? Int ?? 1, name)
+                XCTAssertEqual(pixels(of: destination), image, name)
+                current = destination
+            }
+        }
+        // No intermediate file is left
+        let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        XCTAssertFalse(names.contains { $0.hasPrefix(".") })
+    }
+
+    func testDateIsReplacedWithTheTextsInEveryFormat() throws {
+        for (type, name) in [(UTType.jpeg, "photo.jpg"), (.heic, "photo.heic"), (.tiff, "photo.tif")] {
+            let source = try makeImage(properties: cameraProperties, type: type, named: name)
+            let dated = directory.appendingPathComponent("dated-" + name)
+            try ImagePropertiesWriter.write(ImageFilePropertyChanges(dateTaken: ImageFileDateTime(piwigo: "2024-06-12 20:03:41")),
+                                            from: source, to: dated)
+            XCTAssertEqual(ImageFilePropertiesReader.read(from: dated)?.dateTaken?.piwigoText, "2024-06-12 20:03:41", name)
+            let all = directory.appendingPathComponent("all-" + name)
+            try ImagePropertiesWriter.write(ImageFilePropertyChanges(title: "T", author: "A", caption: "C", keywords: ["K"],
+                                                                     dateTaken: ImageFileDateTime(piwigo: "2025-01-02 03:04:05")),
+                                            from: dated, to: all)
+            let read = try XCTUnwrap(ImageFilePropertiesReader.read(from: all))
+            XCTAssertEqual([read.title, read.author, read.caption, read.keywords.first], ["T", "A", "C", "K"], name)
+            XCTAssertEqual(read.dateTaken?.piwigoText, "2025-01-02 03:04:05", name)
+            XCTAssertEqual(read.dateDigitized?.piwigoText, "2025-01-02 03:04:05", name)
+            let exif = dictionary(kCGImagePropertyExifDictionary, of: all)
+            XCTAssertEqual(exif[kCGImagePropertyExifDateTimeOriginal as String] as? String, "2025:01:02 03:04:05", name)
+        }
+    }
+
+    func testFileIsNotReplacedWhenTheChangesAreNotRead() throws {
+        let changes = ImageFilePropertyChanges(title: "T", author: "", keywords: ["K"],
+                                               dateTaken: ImageFileDateTime(piwigo: "2025-01-02 03:04:05"))
+        var written = ImageFileProperties(title: "T", keywords: ["K"], dateTaken: ImageFileDateTime(piwigo: "2025-01-02 03:04:05"))
+        XCTAssertTrue(ImagePropertiesWriter.areWritten(changes, in: written))
+        written.author = "Camera Owner"
+        XCTAssertFalse(ImagePropertiesWriter.areWritten(changes, in: written))
+        written.author = nil
+        written.title = "Old title"
+        XCTAssertFalse(ImagePropertiesWriter.areWritten(changes, in: written))
+        XCTAssertFalse(ImagePropertiesWriter.areWritten(changes, in: nil))
+
+        // The destination is left as it is when the copy is refused
+        let source = try makeImage(properties: cameraProperties)
+        let destination = directory.appendingPathComponent("existing.jpg")
+        try Data("existing".utf8).write(to: destination)
+        let imageSource = CGImageSourceCreateWithURL(source as CFURL, nil)!
+        XCTAssertFalse(ImageMetadataCopier.copy(imageSource, merging: CGImageMetadataCreateMutable(), to: destination) { _ in false })
+        XCTAssertEqual(try Data(contentsOf: destination), Data("existing".utf8))
+        let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        XCTAssertFalse(names.contains { $0.hasPrefix(".") })
+    }
+
     func testTiffFilesAreWrittenAndOtherFormatsRefused() throws {
         let source = try makeImage(properties: cameraProperties, type: .tiff, named: "scan.tif")
         let destination = directory.appendingPathComponent("modified.tif")
@@ -376,8 +517,7 @@ final class MetadataSyncTests: XCTestCase
                 XCTAssertFalse(tags.contains { (CGImageMetadataTagCopyName($0) as String?)?.hasPrefix("GPS") ?? false }, name)
             }
             XCTAssertEqual(result.title, "Moved", name)
-            /// ImageIO does not replace the author of a HEIF file which has one
-            if type != .heic { XCTAssertEqual(result.author, "Eddy", name) }
+            XCTAssertEqual(result.author, "Eddy", name)
             XCTAssertEqual(result.keywords, read.keywords, name)
             XCTAssertEqual(result.dateTaken, read.dateTaken, name)
         }
