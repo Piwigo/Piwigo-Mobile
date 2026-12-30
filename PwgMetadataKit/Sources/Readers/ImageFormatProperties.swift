@@ -1,5 +1,5 @@
 //
-//  ImageProperties.swift
+//  ImageFormatProperties.swift
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 04/11/2026.
@@ -15,7 +15,7 @@ import Foundation
 import ImageIO
 
 /// A directory of the properties of ImageIO presented in its own section
-public enum ImagePropertiesKind: String, CaseIterable, Sendable {
+public enum ImageFormatPropertiesKind: String, CaseIterable, Sendable {
     case minolta, fuji, olympus, pentax, raw
     case ciff, dng, gif, heics, jfif, png, tga, tiff, photoshop
 
@@ -106,21 +106,21 @@ public enum ImagePropertiesKind: String, CaseIterable, Sendable {
     }
 }
 
-public struct ImageProperties: Sendable {
+public struct ImageFormatProperties: Sendable {
     /// Entries sorted alphabetically by natural name, or by number for the keys of a maker note
     public let entries: [ImageMetadataEntry]
 }
 
-enum ImagePropertiesReader
+enum ImageFormatPropertiesReader
 {
     // MARK: - Cache
     private struct PropertiesSet: Sendable {
-        let sections: [ImagePropertiesKind: ImageProperties]
+        let sections: [ImageFormatPropertiesKind: ImageFormatProperties]
     }
     private static let cache = ImageMetadataCache<PropertiesSet>()
 
     /// Returns the properties of a file already read, without reading it again
-    static func cachedProperties(at url: URL) -> [ImagePropertiesKind: ImageProperties]? {
+    static func cachedProperties(at url: URL) -> [ImageFormatPropertiesKind: ImageFormatProperties]? {
         guard let cached = cache.cachedValue(at: url) else { return nil }
         return cached?.sections ?? [:]
     }
@@ -128,14 +128,14 @@ enum ImagePropertiesReader
 
     // MARK: - Reading
     /// Reads the properties of an image file. Returns none if the file has none.
-    static func read(from url: URL) -> [ImagePropertiesKind: ImageProperties] {
+    static func read(from url: URL) -> [ImageFormatPropertiesKind: ImageFormatProperties] {
         if let cached = cachedProperties(at: url) { return cached }
         let sections = readFile(at: url)
         cache.store(sections.isEmpty ? nil : PropertiesSet(sections: sections), at: url)
         return sections
     }
 
-    private static func readFile(at url: URL) -> [ImagePropertiesKind: ImageProperties] {
+    private static func readFile(at url: URL) -> [ImageFormatPropertiesKind: ImageFormatProperties] {
         let options = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let source = CGImageSourceCreateWithURL(url as CFURL, options) else { return [:] }
 
@@ -143,8 +143,8 @@ enum ImagePropertiesReader
         let ofFile = CGImageSourceCopyProperties(source, options) as? [String: Any] ?? [:]
         let ofImage = CGImageSourceCopyPropertiesAtIndex(source, 0, options) as? [String: Any] ?? [:]
 
-        var sections = [ImagePropertiesKind: ImageProperties]()
-        for kind in ImagePropertiesKind.allCases {
+        var sections = [ImageFormatPropertiesKind: ImageFormatProperties]()
+        for kind in ImageFormatPropertiesKind.allCases {
             var values = ofFile[kind.dictionary] as? [String: Any] ?? [:]
             for (key, value) in ofImage[kind.dictionary] as? [String: Any] ?? [:] where values[key] == nil {
                 values[key] = value
@@ -156,7 +156,7 @@ enum ImagePropertiesReader
         return sections
     }
 
-    private static func entries(of kind: ImagePropertiesKind, from values: [String: Any]) -> ImageProperties? {
+    private static func entries(of kind: ImageFormatPropertiesKind, from values: [String: Any]) -> ImageFormatProperties? {
         var entries = [ImageMetadataEntry]()
         func add(_ key: String, _ text: String?) {
             guard let text = text, text.isEmpty == false else { return }
@@ -190,16 +190,16 @@ enum ImagePropertiesReader
         // The keys of a maker note are numbers, which are sorted as such
         if kind.isMakerNote {
             entries.sort { (Int($0.key) ?? Int.max, $0.key) < (Int($1.key) ?? Int.max, $1.key) }
-            return ImageProperties(entries: entries)
+            return ImageFormatProperties(entries: entries)
         }
-        return ImageProperties(entries: entries.sorted(byKeyOrder: kind.keyOrder))
+        return ImageFormatProperties(entries: entries.sorted(byKeyOrder: kind.keyOrder))
     }
 
 
     // MARK: - Names
     /// Natural name of a key: translated if known, "Maker Key" and its number for a maker note,
     /// otherwise the key split into words
-    static func naturalName(ofKey key: String, kind: ImagePropertiesKind) -> String {
+    static func naturalName(ofKey key: String, kind: ImageFormatPropertiesKind) -> String {
         if kind.isMakerNote, Int(key) != nil {
             return String(format: String(localized: "imageAppleMakerKey_name", bundle: .module, comment: "Maker Key %@"), key)
         }

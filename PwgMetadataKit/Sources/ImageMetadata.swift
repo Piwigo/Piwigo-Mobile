@@ -20,12 +20,12 @@ public struct ImageMetadata: Sendable {
     public var nikon: ImageNikon?
     public var canon: ImageCanon?
     public var apple: ImageApple?
-    public var properties = [ImagePropertiesKind: ImageProperties]()
+    public var properties = [ImageFormatPropertiesKind: ImageFormatProperties]()
 
     public init() {}
 
     init(exif: ImageExif?, gps: ImageGps?, iptc: ImageIptc?, xmp: ImageXmp?, dates: ImageDates?, webp: ImageWebP?, nikon: ImageNikon?,
-         canon: ImageCanon?, apple: ImageApple?, properties: [ImagePropertiesKind: ImageProperties]) {
+         canon: ImageCanon?, apple: ImageApple?, properties: [ImageFormatPropertiesKind: ImageFormatProperties]) {
         self.exif = exif
         self.gps = gps
         self.iptc = iptc
@@ -56,7 +56,7 @@ public struct ImageMetadata: Sendable {
                                          nikon: ImageNikonReader.read(from: url),
                                          canon: ImageCanonReader.read(from: url),
                                          apple: ImageAppleReader.read(from: url),
-                                         properties: ImagePropertiesReader.read(from: url))
+                                         properties: ImageFormatPropertiesReader.read(from: url))
             if metadata.isEmpty == false { return metadata }
         }
         return ImageMetadata()
@@ -74,7 +74,7 @@ public struct ImageMetadata: Sendable {
                   let nikon = ImageNikonReader.cachedNikon(at: url),
                   let canon = ImageCanonReader.cachedCanon(at: url),
                   let apple = ImageAppleReader.cachedApple(at: url),
-                  let properties = ImagePropertiesReader.cachedProperties(at: url)
+                  let properties = ImageFormatPropertiesReader.cachedProperties(at: url)
             else { return nil }
             let metadata = ImageMetadata(exif: exif, gps: gps, iptc: iptc, xmp: xmp, dates: dates, webp: webp, nikon: nikon,
                                          canon: canon, apple: apple, properties: properties)
