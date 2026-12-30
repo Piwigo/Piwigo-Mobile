@@ -305,10 +305,10 @@ final class MetadataSyncTests: XCTestCase
         let removed = comparison(fileLocation: grenoble, piwigoLocation: nil).row(.location)
         XCTAssertFalse(removed.isIdentical)
         XCTAssertEqual(removed.defaultChoice, .skip)
-        // Same place once rounded to 5 decimals, another one if the fifth decimal changes
-        let close = ImageLocation(latitude: 45.198768, longitude: 5.725428)
+        // Same place within 0.00001°, another one beyond
+        let close = ImageLocation(latitude: 45.198775, longitude: 5.725422)
         XCTAssertTrue(comparison(fileLocation: close, piwigoLocation: grenoble).row(.location).isIdentical)
-        let shifted = ImageLocation(latitude: 45.198775, longitude: 5.725432)
+        let shifted = ImageLocation(latitude: 45.198776, longitude: 5.725432)
         XCTAssertFalse(comparison(fileLocation: shifted, piwigoLocation: grenoble).row(.location).isIdentical)
         // The value of a file and the same value rounded to 6 decimals by the server
         let precise = ImageLocation(latitude: 45.12345499, longitude: -5.72543499)
@@ -331,6 +331,21 @@ final class MetadataSyncTests: XCTestCase
         XCTAssertEqual(comparison(fileLocation: nil, piwigoLocation: santiago).piwigoChanges(for: [.location: .file]).location, .remove)
         XCTAssertEqual(comparison(fileLocation: grenoble, piwigoLocation: nil).fileChanges(for: [.location: .piwigo]).location, .remove)
         XCTAssertFalse(both.fileChanges(for: [.location: .piwigo]).isEmpty)
+    }
+
+    /// ImageIO shifts the coordinates slightly: no difference must remain once the location is written in the file
+    func testLocationWrittenInAFileIsIdentical() throws {
+        for (type, name) in [(UTType.jpeg, "photo.jpg"), (.heic, "photo.heic"), (.tiff, "photo.tif")] {
+            let source = try makeImage(properties: cameraProperties, type: type, named: name)
+            for (index, location) in [grenoble, santiago, ImageLocation(latitude: 45.123455, longitude: -5.725435)!,
+                                      ImageLocation(latitude: -0.000015, longitude: 179.999995)!].enumerated() {
+                let written = directory.appendingPathComponent("written-\(index)-" + name)
+                try ImagePropertiesWriter.write(ImageFilePropertyChanges(location: .set(location)), from: source, to: written)
+                let read = try XCTUnwrap(ImageFilePropertiesReader.read(from: written))
+                XCTAssertTrue(comparison(fileLocation: read.location, piwigoLocation: location).row(.location).isIdentical,
+                              "\(name): \(location) read as \(String(describing: read.location))")
+            }
+        }
     }
 
     func testLocationIsWrittenThenRemoved() throws {

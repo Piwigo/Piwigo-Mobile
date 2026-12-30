@@ -153,21 +153,20 @@ public struct ImageLocation: Sendable, Equatable {
 
     /// Same place, to the 6 decimals stored by the server
     public func isSame(as other: ImageLocation) -> Bool {
-        let longitudeShift = abs(longitude - other.longitude)
-        return abs(latitude - other.latitude) <= Self.tolerance
-            && min(longitudeShift, 360 - longitudeShift) <= Self.tolerance
+        return isSame(as: other, within: Self.tolerance)
     }
 
-    /// Same place once the coordinates are rounded to 5 decimals, i.e. about 1.1 m, the accuracy of the GPS.
-    /// They are first rounded to 6 decimals as the server does: a value of a file such as 45.12345499, stored as
-    /// 45.123455, would otherwise differ from itself.
+    /// 180° east and west are the same meridian
+    private func isSame(as other: ImageLocation, within tolerance: Double) -> Bool {
+        let longitudeShift = abs(longitude - other.longitude)
+        return abs(latitude - other.latitude) <= tolerance
+            && min(longitudeShift, 360 - longitudeShift) <= tolerance
+    }
+
+    /// Same place within 0.00001°, i.e. about 1.1 m, the accuracy of the GPS. The values are not rounded before being
+    /// compared: ImageIO shifts the coordinates written in a file by up to 0.000002°, enough to change a rounded decimal.
     public func isSameWithinGpsAccuracy(as other: ImageLocation) -> Bool {
-        func rounded(_ value: Double) -> Int {
-            return Int(((value * 1e6).rounded() / 10).rounded())
-        }
-        // 180° east and west are the same meridian
-        return rounded(latitude) == rounded(other.latitude)
-            && (rounded(longitude) - rounded(other.longitude)) % 36_000_000 == 0
+        return isSame(as: other, within: 1e-5 + 1e-9)   // Differences of exactly 0.00001° are accepted
     }
 
     /// The coordinates as shown below the map
