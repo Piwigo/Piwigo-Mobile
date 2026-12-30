@@ -89,8 +89,8 @@ public final nonisolated class Album: NSManagedObject, Identifiable {
             globalRank = newGlobalRank
         }
         
-        // When upperCat i.e. parentId is null or not supplied, album at the root (required)
-        let newUpperCat = Int32(albumData.upperCat ?? "") ?? 0
+        // Parent album ID, 0 for an album at the root (required)
+        let newUpperCat = albumData.parentId
         if parentId != newUpperCat {
             parentId = newUpperCat
         }

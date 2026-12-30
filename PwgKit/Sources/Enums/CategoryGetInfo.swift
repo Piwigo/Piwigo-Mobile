@@ -84,6 +84,16 @@ public struct CategoryGetInfo: Decodable, Sendable
 }
 
 extension CategoryGetInfo {
+    /// ID of the parent album, 0 for an album at the root.
+    /// - pwg.categories.getList returns a null id_uppercat for an album at the root.
+    /// - community.categories.getList never returns id_uppercat. The ID is then extracted from uppercats,
+    ///   i.e. the path from the root to the album itself, e.g. "4,41,32" for album 32 in album 41.
+    public var parentId: Int32 {
+        if let upperCat, let parentId = Int32(upperCat) { return parentId }
+        let upperIds = (upperCats ?? "").components(separatedBy: ",").compactMap({ Int32($0) })
+        return upperIds.last(where: { $0 != id }) ?? Int32.zero
+    }
+    
     public init(withId albumId: Int32,
                 albumName: String? = nil,
                 albumComment: String = "", albumRank: String = "",
