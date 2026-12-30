@@ -31,6 +31,24 @@ public struct ImagesSetInfoRequest: Sendable, Equatable {
         return max(1, min(pwgImagesGetListContent.maxNberOfImages, ServerVars.shared.maxNberOfImagesPerRequest))
     }
     
+    /// Can the server change the latitude and longitude of images?
+    /// Attention: The first release candidates of Piwigo 17 ignore them without returning an error,
+    /// so the coordinates returned by the server must be compared with those which were sent.
+    public static var canSetLocation: Bool {
+        return ServerVars.shared.pwgVersion.compare("17.0.0", options: .numeric) != .orderedAscending
+    }
+    
+    /// Parameters giving a location to images, whether they already have one or not (since Piwigo 17).
+    /// The server stores 6 decimals, i.e. about 10 cm.
+    public static func locationParams(latitude: Double, longitude: Double) -> [String : String] {
+        return ["latitude"          : String(format: "%.6f", latitude),
+                "longitude"         : String(format: "%.6f", longitude),
+                "single_value_mode" : "replace"]
+    }
+    
+    /// Parameters removing the location of images (since Piwigo 17): both coordinates must be empty.
+    public static let removeLocationParams = ["latitude" : "", "longitude" : "", "single_value_mode" : "replace"]
+    
     /// Gathers the images which must be given the same parameters, in the order of the images.
     public static func requests(for changes: [(imageID: Int64, params: [String : String])],
                                 maxNberOfImages: Int) -> [ImagesSetInfoRequest] {

@@ -45,6 +45,30 @@ final class ImagesSetInfoRequestTests: XCTestCase {
         }
     }
 
+    /// Latitude and longitude can only be set since Piwigo 17
+    func testLocationSupportDependsOnServer() {
+        let version = ServerVars.shared.pwgVersion
+        defer { ServerVars.shared.pwgVersion = version }
+        for (newVersion, canSetLocation) in [("", false), ("16.5.0", false), ("17.0.0RC2", true), ("17.0.0", true), ("17.1.0", true)] {
+            ServerVars.shared.pwgVersion = newVersion
+            XCTAssertEqual(ImagesSetInfoRequest.canSetLocation, canSetLocation, newVersion)
+        }
+    }
+
+    /// Without the "replace" mode, the server would keep the current location
+    func testLocationParameters() {
+        XCTAssertEqual(ImagesSetInfoRequest.locationParams(latitude: 45.20612345, longitude: -5.69),
+                       ["latitude": "45.206123", "longitude": "-5.690000", "single_value_mode": "replace"])
+        XCTAssertEqual(ImagesSetInfoRequest.locationParams(latitude: 0, longitude: -179.9999999),
+                       ["latitude": "0.000000", "longitude": "-180.000000", "single_value_mode": "replace"])
+    }
+
+    /// The server removes the location when both coordinates are empty: they must not be left out of the request
+    func testParametersRemovingTheLocationAreEmpty() {
+        let params = ImagesSetInfoRequest.removeLocationParams
+        XCTAssertEqual(params, ["latitude": "", "longitude": "", "single_value_mode": "replace"])
+    }
+
     /// The server changes nothing when an image is missing
     func testRequestIsSplitWhenAnImageIsMissing() {
         let request = ImagesSetInfoRequest(imageIDs: [1, 2, 3], params: ["author": "A"])

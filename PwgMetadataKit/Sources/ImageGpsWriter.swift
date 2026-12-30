@@ -41,35 +41,63 @@ public enum ImageGpsWriter
     ///   - longitude: degrees east, negative west
     public static func write(latitude: Double, longitude: Double, from source: URL, to destination: URL) throws(ImageGpsWriterError) {
         guard abs(latitude) <= 90, abs(longitude) <= 180 else { throw .writeFailed }
-        guard canWriteLocation(inFileWithExtension: source.pathExtension) else { throw .unsupportedFormat }
+        try copy(source, to: destination) { metadata in
+            let exif = kCGImageMetadataPrefixExif as String
+            func set(_ key: String, _ value: String) {
+                CGImageMetadataSetValueWithPath(metadata, nil, "\(exif):\(key)" as CFString, value as CFString)
+            }
+            set("GPSLatitude", xmpCoordinate(abs(latitude), positive: "N", negative: "S", isNegative: latitude < 0))
+            set("GPSLongitude", xmpCoordinate(abs(longitude), positive: "E", negative: "W", isNegative: longitude < 0))
+            for key in obsoleteKeys {
+                CGImageMetadataRemoveTagWithPath(metadata, nil, "\(exif):\(key)" as CFString)
+            }
+        }
+    }
 
+    /// Copies `source` to `destination` without its GPS tags. The destination is replaced if it exists.
+    /// ImageIO keeps some of the tags of the TIFF files, such as the direction of the camera, but not the position.
+    public static func removeLocation(from source: URL, to destination: URL) throws(ImageGpsWriterError) {
+        try copy(source, to: destination) { metadata in
+            let tags = CGImageMetadataCopyTags(metadata) as? [CGImageMetadataTag] ?? []
+            for tag in tags {
+                guard let prefix = CGImageMetadataTagCopyPrefix(tag) as String?,
+                      let name = CGImageMetadataTagCopyName(tag) as String?, name.hasPrefix("GPS")
+                else { continue }
+                CGImageMetadataRemoveTagWithPath(metadata, nil, "\(prefix):\(name)" as CFString)
+            }
+        }
+    }
+
+    /// Copies the image data with its metadata edited, which replaces the destination
+    private static func copy(_ source: URL, to destination: URL,
+                             editing edit: (CGMutableImageMetadata) -> Void) throws(ImageGpsWriterError) {
+        guard canWriteLocation(inFileWithExtension: source.pathExtension) else { throw .unsupportedFormat }
         let options = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let imageSource = CGImageSourceCreateWithURL(source as CFURL, options),
               CGImageSourceGetType(imageSource) != nil, CGImageSourceGetCount(imageSource) > 0
         else { throw .unreadableFile }
 
-        // Tags to merge with the existing metadata: the new position, and kCFNull for the tags to remove
-        guard let metadata = CGImageMetadataCreateMutable() as CGMutableImageMetadata? else { throw .writeFailed }
-        let exif = kCGImageMetadataPrefixExif as String
-        func set(_ key: String, _ value: CFTypeRef) {
-            CGImageMetadataSetValueWithPath(metadata, nil, "\(exif):\(key)" as CFString, value)
+        // All the metadata of the image, or none
+        let metadata: CGMutableImageMetadata
+        if let current = CGImageSourceCopyMetadataAtIndex(imageSource, 0, nil) {
+            guard let copy = CGImageMetadataCreateMutableCopy(current) else { throw .writeFailed }
+            metadata = copy
+        } else {
+            metadata = CGImageMetadataCreateMutable()
         }
-        set("GPSLatitude", xmpCoordinate(abs(latitude), positive: "N", negative: "S", isNegative: latitude < 0) as CFString)
-        set("GPSLongitude", xmpCoordinate(abs(longitude), positive: "E", negative: "W", isNegative: longitude < 0) as CFString)
-        for key in obsoleteKeys { set(key, kCFNull) }
-
-        // Copy of the image data with the merged metadata, which replaces the destination
-        guard ImageMetadataCopier.copy(imageSource, merging: metadata, to: destination) else { throw .writeFailed }
+        edit(metadata)
+        guard ImageMetadataCopier.copy(imageSource, replacingWith: metadata, to: destination) else { throw .writeFailed }
     }
 
-    /// Coordinate written the way XMP does: "48,51.3960N" i.e. degrees, decimal minutes and hemisphere
+    /// Coordinate written the way XMP does: "48,51.396000N" i.e. degrees, decimal minutes and hemisphere.
+    /// The 6 decimals of the minutes keep the 6 decimals of the degrees.
     static func xmpCoordinate(_ value: Double, positive: String, negative: String, isNegative: Bool) -> String {
         var degrees = Int(value)
-        var minutes = ((value - Double(degrees)) * 60 * 10000).rounded() / 10000
+        var minutes = ((value - Double(degrees)) * 60 * 1e6).rounded() / 1e6
         if minutes >= 60 {
             degrees += 1
             minutes = 0
         }
-        return "\(degrees),\(String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), minutes))" + (isNegative ? negative : positive)
+        return "\(degrees),\(String(format: "%.6f", locale: Locale(identifier: "en_US_POSIX"), minutes))" + (isNegative ? negative : positive)
     }
 }

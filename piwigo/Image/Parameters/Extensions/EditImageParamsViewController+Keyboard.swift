@@ -40,7 +40,7 @@ extension EditImageParamsViewController
         if isEmbedded {
             // The edited cell remains visible above the keyboard
             guard let editedRow = editedRow, isEditingInView,
-                  editedRow.row < editImageParamsTableView.numberOfRows(inSection: 0)
+                  row(at: editedRow) != nil
             else { return }
             editImageParamsTableView.scrollToRow(at: editedRow, at: .none, animated: true)
             return

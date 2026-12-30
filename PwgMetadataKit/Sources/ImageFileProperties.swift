@@ -87,20 +87,25 @@ public struct ImageFileProperties: Sendable, Equatable {
     public var dateTaken: ImageFileDateTime?
     /// The date and time of digitization, which follows the date taken when both are the same
     public var dateDigitized: ImageFileDateTime?
+    /// Position given by the GPS tags
+    public var location: ImageLocation?
 
     public init(title: String? = nil, author: String? = nil, caption: String? = nil, keywords: [String] = [],
-                dateTaken: ImageFileDateTime? = nil, dateDigitized: ImageFileDateTime? = nil) {
+                dateTaken: ImageFileDateTime? = nil, dateDigitized: ImageFileDateTime? = nil,
+                location: ImageLocation? = nil) {
         self.title = title
         self.author = author
         self.caption = caption
         self.keywords = keywords
         self.dateTaken = dateTaken
         self.dateDigitized = dateDigitized
+        self.location = location
     }
 
     /// True when the file holds none of the properties
     public var isEmpty: Bool {
         return title == nil && author == nil && caption == nil && keywords.isEmpty && dateTaken == nil
+            && location == nil
     }
 }
 
@@ -142,6 +147,12 @@ public enum ImageFilePropertiesReader
                                                     subsec: text(exif, kCGImagePropertyExifSubsecTimeDigitized),
                                                     offset: text(exif, kCGImagePropertyExifOffsetTimeDigitized))
         properties.dateDigitized = exifDigitized.flatMap(ImageFileDateTime.init)
+
+        // Location
+        let gps = values[kCGImagePropertyGPSDictionary as String] as? [String: Any] ?? [:]
+        properties.location = ImageLocation(
+            latitude: ImageGpsReader.signed(gps, "Latitude", "LatitudeRef", negative: "S"),
+            longitude: ImageGpsReader.signed(gps, "Longitude", "LongitudeRef", negative: "W"))
         return properties
     }
 

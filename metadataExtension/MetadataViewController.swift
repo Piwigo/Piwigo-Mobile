@@ -312,8 +312,8 @@ final class MetadataViewController: UITableViewController
         guard let coordinate = coordinate else { return "" }
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 5
-        formatter.maximumFractionDigits = 5
+        formatter.minimumFractionDigits = GeographicCoordinates.digits
+        formatter.maximumFractionDigits = GeographicCoordinates.digits
         let latitude = formatter.string(from: NSNumber(value: abs(coordinate.latitude))) ?? ""
         let longitude = formatter.string(from: NSNumber(value: abs(coordinate.longitude))) ?? ""
         return "\(latitude)° \(coordinate.latitude >= 0 ? "N" : "S"), \(longitude)° \(coordinate.longitude >= 0 ? "E" : "W")"

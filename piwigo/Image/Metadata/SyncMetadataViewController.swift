@@ -5,10 +5,10 @@
 //  Created by Eddy Lelièvre-Berna on 27/11/2026.
 //  Copyright © 2026 Piwigo.org. All rights reserved.
 //
-//  Compares the title, author, date taken, description and tags held by Piwigo with the ones written in the files
+//  Compares the title, author, tags, location, date taken and description held by Piwigo with the ones written in the files
 //  of the selected photos, and copies the values the user keeps to the other side: the Sync Metadata command.
 //  Values going to Piwigo are set with pwg.images.setInfo. Values going to a file are written in a copy of its
-//  original, which then replaces the file of the image on the server (see ImageViewController+Location.swift).
+//  original, which then replaces the file of the image on the server (see ImageFileReplacer.swift).
 //
 
 import CoreData
@@ -60,9 +60,12 @@ final class SyncMetadataViewController: UIViewController
     private var choices = [Property: Choice]()
     /// Rules applied to the selection: none of the defaults removes a value
     private var rules: [Property: BatchRule] = [.title: .fillEmpty, .author: .fillEmpty, .dateTaken: .fillEmpty,
-                                                .caption: .fillEmpty, .tags: .both]
-    /// Order of the rows of the design: title, author, date and time, description, tags
-    private let properties: [Property] = [.title, .author, .dateTaken, .caption, .tags]
+                                                .caption: .fillEmpty, .tags: .both, .location: .fillEmpty]
+    /// Same order as in the table of the properties. Servers older than Piwigo 17 cannot change the location.
+    private let properties: [Property] = ImagesSetInfoRequest.canSetLocation
+        ? [.title, .author, .tags, .location, .dateTaken, .caption] : [.title, .author, .tags, .dateTaken, .caption]
+    /// The locations which the server should hold once the photos are synced
+    private var expectedLocations = [Int64: ImageLocation?]()
 
     private var canCreateTags: Bool { userData.hasAdminRights }
 
@@ -237,6 +240,12 @@ final class SyncMetadataViewController: UIViewController
             where items.values.allSatisfy({ $0.comparison.row(property).isIdentical }) {
                 rules[property] = .skip
             }
+            // A location missing in Piwigo may have been removed on purpose: it is copied only if the user chooses so
+            if properties.contains(.location), items.values.contains(where: {
+                let row = $0.comparison.row(.location)
+                return row.piwigoValue == nil && row.fileValue != nil }) {
+                rules[.location] = .skip
+            }
         }
         isLoading = false
         syncMetadataTableView.reloadData()
@@ -329,6 +338,8 @@ final class SyncMetadataViewController: UIViewController
             return String(localized: "editImageDetails_description", comment: "Description")
         case .tags:
             return String(localized: "editImageDetails_tags", comment: "Tags")
+        case .location:
+            return MetadataGroup.location.title
         }
     }
 
@@ -431,7 +442,7 @@ final class SyncMetadataViewController: UIViewController
         let choice = choice(for: property, of: item)
         var warnings = [(String, Severity)]()
         switch property {
-        case .title, .author, .caption:
+        case .title, .author, .caption, .location:
             if choice == .file, row.fileValue == nil, row.piwigoValue != nil {
                 warnings.append((String(localized: "syncMetadata_removesFromPiwigo", comment: "Removes the value from Piwigo."), .danger))
             }
@@ -481,7 +492,7 @@ final class SyncMetadataViewController: UIViewController
             let row = comparison.row(property)
             let choice = choice(for: property, of: item)
             switch property {
-            case .title, .author, .caption:
+            case .title, .author, .caption, .location:
                 if choice == .file, row.fileValue == nil, row.piwigoValue != nil { removedFromPiwigo += 1 }
                 if choice == .piwigo, row.piwigoValue == nil, row.fileValue != nil { removedFromFiles += 1 }
             case .dateTaken:
@@ -564,6 +575,8 @@ final class SyncMetadataViewController: UIViewController
             return String(localized: "syncMetadata_chooseDescription", comment: "Choose the description to keep in every photo.")
         case .tags:
             return String(localized: "syncMetadata_chooseTags", comment: "Choose the tags to keep in every photo.")
+        case .location:
+            return String(localized: "syncMetadata_chooseLocation", comment: "Choose the location to keep in every photo.")
         }
     }
 
@@ -579,6 +592,8 @@ final class SyncMetadataViewController: UIViewController
             return String(localized: "syncMetadata_tapDescription", comment: "Tap the description to keep.")
         case .tags:
             return String(localized: "syncMetadata_tapTags", comment: "Tap the tags to keep.")
+        case .location:
+            return String(localized: "syncMetadata_tapLocation", comment: "Tap the location to keep.")
         }
     }
 
@@ -594,7 +609,7 @@ final class SyncMetadataViewController: UIViewController
             }
             if plan.fileCount > 0 {
                 lines.append(String.localizedStringWithFormat(
-                    String(localized: "syncMetadata_filesCount", comment: "Files replaced: %1$lld (%2$@ upload). Their location and other metadata are kept."),
+                    String(localized: "syncMetadata_filesCount", comment: "Files replaced: %1$lld (%2$@ upload). Their other metadata are kept."),
                     plan.fileCount, size))
             }
             let skipped = images.filter { image in
@@ -613,7 +628,7 @@ final class SyncMetadataViewController: UIViewController
         } else {
             if plan.fileCount > 0 {
                 lines.append(String.localizedStringWithFormat(
-                    String(localized: "syncMetadata_fileCost", comment: "The original file is replaced on the server (%@ upload). Its location and other metadata are kept."),
+                    String(localized: "syncMetadata_fileCost", comment: "The original file is replaced on the server (%@ upload). Its other metadata are kept."),
                     size))
             } else if plan.piwigoCount > 0 {
                 lines.append(String(localized: "syncMetadata_piwigoOnly", comment: "Only Piwigo is updated. The file is not modified."))
@@ -659,6 +674,22 @@ final class SyncMetadataViewController: UIViewController
                 : SyncWork(item: item, fileChanges: fileChanges, piwigoChanges: piwigoChanges)
         }
         guard work.isEmpty == false else { return }
+
+        // The location is changed by the user, or must survive the replacement of the file
+        expectedLocations = [:]
+        if ImagesSetInfoRequest.canSetLocation {
+            for work in work {
+                switch work.piwigoChanges.location {
+                case .set(let location):
+                    expectedLocations.updateValue(location, forKey: work.item.imageID)
+                case .remove:
+                    expectedLocations.updateValue(nil, forKey: work.item.imageID)
+                case nil:
+                    if work.fileChanges.isEmpty { continue }
+                    expectedLocations.updateValue(work.item.info.storedLocation, forKey: work.item.imageID)
+                }
+            }
+        }
 
         let title = String(localized: "syncMetadataHUD_syncing", comment: "Syncing Metadata…")
         showHUD(withTitle: title, inMode: .determinate)
@@ -777,6 +808,14 @@ final class SyncMetadataViewController: UIViewController
             params["pwg_token"] = ServerVars.shared.pwgToken
         }
         if let date = piwigoChanges.dateCreated { params["date_creation"] = date }
+        switch piwigoChanges.location {
+        case .set(let location):
+            params.merge(ImagesSetInfoRequest.locationParams(latitude: location.latitude, longitude: location.longitude)) { $1 }
+        case .remove:
+            params.merge(ImagesSetInfoRequest.removeLocationParams) { $1 }
+        case nil:
+            break
+        }
         if piwigoChanges.isEmpty { params["name"] = (work.item.info.title ?? "").encodedForServer }
         guard var tags = piwigoChanges.tags else { return params }
 
@@ -814,6 +853,10 @@ final class SyncMetadataViewController: UIViewController
             for imageID in imageIDs where updatedIDs.contains(imageID) {
                 delegate?.didSyncMetadata(ofImageWithID: imageID)
             }
+            for imageData in imagesData where hasExpectedLocation(imageData) == false {
+                guard let imageID = imageData.id else { continue }
+                try didFail([imageID], with: PwgKitError.unexpectedError, failures: &failures)
+            }
         }
 
         // Photos which could not be retrieved with the others
@@ -833,6 +876,13 @@ final class SyncMetadataViewController: UIViewController
         newInfo.fixingUnknowns()
         try await ImageProvider().importImages([newInfo], inAlbum: albumID, sort: .albumDefault)
         delegate?.didSyncMetadata(ofImageWithID: imageID)
+        if hasExpectedLocation(imageData) == false { throw .unexpectedError }
+    }
+
+    /// The first release candidates of Piwigo 17 ignore the location without returning an error
+    private func hasExpectedLocation(_ imageData: ImageGetInfo) -> Bool {
+        guard let imageID = imageData.id, let location = expectedLocations[imageID] else { return true }
+        return ImageLocation.areSame(imageData.storedLocation, location)
     }
 
     /// Replaces the files to which values go, one after the other
@@ -1138,6 +1188,9 @@ extension SyncMetadataViewController
         case .tags:
             changesFile = fileChanges.keywords != nil
             changesPiwigo = piwigoChanges.tags != nil
+        case .location:
+            changesFile = fileChanges.location != nil
+            changesPiwigo = piwigoChanges.location != nil
         }
         switch (changesFile, changesPiwigo) {
         case (true, true):   return .both
@@ -1539,9 +1592,11 @@ enum SyncMetadataFiles
             let piwigo = PiwigoImageProperties(
                 title: info.title?.utf8mb4Encoded ?? "", author: info.author?.utf8mb4Encoded ?? "",
                 comment: (info.commentRaw ?? info.comment)?.utf8mb4Encoded ?? "", dateCreated: dateCreated,
-                tags: (info.tags ?? []).compactMap { $0.name?.utf8mb4Encoded }, fileName: info.fileName ?? source.fileName)
+                tags: (info.tags ?? []).compactMap { $0.name?.utf8mb4Encoded }, fileName: info.fileName ?? source.fileName,
+                location: info.storedLocation)
             let comparison = MetadataSyncComparison(file: fileProperties, piwigo: piwigo,
-                                                    existingTags: existingTags, canCreateTags: canCreateTags)
+                                                    existingTags: existingTags, canCreateTags: canCreateTags,
+                                                    comparesLocation: ImagesSetInfoRequest.canSetLocation)
             let fileSize = info.fileSize.map { 1024 * $0 } ?? source.fileSize
             let updatedSource = SyncMetadataSource(source, fileSize: fileSize)
             return .success(SyncMetadataItem(source: updatedSource, info: info, comparison: comparison))
@@ -1596,7 +1651,9 @@ enum SyncMetadataFiles
     }
 
     /// Writes a copy of the original with `write(source, destination)` and replaces the file of the image on the server.
-    /// Used for syncing the properties and for adding or adjusting the location of photos.
+    /// Used for syncing the properties and, before Piwigo 17, for adding or adjusting the location of a photo.
+    /// Since Piwigo 17, the location known by the server wins over the one of the file, which may be older
+    /// since the location is then changed without replacing the file.
     /// - Returns: the data of the image after the replacement
     @concurrent
     static func replaceFile(of source: SyncMetadataSource, albumID: Int32,
@@ -1643,7 +1700,17 @@ enum SyncMetadataFiles
         let fetchedInfo = try? await JSONManager.shared.getInfos(forID: source.imageID)
         if let uploadError, fetchedInfo?.md5checksum != modifiedMD5 { throw uploadError }
         guard let newInfo = fetchedInfo else { throw PwgKitError.fetchImageFailed }
-        return newInfo
+
+        // The server read the location of the new file: set again the one it knew, or remove it if it knew none
+        guard ImagesSetInfoRequest.canSetLocation,
+              ImageLocation.areSame(info.storedLocation, newInfo.storedLocation) == false
+        else { return newInfo }
+        let params = info.storedLocation.map({
+            ImagesSetInfoRequest.locationParams(latitude: $0.latitude, longitude: $0.longitude)
+        }) ?? ImagesSetInfoRequest.removeLocationParams
+        /// The file is replaced whatever happens: the cache must be updated with what the server holds
+        try? await JSONManager.shared.setInfos(with: ImagesSetInfoRequest(imageIDs: [source.imageID], params: params))
+        return (try? await JSONManager.shared.getInfos(forID: source.imageID)) ?? newInfo
     }
 }
 

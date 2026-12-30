@@ -8,15 +8,34 @@
 
 import PwgKit
 import UIKit
+import PwgMetadataKit
 import PwgUIKit
 
 // MARK: - UITableViewDelegate Methods
 extension EditImageParamsViewController: UITableViewDelegate
 {
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        let title = headerTitle(of: sections[section])
+        if title.isEmpty == false {
+            return TableViewUtilities.heightOfHeader(withTitle: title, width: tableView.bounds.width)
+        }
         // Below the segmented control of the metadata panel, the same space as above the metadata
-        if isEmbedded { return ImageMetadataViewController.sectionGap }
+        if isEmbedded || section > 0 { return ImageMetadataViewController.sectionGap }
         return 0.0 // To hide the section header
+    }
+
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        return TableViewUtilities.viewOfHeader(withTitle: headerTitle(of: sections[section]))
+    }
+
+    /// Same titles as the sections presenting the metadata of the file
+    private func headerTitle(of section: EditSection) -> String {
+        switch section {
+        case .thumbnails, .properties:  return ""
+        case .location:                 return MetadataGroup.location.title
+        case .dateTime:                 return MetadataGroup.dateTime.title
+        case .description:              return MetadataGroup.description.title
+        }
     }
 
     func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
@@ -24,8 +43,19 @@ extension EditImageParamsViewController: UITableViewDelegate
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        let row = rowAt(indexPath: indexPath)
-        switch EditImageParamsOrder(rawValue: row) {
+        switch row(at: indexPath) {
+        case .map, .address:
+            // Copy the coordinates, open Maps, adjust or remove the location
+            tableView.deselectRow(at: indexPath, animated: true)
+            view.endEditing(true)
+            presentLocationActions()
+            
+        case .noLocation:
+            // Add a location
+            tableView.deselectRow(at: indexPath, animated: true)
+            view.endEditing(true)
+            editLocation()
+            
         case .privacy:
             // Deselect row
             tableView.deselectRow(at: indexPath, animated: true)
@@ -76,8 +106,9 @@ extension EditImageParamsViewController: UITableViewDelegate
 
     func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
         var result: Bool
-        let row = rowAt(indexPath: indexPath)
-        switch EditImageParamsOrder(rawValue: row) {
+        switch row(at: indexPath) {
+        case .noLocation:
+                result = canEditLocation
         case .imageName, .author,
              .date, .datePicker,
              .time, .timePicker,

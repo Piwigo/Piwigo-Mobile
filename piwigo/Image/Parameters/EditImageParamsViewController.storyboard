@@ -380,7 +380,7 @@
                                                 <constraint firstItem="Bdg-GH-0sJ" firstAttribute="leading" secondItem="9SW-88-raF" secondAttribute="leading" constant="20" symbolic="YES" id="4V6-z4-egZ"/>
                                                 <constraint firstItem="5PK-XB-94k" firstAttribute="top" secondItem="9SW-88-raF" secondAttribute="top" constant="20" symbolic="YES" id="5Tx-89-1Lh"/>
                                                 <constraint firstAttribute="trailing" secondItem="Bdg-GH-0sJ" secondAttribute="trailing" constant="20" symbolic="YES" id="FYb-jh-yYg"/>
-                                                <constraint firstItem="Bdg-GH-0sJ" firstAttribute="top" secondItem="5PK-XB-94k" secondAttribute="bottom" constant="8" symbolic="YES" id="TeN-UX-Iw3"/>
+                                                <constraint firstItem="Bdg-GH-0sJ" firstAttribute="top" secondItem="5PK-XB-94k" secondAttribute="bottom" id="TeN-UX-Iw3"/>
                                                 <constraint firstAttribute="bottom" secondItem="Bdg-GH-0sJ" secondAttribute="bottom" constant="20" symbolic="YES" id="i2h-ei-Pk8"/>
                                             </constraints>
                                         </tableViewCellContentView>
@@ -390,6 +390,73 @@
                                             <outlet property="label" destination="5PK-XB-94k" id="v2l-hG-wbo"/>
                                             <outlet property="textView" destination="Bdg-GH-0sJ" id="sZh-cV-XzK"/>
                                             <outlet property="textViewHeight" destination="Mqv-fN-zlk" id="nHC-wB-5DX"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" restorationIdentifier="MapTableViewCell" preservesSuperviewLayoutMargins="YES" selectionStyle="none" indentationWidth="10" reuseIdentifier="MapTableViewCell" rowHeight="155" id="mC1-Ce-ll1" customClass="MapTableViewCell" customModule="piwigo" customModuleProvider="target">
+                                        <rect key="frame" x="20" y="400.33333206176758" width="353" height="155"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="mC1-Ce-ll1" id="mC1-Cv-ie1">
+                                            <rect key="frame" x="0.0" y="0.0" width="353" height="155"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="mC1-Mp-vw1">
+                                                    <rect key="frame" x="0.0" y="0.0" width="353" height="155"/>
+                                                    <constraints>
+                                                        <constraint firstAttribute="height" priority="999" constant="155" id="mC1-Hg-t01"/>
+                                                    </constraints>
+                                                </imageView>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="bottom" secondItem="mC1-Mp-vw1" secondAttribute="bottom" id="mC1-Bt-c02"/>
+                                                <constraint firstItem="mC1-Mp-vw1" firstAttribute="leading" secondItem="mC1-Cv-ie1" secondAttribute="leading" id="mC1-Ld-c03"/>
+                                                <constraint firstItem="mC1-Mp-vw1" firstAttribute="top" secondItem="mC1-Cv-ie1" secondAttribute="top" id="mC1-Tp-c01"/>
+                                                <constraint firstAttribute="trailing" secondItem="mC1-Mp-vw1" secondAttribute="trailing" id="mC1-Tr-c04"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <outlet property="mapImageView" destination="mC1-Mp-vw1" id="mC1-Ot-lt1"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" restorationIdentifier="AddressTableViewCell" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="AddressTableViewCell" rowHeight="72" id="aD1-Ce-ll1" customClass="AddressTableViewCell" customModule="piwigo" customModuleProvider="target">
+                                        <rect key="frame" x="20" y="555.33333206176758" width="353" height="72"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="aD1-Ce-ll1" id="aD1-Cv-ie1">
+                                            <rect key="frame" x="0.0" y="0.0" width="353" height="72"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" verticalCompressionResistancePriority="751" text="Address" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="aD1-Tl-lb1">
+                                                    <rect key="frame" x="20" y="15.999999999999998" width="285" height="20.333333333333329"/>
+                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="252" text="Street" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsLetterSpacingToFitWidth="YES" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="aD1-Sl-lb2">
+                                                    <rect key="frame" x="20" y="38.333333333333336" width="285" height="17.666666666666664"/>
+                                                    <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                    <color key="textColor" systemColor="systemGrayColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                                <activityIndicatorView opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" hidesWhenStopped="YES" animating="YES" style="medium" translatesAutoresizingMaskIntoConstraints="NO" id="aD1-Sp-in1">
+                                                    <rect key="frame" x="313" y="26" width="20" height="20"/>
+                                                </activityIndicatorView>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="aD1-Sl-lb2" secondAttribute="bottom" constant="16" id="aD1-Bt-c02"/>
+                                                <constraint firstItem="aD1-Sp-in1" firstAttribute="centerY" secondItem="aD1-Cv-ie1" secondAttribute="centerY" id="aD1-Cy-c06"/>
+                                                <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="72" id="aD1-Ht-c07"/>
+                                                <constraint firstItem="aD1-Tl-lb1" firstAttribute="leading" secondItem="aD1-Cv-ie1" secondAttribute="leading" constant="20" symbolic="YES" id="aD1-Ld-c03"/>
+                                                <constraint firstItem="aD1-Sl-lb2" firstAttribute="top" secondItem="aD1-Tl-lb1" secondAttribute="bottom" constant="2" id="aD1-Sb-c08"/>
+                                                <constraint firstItem="aD1-Sp-in1" firstAttribute="leading" secondItem="aD1-Tl-lb1" secondAttribute="trailing" constant="8" id="aD1-Sg-c04"/>
+                                                <constraint firstItem="aD1-Sl-lb2" firstAttribute="leading" secondItem="aD1-Tl-lb1" secondAttribute="leading" id="aD1-Sl-c09"/>
+                                                <constraint firstItem="aD1-Sl-lb2" firstAttribute="trailing" secondItem="aD1-Tl-lb1" secondAttribute="trailing" id="aD1-St-c10"/>
+                                                <constraint firstItem="aD1-Tl-lb1" firstAttribute="top" secondItem="aD1-Cv-ie1" secondAttribute="top" constant="16" id="aD1-Tp-c01"/>
+                                                <constraint firstAttribute="trailing" secondItem="aD1-Sp-in1" secondAttribute="trailing" constant="20" id="aD1-Tr-c05"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <outlet property="spinner" destination="aD1-Sp-in1" id="aD1-Ot-lt1"/>
+                                            <outlet property="subtitleLabel" destination="aD1-Sl-lb2" id="aD1-Ot-lt2"/>
+                                            <outlet property="titleLabel" destination="aD1-Tl-lb1" id="aD1-Ot-lt3"/>
                                         </connections>
                                     </tableViewCell>
                                 </prototypes>

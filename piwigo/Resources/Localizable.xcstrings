@@ -27897,131 +27897,6 @@
         }
       }
     },
-    "imageOptions_adjustInfo" : {
-      "comment" : "Adjust Info…",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ضبط المعلومات…"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upravit informace…"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juster info…"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Infos anpassen…"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjust Info…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustar información…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajuster les infos…"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Információk módosítása…"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sesuaikan Info…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifica info…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "情報を調整…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Info aanpassen…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dostosuj informacje…"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustar informações…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustar informações…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Изменить информацию…"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Justera info…"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Змінити інформацію…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "调整信息…"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "調整資訊…"
-          }
-        }
-      }
-    },
     "imageOptions_adjustLocation" : {
       "comment" : "Adjust Location",
       "localizations" : {
@@ -28643,6 +28518,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改內容"
+          }
+        }
+      }
+    },
+    "imageOptions_removeLocation" : {
+      "comment" : "Remove Location",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة الموقع"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat polohu"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fjern placering"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ort entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar ubicación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer la position"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hely eltávolítása"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus Lokasi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi posizione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位置情報を削除"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locatie verwijderen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń lokalizację"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover localização"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover localização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить местоположение"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort plats"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити місцезнаходження"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除位置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除位置"
           }
         }
       }
@@ -73770,6 +73770,131 @@
         }
       }
     },
+    "syncMetadata_chooseLocation" : {
+      "comment" : "Choose the location to keep in every photo.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر الموقع المراد الاحتفاظ به في كل صورة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvolte polohu, která se zachová u každé fotografie."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vælg den placering, der skal beholdes i hvert foto."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählen Sie den Ort, der in jedem Foto behalten werden soll."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the location to keep in every photo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elija la ubicación que se conservará en cada foto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez la position à conserver dans chaque photo."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Válassza ki, melyik hely maradjon meg az egyes fényképekben."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih lokasi yang dipertahankan di setiap foto."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli la posizione da mantenere in ogni foto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各写真で残す位置情報を選択してください。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies de locatie die in elke foto behouden blijft."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz lokalizację zachowywaną w każdym zdjęciu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha a localização a manter em cada foto."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha a localização a manter em cada foto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите местоположение, сохраняемое для каждого фото."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj platsen som ska behållas i varje foto."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть місцезнаходження, яке зберігатиметься для кожного фото."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择每张照片中要保留的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇每張照片中要保留的位置。"
+          }
+        }
+      }
+    },
     "syncMetadata_chooseTags" : {
       "comment" : "Choose the tags to keep in every photo.",
       "localizations" : {
@@ -74396,251 +74521,251 @@
       }
     },
     "syncMetadata_fileCost" : {
-      "comment" : "The original file is replaced on the server (%@ upload). Its location and other metadata are kept.",
+      "comment" : "The original file is replaced on the server (%@ upload). Its other metadata are kept.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يُستبدل الملف الأصلي على الخادم (رفع %@). يُحتفظ بموقعه وبياناته الوصفية الأخرى."
+            "value" : "يُستبدل الملف الأصلي على الخادم (رفع %@). يُحتفظ ببياناته الوصفية الأخرى."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Původní soubor bude na serveru nahrazen (nahrání %@). Jeho poloha a další metadata zůstanou zachována."
+            "value" : "Původní soubor bude na serveru nahrazen (nahrání %@). Jeho další metadata zůstanou zachována."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den originale fil erstattes på serveren (upload på %@). Dens placering og øvrige metadata bevares."
+            "value" : "Den originale fil erstattes på serveren (upload på %@). Dens øvrige metadata bevares."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Originaldatei wird auf dem Server ersetzt (%@ Upload). Ihr Ort und die übrigen Metadaten bleiben erhalten."
+            "value" : "Die Originaldatei wird auf dem Server ersetzt (%@ Upload). Ihre übrigen Metadaten bleiben erhalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The original file is replaced on the server (%@ upload). Its location and other metadata are kept."
+            "value" : "The original file is replaced on the server (%@ upload). Its other metadata are kept."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El archivo original se reemplaza en el servidor (subida de %@). Se conservan su ubicación y los demás metadatos."
+            "value" : "El archivo original se reemplaza en el servidor (subida de %@). Se conservan sus demás metadatos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier original est remplacé sur le serveur (envoi de %@). Sa position et ses autres métadonnées sont conservées."
+            "value" : "Le fichier original est remplacé sur le serveur (envoi de %@). Ses autres métadonnées sont conservées."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az eredeti fájl lecserélődik a szerveren (%@ feltöltés). A helye és a többi metaadata megmarad."
+            "value" : "Az eredeti fájl lecserélődik a szerveren (%@ feltöltés). A többi metaadata megmarad."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berkas asli diganti di server (unggahan %@). Lokasi dan metadata lainnya dipertahankan."
+            "value" : "Berkas asli diganti di server (unggahan %@). Metadata lainnya dipertahankan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il file originale viene sostituito sul server (caricamento di %@). La posizione e gli altri metadati vengono mantenuti."
+            "value" : "Il file originale viene sostituito sul server (caricamento di %@). Gli altri metadati vengono mantenuti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "サーバー上の元のファイルが置き換えられます（%@ のアップロード）。位置情報とその他のメタデータは保持されます。"
+            "value" : "サーバー上の元のファイルが置き換えられます（%@ のアップロード）。その他のメタデータは保持されます。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het originele bestand wordt op de server vervangen (upload van %@). De locatie en overige metadata blijven behouden."
+            "value" : "Het originele bestand wordt op de server vervangen (upload van %@). De overige metadata blijven behouden."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oryginalny plik zostanie zastąpiony na serwerze (wysyłanie %@). Jego lokalizacja i pozostałe metadane zostaną zachowane."
+            "value" : "Oryginalny plik zostanie zastąpiony na serwerze (wysyłanie %@). Jego pozostałe metadane zostaną zachowane."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O arquivo original é substituído no servidor (envio de %@). A localização e os demais metadados são mantidos."
+            "value" : "O arquivo original é substituído no servidor (envio de %@). Os demais metadados são mantidos."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O ficheiro original é substituído no servidor (envio de %@). A localização e os restantes metadados são mantidos."
+            "value" : "O ficheiro original é substituído no servidor (envio de %@). Os restantes metadados são mantidos."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Исходный файл заменяется на сервере (загрузка %@). Его местоположение и прочие метаданные сохраняются."
+            "value" : "Исходный файл заменяется на сервере (загрузка %@). Прочие метаданные сохраняются."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Originalfilen ersätts på servern (uppladdning på %@). Dess plats och övriga metadata behålls."
+            "value" : "Originalfilen ersätts på servern (uppladdning på %@). Dess övriga metadata behålls."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оригінальний файл буде замінено на сервері (вивантаження %@). Його місцезнаходження та інші метадані зберігаються."
+            "value" : "Оригінальний файл буде замінено на сервері (вивантаження %@). Інші метадані зберігаються."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "服务器上的原始文件将被替换（上传 %@）。保留其位置和其他元数据。"
+            "value" : "服务器上的原始文件将被替换（上传 %@）。保留其他元数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "伺服器上的原始檔案將被取代（上傳 %@）。保留其位置和其他中繼資料。"
+            "value" : "伺服器上的原始檔案將被取代（上傳 %@）。保留其他中繼資料。"
           }
         }
       }
     },
     "syncMetadata_filesCount" : {
-      "comment" : "Files replaced: %1$lld (%2$@ upload). Their location and other metadata are kept.",
+      "comment" : "Files replaced: %1$lld (%2$@ upload). Their other metadata are kept.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ملفات مستبدلة: %1$lld (رفع %2$@). يُحتفظ بموقعها وبياناتها الوصفية الأخرى."
+            "value" : "ملفات مستبدلة: %1$lld (رفع %2$@). يُحتفظ ببياناتها الوصفية الأخرى."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nahrazené soubory: %1$lld (nahrání %2$@). Jejich poloha a další metadata zůstanou zachována."
+            "value" : "Nahrazené soubory: %1$lld (nahrání %2$@). Jejich další metadata zůstanou zachována."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstattede filer: %1$lld (upload på %2$@). Deres placering og øvrige metadata bevares."
+            "value" : "Erstattede filer: %1$lld (upload på %2$@). Deres øvrige metadata bevares."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ersetzte Dateien: %1$lld (%2$@ Upload). Ihr Ort und die übrigen Metadaten bleiben erhalten."
+            "value" : "Ersetzte Dateien: %1$lld (%2$@ Upload). Ihre übrigen Metadaten bleiben erhalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Files replaced: %1$lld (%2$@ upload). Their location and other metadata are kept."
+            "value" : "Files replaced: %1$lld (%2$@ upload). Their other metadata are kept."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archivos reemplazados: %1$lld (subida de %2$@). Se conservan su ubicación y los demás metadatos."
+            "value" : "Archivos reemplazados: %1$lld (subida de %2$@). Se conservan sus demás metadatos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fichiers remplacés : %1$lld (envoi de %2$@). Leur position et leurs autres métadonnées sont conservées."
+            "value" : "Fichiers remplacés : %1$lld (envoi de %2$@). Leurs autres métadonnées sont conservées."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lecserélt fájlok: %1$lld (%2$@ feltöltés). A helyük és a többi metaadatuk megmarad."
+            "value" : "Lecserélt fájlok: %1$lld (%2$@ feltöltés). A többi metaadatuk megmarad."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berkas yang diganti: %1$lld (unggahan %2$@). Lokasi dan metadata lainnya dipertahankan."
+            "value" : "Berkas yang diganti: %1$lld (unggahan %2$@). Metadata lainnya dipertahankan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "File sostituiti: %1$lld (caricamento di %2$@). La posizione e gli altri metadati vengono mantenuti."
+            "value" : "File sostituiti: %1$lld (caricamento di %2$@). Gli altri metadati vengono mantenuti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "置き換えるファイル: %1$lld（%2$@ のアップロード）。位置情報とその他のメタデータは保持されます。"
+            "value" : "置き換えるファイル: %1$lld（%2$@ のアップロード）。その他のメタデータは保持されます。"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vervangen bestanden: %1$lld (upload van %2$@). Hun locatie en overige metadata blijven behouden."
+            "value" : "Vervangen bestanden: %1$lld (upload van %2$@). Hun overige metadata blijven behouden."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zastąpione pliki: %1$lld (wysyłanie %2$@). Ich lokalizacja i pozostałe metadane zostają zachowane."
+            "value" : "Zastąpione pliki: %1$lld (wysyłanie %2$@). Ich pozostałe metadane zostają zachowane."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arquivos substituídos: %1$lld (envio de %2$@). A localização e os demais metadados são mantidos."
+            "value" : "Arquivos substituídos: %1$lld (envio de %2$@). Os demais metadados são mantidos."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ficheiros substituídos: %1$lld (envio de %2$@). A localização e os restantes metadados são mantidos."
+            "value" : "Ficheiros substituídos: %1$lld (envio de %2$@). Os restantes metadados são mantidos."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Заменяемые файлы: %1$lld (загрузка %2$@). Их местоположение и прочие метаданные сохраняются."
+            "value" : "Заменяемые файлы: %1$lld (загрузка %2$@). Прочие метаданные сохраняются."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ersatta filer: %1$lld (uppladdning på %2$@). Deras plats och övriga metadata behålls."
+            "value" : "Ersatta filer: %1$lld (uppladdning på %2$@). Deras övriga metadata behålls."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Замінені файли: %1$lld (вивантаження %2$@). Їхнє місцезнаходження та інші метадані зберігаються."
+            "value" : "Замінені файли: %1$lld (вивантаження %2$@). Інші метадані зберігаються."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "替换的文件：%1$lld（上传 %2$@）。保留其位置和其他元数据。"
+            "value" : "替换的文件：%1$lld（上传 %2$@）。保留其他元数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取代的檔案：%1$lld（上傳 %2$@）。保留其位置和其他中繼資料。"
+            "value" : "取代的檔案：%1$lld（上傳 %2$@）。保留其他中繼資料。"
           }
         }
       }
@@ -78141,6 +78266,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "點一下要保留的描述。"
+          }
+        }
+      }
+    },
+    "syncMetadata_tapLocation" : {
+      "comment" : "Tap the location to keep.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على الموقع المراد الاحتفاظ به."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klepněte na polohu, kterou chcete zachovat."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryk på den placering, der skal beholdes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen Sie auf den Ort, der behalten werden soll."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the location to keep."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque la ubicación que desea conservar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez la position à conserver."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koppintson a megtartandó helyre."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketuk lokasi yang ingin dipertahankan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca la posizione da mantenere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残す位置情報をタップしてください。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op de locatie die u wilt behouden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij lokalizację, którą chcesz zachować."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque na localização a manter."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque na localização a manter."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь местоположения, которое нужно сохранить."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck på platsen som ska behållas."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться місцезнаходження, яке потрібно зберегти."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点要保留的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下要保留的位置。"
           }
         }
       }

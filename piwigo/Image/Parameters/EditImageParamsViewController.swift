@@ -13,6 +13,7 @@ import UIKit
 import PwgKit
 import PwgAPIKit
 import PwgCacheKit
+import PwgMetadataKit
 import PwgUIKit
 
 @MainActor
@@ -36,12 +37,10 @@ final class EditImageParamsViewController: UIViewController
     var onParametersChange: (() -> Void)?
     /// Called once the changes have been saved on the server
     var onParametersSaved: (() -> Void)?
-    /// The row of the thumbnails is not presented in the metadata panel
-    var rowOffset: Int { isEmbedded ? 1 : 0 }
     /// Properties modified by the user and not yet saved
     var hasChanges: Bool {
         shouldUpdateTitle || shouldUpdateAuthor || shouldUpdateDateCreated
-            || shouldUpdatePrivacyLevel || shouldUpdateTags || shouldUpdateComment
+            || shouldUpdatePrivacyLevel || shouldUpdateTags || shouldUpdateLocation || shouldUpdateComment
     }
     private let kEditImageParamsViewWidth: CGFloat = 512.0
     
@@ -86,22 +85,37 @@ final class EditImageParamsViewController: UIViewController
     var addedTags = Set<Tag>()
     var removedTags = Set<Tag>()
     
+    var shouldUpdateLocation = false { didSet { parametersDidChange() } }
+    /// The location chosen by the user, nil if it must be removed
+    var commonLocation: ImageLocation?
+    /// The location presented by the table, with its address
+    let locationDetails = LocationDetails()
+    /// The location is presented if a photo has one or if the server can set it, i.e. since Piwigo 17
+    /// It is updated before reloading the table, whose structure must not follow the updates of the cache.
+    private(set) var presentsLocation = false
+    /// The images whose location was not changed by the server although it returned no error
+    private var idsOfUnchangedLocations = Set<Int64>()
+    
     var shouldUpdateComment = false { didSet { parametersDidChange() } }
     var commonComment = ""
     private(set) var originalComment = "", commentsDiffer = false
     
-    enum EditImageParamsOrder : Int {
+    /// The sections of the table, in the order of those presenting the metadata of the file
+    enum EditSection : Int, CaseIterable {
         case thumbnails
-        case imageName
-        case author
-        case date
-        case datePicker
-        case time
-        case timePicker
-        case tags
-        case privacy
+        case properties
+        case location
+        case dateTime
+        case description
+    }
+    
+    /// The rows of all sections. The text fields are tagged with the raw value of their row.
+    enum EditRow : Int {
+        case thumbnails
+        case imageName, author, tags, privacy
+        case map, address, noLocation
+        case date, datePicker, time, timePicker
         case desc
-        case count
     }
     
     // Tell which cell triggered the keyboard appearance
@@ -142,9 +156,13 @@ final class EditImageParamsViewController: UIViewController
             navigationController?.navigationBar.accessibilityIdentifier = "editParams"
         }
         
+        // Location and its address
+        locationDetails.onAddressChange = { [weak self] in self?.reloadAddressRow() }
+        
         // Reset common parameters
         hasDatePicker = false
         resetCommonParameters()
+        locationDetails.requestAddress()
         
         // Set colors, fonts, etc.
         applyColorPalette()
@@ -220,6 +238,9 @@ final class EditImageParamsViewController: UIViewController
         // The editor of the metadata panel does not disable the buttons of the photo
         if isEmbedded { return }
         
+        // The location panel may cover this view
+        if presentedViewController != nil { return }
+        
         // Check if the user is still editing parameters
         if (navigationController?.visibleViewController is SelectPrivacyViewController) || (navigationController?.visibleViewController is TagsViewController) {
             return
@@ -270,8 +291,15 @@ final class EditImageParamsViewController: UIViewController
         view.endEditing(true)
         hasDatePicker = false
         hasTimePicker = false
+        reloadCommonParameters()
+    }
+    
+    /// Presents the properties of the photos again, forgetting the changes
+    @MainActor
+    private func reloadCommonParameters() {
         resetCommonParameters()
         editImageParamsTableView?.reloadData()
+        locationDetails.requestAddress()
     }
 
     @MainActor
@@ -327,6 +355,12 @@ final class EditImageParamsViewController: UIViewController
         addedTags = []
         removedTags = []
         
+        // Location of the photo shown, or of all photos once the user has chosen one
+        shouldUpdateLocation = false
+        commonLocation = nil
+        idsOfUnchangedLocations = []
+        updateLocationOfShownImage()
+        
         // Common comment?
         shouldUpdateComment = false
         commonComment = comment(of: images[0])
@@ -336,6 +370,15 @@ final class EditImageParamsViewController: UIViewController
             commonComment = ""
         }
         originalComment = commonComment
+    }
+    
+    /// To be called before reloading the table
+    /// - Returns: true if the address must be requested
+    @discardableResult
+    func updateLocationOfShownImage() -> Bool {
+        presentsLocation = canEditLocation || images.contains(where: { $0.storedLocation != nil })
+        guard shouldUpdateLocation == false, images.isEmpty == false else { return false }
+        return locationDetails.setCoordinate(shownImage.storedLocation?.coordinate)
     }
     
     // MARK: - Title, Author and Description
@@ -364,7 +407,7 @@ final class EditImageParamsViewController: UIViewController
     }
     
     /// The first photo fully visible in the collection
-    private var shownImage: Image {
+    var shownImage: Image {
         return images.first(where: { $0.pwgID == shownImageID }) ?? images[0]
     }
     
@@ -448,6 +491,8 @@ final class EditImageParamsViewController: UIViewController
             showHUD(withTitle: String(localized: "editImageDetailsHUD_updatingSingle", comment: "Updating Photo…"))
         }
         
+        idsOfUnchangedLocations = []
+        
         // Determine common time offset to apply
         timeOffset = commonDateCreated.timeIntervalSince(oldCreationDate)
         
@@ -468,27 +513,37 @@ final class EditImageParamsViewController: UIViewController
     }
     
     @MainActor
+    func didSaveParameters() {
+        // The metadata panel presents the saved properties
+        if isEmbedded {
+            view.endEditing(true)
+            hasDatePicker = false
+            hasTimePicker = false
+            reloadCommonParameters()
+            onParametersSaved?()
+            return
+        }
+        // Return to image preview or album view
+        self.dismiss(animated: true)
+    }
+    
+    @MainActor
     private func updateImageProperties(with requests: [ImagesSetInfoRequest]) {
         // Any further image to update?
         guard let request = requests.first else {
+            // Did the server ignore the location?
+            if idsOfUnchangedLocations.isEmpty == false {
+                mainContext.saveIfNeeded()
+                showLocationError(forImagesWithIDs: idsOfUnchangedLocations)
+                return
+            }
             // Done, save, hide HUD and dismiss controller
             self.updateHUDwithSuccess { [self] in
                 // Save changes
                 mainContext.saveIfNeeded()
                 // Close HUD
                 self.hideHUD(afterDelay: pwgDelayHUD) { [self] in
-                    // The metadata panel presents the saved properties
-                    if isEmbedded {
-                        view.endEditing(true)
-                        hasDatePicker = false
-                        hasTimePicker = false
-                        resetCommonParameters()
-                        editImageParamsTableView?.reloadData()
-                        onParametersSaved?()
-                        return
-                    }
-                    // Return to image preview or album view
-                    self.dismiss(animated: true)
+                    didSaveParameters()
                 }
             }
             return
@@ -506,7 +561,13 @@ final class EditImageParamsViewController: UIViewController
                 /// The properties are saved at this stage: a failure is ignored and the description
                 /// is presented as typed until the next update of the cache.
                 var renderedComments = [Int64 : String]()
-                if request.params["comment"] != nil, Self.serverReturnsRawComment {
+                if request.params["latitude"] != nil {
+                    // The first release candidates of Piwigo 17 ignore the location without error
+                    let infos = await self.infos(ofImagesWithIDs: request.imageIDs)
+                    idsOfUnchangedLocations.formUnion(infos.filter({
+                        ImageLocation.areSame($0.value.storedLocation, commonLocation) == false }).keys)
+                    renderedComments = infos.compactMapValues(\.comment)
+                } else if request.params["comment"] != nil, Self.serverReturnsRawComment {
                     if request.imageIDs.count > 1 {
                         renderedComments = (try? await JSONManager.shared.getRenderedComments(forIDs: request.imageIDs)) ?? [:]
                     } else if let imageID = request.imageIDs.first {
@@ -541,6 +602,14 @@ final class EditImageParamsViewController: UIViewController
                 self.showUpdatePropertiesError(error, remainingRequests: nextRequests)
             }
         }
+    }
+    
+    /// The properties of the photos held by the server after an update, without those which could not be retrieved
+    private func infos(ofImagesWithIDs imageIDs: [Int64]) async -> [Int64 : ImageGetInfo] {
+        if imageIDs.count > 1 { return await SyncMetadataFiles.infos(ofImagesWithIDs: imageIDs) }
+        guard let imageID = imageIDs.first,
+              let info = try? await JSONManager.shared.getInfos(forID: imageID) else { return [:] }
+        return [imageID : info]
     }
     
     /// The requests changing the properties of the photos. Since Piwigo 17, the photos which must be given
@@ -611,6 +680,17 @@ final class EditImageParamsViewController: UIViewController
             tagIDs += tagChanges.added.map(\.pwgID)
             paramsDict["tag_ids"] = tagIDs.sorted().map({ String($0) }).joined(separator: ",")
             hasChanges = true
+        }
+        
+        // Update image location?
+        if shouldUpdateLocation {
+            let isChanged = ImageLocation.areSame(imageData.storedLocation, commonLocation) == false
+            if isChanged || amongOthers {
+                paramsDict.merge(commonLocation.map({
+                    ImagesSetInfoRequest.locationParams(latitude: $0.latitude, longitude: $0.longitude)
+                }) ?? ImagesSetInfoRequest.removeLocationParams) { $1 }
+            }
+            if isChanged { hasChanges = true }
         }
         
         // Update image description?
@@ -721,6 +801,12 @@ final class EditImageParamsViewController: UIViewController
                                                       inContext: mainContext)
                 }
             }
+        }
+        
+        // Update image location? (0, 0) when it is not known
+        if paramsDict["latitude"] != nil, idsOfUnchangedLocations.contains(imageData.pwgID) == false {
+            imageData.latitude = commonLocation?.latitude ?? 0
+            imageData.longitude = commonLocation?.longitude ?? 0
         }
         
         // Update image description?

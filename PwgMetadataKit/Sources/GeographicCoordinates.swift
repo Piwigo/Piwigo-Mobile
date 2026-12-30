@@ -114,11 +114,70 @@ public enum GeographicCoordinates
 
 
     // MARK: - Writing
-    /// Coordinates as shown below the map: `48.85660° N, 2.35220° E`
-    public static func string(latitude: Double, longitude: Double, digits: Int = 5) -> String {
+    /// Number of decimals of the coordinates shown, sent to the server and stored in its database, i.e. about 10 cm
+    public static let digits = 6
+
+    /// The coordinate with the decimals which are shown and stored
+    public static func rounded(_ value: Double) -> Double {
+        return (value * 1e6).rounded() / 1e6
+    }
+
+    /// Coordinates as shown below the map: `48.856600° N, 2.352200° E`
+    public static func string(latitude: Double, longitude: Double, digits: Int = GeographicCoordinates.digits) -> String {
         func part(_ value: Double, _ positive: String, _ negative: String) -> String {
             return String(format: "%.\(digits)f", locale: Locale.current, abs(value)) + "° " + (value < 0 ? negative : positive)
         }
         return part(latitude, "N", "S") + ", " + part(longitude, "E", "W")
     }
+}
+
+
+// MARK: - Location of an Image
+/// The place where an image was taken, in degrees, negative south and west
+public struct ImageLocation: Sendable, Equatable {
+    public let latitude: Double
+    public let longitude: Double
+
+    /// nil without two valid coordinates. (0, 0) means that the location is not known.
+    public init?(latitude: Double?, longitude: Double?) {
+        guard let latitude, let longitude, latitude != 0 || longitude != 0,
+              abs(latitude) <= 90, abs(longitude) <= 180
+        else { return nil }
+        self.latitude = latitude
+        self.longitude = longitude
+    }
+
+    /// Largest difference between two coordinates which are the same: the server rounds them to 6 decimals,
+    /// whereas a change of the last decimal is a change of location
+    public static let tolerance = 0.75e-6
+
+    /// Same place, to the 6 decimals stored by the server
+    public func isSame(as other: ImageLocation) -> Bool {
+        let longitudeShift = abs(longitude - other.longitude)
+        return abs(latitude - other.latitude) <= Self.tolerance
+            && min(longitudeShift, 360 - longitudeShift) <= Self.tolerance
+    }
+
+    /// Same place once the coordinates are rounded to 5 decimals, i.e. about 1.1 m, the accuracy of the GPS.
+    /// They are first rounded to 6 decimals as the server does: a value of a file such as 45.12345499, stored as
+    /// 45.123455, would otherwise differ from itself.
+    public func isSameWithinGpsAccuracy(as other: ImageLocation) -> Bool {
+        func rounded(_ value: Double) -> Int {
+            return Int(((value * 1e6).rounded() / 10).rounded())
+        }
+        // 180° east and west are the same meridian
+        return rounded(latitude) == rounded(other.latitude)
+            && (rounded(longitude) - rounded(other.longitude)) % 36_000_000 == 0
+    }
+
+    /// The coordinates as shown below the map
+    public var text: String {
+        return GeographicCoordinates.string(latitude: latitude, longitude: longitude)
+    }
+}
+
+/// What to do with the location of an image
+public enum ImageLocationChange: Sendable, Equatable {
+    case set(ImageLocation)
+    case remove
 }

@@ -26,6 +26,7 @@ final class TextViewTableViewCell: UITableViewCell {
         // Nibs are loaded on the main thread, but awakeFromNib() is not isolated
         MainActor.assumeIsolated {
             label.text = String(localized: "editImageDetails_description", comment: "Description")
+            textView.accessibilityLabel = label.text
             textView.layer.cornerRadius = 8.0
             
             // Placeholder, placed where the text begins
@@ -60,12 +61,14 @@ final class TextViewTableViewCell: UITableViewCell {
         placeholderLabel.isHidden = textView.text.isEmpty == false || (placeholderLabel.text ?? "").isEmpty
     }
 
-    func config(withText description: String?, inColor color: UIColor?) {
+    /// - Parameter showsLabel: false when the header of the section already names the text
+    func config(withText description: String?, inColor color: UIColor?, showsLabel: Bool = true) {
         // Cell background
         backgroundColor = PwgColor.background
 
         // Cell label
         label.textColor = PwgColor.leftLabel
+        if showsLabel == false { label.text = "" }
 
         // Cell text view
         textView.text = description

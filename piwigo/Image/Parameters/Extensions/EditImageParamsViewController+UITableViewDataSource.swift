@@ -15,27 +15,68 @@ import PwgUIKit
 // MARK: - UITableViewDataSource Methods
 extension EditImageParamsViewController: UITableViewDataSource
 {
-    func rowAt(indexPath: IndexPath) -> Int {
-        var row = indexPath.row + rowOffset
-        row += (!hasDatePicker && (row > EditImageParamsOrder.date.rawValue)) ? 1 : 0
-        row += (!hasTimePicker && (row > EditImageParamsOrder.time.rawValue)) ? 1 : 0
-        row += (!userData.hasAdminRights && (row > EditImageParamsOrder.tags.rawValue)) ? 1 : 0
-        return row
+    // MARK: - Sections and Rows
+    /// The sections presented: the thumbnails are not in the metadata panel
+    var sections: [EditSection] {
+        return EditSection.allCases.filter { section in
+            switch section {
+            case .thumbnails:   return isEmbedded == false
+            case .location:     return presentsLocation
+            default:            return true
+            }
+        }
+    }
+    
+    func rows(of section: EditSection) -> [EditRow] {
+        switch section {
+        case .thumbnails:
+            return [.thumbnails]
+        case .properties:
+            return [.imageName, .author, .tags] + (userData.hasAdminRights ? [.privacy] : [])
+        case .location:
+            return locationDetails.coordinate == nil ? [.noLocation] : [.map, .address]
+        case .dateTime:
+            return [.date] + (hasDatePicker ? [.datePicker] : []) + [.time] + (hasTimePicker ? [.timePicker] : [])
+        case .description:
+            return [.desc]
+        }
+    }
+    
+    func row(at indexPath: IndexPath) -> EditRow? {
+        guard sections.indices.contains(indexPath.section) else { return nil }
+        let rows = rows(of: sections[indexPath.section])
+        return rows.indices.contains(indexPath.row) ? rows[indexPath.row] : nil
+    }
+    
+    /// Where a row is presented, nil if it is not
+    func indexPath(of row: EditRow) -> IndexPath? {
+        for (index, section) in sections.enumerated() {
+            if let position = rows(of: section).firstIndex(of: row) {
+                return IndexPath(row: position, section: index)
+            }
+        }
+        return nil
+    }
+    
+    func reloadRows(_ rows: [EditRow]) {
+        editImageParamsTableView.reloadRows(at: rows.compactMap { indexPath(of: $0) }, with: .automatic)
+    }
+    
+    
+    // MARK: - UITableViewDataSource Methods
+    func numberOfSections(in tableView: UITableView) -> Int {
+        return sections.count
     }
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        var nberOfRows = EditImageParamsOrder.count.rawValue - rowOffset
-        nberOfRows -= hasDatePicker ? 0 : 1
-        nberOfRows -= hasTimePicker ? 0 : 1
-        nberOfRows -= userData.hasAdminRights ? 0 : 1
-        return nberOfRows
+        return rows(of: sections[section]).count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         var tableViewCell = UITableViewCell()
         let contentSizeCategory = traitCollection.preferredContentSizeCategory
-        let row = rowAt(indexPath: indexPath)
-        switch EditImageParamsOrder(rawValue: row) {
+        let row = row(at: indexPath)
+        switch row {
         case .thumbnails:
             guard let cell = tableView.dequeueReusableCell(withIdentifier: "EditImageThumbTableViewCell", for: indexPath) as? EditImageThumbTableViewCell
             else { preconditionFailure("Could not load a EditImageThumbTableViewCell") }
@@ -53,7 +94,7 @@ extension EditImageParamsViewController: UITableViewDataSource
             let title = String(localized: "editImageDetails_title", comment: "Title")
             cell.configure(with: title, input: commonTitle, placeHolder: titlePlaceholder)
             cell.rightTextField.textColor = shouldUpdateTitle ? PwgColor.orange : PwgColor.rightLabel
-            cell.rightTextField.tag = row
+            cell.rightTextField.tag = row!.rawValue
             cell.rightTextField.delegate = self
             tableViewCell = cell
             
@@ -66,7 +107,7 @@ extension EditImageParamsViewController: UITableViewDataSource
             let title = String(localized: "editImageDetails_author", comment: "Author")
             cell.configure(with: title, input: commonAuthor, placeHolder: authorPlaceholder)
             cell.rightTextField.textColor = shouldUpdateAuthor ? PwgColor.orange : PwgColor.rightLabel
-            cell.rightTextField.tag = row
+            cell.rightTextField.tag = row!.rawValue
             cell.rightTextField.delegate = self
             tableViewCell = cell
             
@@ -80,7 +121,7 @@ extension EditImageParamsViewController: UITableViewDataSource
             let detail = getDateStringFrom(commonDateCreated)
             cell.configure(with: title, input: detail, placeHolder: "")
             cell.rightTextField.textColor = shouldUpdateDateCreated ? PwgColor.orange : PwgColor.rightLabel
-            cell.rightTextField.tag = row
+            cell.rightTextField.tag = row!.rawValue
             cell.rightTextField.delegate = self
             tableViewCell = cell
             
@@ -113,7 +154,7 @@ extension EditImageParamsViewController: UITableViewDataSource
             let detail = getTimeStringFrom(commonDateCreated)
             cell.configure(with: title, input: detail, placeHolder: "")
             cell.rightTextField.textColor = shouldUpdateDateCreated ? PwgColor.orange : PwgColor.rightLabel
-            cell.rightTextField.tag = row
+            cell.rightTextField.tag = row!.rawValue
             cell.rightTextField.delegate = self
             tableViewCell = cell
             
@@ -157,7 +198,7 @@ extension EditImageParamsViewController: UITableViewDataSource
             guard let cell = tableView.dequeueReusableCell(withIdentifier: "TextViewTableViewCell", for: indexPath) as? TextViewTableViewCell
             else { preconditionFailure("Could not load a TextViewTableViewCell!") }
             cell.config(withText: commonComment,
-                        inColor: shouldUpdateComment ? PwgColor.orange : PwgColor.rightLabel)
+                        inColor: shouldUpdateComment ? PwgColor.orange : PwgColor.rightLabel, showsLabel: false)
             cell.setPlaceholder(descriptionPlaceholder)
             
             // Piwigo manages HTML descriptions since v14.0
@@ -167,12 +208,40 @@ extension EditImageParamsViewController: UITableViewDataSource
                 cell.textView.isEditable = false
             } else {
                 cell.textView.isEditable = true
-                cell.textView.tag = row
+                cell.textView.tag = row!.rawValue
                 cell.textView.delegate = self
             }
             tableViewCell = cell
             
-        default:
+        case .map:
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: MapTableViewCell.reuseIdentifier, for: indexPath) as? MapTableViewCell
+            else { preconditionFailure("Could not load MapTableViewCell") }
+            locationDetails.configure(cell)
+            tableViewCell = cell
+            
+        case .address:
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: AddressTableViewCell.reuseIdentifier, for: indexPath) as? AddressTableViewCell
+            else { preconditionFailure("Could not load AddressTableViewCell") }
+            locationDetails.configure(cell)
+            if shouldUpdateLocation { cell.titleLabel.textColor = PwgColor.orange }
+            tableViewCell = cell
+            
+        case .noLocation:
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: "LabelTableViewCell", for: indexPath) as? LabelTableViewCell
+            else { preconditionFailure("Could not load LabelTableViewCell")}
+            let none = String(localized: "none", comment: "none")
+            if canEditLocation {
+                cell.configure(with: String(localized: "imageOptions_addLocation", comment: "Add Location"), detail: none)
+                cell.accessibilityIdentifier = "Add Location"
+            } else {
+                cell.configure(with: none, detail: "")
+            }
+            // Orange when the location will be removed
+            cell.detailLabel.textColor = shouldUpdateLocation ? PwgColor.orange : PwgColor.rightLabel
+            cell.accessoryType = .none
+            tableViewCell = cell
+            
+        case nil:
             break
         }
         

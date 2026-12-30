@@ -103,6 +103,8 @@ final class LocationPanelViewController: UIViewController
     var imageIDs = Set<Int64>()
     /// Number of photos of a selection which have no location, shown below the title "Add Location"
     var unknownLocationCount = 0
+    /// True when the location is one of the properties which the user saves afterwards: the button is then named Done
+    var isSavedWithProperties = false
 
     @IBOutlet weak var searchBar: UISearchBar!
     @IBOutlet weak var mapView: MKMapView!
@@ -125,6 +127,9 @@ final class LocationPanelViewController: UIViewController
     private var requestedThumbnailIDs = Set<Int64>()
     /// Centre of the map once it is laid out, which the choice must differ from when the photo has a location
     private var startCoordinate: CLLocationCoordinate2D?
+    /// Coordinate on which the map was centred, e.g. the one typed by the user, nil once the user moved the map.
+    /// The centre of the map may differ from it in the last decimals.
+    private var exactCoordinate: CLLocationCoordinate2D?
     private lazy var locationManager = CLLocationManager()
     private var searchTask: Task<Void, Never>?
     private let geocoder = CLGeocoder()
@@ -143,10 +148,10 @@ final class LocationPanelViewController: UIViewController
         setSubtitle()
         isModalInPresentation = true
 
-        // Buttons: Cancel on the left, Save on the right once the choice differs from the current location
+        // Buttons: Cancel on the left, Save or Done on the right once the choice differs from the current location
         let cancel = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancelChoice))
         cancel.accessibilityIdentifier = "cancelLocation"
-        saveButton = UIBarButtonItem(barButtonSystemItem: .save, target: self, action: #selector(saveChoice))
+        saveButton = UIBarButtonItem(barButtonSystemItem: isSavedWithProperties ? .done : .save, target: self, action: #selector(saveChoice))
         saveButton.accessibilityIdentifier = "saveLocation"
         navigationItem.leftBarButtonItem = cancel
         navigationItem.rightBarButtonItem = saveButton
@@ -211,7 +216,10 @@ final class LocationPanelViewController: UIViewController
             return
         }
         if startCoordinate == nil {
-            startCoordinate = mapView.centerCoordinate
+            // The map does not have to stay exactly at its centre: only a move of the user is a choice
+            let coordinate = chosenCoordinate
+            exactCoordinate = coordinate
+            startCoordinate = coordinate
             updateCoordinates()
             scheduleAddressUpdate(after: 0)
         }
@@ -375,6 +383,7 @@ final class LocationPanelViewController: UIViewController
         // A long tour would be tedious: the largest groups only
         let stops = groups.prefix(Self.maxTourStops).reversed().map(\.centre)
         guard let firstStop = stops.first else { return }
+        exactCoordinate = firstStop
         mapView.setCenter(firstStop, animated: false)
         tourStops = Array(stops.dropFirst())
         tourDestination = stops.last
@@ -420,6 +429,7 @@ final class LocationPanelViewController: UIViewController
         }
         // The animation of MapKit is too fast to follow: the move takes a second
         isMovingToTourStop = true
+        exactCoordinate = stop
         UIView.animate(withDuration: 1.0, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
             self.mapView.setCenter(stop, animated: false)
         } completion: { [weak self] _ in
@@ -556,8 +566,22 @@ final class LocationPanelViewController: UIViewController
     }
 
     private func centre(on coordinate: CLLocationCoordinate2D, meters: CLLocationDistance, animated: Bool = false) {
+        exactCoordinate = coordinate
         mapView.setRegion(MKCoordinateRegion(center: coordinate, latitudinalMeters: meters, longitudinalMeters: meters),
                           animated: animated)
+    }
+
+    /// The location marked by the pin, with the 6 decimals which are shown and saved
+    private var chosenCoordinate: CLLocationCoordinate2D {
+        var coordinate = mapView.centerCoordinate
+        if let exactCoordinate {
+            // Less than a point from the centre of the map, unless the map is still moving
+            let centre = mapView.convert(coordinate, toPointTo: mapView)
+            let point = mapView.convert(exactCoordinate, toPointTo: mapView)
+            if hypot(point.x - centre.x, point.y - centre.y) < 1 { coordinate = exactCoordinate }
+        }
+        return CLLocationCoordinate2D(latitude: GeographicCoordinates.rounded(coordinate.latitude),
+                                      longitude: GeographicCoordinates.rounded(coordinate.longitude))
     }
 
     /// A wide view over the area of the time zone (15° of longitude per hour of offset) rather than over (0, 0)
@@ -582,7 +606,7 @@ final class LocationPanelViewController: UIViewController
 
     /// Coordinates shown below the map, Save available once the choice differs from the location of the photo
     private func updateCoordinates() {
-        let coordinate = mapView.centerCoordinate
+        let coordinate = chosenCoordinate
         coordinatesLabel.text = GeographicCoordinates.string(latitude: coordinate.latitude, longitude: coordinate.longitude)
         saveButton?.isEnabled = isValidChoice(coordinate)
         if mapMode == .satellite { refreshMapModeIcon() }
@@ -611,12 +635,13 @@ final class LocationPanelViewController: UIViewController
         return photos.isEmpty == false
     }
 
-    /// (0, 0) means "no location" for the server. A location already known is worth a change of more than a metre.
+    /// (0, 0) means "no location" for the server. A location already known must change, if only by its last decimal.
     private func isValidChoice(_ coordinate: CLLocationCoordinate2D) -> Bool {
         guard CLLocationCoordinate2DIsValid(coordinate), isNoChoice(coordinate) == false else { return false }
         if requiresMove {
             guard let start = startCoordinate else { return false }
-            return abs(coordinate.latitude - start.latitude) > 1e-5 || abs(coordinate.longitude - start.longitude) > 1e-5
+            return abs(coordinate.latitude - start.latitude) > ImageLocation.tolerance
+                || abs(coordinate.longitude - start.longitude) > ImageLocation.tolerance
         }
         return true
     }
@@ -630,7 +655,7 @@ final class LocationPanelViewController: UIViewController
     }
 
     @objc private func saveChoice() {
-        let coordinate = mapView.centerCoordinate
+        let coordinate = chosenCoordinate
         guard isValidChoice(coordinate) else { return }
         ImageVars.shared.lastLocationLatitude = coordinate.latitude
         ImageVars.shared.lastLocationLongitude = coordinate.longitude
@@ -768,15 +793,19 @@ extension LocationPanelViewController: MKMapViewDelegate
             let rect = group.photos.reduce(MKMapRect.null) {
                 $0.union(MKMapRect(origin: $1.mapPoint, size: MKMapSize()))
             }
+            exactCoordinate = nil
             mapView.setVisibleMapRect(rect, edgePadding: LocationPhotoAnnotationView.framingInsets,
                                       animated: true)
         } else if let photo = group.photos.first {
+            exactCoordinate = photo.coordinate
             mapView.setCenter(photo.coordinate, animated: true)
         }
     }
 
     func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
-        if tourDestination != nil, isUserMovingMap { endTour() }
+        guard isUserMovingMap else { return }
+        exactCoordinate = nil
+        if tourDestination != nil { endTour() }
     }
 
     func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {

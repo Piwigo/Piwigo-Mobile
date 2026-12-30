@@ -221,8 +221,8 @@ final class PwgScreenshots: XCTestCase {
         
         // Dismiss "Action" menu
         if ["iPhone SE (1st generation)", "iPhone SE (3rd generation)"].contains(deviceType) == false {
-            app.buttons["Adjust Location"].firstMatch.tap()
-            app.buttons["cancelLocation"].firstMatch.tap()
+            // Tap beside the menu
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
             sleep(1)                        // Leave time for animation
         }
 

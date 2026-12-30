@@ -18,8 +18,7 @@ extension EditImageParamsViewController: EditImageDatePickerDelegate
         commonDateCreated = date
         
         // Update creation date cell
-        let dateIndexPath = IndexPath(row: EditImageParamsOrder.date.rawValue - rowOffset, section: 0)
-        editImageParamsTableView.reloadRows(at: [dateIndexPath], with: .automatic)
+        reloadRows([.date])
     }
     
     func didUnsetImageCreationDate() {
@@ -28,16 +27,9 @@ extension EditImageParamsViewController: EditImageDatePickerDelegate
         commonDateCreated = DateUtilities.unknownDate
         
         // Close date picker
-        if hasDatePicker {
-            hasDatePicker = false
-            let rowIndex = EditImageParamsOrder.datePicker.rawValue
-            removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
-        }
+        setDatePicker(isShown: false)
         
         // Update creation date and time cells
-        let dateIndexPath = IndexPath(row: EditImageParamsOrder.date.rawValue - rowOffset, section: 0)
-        let rowIndex = EditImageParamsOrder.time.rawValue - (hasDatePicker ? 0 : 1)
-        let timeIndexPath = IndexPath(row: rowIndex - rowOffset, section: 0)
-        editImageParamsTableView.reloadRows(at: [dateIndexPath, timeIndexPath], with: .automatic)
+        reloadRows([.date, .time])
     }
 }

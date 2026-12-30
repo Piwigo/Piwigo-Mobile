@@ -267,4 +267,121 @@ final class MetadataSyncTests: XCTestCase
         XCTAssertEqual(comparison.choice(for: .tags, applying: .both), .both)
         XCTAssertEqual(comparison.choice(for: .title, applying: .both), .skip)
     }
+
+
+    // MARK: - Location
+    private let grenoble = ImageLocation(latitude: 45.198765, longitude: 5.725432)!
+    private let santiago = ImageLocation(latitude: -33.8688, longitude: -70.6693)!
+
+    private func comparison(fileLocation: ImageLocation?, piwigoLocation: ImageLocation?) -> MetadataSyncComparison {
+        var file = file, piwigo = piwigo
+        file.location = fileLocation
+        piwigo.location = piwigoLocation
+        return MetadataSyncComparison(file: file, piwigo: piwigo, existingTags: existingTags, canCreateTags: true,
+                                      comparesLocation: true)
+    }
+
+    func testLocationIsKnownWithTwoValidCoordinates() {
+        XCTAssertNil(ImageLocation(latitude: 0, longitude: 0))
+        XCTAssertNil(ImageLocation(latitude: nil, longitude: 5))
+        XCTAssertNil(ImageLocation(latitude: 91, longitude: 5))
+        XCTAssertNotNil(ImageLocation(latitude: 0, longitude: 5))
+        XCTAssertTrue(ImageLocation(latitude: 1, longitude: 180)!.isSame(as: ImageLocation(latitude: 1, longitude: -180)!))
+        XCTAssertFalse(grenoble.isSame(as: santiago))
+    }
+
+    func testLocationIsComparedOnlyIfTheServerCanChangeIt() {
+        var file = file
+        file.location = grenoble
+        let comparison = MetadataSyncComparison(file: file, piwigo: piwigo, existingTags: existingTags, canCreateTags: true)
+        XCTAssertFalse(comparison.rows.contains(where: { $0.property == .location }))
+        XCTAssertNil(comparison.piwigoChanges(for: [.location: .file]).location)
+    }
+
+    func testDefaultChoicesOfTheLocation() {
+        XCTAssertEqual(comparison(fileLocation: grenoble, piwigoLocation: santiago).row(.location).defaultChoice, .piwigo)
+        XCTAssertEqual(comparison(fileLocation: nil, piwigoLocation: santiago).row(.location).defaultChoice, .piwigo)
+        // Removed from Piwigo on purpose?
+        let removed = comparison(fileLocation: grenoble, piwigoLocation: nil).row(.location)
+        XCTAssertFalse(removed.isIdentical)
+        XCTAssertEqual(removed.defaultChoice, .skip)
+        // Same place once rounded to 5 decimals, another one if the fifth decimal changes
+        let close = ImageLocation(latitude: 45.198768, longitude: 5.725428)
+        XCTAssertTrue(comparison(fileLocation: close, piwigoLocation: grenoble).row(.location).isIdentical)
+        let shifted = ImageLocation(latitude: 45.198775, longitude: 5.725432)
+        XCTAssertFalse(comparison(fileLocation: shifted, piwigoLocation: grenoble).row(.location).isIdentical)
+        // The value of a file and the same value rounded to 6 decimals by the server
+        let precise = ImageLocation(latitude: 45.12345499, longitude: -5.72543499)
+        let stored = ImageLocation(latitude: 45.123455, longitude: -5.725435)
+        XCTAssertTrue(comparison(fileLocation: precise, piwigoLocation: stored).row(.location).isIdentical)
+        // The change of the last decimal is still a change for the server
+        XCTAssertFalse(grenoble.isSame(as: ImageLocation(latitude: 45.198766, longitude: 5.725432)!))
+        // Both sides of the 180th meridian
+        XCTAssertTrue(comparison(fileLocation: ImageLocation(latitude: 1, longitude: 180),
+                                 piwigoLocation: ImageLocation(latitude: 1, longitude: -179.999999)).row(.location).isIdentical)
+        XCTAssertTrue(comparison(fileLocation: nil, piwigoLocation: nil).row(.location).isIdentical)
+    }
+
+    func testChangesOfTheLocation() {
+        let both = comparison(fileLocation: grenoble, piwigoLocation: santiago)
+        XCTAssertEqual(both.piwigoChanges(for: [.location: .file]).location, .set(grenoble))
+        XCTAssertNil(both.fileChanges(for: [.location: .file]).location)
+        XCTAssertEqual(both.fileChanges(for: [.location: .piwigo]).location, .set(santiago))
+        XCTAssertNil(both.piwigoChanges(for: [.location: .piwigo]).location)
+        XCTAssertEqual(comparison(fileLocation: nil, piwigoLocation: santiago).piwigoChanges(for: [.location: .file]).location, .remove)
+        XCTAssertEqual(comparison(fileLocation: grenoble, piwigoLocation: nil).fileChanges(for: [.location: .piwigo]).location, .remove)
+        XCTAssertFalse(both.fileChanges(for: [.location: .piwigo]).isEmpty)
+    }
+
+    func testLocationIsWrittenThenRemoved() throws {
+        for (type, name) in [(UTType.jpeg, "photo.jpg"), (.heic, "photo.heic"), (.tiff, "photo.tif")] {
+            var camera = cameraProperties
+            camera[kCGImagePropertyGPSDictionary as String] = [
+                kCGImagePropertyGPSLatitude as String: 52.0001, kCGImagePropertyGPSLatitudeRef as String: "N",
+                kCGImagePropertyGPSLongitude as String: 4.354, kCGImagePropertyGPSLongitudeRef as String: "E",
+                kCGImagePropertyGPSAltitude as String: 12.5, kCGImagePropertyGPSAltitudeRef as String: 0,
+                kCGImagePropertyGPSDateStamp as String: "2024:06:12", kCGImagePropertyGPSImgDirection as String: 45.0]
+            let source = try makeImage(properties: camera, type: type, named: name)
+            let moved = directory.appendingPathComponent("moved-" + name)
+            try ImagePropertiesWriter.write(ImageFilePropertyChanges(title: "Moved", location: .set(santiago)), from: source, to: moved)
+            let read = try XCTUnwrap(ImageFilePropertiesReader.read(from: moved))
+            XCTAssertEqual(read.title, "Moved", name)
+            XCTAssertTrue(try XCTUnwrap(read.location).isSame(as: santiago), name)
+
+            // All the GPS tags are removed, the other metadata are kept
+            let cleaned = directory.appendingPathComponent("cleaned-" + name)
+            try ImagePropertiesWriter.write(ImageFilePropertyChanges(author: "Eddy", location: .remove), from: moved, to: cleaned)
+            let result = try XCTUnwrap(ImageFilePropertiesReader.read(from: cleaned))
+            XCTAssertNil(result.location, name)
+            /// ImageIO keeps the direction in TIFF files
+            if type != .tiff {
+                XCTAssertTrue(dictionary(kCGImagePropertyGPSDictionary, of: cleaned).isEmpty, name)
+                let metadata = try XCTUnwrap(CGImageSourceCopyMetadataAtIndex(CGImageSourceCreateWithURL(cleaned as CFURL, nil)!, 0, nil))
+                let tags = CGImageMetadataCopyTags(metadata) as? [CGImageMetadataTag] ?? []
+                XCTAssertFalse(tags.contains { (CGImageMetadataTagCopyName($0) as String?)?.hasPrefix("GPS") ?? false }, name)
+            }
+            XCTAssertEqual(result.title, "Moved", name)
+            /// ImageIO does not replace the author of a HEIF file which has one
+            if type != .heic { XCTAssertEqual(result.author, "Eddy", name) }
+            XCTAssertEqual(result.keywords, read.keywords, name)
+            XCTAssertEqual(result.dateTaken, read.dateTaken, name)
+        }
+    }
+
+    func testChangingTheAuthorOfATiffKeepsTheOtherProperties() throws {
+        let source = try makeImage(properties: cameraProperties, type: .tiff, named: "scan.tif")
+        let destination = directory.appendingPathComponent("modified.tif")
+        let before = try XCTUnwrap(ImageFilePropertiesReader.read(from: source))
+        try ImagePropertiesWriter.write(ImageFilePropertyChanges(author: "Eddy", caption: "Storm"), from: source, to: destination)
+        let after = try XCTUnwrap(ImageFilePropertiesReader.read(from: destination))
+        XCTAssertEqual(after.author, "Eddy")
+        XCTAssertEqual(after.caption, "Storm")
+        let tiff = dictionary(kCGImagePropertyTIFFDictionary, of: destination)
+        XCTAssertEqual(tiff[kCGImagePropertyTIFFArtist as String] as? String, "Eddy")
+        XCTAssertEqual(tiff[kCGImagePropertyTIFFImageDescription as String] as? String, "Storm")
+        XCTAssertEqual(after.title, before.title)
+        XCTAssertEqual(after.keywords, before.keywords)
+        /// ImageIO drops the offset from UTC, but keeps the local time
+        XCTAssertEqual(after.dateTaken?.piwigoText, before.dateTaken?.piwigoText)
+    }
 }

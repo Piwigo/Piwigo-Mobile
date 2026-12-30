@@ -27,14 +27,25 @@ enum ImageMetadataCopier
     /// The values set to kCFNull are removed. The destination is replaced if it exists.
     /// - Returns: false if the copy could not be written
     static func copy(_ imageSource: CGImageSource, merging metadata: CGImageMetadata, to destination: URL) -> Bool {
+        return copy(imageSource, options: [kCGImageDestinationMetadata: metadata,
+                                           kCGImageDestinationMergeMetadata: true], to: destination)
+    }
+
+    /// Copies `imageSource` to `destination` with `metadata` in place of its metadata: they must be those of the image,
+    /// edited. ImageIO ignores the GPS tags merged into a HEIF file, but not those replaced.
+    /// Texts must not be changed this way: the ones written in several directories become inconsistent.
+    /// - Returns: false if the copy could not be written
+    static func copy(_ imageSource: CGImageSource, replacingWith metadata: CGImageMetadata, to destination: URL) -> Bool {
+        return copy(imageSource, options: [kCGImageDestinationMetadata: metadata], to: destination)
+    }
+
+    private static func copy(_ imageSource: CGImageSource, options copyOptions: [CFString: Any], to destination: URL) -> Bool {
         guard let type = CGImageSourceGetType(imageSource) else { return false }
         let temporary = destination.deletingLastPathComponent()
             .appendingPathComponent(".metadata-" + UUID().uuidString + "." + destination.pathExtension)
         guard let imageDestination = CGImageDestinationCreateWithURL(temporary as CFURL, type,
                                                                      CGImageSourceGetCount(imageSource), nil)
         else { return false }
-        let copyOptions: [CFString: Any] = [kCGImageDestinationMetadata: metadata,
-                                            kCGImageDestinationMergeMetadata: true]
         var error: Unmanaged<CFError>?
         guard CGImageDestinationCopyImageSource(imageDestination, imageSource, copyOptions as CFDictionary, &error)
         else {

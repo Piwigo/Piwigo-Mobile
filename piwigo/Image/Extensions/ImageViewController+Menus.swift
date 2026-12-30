@@ -44,12 +44,11 @@ extension ImageViewController
 
     // MARK: - Image Edition (admins only)
     /// - for rotating image (not video, nor EPS, PDF, and GIF whose animation would be lost)
-    /// - for adding or adjusting the location of a photo
     /// - for sharing the URL of the page presenting the image on the Piwigo server
     @MainActor
     func editMenu() -> UIMenu {
-        // The properties held by Piwigo are modified and synced with the metadata from the info button of the toolbar
-        var children: [UIMenuElement?] = [locationAction()]
+        // The properties held by Piwigo, among which the location, are modified and synced with the metadata from the info button of the toolbar
+        var children: [UIMenuElement?] = []
         if ServerVars.shared.usesImageRotate, imageData.hasFullResThumbnail {
             children.append(rotateMenu())
         }

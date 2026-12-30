@@ -14,11 +14,10 @@ import PwgUIKit
 extension EditImageParamsViewController: UITextFieldDelegate
 {
     func textFieldShouldBeginEditing(_ textField: UITextField) -> Bool {
-        let indexPath = IndexPath(row: textField.tag - rowOffset, section: 0)
-        switch EditImageParamsOrder(rawValue: textField.tag) {
+        switch EditRow(rawValue: textField.tag) {
         case .imageName, .author:
             // Will tell onKeyboardDidShow() which cell is being edited
-            editedRow = indexPath
+            editedRow = EditRow(rawValue: textField.tag).flatMap { indexPath(of: $0) }
             
             // Hide picker if necessary
             removePickersIfNeeded()
@@ -29,19 +28,11 @@ extension EditImageParamsViewController: UITextFieldDelegate
             
             // The common date can be distant past (i.e. unset)
             // or before "1900-01-08 00:00:00" i.e. a week after unknown date
-            checkDateValidity(andReloadRowAt: indexPath)
+            checkDateValidity(andReload: .date)
             
-            // Hide time picker if necessary
-            if hasTimePicker {
-                hasTimePicker.toggle()
-                let rowIndex = EditImageParamsOrder.timePicker.rawValue - (hasDatePicker ? 0 : 1)
-                removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
-            }
-            
-            // Show/hide date picker
-            let indexPath = IndexPath(row: EditImageParamsOrder.datePicker.rawValue - rowOffset, section: 0)
-            hasDatePicker.toggle()
-            hasDatePicker ? insertPicker(at: indexPath) : removePicker(at: indexPath)
+            // Hide time picker if necessary, and show/hide date picker
+            setTimePicker(isShown: false)
+            setDatePicker(isShown: !hasDatePicker)
             
             // Prevent keyboard from opening
             return false
@@ -52,20 +43,11 @@ extension EditImageParamsViewController: UITextFieldDelegate
             
             // The common date can be distant past (i.e. unset)
             // or before "1900-01-08 00:00:00" i.e. a week after unknown date
-            checkDateValidity(andReloadRowAt: indexPath)
+            checkDateValidity(andReload: .time)
             
-            // Hide date picker if needd
-            if hasDatePicker {
-                hasDatePicker.toggle()
-                let rowIndex = EditImageParamsOrder.datePicker.rawValue
-                removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
-            }
-            
-            // Show/hide time picker
-            let rowIndex = EditImageParamsOrder.timePicker.rawValue - (hasDatePicker ? 0 : 1)
-            let indexPath = IndexPath(row: rowIndex - rowOffset, section: 0)
-            hasTimePicker.toggle()
-            hasTimePicker ? insertPicker(at: indexPath) : removePicker(at: indexPath)
+            // Hide date picker if needed, and show/hide time picker
+            setDatePicker(isShown: false)
+            setTimePicker(isShown: !hasTimePicker)
             
             // Prevent keyboard from opening
             return false
@@ -82,7 +64,7 @@ extension EditImageParamsViewController: UITextFieldDelegate
         guard let finalString = (textField.text as NSString?)?.replacingCharacters(in: range, with: string)
         else { return false }
         
-        switch EditImageParamsOrder(rawValue: textField.tag) {
+        switch EditRow(rawValue: textField.tag) {
         case .imageName:
             // Title, which all photos adopt once the user has typed it
             commonTitle = finalString
@@ -98,7 +80,7 @@ extension EditImageParamsViewController: UITextFieldDelegate
     }
     
     func textFieldShouldClear(_ textField: UITextField) -> Bool {
-        switch EditImageParamsOrder(rawValue: textField.tag) {
+        switch EditRow(rawValue: textField.tag) {
         case .imageName:
             // Title, removed from all photos
             commonTitle = ""
@@ -119,7 +101,7 @@ extension EditImageParamsViewController: UITextFieldDelegate
     }
     
     func textFieldDidEndEditing(_ textField: UITextField) {
-        switch EditImageParamsOrder(rawValue: textField.tag) {
+        switch EditRow(rawValue: textField.tag) {
         case .imageName:
             // Title
             commonTitle = textField.text ?? ""
@@ -135,7 +117,7 @@ extension EditImageParamsViewController: UITextFieldDelegate
     /// When the values differ, any edit is a change. Otherwise, the value must differ from the original one.
     private func didEdit(_ textField: UITextField) {
         let wasUpdating: Bool, isUpdating: Bool
-        switch EditImageParamsOrder(rawValue: textField.tag) {
+        switch EditRow(rawValue: textField.tag) {
         case .imageName:
             wasUpdating = shouldUpdateTitle
             shouldUpdateTitle = titlesDiffer || commonTitle != originalTitle
@@ -152,7 +134,7 @@ extension EditImageParamsViewController: UITextFieldDelegate
         if isUpdating != wasUpdating { updatePlaceholders() }
     }
     
-    private func checkDateValidity(andReloadRowAt indexPath: IndexPath) {
+    private func checkDateValidity(andReload row: EditRow) {
         // The common date can be distant past (i.e. unset)
         // or before "1900-01-08 00:00:00" i.e. a week after unknown date
         if commonDateCreated < DateUtilities.weekAfter {
@@ -165,34 +147,34 @@ extension EditImageParamsViewController: UITextFieldDelegate
             shouldUpdateDateCreated = true
             
             // Update creation date
-            editImageParamsTableView.reloadRows(at: [indexPath], with: .automatic)
+            reloadRows([row])
         }
     }
     
-    private func insertPicker(at indexPath: IndexPath) {
-        editImageParamsTableView.beginUpdates()
-        editImageParamsTableView.insertRows(at: [indexPath], with: .fade)
-        editImageParamsTableView.endUpdates()
+    func setDatePicker(isShown: Bool) {
+        guard hasDatePicker != isShown else { return }
+        // The row is known while the picker is shown
+        let oldIndexPath = indexPath(of: .datePicker)
+        hasDatePicker = isShown
+        updatePicker(insertedAt: indexPath(of: .datePicker), removedFrom: oldIndexPath)
     }
     
-    func removePicker(at indexPath: IndexPath) {
-        editImageParamsTableView.beginUpdates()
-        editImageParamsTableView.deleteRows(at: [indexPath], with: .fade)
-        editImageParamsTableView.endUpdates()
+    func setTimePicker(isShown: Bool) {
+        guard hasTimePicker != isShown else { return }
+        let oldIndexPath = indexPath(of: .timePicker)
+        hasTimePicker = isShown
+        updatePicker(insertedAt: indexPath(of: .timePicker), removedFrom: oldIndexPath)
+    }
+    
+    private func updatePicker(insertedAt newIndexPath: IndexPath?, removedFrom oldIndexPath: IndexPath?) {
+        editImageParamsTableView.performBatchUpdates {
+            if let oldIndexPath { editImageParamsTableView.deleteRows(at: [oldIndexPath], with: .fade) }
+            if let newIndexPath { editImageParamsTableView.insertRows(at: [newIndexPath], with: .fade) }
+        }
     }
     
     func removePickersIfNeeded() {
-        if hasDatePicker {
-            // Found date picker, remove it
-            hasDatePicker.toggle()
-            let rowIndex = EditImageParamsOrder.datePicker.rawValue
-            removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
-        }
-        if hasTimePicker {
-            // Found time picker, remove it
-            hasTimePicker.toggle()
-            let rowIndex = EditImageParamsOrder.timePicker.rawValue - (hasDatePicker ? 0 : 1)
-            removePicker(at: IndexPath(row: rowIndex - rowOffset, section: 0))
-        }
+        setDatePicker(isShown: false)
+        setTimePicker(isShown: false)
     }
 }

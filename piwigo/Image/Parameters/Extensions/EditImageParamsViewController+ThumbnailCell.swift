@@ -16,14 +16,7 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
 {
     func didDeselectImage(withID imageID: Int64) {
         // Hide picker if needed
-        let indexPath = IndexPath(row: EditImageParamsOrder.datePicker.rawValue - rowOffset, section: 0)
-        if hasDatePicker {
-            // Found a picker, so remove it
-            hasDatePicker = false
-            editImageParamsTableView.beginUpdates()
-            editImageParamsTableView.deleteRows(at: [indexPath], with: .fade)
-            editImageParamsTableView.endUpdates()
-        }
+        setDatePicker(isShown: false)
 
         // Update data source
         let timeInterval = commonDateCreated.timeIntervalSince(oldCreationDate)
@@ -35,8 +28,10 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
             commonDateCreated = oldCreationDate.addingTimeInterval(timeInterval)
         }
 
-        // Refresh table
+        // Refresh table, whose photo shown may have been deselected
+        let isNewLocation = updateLocationOfShownImage()
         editImageParamsTableView.reloadData()
+        if isNewLocation { locationDetails.requestAddress() }
 
         // Deselect image in album view
         delegate?.didDeselectImage(withID: imageID)
@@ -47,29 +42,37 @@ extension EditImageParamsViewController: EditImageThumbnailCellDelegate
         // of the photo shown when they differ
         shownImageID = imageID
         updatePlaceholders()
+
+        // The location is the one of the photo shown until the user chooses one for all photos
+        /// The cell of the thumbnails may be reporting its photo while it is being laid out
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.shouldUpdateLocation == false, self.images.isEmpty == false else { return }
+            self.presentLocation(self.shownImage.storedLocation)
+        }
     }
 
     func updatePlaceholders() {
-        let rows: [(EditImageParamsOrder, String)] = [(.imageName, titlePlaceholder), (.author, authorPlaceholder)]
+        let rows: [(EditRow, String)] = [(.imageName, titlePlaceholder), (.author, authorPlaceholder)]
         for (row, placeholder) in rows {
-            let indexPath = IndexPath(row: row.rawValue - rowOffset, section: 0)
-            guard let cell = editImageParamsTableView.cellForRow(at: indexPath) as? TextFieldTableViewCell
+            guard let indexPath = indexPath(of: row),
+                  let cell = editImageParamsTableView.cellForRow(at: indexPath) as? TextFieldTableViewCell
             else { continue }
             cell.rightTextField.attributedPlaceholder = NSAttributedString(string: placeholder, attributes: [
                 .foregroundColor: PwgColor.placeHolder
             ])
         }
-        if let cell = editImageParamsTableView.cellForRow(at: descriptionIndexPath) as? TextViewTableViewCell {
+        if let indexPath = indexPath(of: .desc),
+           let cell = editImageParamsTableView.cellForRow(at: indexPath) as? TextViewTableViewCell {
             cell.setPlaceholder(descriptionPlaceholder)
         }
-        if shouldUpdateTags == false,
-           let cell = editImageParamsTableView.cellForRow(at: tagsIndexPath) as? LabelTableViewCell {
+        if shouldUpdateTags == false, let indexPath = indexPath(of: .tags),
+           let cell = editImageParamsTableView.cellForRow(at: indexPath) as? LabelTableViewCell {
             let detail = tagsDetail
             cell.detailLabel.text = detail.text
             cell.detailLabel.textColor = detail.isPlaceholder ? PwgColor.placeHolder : PwgColor.rightLabel
         }
-        if userData.hasAdminRights, shouldUpdatePrivacyLevel == false,
-           let cell = editImageParamsTableView.cellForRow(at: privacyIndexPath) as? LabelTableViewCell {
+        if shouldUpdatePrivacyLevel == false, let indexPath = indexPath(of: .privacy),
+           let cell = editImageParamsTableView.cellForRow(at: indexPath) as? LabelTableViewCell {
             let detail = privacyDetail
             cell.detailLabel.text = detail.text
             cell.detailLabel.textColor = detail.isPlaceholder ? PwgColor.placeHolder : PwgColor.rightLabel

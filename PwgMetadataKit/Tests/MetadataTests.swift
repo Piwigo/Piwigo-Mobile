@@ -203,7 +203,7 @@ final class MetadataTests: XCTestCase
                                 latitude: 45, longitude: 5)
         var model = MetadataTableModel()
         model.update(with: metadata, isKnown: true)
-        XCTAssertEqual(model.sections, [.summary, .group(.description), .group(.dateTime), .group(.location),
+        XCTAssertEqual(model.sections, [.summary, .group(.dateTime), .group(.description), .group(.location),
                                         .group(.rights)])
         XCTAssertEqual(model.list(of: .group(.location)).entries.map(\.key), ["GPSVersion", "Latitude", "City"])
         XCTAssertEqual(model.list(of: .group(.dateTime)).entries.map(\.key), ["DateStamp", "DateCreated"])
@@ -379,6 +379,18 @@ final class MetadataTests: XCTestCase
         XCTAssertEqual(GeographicCoordinates.string(latitude: 48.8566, longitude: 2.3522, digits: 4)
             .replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: ". ", with: ", "), "48.8566° N, 2.3522° E")
         XCTAssertTrue(GeographicCoordinates.string(latitude: -33.8688, longitude: -70.6693).hasSuffix("W"))
+
+        // 6 decimals, as many as the server stores
+        XCTAssertEqual(GeographicCoordinates.string(latitude: 48.8566, longitude: 2.35220049)
+            .replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: ". ", with: ", "), "48.856600° N, 2.352200° E")
+        XCTAssertEqual(GeographicCoordinates.rounded(-70.66930051), -70.669301)
+    }
+
+    /// Minutes rounded up to 60 are a degree
+    func testCoordinatesAreWrittenInFilesWithSixDecimals() {
+        XCTAssertEqual(ImageGpsWriter.xmpCoordinate(48.8566, positive: "N", negative: "S", isNegative: false), "48,51.396000N")
+        XCTAssertEqual(ImageGpsWriter.xmpCoordinate(2.352201, positive: "E", negative: "W", isNegative: true), "2,21.132060W")
+        XCTAssertEqual(ImageGpsWriter.xmpCoordinate(9.999999999, positive: "E", negative: "W", isNegative: false), "10,0.000000E")
     }
 
     // MARK: - Writing the location
@@ -417,13 +429,13 @@ final class MetadataTests: XCTestCase
 
         // New position, with the signs
         let gps = try gpsProperties(of: destination)
-        XCTAssertEqual((gps[kCGImagePropertyGPSLatitude as String] as? Double) ?? 0, 33.8688, accuracy: 1e-4)
+        XCTAssertEqual((gps[kCGImagePropertyGPSLatitude as String] as? Double) ?? 0, 33.8688, accuracy: 1e-7)
         XCTAssertEqual(gps[kCGImagePropertyGPSLatitudeRef as String] as? String, "S")
-        XCTAssertEqual((gps[kCGImagePropertyGPSLongitude as String] as? Double) ?? 0, 70.6693, accuracy: 1e-4)
+        XCTAssertEqual((gps[kCGImagePropertyGPSLongitude as String] as? Double) ?? 0, 70.6693, accuracy: 1e-7)
         XCTAssertEqual(gps[kCGImagePropertyGPSLongitudeRef as String] as? String, "W")
         let read = try XCTUnwrap(ImageMetadata.read(in: [destination]).gps)
-        XCTAssertEqual(try XCTUnwrap(read.latitude), -33.8688, accuracy: 1e-4)
-        XCTAssertEqual(try XCTUnwrap(read.longitude), -70.6693, accuracy: 1e-4)
+        XCTAssertEqual(try XCTUnwrap(read.latitude), -33.8688, accuracy: 1e-7)
+        XCTAssertEqual(try XCTUnwrap(read.longitude), -70.6693, accuracy: 1e-7)
 
         // Altitude, speed, track and positioning error are gone, the others stay
         for key in [kCGImagePropertyGPSAltitude, kCGImagePropertyGPSAltitudeRef, kCGImagePropertyGPSSpeed,
@@ -471,8 +483,8 @@ final class MetadataTests: XCTestCase
         let destination = source.deletingLastPathComponent().appendingPathComponent("located.jpg")
         try ImageGpsWriter.write(latitude: 48.8566, longitude: 2.3522, from: source, to: destination)
         let gps = try XCTUnwrap(ImageMetadata.read(in: [destination]).gps)
-        XCTAssertEqual(try XCTUnwrap(gps.latitude), 48.8566, accuracy: 1e-4)
-        XCTAssertEqual(try XCTUnwrap(gps.longitude), 2.3522, accuracy: 1e-4)
+        XCTAssertEqual(try XCTUnwrap(gps.latitude), 48.8566, accuracy: 1e-7)
+        XCTAssertEqual(try XCTUnwrap(gps.longitude), 2.3522, accuracy: 1e-7)
     }
 
     func testWriterReplacesTheDestinationAndRefusesOtherFormats() throws {
@@ -480,8 +492,8 @@ final class MetadataTests: XCTestCase
         // The source itself can be the destination
         try ImageGpsWriter.write(latitude: 10, longitude: 20, from: source, to: source)
         let gps = try XCTUnwrap(ImageMetadata.read(in: [source]).gps)
-        XCTAssertEqual(try XCTUnwrap(gps.latitude), 10, accuracy: 1e-4)
-        XCTAssertEqual(try XCTUnwrap(gps.longitude), 20, accuracy: 1e-4)
+        XCTAssertEqual(try XCTUnwrap(gps.latitude), 10, accuracy: 1e-7)
+        XCTAssertEqual(try XCTUnwrap(gps.longitude), 20, accuracy: 1e-7)
 
         XCTAssertFalse(ImageGpsWriter.canWriteLocation(inFileWithExtension: "png"))
         XCTAssertFalse(ImageGpsWriter.canWriteLocation(inFileWithExtension: "webp"))

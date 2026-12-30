@@ -79,7 +79,7 @@ enum ImageGpsReader
 
 
     /// A coordinate with the sign given by its reference: south and west are negative
-    private static func signed(_ values: [String: Any], _ key: String, _ referenceKey: String, negative: String) -> Double? {
+    static func signed(_ values: [String: Any], _ key: String, _ referenceKey: String, negative: String) -> Double? {
         guard let value = (values[key] as? NSNumber)?.doubleValue else { return nil }
         let reference = (values[referenceKey] as? String)?.trimmingCharacters(in: .whitespaces).uppercased()
         return reference == negative ? -abs(value) : abs(value)
@@ -136,7 +136,7 @@ enum ImageGpsReader
             if let number = (value as? NSNumber)?.doubleValue {
                 switch key {
                 case "Latitude", "Longitude", "DestLatitude", "DestLongitude":
-                    return Formatter.fixed(abs(number), digits: 5) + "°" + (letter.isEmpty ? "" : " " + letter)
+                    return Formatter.fixed(abs(number), digits: GeographicCoordinates.digits) + "°" + (letter.isEmpty ? "" : " " + letter)
                 case "Altitude":
                     /// 0 above sea level, 1 below
                     let below = (reference as? NSNumber)?.intValue == 1

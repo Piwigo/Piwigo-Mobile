@@ -17,18 +17,10 @@ extension EditImageParamsViewController: UITextViewDelegate
         removePickersIfNeeded()
 
         // Will tell onKeyboardDidShow() which cell is being edited
-        editedRow = descriptionIndexPath
+        editedRow = indexPath(of: .desc)
         return true
     }
     
-    /// The row of the description
-    var descriptionIndexPath: IndexPath {
-        let rowIndex = EditImageParamsOrder.desc.rawValue - (hasDatePicker ? 0 : 1)
-                                                          - (hasTimePicker ? 0 : 1)
-                                                          - (userData.hasAdminRights ? 0 : 1)
-        return IndexPath(row: rowIndex - rowOffset, section: 0)
-    }
-
     func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
         let finalString = (textView.text as NSString).replacingCharacters(in: range, with: text)
         commonComment = finalString

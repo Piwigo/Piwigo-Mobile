@@ -33,15 +33,7 @@ extension EditImageParamsViewController: TagsViewControllerDelegate
         commonTags = Set(selectedTags)
         if shouldUpdateTags || wasUpdating {
             // Refresh table row
-            editImageParamsTableView.reloadRows(at: [tagsIndexPath], with: .automatic)
+            reloadRows([.tags])
         }
-    }
-    
-    /// The row of the tags, which only administrators have
-    var tagsIndexPath: IndexPath {
-        var row: Int = EditImageParamsOrder.tags.rawValue
-        row -= !hasDatePicker ? 1 : 0
-        row -= !hasTimePicker ? 1 : 0
-        return IndexPath(row: row - rowOffset, section: 0)
     }
 }

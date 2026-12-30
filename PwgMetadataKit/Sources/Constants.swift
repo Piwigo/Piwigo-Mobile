@@ -10,8 +10,8 @@ import Foundation
 
 // Swift Package Version
 public enum PwgMetadataKit {
-    public static let version = "1.0.1"
-    public static let build = 1
+    public static let version = "1.0.2"
+    public static let build = 2
 }
 
 // Bundle for PwgMetadataKit localized strings

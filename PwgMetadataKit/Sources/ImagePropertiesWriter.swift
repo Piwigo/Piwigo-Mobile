@@ -5,13 +5,14 @@
 //  Created by Eddy Lelièvre-Berna on 26/11/2026.
 //  Copyright © 2026 Piwigo.org. All rights reserved.
 //
-//  Writes the title, author, description, keywords and date taken of a photo into its file, without re-encoding
+//  Writes the title, author, description, keywords, date taken and location of a photo into its file, without re-encoding
 //  the image and without touching the other metadata. Each property is set in XMP, and ImageIO writes it in the
 //  IPTC-IIM, EXIF and TIFF tags holding the same information, so that a server reading any of them reads the same.
 //
 
 import Foundation
 import ImageIO
+import UniformTypeIdentifiers
 
 public enum ImagePropertiesWriterError: Error, Sendable {
     case unreadableFile
@@ -27,19 +28,24 @@ public struct ImageFilePropertyChanges: Sendable, Equatable {
     public var keywords: [String]?
     /// The local date and time to write. The sub-seconds and the offset of the file are kept.
     public var dateTaken: ImageFileDateTime?
+    /// Removing the location removes all the GPS tags
+    public var location: ImageLocationChange?
 
     public init(title: String? = nil, author: String? = nil, caption: String? = nil,
-                keywords: [String]? = nil, dateTaken: ImageFileDateTime? = nil) {
+                keywords: [String]? = nil, dateTaken: ImageFileDateTime? = nil,
+                location: ImageLocationChange? = nil) {
         self.title = title
         self.author = author
         self.caption = caption
         self.keywords = keywords
         self.dateTaken = dateTaken
+        self.location = location
     }
 
     /// True when nothing changes
     public var isEmpty: Bool {
         return title == nil && author == nil && caption == nil && keywords == nil && dateTaken == nil
+            && location == nil
     }
 }
 
@@ -56,6 +62,34 @@ public enum ImagePropertiesWriter
     /// Copies `source` to `destination` with the changes. The destination is replaced if it exists.
     public static func write(_ changes: ImageFilePropertyChanges, from source: URL, to destination: URL) throws(ImagePropertiesWriterError) {
         guard canWriteProperties(inFileWithExtension: source.pathExtension) else { throw .unsupportedFormat }
+
+        // The location is written first, in its own copy: the GPS tags are replaced, the other tags are merged
+        if let location = changes.location {
+            var others = changes
+            others.location = nil
+            let located = others.isEmpty ? destination : destination.deletingLastPathComponent()
+                .appendingPathComponent(".location-" + UUID().uuidString + "." + destination.pathExtension)
+            defer { if located != destination { try? FileManager.default.removeItem(at: located) } }
+            do {
+                switch location {
+                case .set(let place):
+                    try ImageGpsWriter.write(latitude: place.latitude, longitude: place.longitude, from: source, to: located)
+                case .remove:
+                    try ImageGpsWriter.removeLocation(from: source, to: located)
+                }
+            } catch .unreadableFile {
+                throw .unreadableFile
+            } catch .unsupportedFormat {
+                throw .unsupportedFormat
+            } catch {
+                throw .writeFailed
+            }
+            if others.isEmpty == false {
+                try write(others, from: located, to: destination)
+            }
+            return
+        }
+
         let options = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let imageSource = CGImageSourceCreateWithURL(source as CFURL, options),
               CGImageSourceGetType(imageSource) != nil, CGImageSourceGetCount(imageSource) > 0
@@ -71,17 +105,19 @@ public enum ImagePropertiesWriter
             return text.isEmpty ? kCFNull : text as CFString
         }
 
+        /// ImageIO writes the TIFF tags of a TIFF file from the XMP ones. Given twice, it drops the keywords and the date.
+        let isTiff = CGImageSourceGetType(imageSource).map { UTType($0 as String) == .tiff } ?? false
         if let title = changes.title {
             set("dc:title", text(title))
         }
         if let author = changes.author {
             let value = text(author)
-            set("dc:creator", value)
-            set("tiff:Artist", value)
+            set("dc:creator", value === kCFNull ? value : [value] as CFArray)
+            if isTiff == false { set("tiff:Artist", value) }
         }
         if let caption = changes.caption {
             set("dc:description", text(caption))
-            set("tiff:ImageDescription", text(caption))
+            if isTiff == false { set("tiff:ImageDescription", text(caption)) }
         }
         if let keywords = changes.keywords {
             let values = ImageFilePropertiesReader.keywords(keywords)

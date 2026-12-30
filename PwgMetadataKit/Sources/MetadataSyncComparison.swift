@@ -24,14 +24,18 @@ public struct PiwigoImageProperties: Sendable, Equatable {
     public var tags: [String]
     /// Name of the file on the server: a title equal to it without its extension is the default title, not a title
     public var fileName: String
+    /// nil if the image has no location
+    public var location: ImageLocation?
 
-    public init(title: String, author: String, comment: String, dateCreated: String, tags: [String], fileName: String) {
+    public init(title: String, author: String, comment: String, dateCreated: String, tags: [String], fileName: String,
+                location: ImageLocation? = nil) {
         self.title = title
         self.author = author
         self.comment = comment
         self.dateCreated = dateCreated
         self.tags = tags
         self.fileName = fileName
+        self.location = location
     }
 }
 
@@ -46,11 +50,14 @@ public struct PiwigoPropertyChanges: Sendable, Equatable {
     public var tags: [String]?
     /// Names of the tags to create on the server before assigning them
     public var tagsToCreate: [String] = []
+    /// Since Piwigo 17
+    public var location: ImageLocationChange?
 
     public init() {}
 
     public var isEmpty: Bool {
         return title == nil && author == nil && comment == nil && dateCreated == nil && tags == nil
+            && location == nil
     }
 }
 
@@ -59,7 +66,7 @@ public struct PiwigoPropertyChanges: Sendable, Equatable {
 public struct MetadataSyncComparison: Sendable
 {
     public enum Property: CaseIterable, Sendable {
-        case title, author, caption, dateTaken, tags
+        case title, author, caption, dateTaken, tags, location
     }
 
     /// The value kept for a property
@@ -105,7 +112,9 @@ public struct MetadataSyncComparison: Sendable
     /// - Parameters:
     ///   - existingTags: names of all the tags of the server
     ///   - canCreateTags: false for the users who are not administrators
-    public init(file: ImageFileProperties, piwigo: PiwigoImageProperties, existingTags: [String], canCreateTags: Bool) {
+    ///   - comparesLocation: false if the server cannot change the location, which then has no row
+    public init(file: ImageFileProperties, piwigo: PiwigoImageProperties, existingTags: [String], canCreateTags: Bool,
+                comparesLocation: Bool = false) {
         self.file = file
         self.piwigo = piwigo
         self.canCreateTags = canCreateTags
@@ -128,6 +137,7 @@ public struct MetadataSyncComparison: Sendable
             dateRow(),
             tagsRow()
         ]
+        if comparesLocation { rows.append(locationRow()) }
     }
 
     public func row(_ property: Property) -> Row {
@@ -194,6 +204,19 @@ public struct MetadataSyncComparison: Sendable
                    fileValue: fileIsEmpty ? nil : fileTags.joined(separator: ", "),
                    piwigoValue: piwigoIsEmpty ? nil : piwigo.tags.joined(separator: ", "),
                    isIdentical: isIdentical, defaultChoice: choice)
+    }
+
+    /// A location missing in Piwigo may have been removed on purpose, e.g. for privacy: the one of the file
+    /// is copied only if the user chooses so
+    private func locationRow() -> Row {
+        let isIdentical: Bool
+        if let fileLocation = file.location, let piwigoLocation = piwigo.location {
+            isIdentical = fileLocation.isSameWithinGpsAccuracy(as: piwigoLocation)
+        } else {
+            isIdentical = file.location == nil && piwigo.location == nil
+        }
+        return Row(property: .location, fileValue: file.location?.text, piwigoValue: piwigo.location?.text,
+                   isIdentical: isIdentical, defaultChoice: isIdentical || piwigo.location == nil ? .skip : .piwigo)
     }
 
     private static func defaultChoice(isIdentical: Bool, fileIsEmpty: Bool, piwigoIsEmpty: Bool) -> Choice {
@@ -271,6 +294,8 @@ public struct MetadataSyncComparison: Sendable
                 default:
                     break
                 }
+            case .location:
+                if choice == .piwigo { changes.location = piwigo.location.map { .set($0) } ?? .remove }
             }
         }
         return changes
@@ -303,6 +328,8 @@ public struct MetadataSyncComparison: Sendable
                 guard Set(tags.map(Self.key)) != Set(piwigo.tags.map(Self.key)) else { continue }
                 changes.tags = tags
                 changes.tagsToCreate = canCreateTags ? unknownKeywords.filter { tags.contains($0) } : []
+            case .location:
+                if choice == .file { changes.location = file.location.map { .set($0) } ?? .remove }
             }
         }
         return changes

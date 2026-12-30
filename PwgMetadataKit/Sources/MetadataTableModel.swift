@@ -12,11 +12,11 @@
 
 import Foundation
 
-/// Themes of the metadata, in the order they are presented: what the photo is about comes first, then when,
+/// Themes of the metadata, in the order they are presented: when the photo was taken comes first, then what it is about,
 /// with which camera, where, by whom, and finally how the file is made. Each theme gathers the metadata of
 /// all the directories of the file (Exif, IPTC, GPS, TIFF, PNG…) which belong to it.
 public enum MetadataGroup: String, CaseIterable, Sendable {
-    case description, dateTime, cameraLens, exposure, location, rights, image
+    case dateTime, description, cameraLens, exposure, location, rights, image
 
     /// Title of the section
     public var title: String {

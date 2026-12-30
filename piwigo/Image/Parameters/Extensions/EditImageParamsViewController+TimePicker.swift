@@ -17,8 +17,6 @@ extension EditImageParamsViewController: EditImageTimePickerDelegate
         commonDateCreated = date
 
         // Update cell
-        let rowIndex = EditImageParamsOrder.time.rawValue - (hasDatePicker ? 0 : 1)
-        let indexPath = IndexPath(row: rowIndex - rowOffset, section: 0)
-        editImageParamsTableView.reloadRows(at: [indexPath], with: .automatic)
+        reloadRows([.time])
     }
 }

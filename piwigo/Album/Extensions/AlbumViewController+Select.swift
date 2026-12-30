@@ -54,31 +54,19 @@ extension AlbumViewController
     
     // MARK: - Images Menu
     /// - for editing image parameters
-    /// - for adjusting the information of photos, i.e. adding or adjusting their location
-    ///   and syncing the properties held by Piwigo with the metadata of the files
+    /// - for syncing the properties held by Piwigo with the metadata of the files
     /// - for rotating photos
     func imagesMenu() -> UIMenu {
         let menuId = UIMenu.Identifier("org.piwigo.images.imageMenu")
         let menu = UIMenu(title: "", image: nil, identifier: menuId,
                           options: UIMenu.Options.displayInline,
                           children: [editParamsAction(),
-                                     adjustInfoMenu(),
+                                     syncMetadataAction(),
                                      rotateMenu()].compactMap({$0}))
         return menu
     }
 
-    /// Submenu whose icon is the one of the button showing the information of a photo.
-    /// Returns nil when no information of the selected photos can be adjusted.
-    private func adjustInfoMenu() -> UIMenu? {
-        let children: [UIMenuElement] = [locationAction(), syncMetadataAction()].compactMap { $0 }
-        if children.isEmpty { return nil }
-        return UIMenu(title: String(localized: "imageOptions_adjustInfo", comment: "Adjust Info…"),
-                      image: UIImage(systemName: "info.circle"),
-                      identifier: UIMenu.Identifier("org.piwigo.images.adjustInfoMenu"),
-                      children: children)
-    }
 
-    
     // MARK: - Album Menu
     /// - for copying images to another album (not orphans, which can only be moved to an album)
     /// - for moving images to another album
@@ -269,7 +257,6 @@ extension AlbumViewController
         // Prepare variable for HUD and attribute action
         switch action {
         case .edit              /* Edit images parameters */,
-             .editLocation      /* Add or adjust the location of photos */,
              .syncMetadata      /* Compare properties with metadata */,
              .delete            /* Distinguish orphanes and ask for confirmation */,
              .share             /* Check Photo Library access rights */:
@@ -330,8 +317,6 @@ extension AlbumViewController
                 return
             }
             editImages(withIDs: imageIDs)
-        case .editLocation  /* Add or adjust the location of photos */:
-            editLocation(ofImagesWithIDs: imageIDs)
         case .syncMetadata  /* Compare properties with metadata */:
             syncMetadata(ofImagesWithIDs: imageIDs)
         case .delete        /* Distinguish orphanes and ask for confirmation */:

@@ -11,7 +11,7 @@ import Photos
 
 // Swift Package Version
 public enum PwgAPIKit {
-    public static let version = "4.3.1"
+    public static let version = "4.3.2"
     public static let build = 687
 }
 

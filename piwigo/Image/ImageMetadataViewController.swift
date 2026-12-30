@@ -10,7 +10,6 @@
 //
 
 import UIKit
-import MapKit
 import CoreLocation
 import PwgKit
 import PwgCacheKit
@@ -43,7 +42,8 @@ final class ImageMetadataViewController: UITableViewController
 
     /// Called when the height of the content changes, e.g. when the metadata are known
     var onContentChange: (() -> Void)?
-    /// Adjusts the location of the photo, nil if the user cannot: the location alert then does not propose it
+    /// Adds or adjusts the location of the photo by writing it in its file, before Piwigo 17. Nil if the user cannot,
+    /// and since Piwigo 17 because the location is then adjusted with the other properties.
     var onAdjustLocation: (() -> Void)?
     /// Renames the original file, keeping its extension; nil when the user cannot edit the image
     var onRenameFile: ((String) -> Void)?
@@ -53,7 +53,7 @@ final class ImageMetadataViewController: UITableViewController
     /// The sections shown depend on the metadata of the file: see the model of the table
     private typealias Section = MetadataSection
     private enum Row: Int, CaseIterable {
-        case map = 0, address
+        case map = 0, address, add
     }
     /// Rows of the summary: the settings of the shot of a photo, or the frame rate and the duration of a video
     private enum SummaryRow: Int, CaseIterable {
@@ -119,18 +119,23 @@ final class ImageMetadataViewController: UITableViewController
 
 
     // MARK: - Location
-    private(set) var coordinate: CLLocationCoordinate2D? {
-        didSet { model.hasLocation = (coordinate != nil) }
+    /// The location presented, with its address
+    private let locationDetails = LocationDetails()
+    /// The location written in the file is presented to the users who can edit the photo, so that they can compare it
+    /// with the one of the properties. The others only see this table: it presents the location stored by the server.
+    private(set) var presentsLocationOfFile = false
+    private var locationOfFile: ImageLocation?
+    private var storedLocation: ImageLocation?
+
+    /// The location presented, nil if it is unknown
+    var coordinate: CLLocationCoordinate2D? {
+        return locationDetails.coordinate
     }
-    private var placeName = ""
-    private var streetName = ""
-    private var isRequestPending = false
-    private var isMapPending = false                    // Tiles of the map not yet rendered
-    private var mapGeneration = 0
-    private var mapKey: String?
-    private static var renderedMaps = Set<String>()     // Maps rendered once, whose tiles MapKit keeps
-    private var locationHash: Int?
-    private let locationProvider = LocationProvider.shared
+
+    /// A photo without location is given one from a row replacing the map, if the user can add it
+    private var rowsOfLocation: [Row] {
+        return locationDetails.coordinate == nil ? [.add] : [.map, .address]
+    }
 
     // MARK: - EXIF and IPTC
     /// The sections are shown once the file has been read: without metadata, they tell so.
@@ -196,9 +201,8 @@ final class ImageMetadataViewController: UITableViewController
         // Register font changes
         NotificationCenter.default.addObserver(self, selector: #selector(didChangeContentSizeCategory),
                                                name: UIContentSizeCategory.didChangeNotification, object: nil)
-        // Register the availability of place names
-        NotificationCenter.default.addObserver(self, selector: #selector(didReceivePlaceNames(_:)),
-                                               name: Notification.Name.pwgPlaceNamesAvailable, object: nil)
+        // Address of the location
+        locationDetails.onAddressChange = { [weak self] in self?.reloadAddressRow() }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -267,24 +271,29 @@ final class ImageMetadataViewController: UITableViewController
     @MainActor
     private func update(_ metadata: ImageMetadata, isKnown: Bool, noteAboutSize: Bool) {
         let oldSections = visibleSections
+        let oldRows = rowsOfLocation
         model.update(with: metadata, isKnown: isKnown)
+        locationOfFile = ImageLocation(latitude: metadata.gps?.latitude, longitude: metadata.gps?.longitude)
+        let hasNewLocation = updateLocation()
         self.noteAboutSize = noteAboutSize
         guard isViewLoaded else { return }
 
-        // Only the sections of the metadata change: the map and the address remain as they are
+        // Only the sections of the metadata change: the map and the address remain as they are, unless the location changes
         let newSections = visibleSections
         let removed = IndexSet(oldSections.indices.filter { newSections.contains(oldSections[$0]) == false })
         let inserted = IndexSet(newSections.indices.filter { oldSections.contains(newSections[$0]) == false })
         let reloaded = IndexSet(oldSections.indices.filter {
-            oldSections[$0] != .location && newSections.contains(oldSections[$0]) })
+            newSections.contains(oldSections[$0]) && (oldSections[$0] != .location || oldRows != rowsOfLocation) })
         UIView.performWithoutAnimation {
             tableView.performBatchUpdates {
                 tableView.deleteSections(removed, with: .none)
                 tableView.insertSections(inserted, with: .none)
                 tableView.reloadSections(reloaded, with: .none)
             }
+            if hasNewLocation { updateMapIfVisible() }
             tableView.layoutIfNeeded()
         }
+        if hasNewLocation { locationDetails.requestAddress() }
         onContentChange?()
     }
 
@@ -423,151 +432,66 @@ final class ImageMetadataViewController: UITableViewController
 
 
     // MARK: - Location Data
-    /// Presents the location of a photo or a video and requests its address if needed.
-    /// A nil location empties the table.
+    /// Presents the location of a photo or a video and requests its address if needed: the one written in the file,
+    /// presented once it has been read, or the one stored by the server.
     @MainActor
-    func configure(with coordinate: CLLocationCoordinate2D?) {
-        // Same location?
-        if let old = self.coordinate, let new = coordinate,
-           old.latitude == new.latitude, old.longitude == new.longitude {
+    func configure(with storedLocation: ImageLocation?, presentsLocationOfFile: Bool) {
+        let oldSections = visibleSections, oldRows = rowsOfLocation
+        self.storedLocation = storedLocation
+        self.presentsLocationOfFile = presentsLocationOfFile
+        let hasNewLocation = updateLocation()
+        guard isViewLoaded else {
+            if hasNewLocation { locationDetails.requestAddress() }
             return
         }
 
-        // Reset the address
-        let hadLocation = (self.coordinate != nil)
-        self.coordinate = coordinate
-        placeName = ""
-        streetName = ""
-        isRequestPending = false
-        locationHash = nil
-        waitForMap(for: coordinate)
-        
         // The cells are updated where they are, without animation: reloading them
         /// would create new cells whose size could animate from zero when the location
         /// changes while the bars or the pages are animating.
-        UIView.performWithoutAnimation {
-            if hadLocation, coordinate != nil, isViewLoaded,
-               let section = visibleSections.firstIndex(of: .location),
-               let mapCell = tableView.cellForRow(at: IndexPath(row: Row.map.rawValue, section: section)) as? MapTableViewCell,
-               let coordinate = coordinate {
-                mapCell.onRendered = { [weak self] in self?.mapDidRender() }
-                mapCell.configure(with: coordinate)
-                tableView.reloadRows(at: [IndexPath(row: Row.address.rawValue, section: section)], with: .none)
-            } else {
+        if oldSections != visibleSections || oldRows != rowsOfLocation {
+            UIView.performWithoutAnimation {
                 tableView.reloadData()
+                tableView.layoutIfNeeded()
             }
-            tableView.layoutIfNeeded()
+        } else if hasNewLocation {
+            UIView.performWithoutAnimation {
+                updateMapIfVisible()
+                tableView.layoutIfNeeded()
+            }
         }
-
-        // Request the address
-        guard let coordinate = coordinate else { return }
-        requestAddress(at: coordinate)
+        if hasNewLocation { locationDetails.requestAddress() }
     }
 
-    /// Checks whether the address is in cache. If not, the location provider retrieves it
-    /// and stores it in cache before posting a notification.
+    /// Updates the location and whether it has a section: the table must then be updated
+    /// - Returns: true if the location changed
     @MainActor
-    private func requestAddress(at coordinate: CLLocationCoordinate2D) {
-        // The location provider decides whether a known place covers this location.
-        /// Places are matched within a few meters before being compared to their own radius.
-        let location = CLLocation(coordinate: coordinate, altitude: 0,
-                                  horizontalAccuracy: kCLLocationAccuracyNearestTenMeters,
-                                  verticalAccuracy: kCLLocationAccuracyReduced, timestamp: Date())
-        isRequestPending = true
-        locationProvider.getPlaceName(for: location) { [weak self] placeName, streetName in
-            self?.setAddress(placeName: placeName, streetName: streetName)
-        } pending: { [weak self] hash in
-            self?.locationHash = hash
-        } failure: { [weak self] in
-            self?.setAddress(placeName: "", streetName: "")
-        }
-        
-        // The address cell shows the spinner while the address is retrieved
-        /// A cached address is delivered at once, which leaves nothing pending.
-        if isRequestPending {
-            reloadAddressRow()
-        }
+    private func updateLocation() -> Bool {
+        let location = presentsLocationOfFile ? locationOfFile : storedLocation
+        let hasNewLocation = locationDetails.setCoordinate(location?.coordinate)
+        let canAddLocation = presentsLocationOfFile && isMetadataKnown && onAdjustLocation != nil
+        model.hasLocation = location != nil || canAddLocation
+        return hasNewLocation
     }
 
     @MainActor
-    @objc func didReceivePlaceNames(_ notification: Notification) {
-        guard let info = notification.userInfo,
-              let hash = info["hash"] as? Int, hash == locationHash,
-              let placeName = info["placeName"] as? String,
-              let streetName = info["streetName"] as? String
-        else { return }
-        setAddress(placeName: placeName, streetName: streetName)
-    }
-
-    @MainActor
-    private func setAddress(placeName: String, streetName: String) {
-        self.placeName = placeName
-        self.streetName = streetName
-        isRequestPending = false
-        locationHash = nil
-
-        // Update the address cell if visible
+    private func updateMapIfVisible() {
+        guard coordinate != nil, let section = visibleSections.firstIndex(of: .location) else { return }
+        if let mapCell = tableView.cellForRow(at: IndexPath(row: Row.map.rawValue, section: section)) as? MapTableViewCell {
+            locationDetails.configure(mapCell)
+        }
         reloadAddressRow()
     }
-    
-    /// The spinner of the address cell also covers the rendering of the map.
-    /// A timeout releases it if the map never reports its end (e.g. no network).
-    @MainActor
-    private func waitForMap(for coordinate: CLLocationCoordinate2D?) {
-        // A map already rendered may not report anything again
-        mapGeneration += 1
-        mapKey = coordinate.map { unsafe String(format: "%.4f,%.4f", $0.latitude, $0.longitude) }
-        isMapPending = mapKey != nil && Self.renderedMaps.contains(mapKey!) == false
-        guard isMapPending else { return }
-        let generation = mapGeneration
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 10_000_000_000)
-            guard let self = self, self.mapGeneration == generation else { return }
-            self.mapDidRender(isRendered: false)
-        }
-    }
-    
-    @MainActor
-    private func mapDidRender(isRendered: Bool = true) {
-        if isRendered, let key = mapKey {
-            Self.renderedMaps.insert(key)
-        }
-        guard isMapPending else { return }
-        isMapPending = false
-        reloadAddressRow()
-    }
-    
+
     @MainActor
     private func reloadAddressRow() {
-        guard isViewLoaded, let section = visibleSections.firstIndex(of: .location) else { return }
+        guard isViewLoaded, coordinate != nil, let section = visibleSections.firstIndex(of: .location) else { return }
         let indexPath = IndexPath(row: Row.address.rawValue, section: section)
-        guard tableView.numberOfRows(inSection: section) > indexPath.row else { return }
+        guard tableView.numberOfSections > section,
+              tableView.numberOfRows(inSection: section) > indexPath.row else { return }
         UIView.performWithoutAnimation {
             tableView.reloadRows(at: [indexPath], with: .none)
             tableView.layoutIfNeeded()
         }
-    }
-
-
-    // MARK: - Coordinates
-    /// Coordinates written with a decimal point whatever the language of the user
-    private var coordinateString: String {
-        guard let coordinate = coordinate else { return "" }
-        return unsafe String(format: "%.6f, %.6f", coordinate.latitude, coordinate.longitude)
-    }
-
-    /// Coordinates written for the user, with the number of digits of the GPS precision
-    private var readableCoordinateString: String {
-        guard let coordinate = coordinate else { return "" }
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 5
-        formatter.maximumFractionDigits = 5
-        let latitude = formatter.string(from: NSNumber(value: abs(coordinate.latitude))) ?? ""
-        let longitude = formatter.string(from: NSNumber(value: abs(coordinate.longitude))) ?? ""
-        let latitudeRef = coordinate.latitude >= 0 ? "N" : "S"
-        let longitudeRef = coordinate.longitude >= 0 ? "E" : "W"
-        return "\(latitude)° \(latitudeRef), \(longitude)° \(longitudeRef)"
     }
 
 
@@ -585,7 +509,7 @@ final class ImageMetadataViewController: UITableViewController
         case .summary:
             return summary.source.isPDF ? PdfRow.allCases.count : SummaryRow.allCases.count
         case .location:
-            return Row.allCases.count
+            return rowsOfLocation.count
         default:
             return 0
         }
@@ -630,23 +554,23 @@ final class ImageMetadataViewController: UITableViewController
         }
         
         // Location
-        switch Row(rawValue: indexPath.row) {
+        switch rowsOfLocation[indexPath.row] {
         case .map:
             let cell = tableView.dequeueReusableCell(withIdentifier: MapTableViewCell.reuseIdentifier,
                                                      for: indexPath) as! MapTableViewCell
-            cell.onRendered = { [weak self] in self?.mapDidRender() }
-            if let coordinate = coordinate {
-                cell.configure(with: coordinate)
-            }
+            locationDetails.configure(cell)
             return cell
-        default:
+        case .address:
             let cell = tableView.dequeueReusableCell(withIdentifier: AddressTableViewCell.reuseIdentifier,
                                                      for: indexPath) as! AddressTableViewCell
-            if placeName.isEmpty {
-                cell.configure(title: readableCoordinateString, subtitle: "", isLoading: isRequestPending || isMapPending)
-            } else {
-                cell.configure(title: placeName, subtitle: streetName, isLoading: isMapPending)
-            }
+            locationDetails.configure(cell)
+            return cell
+        case .add:
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: "LabelTableViewCell", for: indexPath) as? LabelTableViewCell
+            else { preconditionFailure("Could not load LabelTableViewCell") }
+            cell.accessoryView = nil
+            cell.configure(with: String(localized: "imageOptions_addLocation", comment: "Add Location"),
+                           detail: String(localized: "none", comment: "none"))
             return cell
         }
     }
@@ -822,7 +746,7 @@ final class ImageMetadataViewController: UITableViewController
                 presentCopyMenu(at: indexPath)
             }
         case .location:
-            presentLocationActions()
+            if coordinate == nil { onAdjustLocation?() } else { presentLocationActions() }
         case .summary:
             presentCopyMenu(at: indexPath)
         case .empty, .loading:
@@ -871,10 +795,10 @@ final class ImageMetadataViewController: UITableViewController
             return entries.indices.contains(indexPath.row) && indexPath.row < list(of: section).displayedCount
                 ? entries[indexPath.row].value : nil
         case .location:
-            if Row(rawValue: indexPath.row) == .address, placeName.isEmpty == false {
-                return [placeName, streetName].filter { $0.isEmpty == false }.joined(separator: "\n")
+            if rowsOfLocation[indexPath.row] == .address, locationDetails.address.isEmpty == false {
+                return locationDetails.address
             }
-            return coordinateString
+            return locationDetails.coordinates
         case .summary:
             if summary.source.isPDF {
                 switch PdfRow(rawValue: indexPath.row) {
@@ -900,40 +824,15 @@ final class ImageMetadataViewController: UITableViewController
     /// Proposes to copy the GPS coordinates or to open Apple Maps at the location
     @MainActor
     private func presentLocationActions() {
-        guard let coordinate = coordinate else { return }
-
-        let alert = UIAlertController(title: readableCoordinateString, message: placeName.isEmpty ? nil
-                                      : [placeName, streetName].filter({ $0.isEmpty == false }).joined(separator: "\n"),
-                                      preferredStyle: .alert)
-
-        // Copy the GPS coordinates
-        let copyAction = UIAlertAction(title: Localized.copyGPScoordinates,
-                                       style: .default) { [coordinateString] _ in
-            UIPasteboard.general.string = coordinateString
-        }
-        alert.addAction(copyAction)
-
-        // Open Apple Maps at the location
-        let mapsAction = UIAlertAction(title: Localized.openInMaps,
-                                       style: .default) { [placeName] _ in
-            let mapItem = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
-            mapItem.name = placeName.isEmpty ? nil : placeName
-            mapItem.openInMaps(launchOptions: nil)
-        }
-        alert.addAction(mapsAction)
-
         // Adjust the location of the photo
+        var actions = [UIAlertAction]()
         if let onAdjustLocation {
-            alert.addAction(UIAlertAction(title: String(localized: "imageOptions_adjustLocation", comment: "Adjust Location"),
-                                          style: .default) { _ in
+            actions.append(UIAlertAction(title: String(localized: "imageOptions_adjustLocation", comment: "Adjust Location"),
+                                         style: .default) { _ in
                 onAdjustLocation()
             })
         }
-
-        // Cancel the request
-        alert.addAction(UIAlertAction(title: Localized.cancel, style: .cancel, handler: nil))
-
-        alert.view.tintColor = PwgColor.tintColor
+        guard let alert = locationDetails.actionSheet(adding: actions) else { return }
         present(alert, animated: true) {
             // Bugfix: iOS9 - Tint not fully Applied without Reapplying
             alert.view.tintColor = PwgColor.tintColor

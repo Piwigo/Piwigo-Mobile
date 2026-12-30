@@ -5,7 +5,7 @@
 //  Created by Eddy Lelièvre-Berna on 26/10/2026.
 //  Copyright © 2026 Piwigo.org. All rights reserved.
 //
-//  Presents the metadata of the photo or video (for the time being, its location)
+//  Presents the metadata of the photo or video
 //  - on iPad, in a card floating over the photo, which the user moves to any corner and resizes,
 //  - on iPhone, in a panel sharing the screen with the photo: below it in portrait orientation,
 //    on its right in landscape orientation. The panel is a child view controller whose size
@@ -13,7 +13,6 @@
 //
 
 import UIKit
-import CoreLocation
 import PwgKit
 import PwgCacheKit
 import PwgUIKit
@@ -21,15 +20,6 @@ import PwgMetadataKit
 
 // MARK: - Info Button
 extension ImageViewController {
-    /// Photos and videos shot with a device knowing its position
-    func metadataCoordinate(of image: Image?) -> CLLocationCoordinate2D? {
-        guard supportsMetadata(image),
-              let image = image, image.latitude != 0.0, image.longitude != 0.0
-        else { return nil }
-        let coordinate = CLLocationCoordinate2D(latitude: image.latitude, longitude: image.longitude)
-        return CLLocationCoordinate2DIsValid(coordinate) ? coordinate : nil
-    }
-
     /// Metadata are presented for photos, videos and PDF files, whether they contain any or not
     func supportsMetadata(_ image: Image?) -> Bool {
         return image != nil
@@ -83,7 +73,7 @@ extension ImageViewController {
         if let switchVC = panel.cardSwitchViewController ?? panel.switchViewController {
             return switchVC.contentHeight
         }
-        return ImageMetadataViewController.preferredContentHeight(hasLocation: metadataCoordinate(of: imageData) != nil)
+        return ImageMetadataViewController.preferredContentHeight(hasLocation: imageData?.storedLocation != nil)
     }
 
     /// What the data of the photo or video tell for its summary, with the duration and the frame rate of a video once known
@@ -106,9 +96,8 @@ extension ImageViewController {
     @MainActor
     func configureMetadata(of metadataVC: ImageMetadataViewController) {
         metadataVC.onContentChange = { [weak self] in self?.metadataContentDidChange() }
-        /// The location can be adjusted from the table by admins
-        let canAdjustLocation = userData.hasAdminRights && canEditLocation(of: imageData)
-        metadataVC.onAdjustLocation = canAdjustLocation ? { [weak self] in self?.editLocation() } : nil
+        /// Before Piwigo 17, the location can only be adjusted in the file, by admins
+        metadataVC.onAdjustLocation = canEditLocationOfFile(of: imageData) ? { [weak self] in self?.editLocation() } : nil
         /// The original file is renamed in place by admins
         let canRename = userData.hasAdminRights
         let imageID = imageData.pwgID
@@ -116,11 +105,20 @@ extension ImageViewController {
             self?.renameOriginalFile(ofImageWithID: imageID, to: name)
         } : nil
         metadataVC.configure(summaryOf: metadataSummarySource())
-        metadataVC.configure(with: metadataCoordinate(of: imageData))
+        /// The location written in a video is not read by the app: the one stored by the server is presented
+        metadataVC.configure(with: imageData.storedLocation,
+                             presentsLocationOfFile: canEditProperties && imageData.isVideo == false)
         loadMetadata(into: metadataVC)
         if let switchVC = metadataVC.parent as? MetadataSwitchViewController {
             configureSwitch(switchVC)
         }
+    }
+
+    /// The users who can edit the photo see its properties held by Piwigo beside the metadata of its file
+    @MainActor
+    private var canEditProperties: Bool {
+        guard let imageData else { return false }
+        return userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: [imageData.addedBy])
     }
 
     /// The segmented control proposes the properties held by Piwigo to the users who can edit them,
@@ -128,7 +126,6 @@ extension ImageViewController {
     @MainActor
     private func configureSwitch(_ switchVC: MetadataSwitchViewController) {
         guard let imageData else { return }
-        let canEdit = userData.hasEditRights(forImagesAddedToAlbum: categoryId, byUserWithIDs: [imageData.addedBy])
         switchVC.onContentChange = { [weak self] in self?.metadataContentDidChange() }
         switchVC.onSync = { [weak self] in self?.syncMetadata() }
         /// iPad: the card is titled Metadata or Properties according to the presented content
@@ -137,7 +134,7 @@ extension ImageViewController {
                   self?.metadataPanel.cardSwitchViewController === switchVC else { return }
             card.title = switchVC.contentTitle
         }
-        switchVC.configure(image: imageData, userData: userData, canEdit: canEdit,
+        switchVC.configure(image: imageData, userData: userData, canEdit: canEditProperties,
                            canSync: userData.hasAdminRights && canSyncMetadata, delegate: self)
     }
 
