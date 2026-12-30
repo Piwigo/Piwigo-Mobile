@@ -98,9 +98,20 @@ extension AlbumViewController
         setTitleViewFromAlbumData()
         updateCellsForReorderMode()
         
-        // Draw attention to the mode
+        // Draw attention to the mode until an album is touched
+        isShakingAlbums = true
         for case let cell as AlbumCollectionViewCell in collectionView.visibleCells {
-            cell.shake()
+            // Wait until the contextual menu is dismissed
+            cell.startShaking(afterDelay: 0.4)
+        }
+    }
+    
+    @MainActor
+    func stopShakingAlbums() {
+        guard isShakingAlbums else { return }
+        isShakingAlbums = false
+        for case let cell as AlbumCollectionViewCell in collectionView.visibleCells {
+            cell.stopShaking()
         }
     }
     
@@ -114,6 +125,7 @@ extension AlbumViewController
     @MainActor
     private func stopReorderingAlbums() {
         cancelAlbumDrag()
+        stopShakingAlbums()
         dragAlbumRecognizer.isEnabled = false
         inReorderMode = false
         
@@ -167,6 +179,13 @@ extension AlbumViewController
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell,
                         forItemAt indexPath: IndexPath) {
         updateCellForReorderMode(cell, animated: false)
+        if let albumCell = cell as? AlbumCollectionViewCell {
+            if isShakingAlbums {
+                albumCell.startShaking()
+            } else {
+                albumCell.stopShaking()
+            }
+        }
     }
     
     @MainActor
@@ -188,6 +207,7 @@ extension AlbumViewController
                   let cell = collectionView.cellForItem(at: indexPath) as? AlbumCollectionViewCell,
                   collectionView.beginInteractiveMovementForItem(at: indexPath)
             else { return }
+            stopShakingAlbums()
             isDraggingAlbum = true
             cell.setLifted(true, animated: true)
             // Remember where the cell is held so that its centre does not jump below the finger

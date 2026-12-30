@@ -137,6 +137,7 @@ final class AlbumViewController: UIViewController
     // MARK: - Album Reordering
     var inReorderMode = false                               // True when the admin can drag albums
     var isSavingAlbumOrder = false                          // True while the new order is sent to the server
+    var isShakingAlbums = false                             // True until an album is touched in reorder mode
     var isDraggingAlbum = false                             // True while an album follows the finger
     var dragAlbumOffset = CGPoint.zero                      // Position of the cell centre relative to the finger
     lazy var dragAlbumRecognizer: UILongPressGestureRecognizer = getDragAlbumRecognizer()

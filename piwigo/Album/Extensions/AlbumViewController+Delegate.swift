@@ -18,7 +18,12 @@ extension AlbumViewController: UICollectionViewDelegate
     // MARK: - Present Album or Image
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         // Albums and images cannot be opened while the admin is reordering albums
-        if inReorderMode { return }
+        if inReorderMode {
+            if collectionView.cellForItem(at: indexPath) is AlbumCollectionViewCell {
+                stopShakingAlbums()
+            }
+            return
+        }
         
         // Retrieve object ID
         guard let objectID = self.diffableDataSource.itemIdentifier(for: indexPath)

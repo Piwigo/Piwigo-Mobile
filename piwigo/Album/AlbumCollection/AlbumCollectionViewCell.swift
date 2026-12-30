@@ -254,18 +254,36 @@ extension AlbumCollectionViewCell
         CATransaction.commit()
     }
     
-    /// Shakes the cell once for about a second to draw attention to the reorder mode.
-    func shake() {
-        guard unsafe UIAccessibility.isReduceMotionEnabled == false else { return }
+    /// Shakes the cell until stopShaking() is called to draw attention to the reorder mode.
+    func startShaking(afterDelay delay: TimeInterval = 0) {
+        guard unsafe UIAccessibility.isReduceMotionEnabled == false,
+              contentView.layer.animation(forKey: "shake") == nil
+        else { return }
         
         // One degree at most, less for wide cells whose edges would move too much
         let angle = min(CGFloat.pi / 180, 4 / max(bounds.width, 1))
         let animation = CAKeyframeAnimation(keyPath: "transform.rotation.z")
-        animation.values = [0, angle, -angle, angle, -angle, angle, -angle, angle / 2, 0]
-        animation.duration = 1.0
-        // Wait until the contextual menu is dismissed, neighbouring cells being out of step
+        animation.values = [0, angle, 0, -angle, 0]
+        animation.duration = 0.28
+        animation.repeatCount = .infinity
+        // Continue shaking when the app returns to the foreground
+        animation.isRemovedOnCompletion = false
+        // Neighbouring cells are out of step
         animation.beginTime = contentView.layer.convertTime(CACurrentMediaTime(), from: nil)
-            + 0.4 + Double.random(in: 0...0.1)
+            + delay + Double.random(in: 0...animation.duration)
         contentView.layer.add(animation, forKey: "shake")
+    }
+    
+    /// Brings the cell back to its upright position.
+    func stopShaking() {
+        guard contentView.layer.animation(forKey: "shake") != nil else { return }
+        let angle = contentView.layer.presentation()?.value(forKeyPath: "transform.rotation.z") as? CGFloat
+        contentView.layer.removeAnimation(forKey: "shake")
+        
+        let animation = CABasicAnimation(keyPath: "transform.rotation.z")
+        animation.fromValue = angle ?? 0
+        animation.toValue = 0
+        animation.duration = 0.1
+        contentView.layer.add(animation, forKey: "stopShaking")
     }
 }
