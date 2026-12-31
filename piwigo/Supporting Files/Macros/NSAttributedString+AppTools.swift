@@ -12,6 +12,18 @@ import PwgUIKit
 
 extension NSAttributedString {
     
+    /// Adopts the alignment of the view presenting the text, whatever the one of the HTML description
+    func withAlignment(_ alignment: NSTextAlignment) -> NSAttributedString {
+        let mutableString = NSMutableAttributedString(attributedString: self)
+        let wholeRange = NSRange(location: 0, length: mutableString.length)
+        unsafe mutableString.enumerateAttribute(.paragraphStyle, in: wholeRange, options: []) { value, range, _ in
+            let style = ((value as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle) ?? NSMutableParagraphStyle()
+            style.alignment = alignment
+            mutableString.addAttribute(.paragraphStyle, value: style, range: range)
+        }
+        return mutableString
+    }
+    
     // Apply adaptive text color based on background
 //    func adaptingTextColor(to backgroundColor: UIColor) -> NSAttributedString {
 //        let mutableString = NSMutableAttributedString(attributedString: self)

@@ -39,6 +39,14 @@ class ImageDescriptionView: UIVisualEffectView {
             // Hide the description view
             descTextView.text = ""
             self.isHidden = true
+            
+            // Present the HTML description once converted
+            if HTMLDescriptionConverter.shared.isConversionNeeded(for: image) {
+                HTMLDescriptionConverter.shared.convertDescription(of: image) { [weak self, weak viewController] in
+                    guard let self, let viewController else { return }
+                    self.config(withImage: image, inViewController: viewController, forVideo: forVideo)
+                }
+            }
             return
         }
         descTextView.isHidden = false
@@ -128,7 +136,11 @@ class ImageDescriptionView: UIVisualEffectView {
     private func getDescription(forImage image: Image) -> NSAttributedString? {
         // HTML or plain?
         if image.commentHTML.string.isEmpty == false {
-            return image.commentHTML
+            return image.commentHTML.withAlignment(.center)
+        }
+        else if HTMLDescriptionConverter.shared.isConversionNeeded(for: image) {
+            // Presented after the conversion, see config()
+            return nil
         }
         else if image.comment.string.isEmpty == false {
             // Configure the description view

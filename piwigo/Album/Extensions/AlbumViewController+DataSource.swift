@@ -162,7 +162,24 @@ extension AlbumViewController
         
         // Return the HTML version when available
         guard albumData.commentHTML.characters.isEmpty
-        else { return NSAttributedString(albumData.commentHTML) }
+        else {
+            convertedDescription = nil
+            return NSAttributedString(albumData.commentHTML).withAlignment(.center)
+        }
+        
+        // HTML description not converted yet?
+        let plainDescription = String(albumData.comment.characters)
+        if plainDescription.containsHTML {
+            if convertedDescription != plainDescription {
+                convertedDescription = plainDescription
+                isConvertingDescription = true
+                Task { [weak self] in self?.convertDescription() }
+            }
+            /// The plain version is presented if the conversion failed
+            if isConvertingDescription { return NSAttributedString() }
+        } else {
+            convertedDescription = nil
+        }
         
         // Present the plain version with the header style
         let desc = NSMutableAttributedString(albumData.comment)
@@ -176,6 +193,43 @@ extension AlbumViewController
         ]
         desc.addAttributes(attributes, range: wholeRange)
         return desc
+    }
+    
+    /// Converts the description of the album, then updates the header presenting it
+    private func convertDescription() {
+        guard let album = albumProvider.getAlbum(withID: categoryId, inContext: mainContext)
+        else {
+            isConvertingDescription = false
+            return
+        }
+        HTMLDescriptionConverter.shared.convertDescription(of: album) { [weak self] in
+            guard let self else { return }
+            self.isConvertingDescription = false
+            // Another album may be presented now, e.g. after a change of default album
+            guard album.pwgID == self.categoryId else { return }
+            self.albumData.comment = AttributedString(album.comment)
+            self.albumData.commentHTML = AttributedString(album.commentHTML)
+            self.updateDescriptionInHeader()
+        }
+    }
+    
+    private func updateDescriptionInHeader() {
+        guard isViewLoaded, let collectionView else { return }
+        let description = attributedComment()
+        let size = getAlbumDescriptionSize()
+        let headerKind = UICollectionView.elementKindSectionHeader
+        for indexPath in collectionView.indexPathsForVisibleSupplementaryElements(ofKind: headerKind) where indexPath.section == 0 {
+            let header = collectionView.supplementaryView(forElementKind: headerKind, at: indexPath)
+            if let header = header as? AlbumHeaderReusableView {
+                header.config(withDescription: description, size: size)
+            }
+            else if let header = header as? ImageHeaderReusableView {
+                header.albumDescHeight?.constant = size.height
+                header.applyColorPalette(withDescription: description)
+            }
+        }
+        // The height of the header did change
+        collectionView.collectionViewLayout.invalidateLayout()
     }
     
     func updateHeaders() {

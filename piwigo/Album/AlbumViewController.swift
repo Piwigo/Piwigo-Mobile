@@ -241,6 +241,10 @@ final class AlbumViewController: UIViewController
     lazy var albumData: AlbumProperties = {
         return currentAlbumData()
     }()
+    /// Plain version of the HTML description whose conversion was requested, see attributedComment()
+    var convertedDescription: String?
+    var isConvertingDescription = false
+    
     func currentAlbumData() -> AlbumProperties {
         // Get properties of album with given ID
         if let albumData = try? albumProvider.getOrCreateProperties(ofAlbumWithID: categoryId,

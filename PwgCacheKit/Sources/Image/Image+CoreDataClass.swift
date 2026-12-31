@@ -69,14 +69,16 @@ public final nonisolated class Image: NSManagedObject, Identifiable {
         let newCommentStr = imageData.comment?.utf8mb4Encoded ?? ""
         if commentStr != newCommentStr {
             commentStr = newCommentStr
+            // The HTML version is created on the main thread when needed (see HTMLDescriptionConverter)
+            commentHTML = NSAttributedString()
+        }
+        else if value(forKey: "commentHTML") == nil {
+            // Required, not set yet when the object was just inserted
+            commentHTML = NSAttributedString()
         }
         let newComment = newCommentStr.attributedPlain
         if comment != newComment {
             comment = newComment
-        }
-        let newCommentHTML = newCommentStr.attributedHTML
-        if newCommentHTML != commentHTML {
-            commentHTML = newCommentHTML
         }
         
         // Image page URL not nil and modified?

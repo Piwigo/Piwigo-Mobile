@@ -30,6 +30,7 @@ extension AlbumViewController: UICollectionViewDelegateFlowLayout
         else { return CGSize.zero }
         
         let desc = attributedComment()
+        guard desc.length != 0 else { return CGSize.zero }
         let context = NSStringDrawingContext()
         context.minimumScaleFactor = 1.0
         let maxWidth = collectionView.frame.width - 30.0 - 2 * AlbumVars.shared.kAlbumMarginsSpacing

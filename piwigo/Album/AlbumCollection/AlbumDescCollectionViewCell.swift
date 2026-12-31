@@ -87,7 +87,15 @@ final class AlbumDescCollectionViewCell: AlbumCollectionViewCell {
     private func getDescription(fromAlbumData albumData: Album?) -> NSAttributedString {
         // Any provided description? (presented with its own line spacing)
         if let description = albumData?.commentHTML, description.string.isEmpty == false {
-            return description
+            return description.withAlignment(.natural)
+                .adaptingTextColorPreservingHue(to: PwgColor.cellBackground, defaultColor: PwgColor.gray)
+        }
+
+        // HTML description not converted yet?
+        /// The cell is configured again by the fetched results controller after the conversion.
+        if let albumData, HTMLDescriptionConverter.shared.isConversionNeeded(for: albumData) {
+            HTMLDescriptionConverter.shared.convertDescription(of: albumData)
+            return NSAttributedString()
         }
 
         // Plain text description or placeholder
