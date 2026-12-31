@@ -13,7 +13,7 @@ Piwigo Mobile is a native iOS and iPadOS application for [Piwigo](http://piwigo.
 
 [![](https://raw.githubusercontent.com/Piwigo/Piwigo-Mobile/master/Assets/Images%20-%20Readme/iPad%20Pro%2013%20M4%20+%20iPhone%2017%20Pro%20small.webp)](https://raw.githubusercontent.com/Piwigo/Piwigo-Mobile/master/Assets/Images%20-%20Readme/iPad%20Pro%2013%20M4%20+%20iPhone%2017%20Pro%20small.webp)
 ## Description
-[Piwigo](https://itunes.apple.com/us/app/piwigo/id472225196?mt=8) for iPhone and iPad brings your Piwigo photo gallery to your pocket: browse, organize, upload and share your photos, videos and PDF files wherever you are. Requires a [Piwigo server](http://piwigo.org), version 13.0 or later.
+[Piwigo Mobile](https://itunes.apple.com/us/app/piwigo/id472225196?mt=8) for iPhone and iPad brings your Piwigo photo gallery to your pocket: browse, organize, upload and share your photos, videos and PDF files wherever you are. Requires a [Piwigo server](http://piwigo.org), version 13.0 or later.
 
 - Browse your albums
 - Create, rename, move and delete albums
