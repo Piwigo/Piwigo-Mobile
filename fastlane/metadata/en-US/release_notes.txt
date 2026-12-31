@@ -1,4 +1,7 @@
-• Supports emojis in titles, descriptions, tags and file names with Piwigo 17 or later
-• Gathers the map, the properties and Sync Metadata behind the info button of photos
-• Makes the metadata panel resizable on iPad and improves it on foldable iPhones
+• Allows admins to reorder albums by dragging them
+• Sets, removes and syncs the location of photos without replacing their files (requires Piwigo 17 or later)
+• Shows the number of uploads remaining in the Dynamic Island and retries interrupted uploads
+• Edits and syncs the properties of many photos much faster with Piwigo 17 or later
+• Keeps all languages when editing the titles and descriptions of albums and photos
+• Improves uploads and album management for Community users
 • Fixes bugs and improves the interface

@@ -14008,121 +14008,132 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الإصدار 4.5.1\n\n• يدعم الرموز التعبيرية في العناوين والأوصاف والوسوم وأسماء الملفات مع Piwigo 17 أو أحدث\n• يجمع الخريطة والتفاصيل و«مزامنة البيانات الوصفية» خلف زر المعلومات الخاص بالصور\n• يتيح تغيير حجم لوحة البيانات الوصفية على iPad ويحسّنها على هواتف iPhone القابلة للطي\n• إصلاح العلل وتحسين الواجهة"
+            "value" : "الإصدار 4.5.1\n29 ديسمبر 2026\n\n• يدعم الرموز التعبيرية في العناوين والأوصاف والوسوم وأسماء الملفات مع Piwigo 17 أو أحدث\n• يجمع الخريطة والتفاصيل و«مزامنة البيانات الوصفية» خلف زر المعلومات الخاص بالصور\n• يتيح تغيير حجم لوحة البيانات الوصفية على iPad ويحسّنها على هواتف iPhone القابلة للطي\n• إصلاح العلل وتحسين الواجهة"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verze 4.5.1\n\n• Podporuje emoji v názvech, popisech, štítcích a názvech souborů s Piwigo 17 nebo novějším\n• Soustřeďuje mapu, vlastnosti a synchronizaci metadat pod informační tlačítko fotografií\n• Umožňuje měnit velikost panelu metadat na iPadu a vylepšuje ho na skládacích iPhonech\n• Opravuje chyby a vylepšuje rozhraní"
+            "value" : "Verze 4.5.1\n29. prosince 2026\n\n• Podporuje emoji v názvech, popisech, štítcích a názvech souborů s Piwigo 17 nebo novějším\n• Soustřeďuje mapu, vlastnosti a synchronizaci metadat pod informační tlačítko fotografií\n• Umožňuje měnit velikost panelu metadat na iPadu a vylepšuje ho na skládacích iPhonech\n• Opravuje chyby a vylepšuje rozhraní"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.5.1\n\n• Understøtter emojis i titler, beskrivelser, tags og filnavne med Piwigo 17 eller nyere\n• Samler kortet, egenskaberne og Synkroniser metadata bag infoknappen for fotos\n• Gør det muligt at ændre størrelsen på metadatapanelet på iPad og forbedrer det på foldbare iPhones\n• Fejlrettelser og forbedringer af brugerfladen"
+            "value" : "Version 4.5.1\n29. december 2026\n\n• Understøtter emojis i titler, beskrivelser, tags og filnavne med Piwigo 17 eller nyere\n• Samler kortet, egenskaberne og Synkroniser metadata bag infoknappen for fotos\n• Gør det muligt at ændre størrelsen på metadatapanelet på iPad og forbedrer det på foldbare iPhones\n• Fejlrettelser og forbedringer af brugerfladen"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.5.1\n\n• Unterstützt Emojis in Titeln, Beschreibungen, Schlagwörtern und Dateinamen mit Piwigo 17 oder neuer\n• Fasst die Karte, die Eigenschaften und „Metadaten synchronisieren“ hinter der Info-Taste der Fotos zusammen\n• Ermöglicht das Ändern der Größe des Metadatenbereichs auf dem iPad und verbessert ihn auf klappbaren iPhones\n• Fehlerbehebungen und Verbesserungen der Benutzeroberfläche"
+            "value" : "Version 4.5.1\n29. Dezember 2026\n\n• Unterstützt Emojis in Titeln, Beschreibungen, Schlagwörtern und Dateinamen mit Piwigo 17 oder neuer\n• Fasst die Karte, die Eigenschaften und „Metadaten synchronisieren“ hinter der Info-Taste der Fotos zusammen\n• Ermöglicht das Ändern der Größe des Metadatenbereichs auf dem iPad und verbessert ihn auf klappbaren iPhones\n• Fehlerbehebungen und Verbesserungen der Benutzeroberfläche"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.5.1\n\n• Supports emojis in titles, descriptions, tags and file names with Piwigo 17 or later\n• Gathers the map, the properties and Sync Metadata behind the info button of photos\n• Makes the metadata panel resizable on iPad and improves it on foldable iPhones\n• Fixes bugs and improves the interface"
+            "value" : "Version 4.5.1\nDecember 29, 2026\n\n• Supports emojis in titles, descriptions, tags and file names with Piwigo 17 or later\n• Gathers the map, the properties and Sync Metadata behind the info button of photos\n• Makes the metadata panel resizable on iPad and improves it on foldable iPhones\n• Fixes bugs and improves the interface"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versión 4.5.1\n\n• Admite emojis en títulos, descripciones, etiquetas y nombres de archivo con Piwigo 17 o posterior\n• Reúne el mapa, las propiedades y Sincronizar metadatos en el botón de información de las fotos\n• Permite cambiar el tamaño del panel de metadatos en el iPad y lo mejora en los iPhone plegables\n• Corrección de errores y mejoras de la interfaz"
+            "value" : "Versión 4.5.1\n29 de diciembre de 2026\n\n• Admite emojis en títulos, descripciones, etiquetas y nombres de archivo con Piwigo 17 o posterior\n• Reúne el mapa, las propiedades y Sincronizar metadatos en el botón de información de las fotos\n• Permite cambiar el tamaño del panel de metadatos en el iPad y lo mejora en los iPhone plegables\n• Corrección de errores y mejoras de la interfaz"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.5.1\n\n• Prise en charge des emojis dans les titres, descriptions, tags et noms de fichiers avec Piwigo 17 ou ultérieur\n• Regroupement de la carte, des propriétés et de Synchroniser les métadonnées derrière le bouton d'information des photos\n• Panneau des métadonnées redimensionnable sur iPad et amélioré sur les iPhone pliables\n• Correction de bogues et améliorations de l'interface"
+            "value" : "Version 4.5.1\n29 décembre 2026\n\n• Prise en charge des emojis dans les titres, descriptions, tags et noms de fichiers avec Piwigo 17 ou ultérieur\n• Regroupement de la carte, des propriétés et de Synchroniser les métadonnées derrière le bouton d'information des photos\n• Panneau des métadonnées redimensionnable sur iPad et amélioré sur les iPhone pliables\n• Correction de bogues et améliorations de l'interface"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4.5.1-es verzió\n\n• Támogatja az emojikat a címekben, leírásokban, címkékben és fájlnevekben Piwigo 17 vagy újabb verzióval\n• A fényképek információ gombja mögé gyűjti a térképet, a tulajdonságokat és a metaadatok szinkronizálását\n• Átméretezhetővé teszi a metaadatok paneljét iPaden, és javítja az összecsukható iPhone-okon\n• Hibajavítások és a felület fejlesztése"
+            "value" : "4.5.1-es verzió\n2026. december 29.\n\n• Támogatja az emojikat a címekben, leírásokban, címkékben és fájlnevekben Piwigo 17 vagy újabb verzióval\n• A fényképek információ gombja mögé gyűjti a térképet, a tulajdonságokat és a metaadatok szinkronizálását\n• Átméretezhetővé teszi a metaadatok paneljét iPaden, és javítja az összecsukható iPhone-okon\n• Hibajavítások és a felület fejlesztése"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versi 4.5.1\n\n• Mendukung emoji di judul, deskripsi, tag, dan nama file dengan Piwigo 17 atau lebih baru\n• Mengumpulkan peta, properti, dan Sinkronkan Metadata di balik tombol info foto\n• Memungkinkan pengubahan ukuran panel metadata di iPad dan menyempurnakannya di iPhone lipat\n• Perbaikan bug dan peningkatan antarmuka"
+            "value" : "Versi 4.5.1\n29 Desember 2026\n\n• Mendukung emoji di judul, deskripsi, tag, dan nama file dengan Piwigo 17 atau lebih baru\n• Mengumpulkan peta, properti, dan Sinkronkan Metadata di balik tombol info foto\n• Memungkinkan pengubahan ukuran panel metadata di iPad dan menyempurnakannya di iPhone lipat\n• Perbaikan bug dan peningkatan antarmuka"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versione 4.5.1\n\n• Supporta le emoji in titoli, descrizioni, tag e nomi dei file con Piwigo 17 o successivo\n• Riunisce la mappa, le proprietà e Sincronizza metadati dietro il pulsante delle informazioni delle foto\n• Permette di ridimensionare il pannello dei metadati su iPad e lo migliora sugli iPhone pieghevoli\n• Correzioni di bug e miglioramenti dell'interfaccia"
+            "value" : "Versione 4.5.1\n29 dicembre 2026\n\n• Supporta le emoji in titoli, descrizioni, tag e nomi dei file con Piwigo 17 o successivo\n• Riunisce la mappa, le proprietà e Sincronizza metadati dietro il pulsante delle informazioni delle foto\n• Permette di ridimensionare il pannello dei metadati su iPad e lo migliora sugli iPhone pieghevoli\n• Correzioni di bug e miglioramenti dell'interfaccia"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バージョン 4.5.1\n\n• Piwigo 17 以降で、タイトル、説明、タグ、ファイル名の絵文字に対応\n• マップ、プロパティ、「メタデータを同期」を写真の情報ボタンに集約\n• iPad でメタデータパネルのサイズ変更に対応し、折りたたみ式 iPhone での表示を改善\n• 不具合の修正とインターフェースの改善"
+            "value" : "バージョン 4.5.1\n2026年12月29日\n\n• Piwigo 17 以降で、タイトル、説明、タグ、ファイル名の絵文字に対応\n• マップ、プロパティ、「メタデータを同期」を写真の情報ボタンに集約\n• iPad でメタデータパネルのサイズ変更に対応し、折りたたみ式 iPhone での表示を改善\n• 不具合の修正とインターフェースの改善"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versie 4.5.1\n\n• Ondersteunt emoji's in titels, beschrijvingen, tags en bestandsnamen met Piwigo 17 of nieuwer\n• Brengt de kaart, de eigenschappen en Metadata synchroniseren samen achter de infoknop van foto's\n• Maakt het metadatapaneel op iPad aanpasbaar in grootte en verbetert het op opvouwbare iPhones\n• Fouten verholpen en interface verbeterd"
+            "value" : "Versie 4.5.1\n29 december 2026\n\n• Ondersteunt emoji's in titels, beschrijvingen, tags en bestandsnamen met Piwigo 17 of nieuwer\n• Brengt de kaart, de eigenschappen en Metadata synchroniseren samen achter de infoknop van foto's\n• Maakt het metadatapaneel op iPad aanpasbaar in grootte en verbetert het op opvouwbare iPhones\n• Fouten verholpen en interface verbeterd"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wersja 4.5.1\n\n• Obsługuje emoji w tytułach, opisach, tagach i nazwach plików z Piwigo 17 lub nowszym\n• Gromadzi mapę, właściwości i synchronizację metadanych pod przyciskiem informacji zdjęć\n• Umożliwia zmianę rozmiaru panelu metadanych na iPadzie i ulepsza go na składanych iPhone'ach\n• Poprawki błędów i ulepszenia interfejsu"
+            "value" : "Wersja 4.5.1\n29 grudnia 2026\n\n• Obsługuje emoji w tytułach, opisach, tagach i nazwach plików z Piwigo 17 lub nowszym\n• Gromadzi mapę, właściwości i synchronizację metadanych pod przyciskiem informacji zdjęć\n• Umożliwia zmianę rozmiaru panelu metadanych na iPadzie i ulepsza go na składanych iPhone'ach\n• Poprawki błędów i ulepszenia interfejsu"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versão 4.5.1\n\n• Oferece suporte a emojis em títulos, descrições, tags e nomes de arquivos com o Piwigo 17 ou posterior\n• Reúne o mapa, as propriedades e Sincronizar metadados no botão de informações das fotos\n• Permite redimensionar o painel de metadados no iPad e o aprimora nos iPhones dobráveis\n• Corrige erros e melhora a interface"
+            "value" : "Versão 4.5.1\n29 de dezembro de 2026\n\n• Oferece suporte a emojis em títulos, descrições, tags e nomes de arquivos com o Piwigo 17 ou posterior\n• Reúne o mapa, as propriedades e Sincronizar metadados no botão de informações das fotos\n• Permite redimensionar o painel de metadados no iPad e o aprimora nos iPhones dobráveis\n• Corrige erros e melhora a interface"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versão 4.5.1\n\n• Suporta emojis em títulos, descrições, etiquetas e nomes de ficheiros com o Piwigo 17 ou posterior\n• Reúne o mapa, as propriedades e Sincronizar metadados no botão de informações das fotografias\n• Permite redimensionar o painel de metadados no iPad e melhora-o nos iPhones dobráveis\n• Corrige erros e melhora a interface"
+            "value" : "Versão 4.5.1\n29 de dezembro de 2026\n\n• Suporta emojis em títulos, descrições, etiquetas e nomes de ficheiros com o Piwigo 17 ou posterior\n• Reúne o mapa, as propriedades e Sincronizar metadados no botão de informações das fotografias\n• Permite redimensionar o painel de metadados no iPad e melhora-o nos iPhones dobráveis\n• Corrige erros e melhora a interface"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Версия 4.5.1\n\n• Поддерживаются эмодзи в названиях, описаниях, тегах и именах файлов с Piwigo 17 или новее\n• Карта, свойства и команда «Синхронизировать метаданные» собраны под кнопкой информации фотографий\n• Размер панели метаданных можно изменять на iPad, а на складных iPhone она улучшена\n• Исправления ошибок и улучшения интерфейса"
+            "value" : "Версия 4.5.1\n29 декабря 2026\n\n• Поддерживаются эмодзи в названиях, описаниях, тегах и именах файлов с Piwigo 17 или новее\n• Карта, свойства и команда «Синхронизировать метаданные» собраны под кнопкой информации фотографий\n• Размер панели метаданных можно изменять на iPad, а на складных iPhone она улучшена\n• Исправления ошибок и улучшения интерфейса"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.5.1\n\n• Stöder emojier i titlar, beskrivningar, taggar och filnamn med Piwigo 17 eller senare\n• Samlar kartan, egenskaperna och Synkronisera metadata bakom infoknappen för bilder\n• Gör det möjligt att ändra storlek på metadatapanelen på iPad och förbättrar den på vikbara iPhone-modeller\n• Felrättningar och förbättringar av gränssnittet"
+            "value" : "Version 4.5.1\n29 december 2026\n\n• Stöder emojier i titlar, beskrivningar, taggar och filnamn med Piwigo 17 eller senare\n• Samlar kartan, egenskaperna och Synkronisera metadata bakom infoknappen för bilder\n• Gör det möjligt att ändra storlek på metadatapanelen på iPad och förbättrar den på vikbara iPhone-modeller\n• Felrättningar och förbättringar av gränssnittet"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Версія 4.5.1\n\n• Підтримує емодзі в назвах, описах, тегах та іменах файлів із Piwigo 17 або новішим\n• Збирає мапу, властивості та команду «Синхронізувати метадані» під кнопкою інформації фото\n• Дає змогу змінювати розмір панелі метаданих на iPad і покращує її на складаних iPhone\n• Виправляє помилки та покращує інтерфейс"
+            "value" : "Версія 4.5.1\n29 грудня 2026\n\n• Підтримує емодзі в назвах, описах, тегах та іменах файлів із Piwigo 17 або новішим\n• Збирає мапу, властивості та команду «Синхронізувати метадані» під кнопкою інформації фото\n• Дає змогу змінювати розмір панелі метаданих на iPad і покращує її на складаних iPhone\n• Виправляє помилки та покращує інтерфейс"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "版本 4.5.1\n\n• 在 Piwigo 17 或更高版本中支持标题、描述、标签和文件名中的表情符号\n• 将地图、属性和“同步元数据”集中到照片的信息按钮中\n• 可在 iPad 上调整元数据面板的大小，并改进其在折叠屏 iPhone 上的显示\n• 问题修复与界面改进"
+            "value" : "版本 4.5.1\n2026年12月29日\n\n• 在 Piwigo 17 或更高版本中支持标题、描述、标签和文件名中的表情符号\n• 将地图、属性和“同步元数据”集中到照片的信息按钮中\n• 可在 iPad 上调整元数据面板的大小，并改进其在折叠屏 iPhone 上的显示\n• 问题修复与界面改进"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "版本 4.5.1\n\n• 在 Piwigo 17 或以上版本中支援標題、描述、標籤與檔案名稱中的表情符號\n• 將地圖、內容與「同步中繼資料」集中到照片的資訊按鈕中\n• 可在 iPad 上調整中繼資料面板的大小，並改善其在摺疊式 iPhone 上的顯示\n• 問題修復與介面改進"
+            "value" : "版本 4.5.1\n2026年12月29日\n\n• 在 Piwigo 17 或以上版本中支援標題、描述、標籤與檔案名稱中的表情符號\n• 將地圖、內容與「同步中繼資料」集中到照片的資訊按鈕中\n• 可在 iPad 上調整中繼資料面板的大小，並改善其在摺疊式 iPhone 上的顯示\n• 問題修復與介面改進"
+          }
+        }
+      }
+    },
+    "v4.6.0_text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.6\n\n• Allows admins to reorder albums by dragging them\n• Sets, removes and syncs the location of photos without replacing their files (requires Piwigo 17 or later)\n• Shows the number of uploads remaining in the Dynamic Island and retries interrupted uploads\n• Edits and syncs the properties of many photos much faster with Piwigo 17 or later\n• Keeps all languages when editing the titles and descriptions of albums and photos\n• Improves uploads and album management for Community users\n• Fixes bugs and improves the interface"
           }
         }
       }
