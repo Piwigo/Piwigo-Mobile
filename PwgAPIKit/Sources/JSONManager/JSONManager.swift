@@ -166,14 +166,9 @@ public final class JSONManager: @unchecked Sendable {
                 task.resume()
             }
         }
-        catch let error as PwgKitError {
+        catch let error {
             JSONManager.logger.error("\(method) failed: \(JSONManager.cause(of: error))")
             throw error
-        }
-        catch {
-            let pwgError = PwgKitError.otherError(innerError: error)
-            JSONManager.logger.error("\(method) failed: \(JSONManager.cause(of: pwgError))")
-            throw pwgError
         }
     }
 
