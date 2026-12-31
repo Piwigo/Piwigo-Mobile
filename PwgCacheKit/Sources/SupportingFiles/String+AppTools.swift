@@ -58,6 +58,13 @@ extension String
         return false
     }
     
+    /// Text without HTML tags, for descriptions which cannot be converted
+    var withoutHTMLTags: String {
+        let wholeRange = NSRange(self.startIndex..., in: self)
+        let text = Self.htmlTagRegex?.stringByReplacingMatches(in: self, range: wholeRange, withTemplate: " ") ?? self
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    
     /// Removes what the HTML importer would download: it loads images, style sheets, etc. synchronously
     /// and would block the main thread until the server responds. Embedded data are kept.
     var withoutRemoteResources: String {

@@ -78,6 +78,24 @@ final class HTMLDescriptionTests: XCTestCase {
         XCTAssertTrue(font?.fontDescriptor.symbolicTraits.contains(.traitBold) ?? false)
     }
 
+    /// Example of https://github.com/Piwigo/Piwigo-Mobile/issues/682
+    @MainActor
+    func testTagsOfRichTextEditorAreRendered() {
+        let html = "<p>Example <strong>text</strong><br>with a <a href=\"https://piwigo.org/\">link</a></p>".attributedHTML
+        XCTAssertEqual(html.string.components(separatedBy: CharacterSet.newlines).joined(separator: "|"),
+                       "Example text|with a link")
+        let text = html.string as NSString
+        let font = html.attribute(.font, at: text.range(of: "text").location, effectiveRange: nil) as? UIFont
+        XCTAssertTrue(font?.fontDescriptor.symbolicTraits.contains(.traitBold) ?? false)
+        XCTAssertEqual(html.attribute(.link, at: text.range(of: "link").location, effectiveRange: nil) as? URL,
+                       URL(string: "https://piwigo.org/"))
+    }
+
+    func testTagsAreRemoved() {
+        XCTAssertEqual("<p>Example <strong>text</strong></p>".withoutHTMLTags.split(separator: " "), ["Example", "text"])
+        XCTAssertEqual("<img src='https://e.test/a.jpg'>".withoutHTMLTags, "")
+    }
+
     @MainActor
     func testImportedDescriptionIsConvertedOnceThenResetWhenModified() async throws {
         // Store

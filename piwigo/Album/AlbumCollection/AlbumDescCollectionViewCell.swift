@@ -98,6 +98,11 @@ final class AlbumDescCollectionViewCell: AlbumCollectionViewCell {
             return NSAttributedString()
         }
 
+        // HTML description without text, e.g. only an image?
+        if albumData?.commentStr.containsHTML ?? false {
+            return NSAttributedString()
+        }
+
         // Plain text description or placeholder
         let text: String
         let color: UIColor

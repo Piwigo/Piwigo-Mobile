@@ -8,6 +8,7 @@
 
 import CoreData
 import Foundation
+import UIKit
 
 /// Objects having a description
 public protocol DescribedObject: NSManagedObject {
@@ -40,7 +41,7 @@ public final class HTMLDescriptionConverter {
     private var requests = [Request]()
     private var isConverting = false
     
-    /// Descriptions whose conversion returned nothing, which are not converted again during the session
+    /// Descriptions without text (e.g. only an image), which are not converted again during the session
     private var failedDescriptions = Set<String>()
     
     /// Is the HTML version of the description missing?
@@ -86,7 +87,14 @@ public final class HTMLDescriptionConverter {
     private func convert(_ object: any DescribedObject) {
         guard isConversionNeeded(for: object) else { return }
         let description = object.commentStr
-        let html = description.attributedHTML
+        var html = description.attributedHTML
+        if html.length == 0, description.isHTMLDocument == false {
+            // Never present HTML tags
+            let text = description.withoutHTMLTags
+            if text.isEmpty == false {
+                html = NSAttributedString(string: text, attributes: [.font: UIFont.preferredFont(forTextStyle: .body)])
+            }
+        }
         guard html.length != 0 else {
             failedDescriptions.insert(description)
             return

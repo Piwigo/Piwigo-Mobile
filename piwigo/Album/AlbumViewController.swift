@@ -243,7 +243,6 @@ final class AlbumViewController: UIViewController
     }()
     /// Plain version of the HTML description whose conversion was requested, see attributedComment()
     var convertedDescription: String?
-    var isConvertingDescription = false
     
     func currentAlbumData() -> AlbumProperties {
         // Get properties of album with given ID

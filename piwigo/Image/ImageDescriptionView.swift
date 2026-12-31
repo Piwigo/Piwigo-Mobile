@@ -138,8 +138,8 @@ class ImageDescriptionView: UIVisualEffectView {
         if image.commentHTML.string.isEmpty == false {
             return image.commentHTML.withAlignment(.center)
         }
-        else if HTMLDescriptionConverter.shared.isConversionNeeded(for: image) {
-            // Presented after the conversion, see config()
+        else if image.commentStr.containsHTML {
+            // Presented after the conversion if it contains some text, see config()
             return nil
         }
         else if image.comment.string.isEmpty == false {
