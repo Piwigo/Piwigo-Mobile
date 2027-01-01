@@ -19,7 +19,8 @@ import PwgUIKit
 ///   context menu and selection-mode handling from,
 /// - the right page is a ruled page presenting the album description,
 /// - oblong binding holes are punched along the seam joining both pages.
-final class AlbumDescCollectionViewCell: AlbumCollectionViewCell {
+/// AlbumDescWideCollectionViewCell is the variant used when the name of the album is too long.
+class AlbumDescCollectionViewCell: AlbumCollectionViewCell {
 
     @IBOutlet weak var leftPage: UIView!
     @IBOutlet weak var rightPage: RuledPaperView!
@@ -193,6 +194,9 @@ final class RuledPaperView: UIView {
         isAccessibilityElement = true
         accessibilityIdentifier = "comment"
         textContainer.lineFragmentPadding = 0.0
+        // Long words are hyphenated since the page is narrow
+        /// Applies to both plain text and HTML descriptions.
+        layoutManager.usesDefaultHyphenation = true
         layoutManager.addTextContainer(textContainer)
         textStorage.addLayoutManager(layoutManager)
     }

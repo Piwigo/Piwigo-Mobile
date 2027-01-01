@@ -317,6 +317,7 @@ final class AlbumViewController: UIViewController
         collectionView?.register(UINib(nibName: "AlbumHeaderReusableView", bundle: nil), forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "AlbumHeaderReusableView")
         collectionView?.register(UINib(nibName: "AlbumCollectionViewCell", bundle: nil), forCellWithReuseIdentifier: "AlbumCollectionViewCell")
         collectionView?.register(UINib(nibName: "AlbumDescCollectionViewCell", bundle: nil), forCellWithReuseIdentifier: "AlbumDescCollectionViewCell")
+        collectionView?.register(UINib(nibName: "AlbumDescWideCollectionViewCell", bundle: nil), forCellWithReuseIdentifier: "AlbumDescWideCollectionViewCell")
         collectionView?.register(UINib(nibName: "ImageCollectionViewCell", bundle: nil), forCellWithReuseIdentifier: "ImageCollectionViewCell")
         collectionView?.register(UINib(nibName: "ImageHeaderReusableView", bundle: nil), forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "ImageHeaderReusableView")
         collectionView?.register(ImageFooterReusableView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: "ImageFooterReusableView")

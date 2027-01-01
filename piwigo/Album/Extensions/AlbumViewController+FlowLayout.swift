@@ -91,6 +91,15 @@ extension AlbumViewController: UICollectionViewDelegateFlowLayout
         return AlbumUtilities.albumWidth(forSafeAreaSize: safeAreaSize, maxCellWidth: albumMaxWidth)
     }
 
+    /// Identifier of the cell presenting an album, i.e. with or w/o description,
+    /// and with a banner covering the whole cell when the name of the album is too long.
+    func getAlbumCellIdentifier(for album: Album) -> String {
+        guard AlbumVars.shared.displayAlbumDescriptions
+        else { return "AlbumCollectionViewCell" }
+        return AlbumDescWideCollectionViewCell.isNeeded(for: album, thumbnailWidth: getAlbumWidth())
+            ? "AlbumDescWideCollectionViewCell" : "AlbumDescCollectionViewCell"
+    }
+
     func getAlbumCellSize() -> CGSize {
         // Calculate album cell height (identical with and w/o album description)
         let albumWidth = getAlbumWidth()

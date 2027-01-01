@@ -74,6 +74,7 @@ extension AlbumViewController: @MainActor NSFetchedResultsControllerDelegate
             
             // Update non-inserted, moved or deleted visible cells
             updatedItems.formIntersection(snapshot.itemIdentifiers)
+            currentSnapshot.reloadItems(visibleAlbumIDsNeedingOtherCell().filter { updatedItems.contains($0) })
             collectionView.indexPathsForVisibleItems.forEach { indexPath in
                 if let objectID = diffableDataSource.itemIdentifier(for: indexPath), updatedItems.contains(objectID),
                    let album = try? self.mainContext.existingObject(with: objectID) as? Album {
@@ -150,7 +151,21 @@ extension AlbumViewController: @MainActor NSFetchedResultsControllerDelegate
         noAlbumLabel.isHidden = hasItems
     }
     
+    /// Returns the visible albums which must be presented with another type of cell,
+    /// e.g. because their new name does not fit below the thumbnail anymore.
+    func visibleAlbumIDsNeedingOtherCell() -> [NSManagedObjectID] {
+        return collectionView.indexPathsForVisibleItems.compactMap { indexPath in
+            guard let cell = collectionView.cellForItem(at: indexPath) as? AlbumCollectionViewCell,
+                  let objectID = diffableDataSource.itemIdentifier(for: indexPath),
+                  let album = try? mainContext.existingObject(with: objectID) as? Album,
+                  cell.reuseIdentifier != getAlbumCellIdentifier(for: album)
+            else { return nil }
+            return objectID
+        }
+    }
+    
     /// Updates the visible album cells, e.g. when the number of photos did change.
+    /// The cells needing another type are replaced when leaving the reorder mode.
     private func updateVisibleAlbums() {
         for indexPath in collectionView.indexPathsForVisibleItems {
             if let cell = collectionView.cellForItem(at: indexPath) as? AlbumCollectionViewCell,

@@ -132,10 +132,16 @@ extension AlbumViewController
         // Present albums in the order stored in cache
         try? albums.performFetch()
         let albumIDs = storedAlbumIDs
-        if albumIDs != presentedAlbumIDs, Set(albumIDs) == Set(presentedAlbumIDs) {
+        let albumIDsToReload = visibleAlbumIDsNeedingOtherCell()
+        let isOrderToRestore = albumIDs != presentedAlbumIDs && Set(albumIDs) == Set(presentedAlbumIDs)
+        if isOrderToRestore || albumIDsToReload.isEmpty == false {
             var snapshot = diffableDataSource.snapshot()
-            snapshot.deleteItems(albumIDs)
-            snapshot.appendItems(albumIDs, toSection: pwgAlbumGroup.none.sectionKey)
+            if isOrderToRestore {
+                snapshot.deleteItems(albumIDs)
+                snapshot.appendItems(albumIDs, toSection: pwgAlbumGroup.none.sectionKey)
+            }
+            // Some albums may have been updated in the meantime
+            snapshot.reloadItems(albumIDsToReload)
             currentSnapshot = snapshot
             diffableDataSource.apply(snapshot, animatingDifferences: true)
         }

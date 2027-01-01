@@ -35,8 +35,8 @@ class AlbumCollectionViewCell: UICollectionViewCell {
         applyColorPalette()
         
         // Legend
-        albumName.text = album?.name ?? "—?—"
-        numberOfImages.text = getNberOfImages(fromAlbumData: album)
+        albumName.text = Self.getName(ofAlbum: album)
+        numberOfImages.text = Self.getNberOfImages(fromAlbumData: album)
         legendHeight.constant = UIFont.preferredFont(forTextStyle: .headline).lineHeight + UIFont.preferredFont(forTextStyle: .footnote).lineHeight + 8.0
 
         // If requested, display recent icon when images have been uploaded recently
@@ -101,7 +101,11 @@ class AlbumCollectionViewCell: UICollectionViewCell {
         applyColorPaletteToReorderHandle()
     }
     
-    private func getNberOfImages(fromAlbumData albumData: Album?) -> String {
+    static func getName(ofAlbum albumData: Album?) -> String {
+        return albumData?.name ?? "—?—"
+    }
+    
+    static func getNberOfImages(fromAlbumData albumData: Album?) -> String {
         // Determine string
         var text = ""
         if albumData?.nbSubAlbums ?? Int32.zero == Int32.zero {

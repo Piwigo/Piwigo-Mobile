@@ -29,7 +29,7 @@ extension AlbumViewController
             if let album = try? self.mainContext.existingObject(with: objectID) as? Album {
                 // Configure album cell with or w/o album description
                 /// AlbumDescCollectionViewCell is a subclass of AlbumCollectionViewCell
-                let identifier = AlbumVars.shared.displayAlbumDescriptions ? "AlbumDescCollectionViewCell" : "AlbumCollectionViewCell"
+                let identifier = self.getAlbumCellIdentifier(for: album)
                 guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: identifier, for: indexPath) as? AlbumCollectionViewCell
                 else { preconditionFailure("Could not load \(identifier)") }
                 
