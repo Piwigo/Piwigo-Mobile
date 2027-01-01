@@ -32,6 +32,8 @@ public struct ImageGetInfo: Decodable, Sendable
     public var privacyLevel: StringOrInt?       //I// "0", or 0 with pwg.images.getList
     public var tags: [TagGetInfo]?              //I// See TagGetInfo
     public var ratingScore: String?             //I// "1.0"
+    public var userRate: Int?                   //I// 4, nil if not rated by the user because 0 is a valid rate (since Piwigo 17)
+    public var rates: ImageRating?              //I// See ImageRating, not returned by pwg.images.getList
     public var fileSize: Int64?                 //I// 3025
     public var md5checksum: String?             //I// "2141e377254a429be151900e4bedb520"
     public var categories: [CategoryGetInfo]?   //I// Defined in Album
@@ -62,6 +64,8 @@ public struct ImageGetInfo: Decodable, Sendable
         case privacyLevel = "level"
         case tags = "tags"
         case ratingScore = "rating_score"
+        case userRate = "user_rate"
+        case rates = "rates"
         case fileSize = "filesize"
         case md5checksum = "md5sum"
         case categories = "categories"
@@ -91,7 +95,7 @@ extension ImageGetInfo {
                   isFavorite: false, pageUrl: "", downloadUrl: "",
                   fullResWidth: 0, fullResHeight: 0, fullResPath: "",
                   author: author, privacyLevel: .string(privacyLevel),
-                  tags: nil, ratingScore: nil,
+                  tags: nil, ratingScore: nil, userRate: nil, rates: nil,
                   fileSize: nil, md5checksum: nil,
                   categories: nil, derivatives: derivatives,
                   latitude: StringOrDouble(), longitude: StringOrDouble())

@@ -15,7 +15,7 @@
     "coi":null,
     "representative_ext":null,
     "date_metadata_update":"2017-08-31",
-    "rating_score":null,
+    "rating_score":"3.40",
     "level":"0",
     "md5sum":"3175a7347fd5d6348935ec955f52a9e3",
     "added_by":"1",
@@ -85,10 +85,11 @@
     },
     "name_raw":"Pic du Midi 2",
     "comment_raw":"<!DOCTYPE html><html lang=\"fr\"><head>    <meta charset=\"UTF-8\">    <title>Exemple avec police</title>    <style>        p {            font-family: 'Comic Sans MS', cursive;            font-size: 18px;            color: #0000FF;        }    </style></head><body>    <p>Great view from Pic du Midi! Visit Piwigo.org</p></body></html>",
+    "user_rate": 4,
     "rates":{
-        "score":null,
-        "count":0,
-        "average":null
+        "score":3.4,
+        "count":1,
+        "average":4
     },
     "categories":[{
         "id":2,

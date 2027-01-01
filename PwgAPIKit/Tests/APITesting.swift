@@ -359,6 +359,11 @@ final class PwgAPITesting: XCTestCase {
         XCTAssertEqual(result.data.derivatives?.largeImage?.height?.intValue, 756)
         XCTAssertEqual(result.data.commentRaw, "<!DOCTYPE html><html lang=\"fr\"><head>    <meta charset=\"UTF-8\">    <title>Exemple avec police</title>    <style>        p {            font-family: 'Comic Sans MS', cursive;            font-size: 18px;            color: #0000FF;        }    </style></head><body>    <p>Great view from Pic du Midi! Visit Piwigo.org</p></body></html>")
         XCTAssertEqual(result.data.pageUrl, "https://.../picture.php?/2")
+        XCTAssertEqual(result.data.ratingScore, "3.40")
+        XCTAssertEqual(result.data.userRate, 4)
+        XCTAssertEqual(result.data.rates?.score, 3.4)
+        XCTAssertEqual(result.data.rates?.count, 1)
+        XCTAssertEqual(result.data.rates?.average, 4.0)
     }
     
     func testPwgImagesGetListDecoding() {
@@ -387,6 +392,8 @@ final class PwgAPITesting: XCTestCase {
         XCTAssertEqual(image.privacyLevel?.int16Value, 8)
         XCTAssertEqual(image.addedBy?.int16Value, 1)
         XCTAssertEqual(image.ratingScore, "4.50")
+        XCTAssertNil(image.userRate)
+        XCTAssertNil(image.rates)
         XCTAssertEqual(image.latitude?.doubleValue, 42.936681)
         XCTAssertEqual(image.categories?.compactMap(\.id), [2, 15])
         XCTAssertEqual(image.tags?.compactMap({ $0.id?.int32Value }), [438, 12])
@@ -398,6 +405,8 @@ final class PwgAPITesting: XCTestCase {
         XCTAssertNil(image2.comment)
         XCTAssertNil(image2.dateCreated)
         XCTAssertNil(image2.latitude)
+        XCTAssertNil(image2.ratingScore)
+        XCTAssertEqual(image2.userRate, 3)
         XCTAssertEqual(image2.privacyLevel?.int16Value, 0)
         XCTAssertEqual(image2.tags?.isEmpty, true)
     }

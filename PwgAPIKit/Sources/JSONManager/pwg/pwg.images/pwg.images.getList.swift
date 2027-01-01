@@ -25,7 +25,7 @@ public enum pwgImagesGetListContent: Sendable {
     
     /// Names of the properties requested from the server
     var properties: [String] {
-        let details = ["added_by", "comment_raw", "author", "level", "tags", "rating_score",
+        let details = ["added_by", "comment_raw", "author", "level", "tags", "rating_score", "user_rate",
                        "filesize", "md5sum", "categories", "latitude", "longitude"]
         switch self {
         case .details:
