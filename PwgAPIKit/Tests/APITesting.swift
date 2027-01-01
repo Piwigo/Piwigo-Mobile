@@ -527,6 +527,28 @@ final class PwgAPITesting: XCTestCase {
         XCTAssertEqual(result.nbImages?.int64Value, 3)
     }
     
+    func testPwgImagesRateDecoding() {
+        
+        // Case of a successful request
+        let bundle = Bundle.module
+        guard let url = bundle.url(forResource: pwgImagesRate, withExtension: "json"),
+              let data = try? Data(contentsOf: url) else {
+            XCTFail("Could not load resource file")
+            return
+        }
+        
+        let decoder = JSONDecoder()
+        guard let result = try? decoder.decode(ImagesRateJSON.self, from: data) else {
+            XCTFail()
+            return
+        }
+        
+        XCTAssertEqual(result.status, "ok")
+        XCTAssertEqual(result.data.score, 3.87)
+        XCTAssertEqual(result.data.count, 2)
+        XCTAssertEqual(result.data.average, 4.5)
+    }
+    
     func testPwgImagesDeleteDecoding() {
         
         // Case of a successful request

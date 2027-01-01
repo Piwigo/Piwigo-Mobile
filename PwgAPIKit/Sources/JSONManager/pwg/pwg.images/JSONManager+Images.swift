@@ -160,6 +160,25 @@ public extension JSONManager {
         return albumIDs.isEmpty ? nil : albumIDs.sorted().map({ String($0) }).joined(separator: ";")
     }
     
+    /// Rates an image on behalf of the current user and returns its updated rating.
+    /// - The rate must be one of ServerVars.shared.rateItems and ServerVars.shared.userCanRate must be true.
+    /// - The rate replaces the one already given by the user, if any. It cannot be removed.
+    /// - Throws .pwgError with code 403 when the user is not allowed to rate images or when the rate is refused,
+    ///   and with code 404 when the image is not accessible to the user.
+    @concurrent
+    @discardableResult
+    func rateImage(withID imageID: Int64, rate: Int) async throws(PwgKitError) -> ImageRating {
+        // Prepare parameters
+        let paramsDict: [String : Any] = ["image_id" : imageID,
+                                          "rate"     : rate]
+        
+        let pwgData = try await postRequest(withMethod: pwgImagesRate, paramDict: paramsDict,
+                                            jsonObjectClientExpectsToReceive: ImagesRateJSON.self,
+                                            countOfBytesClientExpectsToReceive: pwgImagesRateBytes,
+                                            readsErrorReply: true)
+        return pwgData.data
+    }
+    
     @concurrent
     func deleteImages(withID imageIDs: [Int64]) async throws(PwgKitError) {
         // Prepare parameters
