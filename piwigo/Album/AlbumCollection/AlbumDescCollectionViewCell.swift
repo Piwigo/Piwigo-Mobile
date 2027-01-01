@@ -65,8 +65,8 @@ class AlbumDescCollectionViewCell: AlbumCollectionViewCell {
 
         // Rules and binding holes
         rightPage.ruleColor = UIVars.shared.isDarkPaletteActive
-            ? UIColor(red: 0.35, green: 0.47, blue: 0.62, alpha: 0.45)
-            : UIColor(red: 0.53, green: 0.72, blue: 0.92, alpha: 0.55)
+            ? UIColor(red: 0.35, green: 0.47, blue: 0.62, alpha: 0.3)
+            : UIColor(red: 0.53, green: 0.72, blue: 0.92, alpha: 0.3)
         binding.holeColor = PwgColor.background
 
         // Description
