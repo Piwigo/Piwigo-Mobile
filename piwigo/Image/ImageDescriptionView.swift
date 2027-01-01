@@ -18,6 +18,27 @@ class ImageDescriptionView: UIVisualEffectView {
     @IBOutlet weak var descOffset: NSLayoutConstraint!
     @IBOutlet weak var descTextView: UITextView!
     
+    /// iPad: the user may move the view anywhere above the photo
+    private var mover: FloatingViewMover?
+    private var isTextScrollable = false
+    private static let maxFloatingWidth: CGFloat = 640
+    private static let grabberAreaHeight: CGFloat = 16
+    private lazy var grabber: UIView = {
+        let grabber = UIView()
+        grabber.backgroundColor = .tertiaryLabel
+        grabber.layer.cornerRadius = 2.5
+        grabber.isUserInteractionEnabled = false
+        grabber.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(grabber)
+        NSLayoutConstraint.activate([
+            grabber.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+            grabber.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 7),
+            grabber.widthAnchor.constraint(equalToConstant: 36),
+            grabber.heightAnchor.constraint(equalToConstant: 5)
+        ])
+        return grabber
+    }()
+    
     override func awakeFromNib() {
         // Initialization code
         super.awakeFromNib()
@@ -84,6 +105,13 @@ class ImageDescriptionView: UIVisualEffectView {
             maxHeight = 0.23 * height
         }
         
+        // The view floats above the photo on iPad
+        if viewController.traitCollection.userInterfaceIdiom == .pad {
+            configFloatingView(maxWidth: min(safeAreaWidth - 16, Self.maxFloatingWidth),
+                               maxHeight: maxHeight, cornerRadius: cornerRadius, forVideo: forVideo)
+            return
+        }
+        
         // Can the description be presented in the provided height?
         if textHeight < maxHeight {
             // Calculate the height (the width should be < safeAreaWidth)
@@ -131,6 +159,44 @@ class ImageDescriptionView: UIVisualEffectView {
             // Scroll text to the top
             descTextView.scrollRangeToVisible(NSRange(location: 0, length: 1))
         }
+    }
+    
+    /// The width is limited so that the view can be moved in all directions
+    private func configFloatingView(maxWidth: CGFloat, maxHeight: CGFloat, cornerRadius: CGFloat, forVideo: Bool) {
+        // Size required by the text, limited to the provided height
+        descTextView.textContainerInset = UIEdgeInsets(top: 8, left: 10, bottom: 8, right: 10)
+        let size = descTextView.sizeThatFits(CGSize(width: maxWidth, height: CGFloat.greatestFiniteMagnitude))
+        isTextScrollable = size.height > maxHeight
+        
+        // A long text scrolls: the view is then moved with the grabber presented above it
+        let grabberHeight = isTextScrollable ? Self.grabberAreaHeight : 0
+        grabber.isHidden = isTextScrollable == false
+        descTextView.alwaysBounceVertical = false
+        contentView.constraints.first(where: { unsafe $0.firstItem === descTextView && $0.firstAttribute == .top })?
+            .constant = grabberHeight
+        descWidth.constant = min(maxWidth, ceil(size.width) + 1)
+        descHeight.constant = ceil(min(maxHeight, size.height)) + grabberHeight
+        if #available(iOS 26.0, *) {
+            descOffset.constant = forVideo ? 12 : 8
+        } else {
+            // Fallback on previous version
+            descOffset.constant = forVideo ? 12 : 4
+        }
+        self.layer.cornerRadius = min(cornerRadius, descHeight.constant/2)
+        self.layer.masksToBounds = true
+        descTextView.setContentOffset(.zero, animated: false)
+        
+        // Place the view where the user left it
+        if mover == nil, let superview {
+            let centerX = superview.constraints.filter({ unsafe $0.firstItem === self && $0.firstAttribute == .centerX })
+            let mover = FloatingViewMover(view: self, kind: .description, defaultConstraints: centerX + [descOffset])
+            mover.shouldMove = { [weak self] touch in
+                guard let self else { return false }
+                return isTextScrollable == false || touch.location(in: self).y < Self.grabberAreaHeight + 8
+            }
+            self.mover = mover
+        }
+        mover?.applyPosition()
     }
     
     private func getDescription(forImage image: Image) -> NSAttributedString? {

@@ -18,6 +18,9 @@ final class ImageRatingView: UIVisualEffectView {
     /// Called with the rate chosen by the user
     var onRate: ((Int) -> Void)?
     
+    /// iPad: the user may move the view anywhere above the photo
+    var mover: FloatingViewMover?
+    
     private let starsView = UIStackView()
     private let scoreLabel = UILabel()
     private let button = UIButton(type: .custom)

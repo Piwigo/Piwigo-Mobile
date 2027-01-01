@@ -186,6 +186,7 @@
 		AD3DB4132773958200017542 /* ImageDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3DB4122773958200017542 /* ImageDetailViewController.swift */; };
 		AD3DB4152773958A00017542 /* ImageDescriptionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD3DB4142773958A00017542 /* ImageDescriptionView.swift */; };
 		AD2701010000000000000001 /* ImageRatingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2701010000000000000002 /* ImageRatingView.swift */; };
+		AD2701010000000000000005 /* FloatingViewMover.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2701010000000000000006 /* FloatingViewMover.swift */; };
 		AD2701010000000000000003 /* ImageViewController+Rating.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2701010000000000000004 /* ImageViewController+Rating.swift */; };
 		AD400B212C61334200DC9A61 /* PasteboardImagesViewController+FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD400B202C61334200DC9A61 /* PasteboardImagesViewController+FlowLayout.swift */; };
 		AD400B232C6137A200DC9A61 /* PasteboardImagesViewController+Select.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD400B222C6137A200DC9A61 /* PasteboardImagesViewController+Select.swift */; };
@@ -770,6 +771,7 @@
 		AD3DB4122773958200017542 /* ImageDetailViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ImageDetailViewController.swift; sourceTree = "<group>"; };
 		AD3DB4142773958A00017542 /* ImageDescriptionView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ImageDescriptionView.swift; sourceTree = "<group>"; };
 		AD2701010000000000000002 /* ImageRatingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageRatingView.swift; sourceTree = "<group>"; };
+		AD2701010000000000000006 /* FloatingViewMover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingViewMover.swift; sourceTree = "<group>"; };
 		AD2701010000000000000004 /* ImageViewController+Rating.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ImageViewController+Rating.swift"; sourceTree = "<group>"; };
 		AD3FDDE91F2E23F700F71C81 /* da */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = da; path = da.lproj/About.strings; sourceTree = "<group>"; };
 		AD400B202C61334200DC9A61 /* PasteboardImagesViewController+FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PasteboardImagesViewController+FlowLayout.swift"; sourceTree = "<group>"; };
@@ -1880,6 +1882,7 @@
 				AD3DB4102773957A00017542 /* ImageViewController.storyboard */,
 				AD3DB4142773958A00017542 /* ImageDescriptionView.swift */,
 				AD2701010000000000000002 /* ImageRatingView.swift */,
+				AD2701010000000000000006 /* FloatingViewMover.swift */,
 				AD2610260000000000000001 /* ImageMetadataViewController.swift */,
 				AD3DB4122773958200017542 /* ImageDetailViewController.swift */,
 				12695FF2A60F479AA0A5105C /* GifDetailViewController.swift */,
@@ -2867,6 +2870,7 @@
 				AD2BEF642D25EA23001FA165 /* UploadQueueViewController+Delegate.swift in Sources */,
 				AD3DB4152773958A00017542 /* ImageDescriptionView.swift in Sources */,
 				AD2701010000000000000001 /* ImageRatingView.swift in Sources */,
+				AD2701010000000000000005 /* FloatingViewMover.swift in Sources */,
 				AD2701010000000000000003 /* ImageViewController+Rating.swift in Sources */,
 				AD261026000000000000001A /* MetadataCardView.swift in Sources */,
 				AD2610260000000000000018 /* AddressTableViewCell.swift in Sources */,

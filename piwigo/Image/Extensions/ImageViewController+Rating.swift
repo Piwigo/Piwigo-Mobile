@@ -135,10 +135,19 @@ extension ImageViewController
             // Fallback on previous version
             offset = 4
         }
-        NSLayoutConstraint.activate([
+        let constraints = [
             ratingView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: offset),
             ratingView.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor)
-        ])
+        ]
+        if traitCollection.userInterfaceIdiom == .pad {
+            // The view floats above the photo
+            let mover = FloatingViewMover(view: ratingView, kind: .rating, defaultConstraints: constraints)
+            mover.onMove = { [weak self] in self?.updateRatingVisibility() }
+            mover.applyPosition()
+            ratingView.mover = mover
+        } else {
+            NSLayoutConstraint.activate(constraints)
+        }
         self.ratingView = ratingView
     }
     
@@ -157,7 +166,8 @@ extension ImageViewController
     /// Moves the download progress of the pages below the rating
     @MainActor
     var progressTransform: CGAffineTransform {
-        guard let ratingView, ratingView.isHidden == false else { return .identity }
+        guard let ratingView, ratingView.isHidden == false, ratingView.mover?.isMoved != true
+        else { return .identity }
         let height = ratingView.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize).height
         return CGAffineTransform(translationX: 0, y: height + 8)
     }
