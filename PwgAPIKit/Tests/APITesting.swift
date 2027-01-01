@@ -634,6 +634,8 @@ final class PwgAPITesting: XCTestCase {
         XCTAssertEqual(result.data?.language, "en_UK")
         XCTAssertTrue(result.data?.saveVisits ?? false)
         XCTAssertTrue((result.data?.imageSizes ?? []).contains("3xlarge"))
+        XCTAssertEqual(result.data?.canRate, false)
+        XCTAssertEqual(result.data?.rateItems?.map({ $0.intValue }), [1, 2, 3, 4, 5])
     }
     
     func testPwgSessionLogoutDecoding() {

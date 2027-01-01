@@ -8,7 +8,7 @@
         "pwg_token": "pwg_token",
         "charset": "utf-8",
         "current_datetime": "2025-12-14 15:32:28",
-        "version": "16.1.0",
+        "version": "17.0.0",
         "save_visits": true,
         "connected_with": "api_key",
         "available_sizes": [
@@ -25,6 +25,14 @@
             "4xlarge"
         ],
         "upload_file_types": "jpg,jpeg,png,gif,webp,tif,tiff,mp4,m4v,mpg,ogg,ogv,webm,webmv,pdf,strm",
-        "upload_form_chunk_size": 1024
+        "upload_form_chunk_size": 1024,
+        "can_rate": false,
+        "rate_items": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ]
     }
 }

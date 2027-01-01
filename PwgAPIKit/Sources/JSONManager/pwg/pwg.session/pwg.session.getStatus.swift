@@ -79,6 +79,8 @@ public struct StatusInfo: Decodable, Sendable
     public let uploadFileTypes: String?     // "jpg,jpeg,png,gif,tif,tiff,mp4,m4v,mpg,ogg,ogv,webm,webmv,strm"
     public let uploadChunkSize: Int?        // 1024
     public let saveVisits: Bool?            // false
+    public let canRate: Bool?               // true (since Piwigo 17)
+    public let rateItems: [StringOrInt]?    // [0, 1, 2, 3, 4, 5] (since Piwigo 17)
     
     public enum CodingKeys: String, CodingKey, Sendable {
         case version
@@ -93,5 +95,7 @@ public struct StatusInfo: Decodable, Sendable
         case uploadFileTypes = "upload_file_types"
         case uploadChunkSize = "upload_form_chunk_size"
         case saveVisits = "save_visits"
+        case canRate = "can_rate"
+        case rateItems = "rate_items"
     }
 }

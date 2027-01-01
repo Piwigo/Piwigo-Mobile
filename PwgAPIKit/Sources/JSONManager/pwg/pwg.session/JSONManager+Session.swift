@@ -156,6 +156,10 @@ public extension JSONManager {
 
         // Should the app log visits and downloads? (since Piwigo 14)
         ServerVars.shared.saveVisits = data.saveVisits ?? false
+        
+        // Can the user rate images and with which values? (since Piwigo 17)
+        ServerVars.shared.userCanRate = data.canRate ?? false
+        ServerVars.shared.rateItems = (data.rateItems ?? []).map({ $0.intValue }).filter({ $0 != NSNotFound })
     }
 
     @concurrent

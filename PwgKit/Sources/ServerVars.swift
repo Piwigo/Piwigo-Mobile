@@ -228,6 +228,12 @@ public final class ServerVars: @unchecked Sendable {
     /// — True if the app should log visits and downloads (since Piwigo 14)
     public var saveVisits = false
     
+    /// — True if the user is allowed to rate images (since Piwigo 17)
+    public var userCanRate = false
+    
+    /// — Values the user can choose from when rating an image, one per star (since Piwigo 17)
+    public var rateItems = [Int]()
+    
     /// - To force the app to login at launch
     public var applicationShouldRelogin: Bool = true
 }
