@@ -166,9 +166,14 @@ public final class JSONManager: @unchecked Sendable {
                 task.resume()
             }
         }
-        catch let error {
+        catch let error as PwgKitError {        // "as PwgKitError" kept for buidling with Xcode 26.3
             JSONManager.logger.error("\(method) failed: \(JSONManager.cause(of: error))")
             throw error
+        }
+        catch {                                 // "catch" kept for buidling with Xcode 26.3
+            let pwgError = PwgKitError.otherError(innerError: error)
+            JSONManager.logger.error("\(method) failed: \(JSONManager.cause(of: pwgError))")
+            throw pwgError
         }
     }
 
