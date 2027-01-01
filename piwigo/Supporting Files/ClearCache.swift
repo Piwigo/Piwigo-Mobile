@@ -53,6 +53,8 @@ final class ClearCache
             ServerVars.shared.usesShareAlbum = false
             ServerVars.shared.usesImageRotate = false
             ServerVars.shared.maxNberOfImagesPerRequest = 500
+            ServerVars.shared.userCanRate = false
+            ServerVars.shared.rateItems = []
             NetworkVars.shared.usesAPIkeys = false
             
             // Disable Auto-Uploading and clear settings
@@ -64,6 +66,9 @@ final class ClearCache
             
             // Display login view
             DispatchQueue.main.async {
+                // Forget the rates given by the user
+                ImageVars.shared.ratings = [:]
+                
                 // Get all scenes
                 var connectedScenes = UIApplication.shared.connectedScenes
                 

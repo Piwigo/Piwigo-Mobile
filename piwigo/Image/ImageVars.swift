@@ -94,6 +94,10 @@ final class ImageVars: @unchecked Sendable {
     @UserDefault("metadataPanelMode", defaultValue: 0)
     var metadataPanelMode: Int
 
+    /// Show the rating of the images below the navigation bar, hidden by default (since Piwigo 17)
+    @UserDefault("displayRatingScores", defaultValue: false)
+    var displayRatingScores: Bool
+
 
     // MARK: - Vars in UserDefaults / App Group
     // Image variables stored in UserDefaults / App Group
@@ -112,5 +116,7 @@ final class ImageVars: @unchecked Sendable {
     }()
     
     // Image variables kept in memory
-    /// - None
+    /// - Ratings of the images by ID, until they are stored in the persistent cache
+    @MainActor
+    var ratings = [Int64 : ImageUserRating]()
 }

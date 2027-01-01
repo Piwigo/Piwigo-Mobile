@@ -836,6 +836,7 @@ extension ImageViewController {
             (imagePVC as? VideoDetailViewController)?.updateDescriptionControlsVisibility()
             (imagePVC as? PdfDetailViewController)?.updateDescriptionVisibility()
         }
+        updateRatingVisibility()
     }
 
     /// Moves the panel to a state, with or without animation
@@ -1053,6 +1054,10 @@ extension ImageViewController: UIGestureRecognizerDelegate {
         let panel = metadataPanel
         // The floating card (iPad) handles its own touches
         if let card = panel.card, touch.view?.isDescendant(of: card) == true {
+            return false
+        }
+        // So does the view for rating the image
+        if let ratingView, touch.view?.isDescendant(of: ratingView) == true {
             return false
         }
         // So do the segmented control and the button presented above the panel

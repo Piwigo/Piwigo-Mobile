@@ -144,6 +144,9 @@ final class ImageDetailViewController: UIViewController
         // Hide/show the description view with the navigation bar
         updateDescriptionVisibility()
         
+        // Keep the download progress below the rating
+        progressView.transform = (parent?.parent as? ImageViewController)?.progressTransform ?? .identity
+        
         // Set colors, fonts, etc.
         applyColorPalette()
     }

@@ -56,6 +56,11 @@ final class ImageViewController: UIViewController {
     let metadataPanel = MetadataPanel()
     
     
+    // MARK: - Rating View
+    var ratingView: ImageRatingView?
+    var imagesBeingRated = Set<Int64>()
+    
+    
     // MARK: - Rotate View & Buttons
     var rotateView: UIView?
     var rotateLeftButton: UIButton?
@@ -162,6 +167,7 @@ final class ImageViewController: UIViewController {
         // Navigation bar
         navigationController?.navigationBar.configAppearance(withLargeTitles: false)
         setTitleViewFromImageData()
+        ratingView?.applyColorPalette()
         
         // Toolbar
         navigationController?.toolbar.configAppearance()
@@ -356,12 +362,15 @@ final class ImageViewController: UIViewController {
         } else if Date.timeIntervalSinceReferenceDate - imageData.dateGetInfos > TimeInterval(86400) {
             // Image data retrieved more than a day ago — retrieve it
             retrieveImageData(imageData, isIncomplete: false)
+        } else if isRatingMissing(forImageWithID: imageData.pwgID) {
+            // Rating requested by the user but not in memory — retrieve it
+            retrieveImageData(imageData, isIncomplete: false)
         }
         
         return imageData
     }
     
-    private func retrieveImageData(_ imageData: Image, isIncomplete: Bool) {
+    func retrieveImageData(_ imageData: Image, isIncomplete: Bool) {
         // Retrieve image/video infos
         let imageID = imageData.pwgID
         Task {
@@ -370,7 +379,14 @@ final class ImageViewController: UIViewController {
                 try await LoginUtilities().checkSessionOfCurrentUser()
                 
                 // Get complete image data
+                let requestDate = Date()
                 let pwgData = try await JSONManager.shared.getInfos(forID: imageID)
+                
+                // Keep rating in memory
+                await MainActor.run { [self] in
+                    self.storeRating(from: pwgData, forImageWithID: imageID, requestedOn: requestDate)
+                    self.updateRatingView()
+                }
                 
                 // Update image data in cache
                 // The provided sort option will not change the rankManual/rankRandom values.
@@ -515,6 +531,7 @@ final class ImageViewController: UIViewController {
             (imagePVC as? VideoDetailViewController)?.updateDescriptionControlsVisibility()
             (imagePVC as? PdfDetailViewController)?.updateDescriptionVisibility()
         }
+        updateRatingVisibility()
         
         // Set background color according to navigation bar visibility
         if navigationController?.isNavigationBarHidden ?? false {
@@ -563,6 +580,7 @@ final class ImageViewController: UIViewController {
             // Update navigation bar
             self.navigationController?.navigationBar.configAppearance(withLargeTitles: false)
             self.setTitleViewFromImageData()
+            self.updateRatingView()
         }
     }
     

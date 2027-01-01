@@ -32,7 +32,10 @@ extension ImageViewController {
         /// - to share the URL of the page presenting the image
         /// - to go to another album containing that image
         /// Neither action requires admin, upload or download rights.
-        let children: [UIMenu?] = userData.hasAdminRights ? [editMenu(), albumMenu()] : [shareMenu(), goToMenu()]
+        // and to all users:
+        /// - to show or hide the rating scores
+        let children: [UIMenu?] = (userData.hasAdminRights ? [editMenu(), albumMenu()] : [shareMenu(), goToMenu()])
+            + [viewOptionsMenu()]
         actionBarButton = getActionBarButton(with: UIMenu(title: "", children: children.compactMap({$0})))
         
         // The Trash button is presented to admins and to Community users who have uploaded the image.
@@ -55,6 +58,9 @@ extension ImageViewController {
                 updateLegacyNavBarForStdUserOrGuest()
             }
         }
+        
+        // Keep the rating in line with the image
+        updateRatingView()
         
         // Keep the metadata in line with the image
         refreshMetadata()
