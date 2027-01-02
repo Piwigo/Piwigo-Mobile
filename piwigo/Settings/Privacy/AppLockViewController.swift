@@ -77,7 +77,8 @@ final class AppLockViewController: UIViewController {
         case .verifyPasscode:
             passcodeToVerify = password
         case .unlockApp:
-            passcodeToVerify = UIVars.shared.appLockKey.decrypted
+            // The passcode is read from the Keychain when it is verified
+            break
         }
     }
 
@@ -414,13 +415,18 @@ final class AppLockViewController: UIViewController {
                 return
             }
             
-            // Activate App-Lock if this is the first time we create a passcode
-            if UIVars.shared.appLockKey.isEmpty {
-                UIVars.shared.isAppLockActive =  true
+            // Store passcode in the Keychain
+            let isFirstPasscode = AppLockPasscode.isSet == false
+            guard AppLockPasscode.store(passcode) else {
+                // Passcode not stored!
+                shakeDigitRow()
+                return
             }
             
-            // Store encrypted passcode
-            UIVars.shared.appLockKey = passcode.encrypted
+            // Activate App-Lock if this is the first time we create a passcode
+            if isFirstPasscode {
+                UIVars.shared.isAppLockActive = true
+            }
             
             // Return to the appropriate view
             #if EXTENSION
@@ -437,7 +443,7 @@ final class AppLockViewController: UIViewController {
             
         case .unlockApp:
             // Do passcodes match?
-            if passcode != passcodeToVerify {
+            if AppLockPasscode.matches(passcode) == false {
                 // Incorrect passcode!
                 shakeDigitRow()
                 return

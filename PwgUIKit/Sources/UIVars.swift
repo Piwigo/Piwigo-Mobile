@@ -42,11 +42,9 @@ public class UIVars: @unchecked Sendable {
     @UserDefault("isLightPaletteModeActive", defaultValue: false, userDefaults: UserDefaults.dataSuite)
     public var isLightPaletteModeActive: Bool
 
-    /// - App Lock option
+    /// - App Lock option (the passcode is stored in the Keychain, see AppLockPasscode)
     @UserDefault("isAppLockActive", defaultValue: false, userDefaults: UserDefaults.dataSuite)
     public var isAppLockActive: Bool
-    @UserDefault("appLockKey", defaultValue: "", userDefaults: UserDefaults.dataSuite)
-    public var appLockKey: String
     @UserDefault("isBiometricsEnabled", defaultValue: true, userDefaults: UserDefaults.dataSuite)
     public var isBiometricsEnabled: Bool
     

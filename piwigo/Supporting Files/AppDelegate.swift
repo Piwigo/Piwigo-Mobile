@@ -82,7 +82,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         setSettingsBundleData()
         
         // In absence of passcode, albums are always accessible
-        if UIVars.shared.appLockKey.isEmpty {
+        /// The App Lock remains enabled when the Keychain cannot be read, e.g. when the app
+        /// is launched in the background before the first unlock of the device.
+        AppLockPasscode.deleteIfLeftByPreviousInstallation()
+        if AppLockPasscode.state == .notSet {
             UIVars.shared.isAppLockActive = false
             AppVars.shared.isAppUnlocked = true
         }

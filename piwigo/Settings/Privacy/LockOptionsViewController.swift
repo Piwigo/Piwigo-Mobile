@@ -16,7 +16,7 @@ protocol LockOptionsDelegate: NSObjectProtocol {
     func didSetAppLock(toState isLocked: Bool)
 }
 
-class LockOptionsViewController: UIViewController {
+final class LockOptionsViewController: UIViewController {
     
     weak var delegate: (any LockOptionsDelegate)?
     
@@ -109,7 +109,7 @@ extension LockOptionsViewController: UITableViewDataSource {
             cell.cellSwitch.setOn(UIVars.shared.isAppLockActive, animated: true)
             cell.cellSwitchBlock = { switchState in
                 // Check if a password exists
-                if switchState, UIVars.shared.appLockKey.isEmpty {
+                if switchState, AppLockPasscode.isSet == false {
                     let appLockSB = UIStoryboard(name: "AppLockViewController", bundle: nil)
                     guard let appLockVC = appLockSB.instantiateViewController(withIdentifier: "AppLockViewController") as? AppLockViewController else { return }
                     appLockVC.config(forAction: .enterPasscode)
@@ -125,7 +125,7 @@ extension LockOptionsViewController: UITableViewDataSource {
         case 1:     // Change Password
             guard let cell = tableView.dequeueReusableCell(withIdentifier: "ButtonTableViewCell", for: indexPath) as? ButtonTableViewCell
             else { preconditionFailure("Could not load a ButtonTableViewCell!") }
-            if UIVars.shared.appLockKey.isEmpty {
+            if AppLockPasscode.isSet == false {
                 cell.configure(with: Localized.enterPasscode)
             } else {
                 cell.configure(with: Localized.modifyPasscode)
@@ -204,7 +204,7 @@ extension LockOptionsViewController: UITableViewDelegate {
             // Display numpad for setting up a passcode
             let appLockSB = UIStoryboard(name: "AppLockViewController", bundle: nil)
             guard let appLockVC = appLockSB.instantiateViewController(withIdentifier: "AppLockViewController") as? AppLockViewController else { return }
-            if UIVars.shared.appLockKey.isEmpty {
+            if AppLockPasscode.isSet == false {
                 appLockVC.config(forAction: .enterPasscode)
             } else {
                 appLockVC.config(forAction: .modifyPasscode)
