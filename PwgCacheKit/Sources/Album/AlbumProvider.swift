@@ -269,6 +269,12 @@ public final class AlbumProvider: Sendable {
     @discardableResult
     public func importAlbums(_ albumArray: [CategoryGetInfo], recursively: Bool = false,
                              inParent parentId: Int32) async throws(PwgKitError) -> UserProperties {
+        return try await importAlbums(albumArray, recursively: recursively, inParent: parentId, makeContext: nil)
+    }
+    
+    /// - Parameter makeContext: Creates the contexts of another store, for the tests. The shared store is used when nil.
+    func importAlbums(_ albumArray: [CategoryGetInfo], recursively: Bool, inParent parentId: Int32,
+                      makeContext: (@Sendable () -> NSManagedObjectContext)?) async throws(PwgKitError) -> UserProperties {
         // We keep album UUIDs of albums to delete
         // Initialised and then updated at each iteration
         var albumToDeleteUUIDs: Set<String>? = nil
@@ -277,7 +283,8 @@ public final class AlbumProvider: Sendable {
         // the user did delete all albums
         guard albumArray.isEmpty == false else {
             let (_, userProperties) = try await importOneBatch([CategoryGetInfo](), recursively: recursively,
-                                                               inParent: parentId, albumUUIDs: albumToDeleteUUIDs)
+                                                               inParent: parentId, albumUUIDs: albumToDeleteUUIDs,
+                                                               isLastBatch: true, makeContext: makeContext)
             return userProperties
         }
         
@@ -302,7 +309,9 @@ public final class AlbumProvider: Sendable {
             
             // Stop the entire import if any batch is unsuccessful.
             let (albumUUIDs, userProperties) = try await importOneBatch(albumsBatch, recursively: recursively,
-                                                                        inParent: parentId, albumUUIDs: albumToDeleteUUIDs)
+                                                                        inParent: parentId, albumUUIDs: albumToDeleteUUIDs,
+                                                                        isLastBatch: batchNumber == numBatches - 1,
+                                                                        makeContext: makeContext)
             albumToDeleteUUIDs = albumUUIDs
             importedUserProperties = userProperties
         }
@@ -322,14 +331,13 @@ public final class AlbumProvider: Sendable {
      to indicate whether the import is successful.
      */
     private func importOneBatch(_ albumsBatch: [CategoryGetInfo], recursively: Bool = false,
-                                inParent parentId: Int32, albumUUIDs: Set<String>?) async throws(PwgKitError) -> (Set<String>, UserProperties) {
+                                inParent parentId: Int32, albumUUIDs: Set<String>?, isLastBatch: Bool,
+                                makeContext: (@Sendable () -> NSManagedObjectContext)?) async throws(PwgKitError) -> (Set<String>, UserProperties) {
         // Get background context
         /// This context is dropped when the import returns: it has no reason to merge the saves
         /// of the other imports running at the same time.
-        let bckgContext = DataController.shared.newTaskContext(autoMergingChanges: false)
-        
-        // Copied locally so that the closure below does not capture self
-        let batchSize = self.batchSize
+        let usesSharedStore = makeContext == nil
+        let bckgContext = makeContext?() ?? DataController.shared.newTaskContext(autoMergingChanges: false)
         
         // The asynchronous variant of perform() suspends this task instead of
         // blocking the thread it runs on. performAndWait() would park a thread of
@@ -451,7 +459,8 @@ public final class AlbumProvider: Sendable {
                 }
 
                 // Delete albums if this is the last iteration
-                if albumsBatch.count < batchSize,
+                /// The last batch may be full, i.e. its size does not tell whether it is the last one.
+                if isLastBatch,
                    albumToDeleteUUIDs.isEmpty == false {
                     // Select albums not returned by the fetch, i.e. albums deleted on the server
                     let albumsToDelete = cachedAlbums.filter({albumToDeleteUUIDs.contains($0.uuid)})
@@ -492,8 +501,10 @@ public final class AlbumProvider: Sendable {
                 bckgContext.reset()
                 
                 // Save cached data in the main thread
-                Task { @MainActor in
-                    DataController.shared.mainContext.saveIfNeeded()
+                if usesSharedStore {
+                    Task { @MainActor in
+                        DataController.shared.mainContext.saveIfNeeded()
+                    }
                 }
 
                 return (albumToDeleteUUIDs, importedUserProperties)
