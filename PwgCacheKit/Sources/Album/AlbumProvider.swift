@@ -443,6 +443,13 @@ public final class AlbumProvider: Sendable {
                     cachedAlbums[index].dateGetImages = Date.timeIntervalSinceReferenceDate
                 }
 
+                // The ranks of deeper sub-albums are not returned by a non-recursive fetch
+                // and depend on those of the albums imported above
+                if recursively == false {
+                    let subAlbumIDs = albumsBatch.filter({ $0.id != parentId && ($0.nbCategories ?? 0) > 0 }).compactMap(\.id)
+                    try AlbumProvider.updateRanks(ofAlbumsInside: subAlbumIDs, inContext: bckgContext)
+                }
+
                 // Delete albums if this is the last iteration
                 if albumsBatch.count < batchSize,
                    albumToDeleteUUIDs.isEmpty == false {
@@ -497,6 +504,49 @@ public final class AlbumProvider: Sendable {
         catch let error { throw PwgKitError.otherError(innerError: error) }
     }
     
+    /// Aligns the global ranks of the cached albums contained in the given albums, at all levels.
+    /// The global rank of an album starts with the one of its parent, e.g. "5.1" in album "5". When albums
+    /// are added, deleted or moved on the server, the rank of the parent may become "2" although only
+    /// a recursive fetch returns the new ranks of its sub-albums. Their position inside the parent album,
+    /// i.e. the last number, is kept because it is only known by fetching the content of that album.
+    /// Without this, lists sorted by global rank present the sub-albums below another album.
+    /// This method is static so that the import closure does not capture self,
+    /// and must be called on the queue of the provided context.
+    static func updateRanks(ofAlbumsInside albumIDs: [Int32],
+                            inContext taskContext: NSManagedObjectContext) throws {
+        if albumIDs.isEmpty { return }
+
+        // Retrieve the albums of the current user, except the smart albums
+        let fetchRequest = Album.fetchRequest()
+        var andPredicates = [NSPredicate]()
+        andPredicates.append(NSPredicate(format: "user.server.path == %@", ServerVars.shared.serverPath))
+        andPredicates.append(NSPredicate(format: "user.username == %@", ServerVars.shared.username))
+        andPredicates.append(NSPredicate(format: "pwgID > 0"))
+        fetchRequest.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: andPredicates)
+        fetchRequest.returnsObjectsAsFaults = false
+        let albums = try taskContext.fetch(fetchRequest)
+        let subAlbums = Dictionary(grouping: albums, by: { $0.parentId })
+
+        // Go down the album tree
+        var parentIDs = Set(albumIDs)
+        var parents = albums.filter({ parentIDs.contains($0.pwgID) })
+        while let parent = parents.popLast() {
+            if parent.globalRank.isEmpty { continue }
+            for album in subAlbums[parent.pwgID] ?? [] {
+                if let position = album.globalRank.split(separator: ".").last {
+                    let newGlobalRank = parent.globalRank + "." + position
+                    if album.globalRank != newGlobalRank {
+                        album.globalRank = newGlobalRank
+                    }
+                }
+                // Each album is visited once, even if the cached tree is inconsistent
+                if parentIDs.insert(album.pwgID).inserted {
+                    parents.append(album)
+                }
+            }
+        }
+    }
+
     /// Returns whether the auto-upload destination album is one of the albums deleted on the
     /// server, or a sub-album of one of them, i.e. whether auto-uploading should be disabled.
     /// A non-recursive import only considers the albums of the parent album it fetched, so the
