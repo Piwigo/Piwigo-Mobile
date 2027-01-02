@@ -24,6 +24,9 @@ final class ShareViewController: UIViewController {
 
     var context: NSExtensionContext?        // Context of the extension
     var isUnlocked = false                  // In-memory: valid for this share session only
+    private var isLocked: Bool {            // True until the user is authenticated if the App Lock is enabled
+        return UIVars.shared.isAppLockActive && isUnlocked == false
+    }
     lazy var shareDate: String = {          // Date of the share included in file names and deep link
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "yyyyMMdd-HHmmssSSSS"
@@ -212,7 +215,10 @@ final class ShareViewController: UIViewController {
         NotificationCenter.default.addObserver(self, selector: #selector(didChangeContentSizeCategory),
                                                name: UIContentSizeCategory.didChangeNotification, object: nil)
         
-        // Display albums
+        // Display albums, except if the App Lock is enabled
+        /// The passcode can only be requested once the view has appeared
+        /// and the blurred background of the passcode view is translucent.
+        categoriesTableView?.isHidden = isLocked
         categoriesTableView?.reloadData()
     }
     
@@ -220,7 +226,7 @@ final class ShareViewController: UIViewController {
         super.viewDidAppear(animated)
 
         // Request passcode if the App Lock is enabled
-        if UIVars.shared.isAppLockActive, isUnlocked == false {
+        if isLocked {
             requestPasscode()
             return
         }
@@ -555,6 +561,9 @@ extension ShareViewController: @MainActor AppLockDelegate {
     func loginOrReloginAndResumeUploads() {
         // Passcode verified —> reveal the album selector
         isUnlocked = true
+        UIView.transition(with: view, duration: 0.2, options: .transitionCrossDissolve) {
+            self.categoriesTableView?.isHidden = false
+        }
         checkContentIsAccessible()
     }
 
