@@ -1,4 +1,7 @@
-• Prise en charge des emojis dans les titres, descriptions, tags et noms de fichiers avec Piwigo 17 ou ultérieur
-• Regroupement de la carte, des propriétés et de Synchroniser les métadonnées derrière le bouton d'information des photos
-• Panneau des métadonnées redimensionnable sur iPad et amélioré sur les iPhone pliables
-• Correction de bogues et améliorations de l'interface
+• Permet aux administrateurs de réorganiser les albums en les faisant glisser
+• Présente la note des photos et permet de les noter (nécessite Piwigo 17 ou ultérieur)
+• Définit, supprime et synchronise la position des photos sans remplacer leurs fichiers (nécessite Piwigo 17 ou ultérieur)
+• Affiche le nombre de transferts restants dans la Dynamic Island et relance les transferts interrompus
+• Modifie et synchronise les propriétés de nombreuses photos bien plus rapidement avec Piwigo 17 ou ultérieur
+• Conserve toutes les langues lors de la modification des descriptions d'albums et de photos
+• Corrige des bogues et améliore l'interface

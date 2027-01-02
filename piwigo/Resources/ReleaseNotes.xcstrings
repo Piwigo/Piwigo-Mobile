@@ -14130,10 +14130,124 @@
     "v4.6.0_text" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإصدار 4.6\n\n• يتيح للمسؤولين إعادة ترتيب الألبومات بسحبها\n• عرض تقييم الصور وإتاحة تقييمها (يتطلب Piwigo 17 أو أحدث)\n• تعيين موقع الصور وإزالته ومزامنته دون استبدال ملفاتها (يتطلب Piwigo 17 أو أحدث)\n• عرض عدد التحميلات المتبقية في Dynamic Island وإعادة محاولة التحميلات المتوقفة\n• تعديل خصائص صور عديدة ومزامنتها بسرعة أكبر بكثير مع Piwigo 17 أو أحدث\n• الاحتفاظ بجميع اللغات عند تعديل أوصاف الألبومات والصور\n• إصلاح العلل وتحسين الواجهة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verze 4.6\n\n• Umožňuje správcům měnit pořadí alb přetažením\n• Zobrazuje hodnocení fotografií a umožňuje je hodnotit (vyžaduje Piwigo 17 nebo novější)\n• Nastavuje, odebírá a synchronizuje polohu fotografií bez nahrazení jejich souborů (vyžaduje Piwigo 17 nebo novější)\n• Zobrazuje počet zbývajících nahrávání v Dynamic Islandu a opakuje přerušená nahrávání\n• Upravuje a synchronizuje vlastnosti mnoha fotografií mnohem rychleji s Piwigo 17 nebo novějším\n• Zachovává všechny jazyky při úpravách popisů alb a fotografií\n• Opravuje chyby a vylepšuje rozhraní"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.6\n\n• Giver administratorer mulighed for at omarrangere album ved at trække dem\n• Viser bedømmelsen af fotos og gør det muligt at bedømme dem (kræver Piwigo 17 eller nyere)\n• Angiver, fjerner og synkroniserer placeringen af fotos uden at erstatte deres filer (kræver Piwigo 17 eller nyere)\n• Viser antallet af resterende uploads i Dynamic Island og gentager afbrudte uploads\n• Redigerer og synkroniserer egenskaberne for mange fotos meget hurtigere med Piwigo 17 eller nyere\n• Bevarer alle sprog, når beskrivelser af album og fotos redigeres\n• Retter fejl og forbedrer brugerfladen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.6\n\n• Ermöglicht Administratoren, Alben durch Ziehen neu anzuordnen\n• Zeigt die Bewertung von Fotos an und ermöglicht es, sie zu bewerten (erfordert Piwigo 17 oder neuer)\n• Legt den Standort von Fotos fest, entfernt und synchronisiert ihn, ohne die Dateien zu ersetzen (erfordert Piwigo 17 oder neuer)\n• Zeigt die Anzahl der verbleibenden Uploads in der Dynamic Island an und wiederholt unterbrochene Uploads\n• Bearbeitet und synchronisiert die Eigenschaften vieler Fotos deutlich schneller mit Piwigo 17 oder neuer\n• Behält beim Bearbeiten der Beschreibungen von Alben und Fotos alle Sprachen bei\n• Behebt Fehler und verbessert die Benutzeroberfläche"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Version 4.6\n\n• Allows admins to reorder albums by dragging them\n• Sets, removes and syncs the location of photos without replacing their files (requires Piwigo 17 or later)\n• Shows the number of uploads remaining in the Dynamic Island and retries interrupted uploads\n• Edits and syncs the properties of many photos much faster with Piwigo 17 or later\n• Keeps all languages when editing the titles and descriptions of albums and photos\n• Improves uploads and album management for Community users\n• Fixes bugs and improves the interface"
+            "value" : "Version 4.6\n\n• Allows admins to reorder albums by dragging them\n• Presents the rating of photos and allows to rate them (requires Piwigo 17 or later)\n• Sets, removes and syncs the location of photos without replacing their files (requires Piwigo 17 or later)\n• Shows the number of uploads remaining in the Dynamic Island and retries interrupted uploads\n• Edits and syncs the properties of many photos much faster with Piwigo 17 or later\n• Keeps all languages when editing the descriptions of albums and photos\n• Fixes bugs and improves the interface"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión 4.6\n\n• Permite a los administradores reordenar los álbumes arrastrándolos\n• Muestra la puntuación de las fotos y permite puntuarlas (requiere Piwigo 17 o posterior)\n• Define, elimina y sincroniza la ubicación de las fotos sin reemplazar sus archivos (requiere Piwigo 17 o posterior)\n• Muestra el número de subidas restantes en la Dynamic Island y reintenta las subidas interrumpidas\n• Edita y sincroniza las propiedades de muchas fotos mucho más rápido con Piwigo 17 o posterior\n• Conserva todos los idiomas al editar las descripciones de álbumes y fotos\n• Corrige errores y mejora la interfaz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.6\n\n• Permet aux administrateurs de réorganiser les albums en les faisant glisser\n• Présente la note des photos et permet de les noter (nécessite Piwigo 17 ou ultérieur)\n• Définit, supprime et synchronise la position des photos sans remplacer leurs fichiers (nécessite Piwigo 17 ou ultérieur)\n• Affiche le nombre de transferts restants dans la Dynamic Island et relance les transferts interrompus\n• Modifie et synchronise les propriétés de nombreuses photos bien plus rapidement avec Piwigo 17 ou ultérieur\n• Conserve toutes les langues lors de la modification des descriptions d'albums et de photos\n• Corrige des bogues et améliore l'interface"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4.6-os verzió\n\n• Lehetővé teszi a rendszergazdáknak az albumok átrendezését húzással\n• Megjeleníti a fényképek értékelését, és lehetővé teszi az értékelésüket (Piwigo 17 vagy újabb szükséges)\n• Beállítja, eltávolítja és szinkronizálja a fényképek helyét a fájljaik cseréje nélkül (Piwigo 17 vagy újabb szükséges)\n• Megjeleníti a hátralévő feltöltések számát a Dynamic Islandben, és újrapróbálja a megszakadt feltöltéseket\n• Sokkal gyorsabban szerkeszti és szinkronizálja sok fénykép tulajdonságait Piwigo 17 vagy újabb verzióval\n• Megőrzi az összes nyelvet az albumok és fényképek leírásának szerkesztésekor\n• Hibajavítások és a felület fejlesztése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versi 4.6\n\n• Memungkinkan admin mengurutkan ulang album dengan menyeretnya\n• Menampilkan penilaian foto dan memungkinkan Anda menilainya (memerlukan Piwigo 17 atau lebih baru)\n• Mengatur, menghapus, dan menyinkronkan lokasi foto tanpa mengganti filenya (memerlukan Piwigo 17 atau lebih baru)\n• Menampilkan jumlah unggahan yang tersisa di Dynamic Island dan mengulang unggahan yang terputus\n• Mengedit dan menyinkronkan properti banyak foto jauh lebih cepat dengan Piwigo 17 atau lebih baru\n• Mempertahankan semua bahasa saat mengedit deskripsi album dan foto\n• Memperbaiki bug dan menyempurnakan antarmuka"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versione 4.6\n\n• Permette agli amministratori di riordinare gli album trascinandoli\n• Mostra la valutazione delle foto e permette di valutarle (richiede Piwigo 17 o successivo)\n• Imposta, rimuove e sincronizza la posizione delle foto senza sostituire i loro file (richiede Piwigo 17 o successivo)\n• Mostra il numero di caricamenti rimanenti nella Dynamic Island e ritenta i caricamenti interrotti\n• Modifica e sincronizza le proprietà di molte foto molto più velocemente con Piwigo 17 o successivo\n• Conserva tutte le lingue quando si modificano le descrizioni di album e foto\n• Corregge errori e migliora l'interfaccia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン 4.6\n\n• 管理者がアルバムをドラッグして並べ替え可能に\n• 写真の評価を表示し、写真を評価することも可能（Piwigo 17 以降が必要）\n• ファイルを置き換えずに写真の位置情報を設定・削除・同期（Piwigo 17 以降が必要）\n• 残りのアップロード数を Dynamic Island に表示し、中断したアップロードを再試行\n• Piwigo 17 以降で、多数の写真のプロパティの編集と同期を大幅に高速化\n• アルバムと写真の説明を編集する際に、すべての言語を保持\n• 不具合の修正とインターフェイスの改善"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versie 4.6\n\n• Laat beheerders albums herschikken door ze te slepen\n• Toont de waardering van foto's en maakt het mogelijk ze te waarderen (vereist Piwigo 17 of nieuwer)\n• Stelt de locatie van foto's in, verwijdert en synchroniseert die zonder hun bestanden te vervangen (vereist Piwigo 17 of nieuwer)\n• Toont het aantal resterende uploads in het Dynamic Island en probeert onderbroken uploads opnieuw\n• Bewerkt en synchroniseert de eigenschappen van veel foto's veel sneller met Piwigo 17 of nieuwer\n• Behoudt alle talen bij het bewerken van de beschrijvingen van albums en foto's\n• Verhelpt fouten en verbetert de interface"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wersja 4.6\n\n• Umożliwia administratorom zmianę kolejności albumów przez przeciąganie\n• Wyświetla oceny zdjęć i umożliwia ich ocenianie (wymaga Piwigo 17 lub nowszego)\n• Ustawia, usuwa i synchronizuje lokalizację zdjęć bez zastępowania ich plików (wymaga Piwigo 17 lub nowszego)\n• Wyświetla liczbę pozostałych przesyłań w Dynamic Island i ponawia przerwane przesyłania\n• Edytuje i synchronizuje właściwości wielu zdjęć znacznie szybciej z Piwigo 17 lub nowszym\n• Zachowuje wszystkie języki podczas edycji opisów albumów i zdjęć\n• Poprawia błędy i ulepsza interfejs"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão 4.6\n\n• Permite que os administradores reordenem os álbuns arrastando-os\n• Mostra a pontuação das fotos e permite avaliá-las (requer Piwigo 17 ou posterior)\n• Define, remove e sincroniza a localização das fotos sem substituir seus arquivos (requer Piwigo 17 ou posterior)\n• Mostra o número de envios restantes na Dynamic Island e repete os envios interrompidos\n• Edita e sincroniza as propriedades de muitas fotos com muito mais rapidez com o Piwigo 17 ou posterior\n• Mantém todos os idiomas ao editar as descrições de álbuns e fotos\n• Corrige erros e melhora a interface"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão 4.6\n\n• Permite aos administradores reordenar os álbuns arrastando-os\n• Apresenta a pontuação das fotografias e permite avaliá-las (requer Piwigo 17 ou posterior)\n• Define, remove e sincroniza a localização das fotografias sem substituir os seus ficheiros (requer Piwigo 17 ou posterior)\n• Apresenta o número de carregamentos restantes na Dynamic Island e repete os carregamentos interrompidos\n• Edita e sincroniza as propriedades de muitas fotografias muito mais rapidamente com o Piwigo 17 ou posterior\n• Mantém todos os idiomas ao editar as descrições de álbuns e fotografias\n• Corrige erros e melhora a interface"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия 4.6\n\n• Позволяет администраторам менять порядок альбомов перетаскиванием\n• Показывает рейтинг фото и позволяет их оценивать (требуется Piwigo 17 или новее)\n• Задаёт, удаляет и синхронизирует местоположение фото без замены их файлов (требуется Piwigo 17 или новее)\n• Показывает количество оставшихся загрузок в Dynamic Island и повторяет прерванные загрузки\n• Изменяет и синхронизирует свойства множества фото намного быстрее с Piwigo 17 или новее\n• Сохраняет все языки при редактировании описаний альбомов и фото\n• Исправляет ошибки и улучшает интерфейс"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 4.6\n\n• Låter administratörer ändra ordning på album genom att dra dem\n• Visar betyget för bilder och gör det möjligt att betygsätta dem (kräver Piwigo 17 eller senare)\n• Anger, tar bort och synkroniserar platsen för bilder utan att ersätta deras filer (kräver Piwigo 17 eller senare)\n• Visar antalet återstående uppladdningar i Dynamic Island och gör om avbrutna uppladdningar\n• Redigerar och synkroniserar egenskaperna för många bilder mycket snabbare med Piwigo 17 eller senare\n• Behåller alla språk när beskrivningar av album och bilder redigeras\n• Åtgärdar fel och förbättrar gränssnittet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версія 4.6\n\n• Дозволяє адміністраторам змінювати порядок альбомів перетягуванням\n• Показує оцінку фото та дозволяє їх оцінювати (потрібен Piwigo 17 або новіший)\n• Задає, видаляє та синхронізує місцезнаходження фото без заміни їхніх файлів (потрібен Piwigo 17 або новіший)\n• Показує в Dynamic Island, скільки вивантажень залишилося, і повторює перервані вивантаження\n• Змінює та синхронізує властивості багатьох фото набагато швидше з Piwigo 17 або новішим\n• Зберігає всі мови під час редагування описів альбомів і фото\n• Виправляє помилки та покращує інтерфейс"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 4.6\n\n• 管理员可通过拖动重新排列相册\n• 显示照片的评分，并可为照片评分（需要 Piwigo 17 或更高版本）\n• 无需替换文件即可设置、移除和同步照片的位置（需要 Piwigo 17 或更高版本）\n• 在灵动岛中显示剩余的上传数量，并重试中断的上传\n• 在 Piwigo 17 或更高版本中，编辑和同步大量照片的属性速度大幅提升\n• 编辑相册和照片的描述时保留所有语言\n• 修复错误并改进界面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 4.6\n\n• 管理員可透過拖曳重新排列相簿\n• 顯示照片的評分，並可為照片評分（需要 Piwigo 17 或以上版本）\n• 無需取代檔案即可設定、移除與同步照片的位置（需要 Piwigo 17 或以上版本）\n• 在動態島中顯示剩餘的上傳數量，並重試中斷的上傳\n• 在 Piwigo 17 或以上版本中，編輯與同步大量照片的屬性速度大幅提升\n• 編輯相簿與照片的描述時保留所有語言\n• 修正錯誤並改善介面"
           }
         }
       }

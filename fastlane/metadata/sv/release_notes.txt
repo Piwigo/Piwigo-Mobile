@@ -1,4 +1,7 @@
-• Stöder emojier i titlar, beskrivningar, taggar och filnamn med Piwigo 17 eller senare
-• Samlar kartan, egenskaperna och Synkronisera metadata bakom infoknappen för bilder
-• Gör det möjligt att ändra storlek på metadatapanelen på iPad och förbättrar den på vikbara iPhone-modeller
-• Felrättningar och förbättringar av gränssnittet
+• Låter administratörer ändra ordning på album genom att dra dem
+• Visar betyget för bilder och gör det möjligt att betygsätta dem (kräver Piwigo 17 eller senare)
+• Anger, tar bort och synkroniserar platsen för bilder utan att ersätta deras filer (kräver Piwigo 17 eller senare)
+• Visar antalet återstående uppladdningar i Dynamic Island och gör om avbrutna uppladdningar
+• Redigerar och synkroniserar egenskaperna för många bilder mycket snabbare med Piwigo 17 eller senare
+• Behåller alla språk när beskrivningar av album och bilder redigeras
+• Åtgärdar fel och förbättrar gränssnittet

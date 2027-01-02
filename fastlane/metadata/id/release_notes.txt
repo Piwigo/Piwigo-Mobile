@@ -1,4 +1,7 @@
-• Mendukung emoji di judul, deskripsi, tag, dan nama file dengan Piwigo 17 atau lebih baru
-• Mengumpulkan peta, properti, dan Sinkronkan Metadata di balik tombol info foto
-• Memungkinkan pengubahan ukuran panel metadata di iPad dan menyempurnakannya di iPhone lipat
-• Perbaikan bug dan peningkatan antarmuka
+• Memungkinkan admin mengurutkan ulang album dengan menyeretnya
+• Menampilkan penilaian foto dan memungkinkan Anda menilainya (memerlukan Piwigo 17 atau lebih baru)
+• Mengatur, menghapus, dan menyinkronkan lokasi foto tanpa mengganti filenya (memerlukan Piwigo 17 atau lebih baru)
+• Menampilkan jumlah unggahan yang tersisa di Dynamic Island dan mengulang unggahan yang terputus
+• Mengedit dan menyinkronkan properti banyak foto jauh lebih cepat dengan Piwigo 17 atau lebih baru
+• Mempertahankan semua bahasa saat mengedit deskripsi album dan foto
+• Memperbaiki bug dan menyempurnakan antarmuka

@@ -1,4 +1,7 @@
-• Admite emojis en títulos, descripciones, etiquetas y nombres de archivo con Piwigo 17 o posterior
-• Reúne el mapa, las propiedades y Sincronizar metadatos en el botón de información de las fotos
-• Permite cambiar el tamaño del panel de metadatos en el iPad y lo mejora en los iPhone plegables
-• Corrección de errores y mejoras de la interfaz
+• Permite a los administradores reordenar los álbumes arrastrándolos
+• Muestra la puntuación de las fotos y permite puntuarlas (requiere Piwigo 17 o posterior)
+• Define, elimina y sincroniza la ubicación de las fotos sin reemplazar sus archivos (requiere Piwigo 17 o posterior)
+• Muestra el número de subidas restantes en la Dynamic Island y reintenta las subidas interrumpidas
+• Edita y sincroniza las propiedades de muchas fotos mucho más rápido con Piwigo 17 o posterior
+• Conserva todos los idiomas al editar las descripciones de álbumes y fotos
+• Corrige errores y mejora la interfaz

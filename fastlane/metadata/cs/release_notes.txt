@@ -1,4 +1,7 @@
-• Podporuje emoji v názvech, popisech, štítcích a názvech souborů s Piwigo 17 nebo novějším
-• Soustřeďuje mapu, vlastnosti a synchronizaci metadat pod informační tlačítko fotografií
-• Umožňuje měnit velikost panelu metadat na iPadu a vylepšuje ho na skládacích iPhonech
+• Umožňuje správcům měnit pořadí alb přetažením
+• Zobrazuje hodnocení fotografií a umožňuje je hodnotit (vyžaduje Piwigo 17 nebo novější)
+• Nastavuje, odebírá a synchronizuje polohu fotografií bez nahrazení jejich souborů (vyžaduje Piwigo 17 nebo novější)
+• Zobrazuje počet zbývajících nahrávání v Dynamic Islandu a opakuje přerušená nahrávání
+• Upravuje a synchronizuje vlastnosti mnoha fotografií mnohem rychleji s Piwigo 17 nebo novějším
+• Zachovává všechny jazyky při úpravách popisů alb a fotografií
 • Opravuje chyby a vylepšuje rozhraní

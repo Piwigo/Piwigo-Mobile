@@ -1,7 +1,7 @@
 • Allows admins to reorder albums by dragging them
+• Presents the rating of photos and allows to rate them (requires Piwigo 17 or later)
 • Sets, removes and syncs the location of photos without replacing their files (requires Piwigo 17 or later)
 • Shows the number of uploads remaining in the Dynamic Island and retries interrupted uploads
 • Edits and syncs the properties of many photos much faster with Piwigo 17 or later
-• Keeps all languages when editing the titles and descriptions of albums and photos
-• Improves uploads and album management for Community users
+• Keeps all languages when editing the descriptions of albums and photos
 • Fixes bugs and improves the interface

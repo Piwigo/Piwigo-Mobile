@@ -1,4 +1,7 @@
-• Obsługuje emoji w tytułach, opisach, tagach i nazwach plików z Piwigo 17 lub nowszym
-• Gromadzi mapę, właściwości i synchronizację metadanych pod przyciskiem informacji zdjęć
-• Umożliwia zmianę rozmiaru panelu metadanych na iPadzie i ulepsza go na składanych iPhone'ach
-• Poprawki błędów i ulepszenia interfejsu
+• Umożliwia administratorom zmianę kolejności albumów przez przeciąganie
+• Wyświetla oceny zdjęć i umożliwia ich ocenianie (wymaga Piwigo 17 lub nowszego)
+• Ustawia, usuwa i synchronizuje lokalizację zdjęć bez zastępowania ich plików (wymaga Piwigo 17 lub nowszego)
+• Wyświetla liczbę pozostałych przesyłań w Dynamic Island i ponawia przerwane przesyłania
+• Edytuje i synchronizuje właściwości wielu zdjęć znacznie szybciej z Piwigo 17 lub nowszym
+• Zachowuje wszystkie języki podczas edycji opisów albumów i zdjęć
+• Poprawia błędy i ulepsza interfejs

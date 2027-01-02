@@ -1,4 +1,7 @@
-• Támogatja az emojikat a címekben, leírásokban, címkékben és fájlnevekben Piwigo 17 vagy újabb verzióval
-• A fényképek információ gombja mögé gyűjti a térképet, a tulajdonságokat és a metaadatok szinkronizálását
-• Átméretezhetővé teszi a metaadatok paneljét iPaden, és javítja az összecsukható iPhone-okon
+• Lehetővé teszi a rendszergazdáknak az albumok átrendezését húzással
+• Megjeleníti a fényképek értékelését, és lehetővé teszi az értékelésüket (Piwigo 17 vagy újabb szükséges)
+• Beállítja, eltávolítja és szinkronizálja a fényképek helyét a fájljaik cseréje nélkül (Piwigo 17 vagy újabb szükséges)
+• Megjeleníti a hátralévő feltöltések számát a Dynamic Islandben, és újrapróbálja a megszakadt feltöltéseket
+• Sokkal gyorsabban szerkeszti és szinkronizálja sok fénykép tulajdonságait Piwigo 17 vagy újabb verzióval
+• Megőrzi az összes nyelvet az albumok és fényképek leírásának szerkesztésekor
 • Hibajavítások és a felület fejlesztése
