@@ -128,6 +128,7 @@ final class TroubleshootingViewController: UIViewController {
             let orderedCategories: [String] = {
                 var categories: [String] = [
                     String(describing: AppDelegate.self),
+                    String(describing: AppLockPasscode.self),
                     String(describing: AppUpdateChecker.self)
                 ]
                 if #available(iOS 16.4, *) {
@@ -138,6 +139,7 @@ final class TroubleshootingViewController: UIViewController {
                     String(describing: DataController.self),
                     String(describing: DataMigrator.self),
                     String(describing: Image.self),
+                    "ImageIdentityMigration",
                     String(describing: ImageDownloader.self),
                     String(describing: JSONManager.self),
                     "LivePhotos",
