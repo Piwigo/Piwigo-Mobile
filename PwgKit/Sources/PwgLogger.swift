@@ -95,6 +95,16 @@ public final class PwgLogger: @unchecked Sendable {
                 .joined(separator: "\t") + "\n"
             guard let data = line.data(using: .utf8) else { return }
 
+            // Forget the log file if it was deleted, e.g. when the user cleared the cache
+            /// Messages would otherwise be written to a file which can no longer be read.
+            if let openedFile = fileHandle {
+                var info = stat()
+                if fstat(openedFile.fileDescriptor, &info) != 0 || info.st_nlink == 0 {
+                    try? openedFile.close()
+                    fileHandle = nil
+                }
+            }
+
             // Open the log file if not already done
             /// O_APPEND so that each write is atomically performed at the end of the file
             if fileHandle == nil {
@@ -155,6 +165,7 @@ public final class PwgLogger: @unchecked Sendable {
     }
 
     /// Deletes all log files stored in the AppGroup container
+    /// Loggers create a new file when they log their next message.
     public static func deleteLogFiles() {
         let fm = FileManager.default
         guard let files = try? fm.contentsOfDirectory(at: DataDirectories.appLogsDirectory,

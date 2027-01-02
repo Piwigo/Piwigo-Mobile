@@ -238,6 +238,9 @@ extension SettingsViewController
                         self.uploadCacheSize = self.getUploadCacheSize(of: server)
                     }
                     
+                    // Delete the log files of the app and its extensions
+                    PwgLogger.deleteLogFiles()
+                    
                     // Will fetch all album data recursively when fetching the root album
                     // so that the share extension can present the whole album tree
                     // if the user refreshes the empty root album

@@ -375,21 +375,30 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func cleanUpTemporaryDirectory(immediately: Bool) {
         DispatchQueue.global(qos: .background).async { [self] in
             let fm = FileManager.default
-            do {
-                let tmpDirectory = try fm.contentsOfDirectory(atPath: NSTemporaryDirectory())
-                for file in tmpDirectory {
-                    let path = "\(NSTemporaryDirectory())\(file)"
-                    let attrs = try fm.attributesOfItem(atPath: path)
-                    if let fileCreationDate = attrs[FileAttributeKey.creationDate] as? Date,
-                       (fileCreationDate.timeIntervalSinceReferenceDate + k1WeekInDays < Date.timeIntervalSinceReferenceDate) || immediately {
-                        try fm.removeItem(atPath: path)
-                    }
-                }
-            }
-            catch {
+            guard let tmpDirectory = try? fm.contentsOfDirectory(atPath: NSTemporaryDirectory())
+            else {
                 #if DEBUG
-                debugPrint("••> Could not clean up the temporary directory")
+                debugPrint("••> Could not read the content of the temporary directory")
                 #endif
+                return
+            }
+            for file in tmpDirectory {
+                // A file which cannot be deleted must not prevent the deletion of the next ones
+                let path = "\(NSTemporaryDirectory())\(file)"
+                do {
+                    if immediately == false {
+                        let attrs = try fm.attributesOfItem(atPath: path)
+                        guard let fileCreationDate = attrs[FileAttributeKey.creationDate] as? Date,
+                              fileCreationDate.timeIntervalSinceReferenceDate + k1WeekInDays < Date.timeIntervalSinceReferenceDate
+                        else { continue }
+                    }
+                    try fm.removeItem(atPath: path)
+                }
+                catch {
+                    #if DEBUG
+                    debugPrint("••> Could not delete \(file) from the temporary directory: \(error.localizedDescription)")
+                    #endif
+                }
             }
         }
     }
