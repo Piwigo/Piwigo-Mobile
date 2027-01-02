@@ -1,11 +1,14 @@
 Piwigo per iPhone e iPad porta la tua galleria fotografica Piwigo sempre con te: sfoglia, organizza, carica e condividi foto, video e file PDF ovunque tu sia. Richiede un server Piwigo, versione 13.0 o successiva.
 
-• Sfoglia i tuoi album
-• Crea, rinomina, sposta ed elimina album
+• Sfoglia i tuoi album, anche offline
+• Crea, rinomina, riordina, sposta ed elimina album
 • Cerca, scarica ed elimina foto, video e file PDF
 • Copiali e spostali tra gli album
 • Visualizza i loro metadati
-• Aggiungi o modifica la posizione delle foto
+• Modifica titolo, autore, data, tag e descrizione, uno alla volta o più insieme
+• Visualizza la valutazione delle foto e valutale (richiede Piwigo 17 o successivo)
+• Guarda le tue foto su una mappa, raggruppate per luogo
+• Aggiungi, modifica o rimuovi la posizione delle foto (la rimozione richiede Piwigo 17 o successivo)
 • Mantieni le proprietà delle foto sincronizzate con i metadati dei loro file
 • Aggiungili ai preferiti o rimuovili
 • Scegli una foto come copertina di un album
@@ -14,6 +17,8 @@ Piwigo per iPhone e iPad porta la tua galleria fotografica Piwigo sempre con te:
    – con titolo, descrizione, autore, tag e metadati EXIF
    – con o senza posizione GPS
 • Carica file PDF con titolo, descrizione, autore e tag
+• Carica da altre app con il menu di condivisione
+• Carica automaticamente le nuove foto e continua i caricamenti in background
 • Condividi album, foto, video e file PDF
 
 Piwigo ti consente di creare la tua galleria fotografica sul web. Offre album, tag, geolocalizzazione, ampie possibilità di personalizzazione, caricamento da parte dei visitatori, controllo della privacy, un calendario e statistiche.

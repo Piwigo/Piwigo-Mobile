@@ -1,11 +1,14 @@
 A Piwigo iPhone-ra és iPadre a zsebedbe hozza a Piwigo fotógalériádat: böngészd, rendszerezd, töltsd fel és oszd meg fotóidat, videóidat és PDF-fájljaidat, bárhol is vagy. 13.0-s vagy újabb verziójú Piwigo-szerver szükséges.
 
-• Böngészhetsz az albumaidban
-• Albumokat hozhatsz létre, nevezhetsz át, helyezhetsz át és törölhetsz
+• Böngészhetsz az albumaidban, akár offline is
+• Albumokat hozhatsz létre, nevezhetsz át, rendezhetsz át, helyezhetsz át és törölhetsz
 • Fotókat, videókat és PDF-fájlokat kereshetsz, tölthetsz le és törölhetsz
 • Albumok között másolhatod és mozgathatod őket
 • Megtekintheted a metaadataikat
-• Hozzáadhatod vagy módosíthatod a fotók helyét
+• Szerkesztheted a címüket, szerzőjüket, dátumukat, címkéiket és leírásukat, egyenként vagy többet egyszerre
+• Megtekintheted a fotók értékelését, és értékelheted őket (Piwigo 17 vagy újabb szükséges)
+• Térképen nézheted meg a fotóidat, hely szerint csoportosítva
+• Hozzáadhatod, módosíthatod vagy eltávolíthatod a fotók helyét (az eltávolításhoz Piwigo 17 vagy újabb szükséges)
 • A fotók tulajdonságait szinkronban tarthatod a fájljaik metaadataival
 • Hozzáadhatod őket a kedvencekhez, vagy eltávolíthatod őket onnan
 • Kiválaszthatod egy album borítóképét
@@ -14,6 +17,8 @@ A Piwigo iPhone-ra és iPadre a zsebedbe hozza a Piwigo fotógalériádat: böng
    – címmel, leírással, szerzővel, címkékkel és EXIF-metaadatokkal
    – GPS-helyadatokkal vagy azok nélkül
 • Feltölthetsz PDF-fájlokat címmel, leírással, szerzővel és címkékkel
+• Más alkalmazásokból is feltölthetsz a megosztási menüvel
+• Automatikusan feltöltheted az új fotókat, és a feltöltés a háttérben is folytatódik
 • Megoszthatsz albumokat, fotókat, videókat és PDF-fájlokat
 
 A Piwigóval saját fotógalériát hozhatsz létre a weben. Albumokat, címkéket, helymeghatározást, széles körű testreszabhatóságot, látogatói feltöltést, adatvédelmi beállításokat, naptárt és statisztikákat kínál.

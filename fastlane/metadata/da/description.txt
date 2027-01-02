@@ -1,11 +1,14 @@
 Piwigo til iPhone og iPad giver dig dit Piwigo-fotogalleri i lommen: gennemse, organiser, upload og del dine fotos, videoer og PDF-filer, uanset hvor du er. Kræver en Piwigo-server, version 13.0 eller nyere.
 
-• Gennemse dine album
-• Opret, omdøb, flyt og slet album
+• Gennemse dine album, også offline
+• Opret, omdøb, omarrangér, flyt og slet album
 • Søg efter, hent og slet fotos, videoer og PDF-filer
 • Kopiér og flyt dem mellem album
 • Se deres metadata
-• Tilføj eller justér placeringen af fotos
+• Redigér deres titel, forfatter, dato, tags og beskrivelse, ét element ad gangen eller flere på én gang
+• Se bedømmelsen af fotos, og bedøm dem (kræver Piwigo 17 eller nyere)
+• Se dine fotos på et kort, grupperet efter sted
+• Tilføj, justér eller fjern placeringen af fotos (fjernelse kræver Piwigo 17 eller nyere)
 • Hold fotoegenskaberne synkroniseret med metadataene i deres filer
 • Tilføj dem til dine favoritter, eller fjern dem igen
 • Vælg et foto som albumforside
@@ -14,6 +17,8 @@ Piwigo til iPhone og iPad giver dig dit Piwigo-fotogalleri i lommen: gennemse, o
    – med titel, beskrivelse, forfatter, tags og EXIF-metadata
    – med eller uden GPS-placering
 • Upload PDF-filer med titel, beskrivelse, forfatter og tags
+• Upload fra andre apps via delingsmenuen
+• Upload nye fotos automatisk, og fortsæt med at uploade i baggrunden
 • Del album, fotos, videoer og PDF-filer
 
 Piwigo giver dig mulighed for at oprette dit eget fotogalleri på nettet. Det tilbyder album, tags, geolokalisering, omfattende tilpasning, upload fra besøgende, privatlivsindstillinger, en kalender og statistikker.

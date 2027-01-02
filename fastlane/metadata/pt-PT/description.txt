@@ -1,11 +1,14 @@
 O Piwigo para iPhone e iPad põe a sua galeria de fotografias Piwigo no seu bolso: navegue, organize, carregue e partilhe as suas fotografias, vídeos e ficheiros PDF onde quer que esteja. Requer um servidor Piwigo, versão 13.0 ou posterior.
 
-• Navegue pelos seus álbuns
-• Crie, mude o nome, mova e apague álbuns
+• Navegue pelos seus álbuns, mesmo offline
+• Crie, mude o nome, reordene, mova e apague álbuns
 • Pesquise, transfira e apague fotografias, vídeos e ficheiros PDF
 • Copie-os e mova-os entre álbuns
 • Veja os metadados de cada um
-• Adicione ou ajuste a localização das fotografias
+• Edite o título, o autor, a data, as etiquetas e a descrição, um a um ou vários de uma vez
+• Veja a pontuação das fotografias e avalie-as (requer Piwigo 17 ou posterior)
+• Veja as suas fotografias num mapa, agrupadas por local
+• Adicione, ajuste ou remova a localização das fotografias (a remoção requer Piwigo 17 ou posterior)
 • Mantenha as propriedades das fotografias sincronizadas com os metadados dos respetivos ficheiros
 • Adicione-os aos seus favoritos ou remova-os
 • Escolha uma fotografia como capa de um álbum
@@ -14,6 +17,8 @@ O Piwigo para iPhone e iPad põe a sua galeria de fotografias Piwigo no seu bols
    – com título, descrição, autor, etiquetas e metadados EXIF
    – com ou sem localização GPS
 • Carregue ficheiros PDF com título, descrição, autor e etiquetas
+• Carregue a partir de outras apps com o menu de partilha
+• Carregue novas fotografias automaticamente e continue os carregamentos em segundo plano
 • Partilhe álbuns, fotografias, vídeos e ficheiros PDF
 
 O Piwigo permite-lhe criar a sua própria galeria de fotografias na web. Oferece álbuns, etiquetas, geolocalização, personalização alargada, carregamento por visitantes, controlo de privacidade, um calendário e estatísticas.

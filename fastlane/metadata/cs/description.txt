@@ -1,11 +1,14 @@
 Piwigo pro iPhone a iPad – vaše fotogalerie Piwigo vždy po ruce: procházejte, organizujte, nahrávejte a sdílejte své fotky, videa a soubory PDF, ať jste kdekoli. Vyžaduje server Piwigo verze 13.0 nebo novější.
 
-• Procházejte svá alba
-• Vytvářejte, přejmenovávejte, přesouvejte a mažte alba
+• Procházejte svá alba, i offline
+• Vytvářejte, přejmenovávejte, přesouvejte a mažte alba a měňte jejich pořadí
 • Vyhledávejte, stahujte a mažte fotky, videa a soubory PDF
 • Kopírujte je a přesouvejte mezi alby
 • Zobrazte jejich metadata
-• Přidávejte nebo upravujte polohu fotek
+• Upravujte jejich název, autora, datum, štítky a popis, jednotlivě nebo hromadně
+• Zobrazte hodnocení fotek a hodnoťte je (vyžaduje Piwigo 17 nebo novější)
+• Prohlížejte si fotky na mapě, seskupené podle místa
+• Přidávejte, upravujte nebo odebírejte polohu fotek (odebrání vyžaduje Piwigo 17 nebo novější)
 • Udržujte vlastnosti fotek v souladu s metadaty jejich souborů
 • Přidávejte je do oblíbených nebo je z nich odebírejte
 • Zvolte fotku jako obálku alba
@@ -14,6 +17,8 @@ Piwigo pro iPhone a iPad – vaše fotogalerie Piwigo vždy po ruce: procházejt
    – s názvem, popisem, autorem, štítky a metadaty EXIF
    – s polohou GPS nebo bez ní
 • Nahrávejte soubory PDF s názvem, popisem, autorem a štítky
+• Nahrávejte z jiných aplikací pomocí nabídky sdílení
+• Nahrávejte nové fotky automaticky a pokračujte v nahrávání na pozadí
 • Sdílejte alba, fotky, videa a soubory PDF
 
 Piwigo vám umožní vytvořit si vlastní fotogalerii na webu. Nabízí alba, štítky, geolokaci, rozsáhlé možnosti přizpůsobení, nahrávání návštěvníky, ochranu soukromí, kalendář a statistiky.
