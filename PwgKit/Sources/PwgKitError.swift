@@ -127,6 +127,19 @@ extension PwgKitError {
         }
     }
 
+    /// The Piwigo server replied that the username or password is wrong.
+    /// The HTTP errors are excluded because they may come from the HTTP authentication, a proxy or a firewall,
+    /// i.e. they do not tell whether the Piwigo password is valid.
+    public var refusedCredentials: Bool {
+        switch self {
+        case .invalidCredentials,
+             .pwgError(code: 999, _):
+            return true
+        default:
+            return false
+        }
+    }
+
     /// The object does not exist on the server, or is not visible to the user.
     public var objectNotFound: Bool {
         switch self {

@@ -283,3 +283,58 @@ extension UIViewController {
         }
     }
 }
+
+
+// MARK: - Action Sheets
+extension UIAlertController {
+    /// Displays the title of an action on several lines, in a taller button, when it is too long
+    /// to fit on a single line. By default, iOS reduces the font size instead.
+    /// To be called just after having presented the controller with an animation.
+    /// - iOS provides no API for that, so the label is searched in the view hierarchy.
+    ///   If it isn't found, the button simply keeps its standard appearance.
+    @MainActor
+    func wrapTitle(of action: UIAlertAction) {
+        // The final width of the button is only known once the window is laid out
+        transitionCoordinator?.animate(alongsideTransition: { [self] _ in
+            view.window?.layoutIfNeeded()
+            guard let title = action.title,
+                  let label = view.firstLabel(withText: title),
+                  let container = label.superview,
+                  let button = container.superview
+            else { return }
+            
+            // Does the title fit on a single line?
+            /// Accessibility text sizes are already displayed on several lines by iOS.
+            let margin: CGFloat = 12
+            let maxWidth = button.bounds.width - 2 * margin
+            guard label.numberOfLines == 1, maxWidth > 0,
+                  label.intrinsicContentSize.width > maxWidth
+            else { return }
+            
+            // Adopt the required height
+            label.numberOfLines = 0
+            let maxSize = CGSize(width: maxWidth, height: .greatestFiniteMagnitude)
+            let height = label.sizeThatFits(maxSize).height.rounded(.up) + 2 * margin
+            container.heightAnchor.constraint(greaterThanOrEqualToConstant: height).isActive = true
+            
+            // iOS keeps the heights of the buttons in cache
+            var ancestor: UIView? = label
+            while let current = ancestor {
+                current.invalidateIntrinsicContentSize()
+                current.setNeedsLayout()
+                ancestor = current === view ? nil : current.superview
+            }
+            view.layoutIfNeeded()
+        })
+    }
+}
+
+private extension UIView {
+    func firstLabel(withText text: String) -> UILabel? {
+        if let label = self as? UILabel { return label.text == text ? label : nil }
+        for subview in subviews {
+            if let label = subview.firstLabel(withText: text) { return label }
+        }
+        return nil
+    }
+}

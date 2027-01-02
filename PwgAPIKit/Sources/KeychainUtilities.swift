@@ -152,10 +152,13 @@ public struct KeychainUtilities: Sendable
         return password
     }
     
+    /// Returns errSecSuccess when the Keychain does not contain the password anymore,
+    /// i.e. also when there was nothing to delete.
+    @discardableResult
     public static
-    func deletePassword(forService service:String, account:String) {
+    func deletePassword(forService service:String, account:String) -> OSStatus {
         // Check input parameters
-        guard service.isEmpty == false, account.isEmpty == false else { return }
+        guard service.isEmpty == false, account.isEmpty == false else { return errSecSuccess }
 
         // Prepare query
         let query = [kSecClass as String                : kSecClassGenericPassword,
@@ -166,8 +169,35 @@ public struct KeychainUtilities: Sendable
 
         // Apply the query
         let status = SecItemDelete(query as CFDictionary)
-        if status != errSecSuccess { logOSStatus(status) }
-        return
+        if [errSecSuccess, errSecItemNotFound].contains(status) { return errSecSuccess }
+        logOSStatus(status)
+        return status
+    }
+    
+    /// Deletes the Piwigo and HTTP passwords of the current account, then forgets its usernames.
+    /// - The server address is kept.
+    /// - The usernames are kept if a password could not be deleted, so that the user can try again.
+    /// - To be called once the session is closed because the server may request the HTTP credentials.
+    public static
+    func forgetCredentialsOfCurrentAccount() -> OSStatus {
+        /// The Piwigo password is deleted first because it is adopted as HTTP password when there is none
+        var status = deletePassword(forService: ServerVars.shared.serverPath, account: ServerVars.shared.login)
+        guard status == errSecSuccess else { return status }
+        status = deletePassword(forService: ServerVars.shared.service, account: ServerVars.shared.httpUsername)
+        guard status == errSecSuccess else { return status }
+        
+        // Forget the HTTP credentials kept in memory until the app is terminated
+        let domain = ServerVars.shared.domain()
+        let storage = URLCredentialStorage.shared
+        for (space, credentials) in storage.allCredentials where space.host == domain {
+            credentials.values.forEach { storage.remove($0, for: space) }
+        }
+        
+        // Forget usernames
+        ServerVars.shared.login = ""
+        ServerVars.shared.username = ""
+        ServerVars.shared.httpUsername = ""
+        return errSecSuccess
     }
     
     public static

@@ -382,42 +382,19 @@ final class SettingsViewController: UIViewController {
         let cancelAction = UIAlertAction(title: Localized.cancel,
                                          style: .cancel, handler: { action in })
         
-        let logoutAction = UIAlertAction(title: String(localized: "logoutConfirmation_title", comment: "Logout"), style: .destructive, handler: { action in
-            // Show HUD
-            let title = String(localized: "login_closeSession", comment: "Closing Session...")
-            self.navigationController?.showHUD(withTitle: title)
-
-            // Perform Logout on background
-            Task.detached {
-                do {
-                    try await JSONManager.shared.sessionLogout()
-                    
-                    // Close UI session
-                    await MainActor.run {
-                        self.navigationController?.hideHUD(afterDelay: pwgDelayHUD) {
-                            ClearCache.closeSession()
-                        }
-                    }
-                }
-                catch {
-                    // Failed! This may be due to the replacement of a self-signed certificate.
-                    // So we inform the user that there may be something wrong with the server,
-                    // or simply a connection drop.
-                    await MainActor.run {
-                        self.navigationController?.hideHUD {
-                            self.navigationController?.dismissPiwigoError(withTitle: String(localized: "logoutFail_title", comment: "Logout Failed"),
-                                                                          message: error.localizedDescription) {
-                                ClearCache.closeSession()
-                            }
-                        }
-                    }
-                }
-            }
+        let logoutAction = UIAlertAction(title: String(localized: "logoutConfirmation_title", comment: "Logout"), style: .destructive, handler: { _ in
+            self.logout()
         })
+        
+        let forgetAction = UIAlertAction(title: String(localized: "logoutConfirmation_forget", comment: "Logout and Forget Password"), style: .destructive, handler: { _ in
+            self.logout(forgettingCredentials: true)
+        })
+        forgetAction.accessibilityIdentifier = "logoutAndForget"
         
         // Add actions
         alert.addAction(cancelAction)
         alert.addAction(logoutAction)
+        alert.addAction(forgetAction)
         
         // Determine position of cell in table view
         let rowAtIndexPath = IndexPath(row: 0, section: SettingsSection.logout.rawValue)
@@ -433,6 +410,43 @@ final class SettingsViewController: UIViewController {
             // Bugfix: iOS9 - Tint not fully Applied without Reapplying
             alert.view.tintColor = PwgColor.tintColor
         })
+        
+        // This title is long in several languages
+        alert.wrapTitle(of: forgetAction)
+    }
+    
+    @MainActor
+    private func logout(forgettingCredentials: Bool = false) {
+        // Show HUD
+        let title = String(localized: "login_closeSession", comment: "Closing Session...")
+        navigationController?.showHUD(withTitle: title)
+
+        // Perform Logout on background
+        Task.detached {
+            do {
+                try await JSONManager.shared.sessionLogout()
+                
+                // Close UI session
+                await MainActor.run {
+                    self.navigationController?.hideHUD(afterDelay: pwgDelayHUD) {
+                        ClearCache.closeSession(forgettingCredentials: forgettingCredentials)
+                    }
+                }
+            }
+            catch {
+                // Failed! This may be due to the replacement of a self-signed certificate.
+                // So we inform the user that there may be something wrong with the server,
+                // or simply a connection drop.
+                await MainActor.run {
+                    self.navigationController?.hideHUD {
+                        self.navigationController?.dismissPiwigoError(withTitle: String(localized: "logoutFail_title", comment: "Logout Failed"),
+                                                                      message: error.localizedDescription) {
+                            ClearCache.closeSession(forgettingCredentials: forgettingCredentials)
+                        }
+                    }
+                }
+            }
+        }
     }
     
     

@@ -455,12 +455,12 @@ final class LoginViewController: UIViewController {
         if username.isEmpty {
             // Access the server as guest
             await MainActor.run {
+                // Reset keychain and credentials
+                /// The password is the one of the previous login, 'username' being empty
+                KeychainUtilities.deletePassword(forService: ServerVars.shared.serverPath,
+                                                 account: ServerVars.shared.login)
                 ServerVars.shared.username = ""
                 ServerVars.shared.login = ""
-
-                // Reset keychain and credentials
-                KeychainUtilities.deletePassword(forService: ServerVars.shared.serverPath,
-                                                 account: username)
             }
         }
         else {
@@ -472,9 +472,12 @@ final class LoginViewController: UIViewController {
                 try await JSONManager.shared.sessionLogin(withUsername: username, password: password)
             }
             catch {
-                // Don't keep unaccepted credentials
-                KeychainUtilities.deletePassword(forService: ServerVars.shared.serverPath,
-                                                 account: username)
+                // Don't keep credentials refused by the server
+                /// Any other error, e.g. a dropped connection, does not mean that the password is wrong
+                if error.refusedCredentials {
+                    KeychainUtilities.deletePassword(forService: ServerVars.shared.serverPath,
+                                                     account: username)
+                }
                 throw error
             }
 

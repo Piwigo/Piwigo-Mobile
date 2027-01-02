@@ -36,9 +36,13 @@ final class ClearCache
         }
     }
     
-    static func closeSession() {
+    /// The credentials are only forgotten on demand because the session is also closed after an error.
+    static func closeSession(forgettingCredentials: Bool = false) {
         // Cancel tasks
         cancelTasks {
+            // Forget credentials, now that no task needs them
+            let status = forgettingCredentials ? KeychainUtilities.forgetCredentialsOfCurrentAccount() : errSecSuccess
+            
             // Back to default album settings
             AlbumVars.shared.defaultCategory = 0
             CacheVars.shared.recentCategories = "0"
@@ -130,6 +134,13 @@ final class ClearCache
                     topMostVC.dismiss(animated: true) {
                         let appDelegate = unsafe UIApplication.shared.delegate as? AppDelegate
                         appDelegate?.loadLoginView(in: window)
+                        
+                        // Inform the user if the password is still in the Keychain
+                        if status != errSecSuccess {
+                            let title = String(localized: "logoutFail_password", comment: "The password could not be deleted.")
+                            let message = SecCopyErrorMessageString(status, nil) as String? ?? "OSStatus \(status)"
+                            appDelegate?.loginVC.dismissPiwigoError(withTitle: title, message: message) { }
+                        }
                     }
                 }
             }
