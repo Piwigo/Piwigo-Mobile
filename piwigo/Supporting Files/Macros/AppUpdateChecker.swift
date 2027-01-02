@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 18/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 // Looks up the latest version of Piwigo on the App Store (iTunes Lookup API)
 // and tells whether the user should be invited to update the app.

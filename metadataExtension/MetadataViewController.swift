@@ -3,7 +3,7 @@
 //  metadataExtension
 //
 //  Created by Eddy Lelièvre-Berna on 30/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Action extension presenting the metadata of a photo: the photo, a summary, a map centred
 //  on the location where it was taken with its address, then the EXIF, GPS, IPTC… metadata of its file.

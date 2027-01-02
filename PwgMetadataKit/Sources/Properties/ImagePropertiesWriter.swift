@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 26/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Writes the title, author, description, keywords, date taken and location of a photo into its file, without re-encoding
 //  the image and without touching the other metadata. Each property is set in XMP, and ImageIO writes it in the

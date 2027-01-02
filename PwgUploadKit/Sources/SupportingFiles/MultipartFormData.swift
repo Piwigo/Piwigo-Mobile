@@ -3,7 +3,7 @@
 //  PwgUploadKit
 //
 //  Created by Eddy Lelièvre-Berna on 23/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Encodes the parts of a multipart/form-data body, see https://tools.ietf.org/html/rfc7578
 //  Shared by the uploads of the queue and the replacement of the file of an image.

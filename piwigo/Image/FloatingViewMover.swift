@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 01/01/2027.
-//  © 2015—2027 Pigolabs
+//  © 2027 Pigolabs
 //
 //  Lets the user move a view anywhere above the photo (iPad).
 //  The view remains inside the area left free by the bars, whatever the orientation and the size of the window.

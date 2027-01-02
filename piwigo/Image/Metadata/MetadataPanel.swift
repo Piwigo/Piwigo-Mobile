@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 28/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  State and geometry of the panel (iPhone) or of the card (iPad) presenting the metadata
 //  of the photo or video shown by ImageViewController.

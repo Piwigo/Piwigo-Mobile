@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 30/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Cell of the metadata table with a title and two details under it, one above the other:
 //  the camera, its lens and the size of the image, or the title of a PDF, its author and its size.

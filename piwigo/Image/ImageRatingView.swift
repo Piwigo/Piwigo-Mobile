@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 01/01/2027.
-//  © 2015—2027 Pigolabs
+//  © 2027 Pigolabs
 //
 //  Presents the rate given by the user as a row of stars, and below the score and the number of rates
 //  of the image. A tap presents a menu for rating the image. Same style as ImageDescriptionView.

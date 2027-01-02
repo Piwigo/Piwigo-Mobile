@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 22/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  The dates of an image file, gathered by meaning instead of by directory: the moment the photo was taken,
 //  digitized and last modified, and the time the GPS gave. Each is one row with its date, its time, its

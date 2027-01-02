@@ -3,7 +3,7 @@
 //  PwgAPITesting
 //
 //  Created by Eddy Lelièvre-Berna on 28/06/2020.
-//  Copyright © 2020 Piwigo.org. All rights reserved.
+//  © 2020—2027 Pigolabs
 //
 // See https://app.quicktype.io/?share=
 //     https://jsonlint.com/?code=

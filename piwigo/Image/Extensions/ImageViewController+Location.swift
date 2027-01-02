@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 22/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Adds or adjusts the location written in the file of a photo, before Piwigo 17. Since then,
 //  the location is a property changed without replacing the file, see EditImageParamsViewController+Location.swift.

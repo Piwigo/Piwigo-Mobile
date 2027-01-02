@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 29/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Presents the photos of the cache whose location is known on a map, grouped as in the location panel.
 //  The Piwigo API returns the location of a photo only with its details (pwg.images.getInfo):

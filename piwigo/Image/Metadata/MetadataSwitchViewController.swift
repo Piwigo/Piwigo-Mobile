@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 08/12/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Content of the metadata panel (iPhone) or card (iPad) of ImageViewController:
 //  a segmented control switches between the metadata of the file (ImageMetadataViewController)

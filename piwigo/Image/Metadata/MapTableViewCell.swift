@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 28/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Cell of the metadata table presenting the location on a map.
 //  The map is an image taken once by a snapshotter, which spares the memory of a live map view.

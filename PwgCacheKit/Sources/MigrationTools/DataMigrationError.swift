@@ -3,7 +3,7 @@
 //  PwgCacheKit
 //
 //  Created by Eddy Lelièvre-Berna on 15/03/2025.
-//  Copyright © 2025 Piwigo.org. All rights reserved.
+//  © 2025—2027 Pigolabs
 //
 
 import Foundation

@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 08/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  XMP metadata of an image file which the IPTC directory of ImageIO does not give: ImageIO reconciles the
 //  XMP packet with the IPTC data, so that the title, caption, keywords, rating, creators, rights, contact

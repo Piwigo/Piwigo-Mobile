@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 04/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Properties of an image file kept in directories of ImageIO, other than EXIF, GPS, IPTC and the maker
 //  notes of Nikon, Canon and Apple which have their own readers: the maker notes of other cameras,

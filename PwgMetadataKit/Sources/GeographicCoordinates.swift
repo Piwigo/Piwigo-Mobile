@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 22/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Reads and writes geographic coordinates as people type, copy or read them:
 //  decimal degrees (DD), degrees and decimal minutes (DDM), degrees, minutes and seconds (DMS).

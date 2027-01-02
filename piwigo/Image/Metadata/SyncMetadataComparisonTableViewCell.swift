@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 13/12/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Sync Metadata of a selection: above the rule of a property, the photos with the value held by Piwigo
 //  and the one written in the file, so that the user sees what the rule will do.

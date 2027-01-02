@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 31/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  WebP metadata of an image file, as presented by the table of the metadata:
 //  one entry per WebP key, with the natural name of the key and a readable value.

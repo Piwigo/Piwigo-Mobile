@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 30/12/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  The location stored in the database of the server, changed with the other properties since Piwigo 17.
 //  Older servers read it from the files only: it is then presented but cannot be changed here.

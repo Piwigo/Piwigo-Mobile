@@ -3,7 +3,7 @@
 //  PwgMetadataKit
 //
 //  Created by Eddy Lelièvre-Berna on 31/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  The location and the metadata of a photo as text: a list for people, a JSON object for programs.
 //  Both follow the order of the sections of the table.

@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 29/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Summary of a photo or a video, presented at the top of the metadata table:
 //  the name and format of the original file, the camera, the lens, the size of the image

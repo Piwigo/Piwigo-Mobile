@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 26/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Table presenting the metadata of a photo or a video: a map centred on the location
 //  where it was taken with the address of this location, then the EXIF and IPTC metadata of the file.

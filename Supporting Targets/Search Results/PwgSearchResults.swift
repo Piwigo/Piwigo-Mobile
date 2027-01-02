@@ -3,7 +3,7 @@
 //  PwgSearchResults
 //
 //  Created by Eddy Lelièvre-Berna on 19/12/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Captures the two screens shown in the App Store search result creative asset
 //  (see Assets/App Store Search/mockup.swift):

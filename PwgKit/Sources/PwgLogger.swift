@@ -3,7 +3,7 @@
 //  PwgKit
 //
 //  Created by Eddy Lelièvre-Berna on 13/07/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 
 import Foundation

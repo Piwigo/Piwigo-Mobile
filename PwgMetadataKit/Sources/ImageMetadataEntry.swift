@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 29/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Elements shared by the readers of the metadata of an image file (EXIF, IPTC…):
 //  entries, cache of the data read, natural names of the keys and readable values.

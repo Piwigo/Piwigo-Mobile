@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 26/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Presents the metadata of the photo or video
 //  - on iPad, in a card floating over the photo, which the user moves to any corner and resizes,

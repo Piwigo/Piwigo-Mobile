@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 26/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Compares the properties of a photo held by Piwigo with the ones written in its file, proposes which value
 //  to keep for each of them, and tells what must change on each side: the Sync Metadata command.

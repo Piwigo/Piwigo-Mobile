@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 27/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Compares the title, author, tags, location, date taken and description held by Piwigo with the ones written in the files
 //  of the selected photos, and copies the values the user keeps to the other side: the Sync Metadata command.

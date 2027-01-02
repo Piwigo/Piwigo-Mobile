@@ -3,7 +3,7 @@
 //  PwgMetadataKit
 //
 //  Created by Eddy Lelièvre-Berna on 30/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Model of the table presenting the metadata of a photo: which sections it has, the rows of each
 //  of them, their headers, and the sections which show only a few rows until the user asks for more.

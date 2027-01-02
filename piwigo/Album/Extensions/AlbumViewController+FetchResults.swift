@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 06/05/2024.
-//  Copyright © 2024 Piwigo.org. All rights reserved.
+//  © 2024—2027 Pigolabs
 //
 
 import CoreData

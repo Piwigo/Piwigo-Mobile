@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 29/10/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Cell of the metadata table presenting the main settings of a shot side by side:
 //  ISO speed, focal length, exposure bias, f-number and exposure time.

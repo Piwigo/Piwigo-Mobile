@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 10/12/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Name of the original file in the summary of the metadata, without its extension,
 //  which the users who can edit the image rename in place. The format of the file is

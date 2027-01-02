@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 26/11/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  Copies an image file with some of its metadata changed, without re-encoding the image.
 //  The XMP properties given are merged with those of the file: ImageIO writes them in the XMP packet

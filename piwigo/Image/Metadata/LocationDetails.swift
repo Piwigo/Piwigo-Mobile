@@ -3,7 +3,7 @@
 //  piwigo
 //
 //  Created by Eddy Lelièvre-Berna on 30/12/2026.
-//  Copyright © 2026 Piwigo.org. All rights reserved.
+//  © 2026—2027 Pigolabs
 //
 //  The location presented by the tables of the metadata and of the properties: a map, then the address
 //  retrieved from the coordinates, and the alert proposing to copy the coordinates or to open Maps.
